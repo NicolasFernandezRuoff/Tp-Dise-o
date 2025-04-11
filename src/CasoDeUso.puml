@@ -1,0 +1,16 @@
+@startuml
+
+:Visualizador:
+:Aministrador:
+:Contribuyente:
+
+Visualizador --> (Navegar todos los hechos disponibles de una coleccion)
+(Navegar todos los hechos disponibles de una coleccion) .> (Aplicar Filtros) : extend
+Aministrador --> (Crear Coleccion)
+Aministrador --> (Importar hechos desde un .csv)
+Aministrador --> (Revosar Solicitudes de informacion)
+Aministrador --> (Someter un Hecho a etiquetado)
+
+Contribuyente --> (Solicitar la eliminacion de un Hecho)
+
+@enduml

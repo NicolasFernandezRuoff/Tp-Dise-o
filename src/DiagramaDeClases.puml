@@ -1,0 +1,82 @@
+@startuml
+
+Coleccion -->"*" Hecho
+Coleccion --> FuenteEstatica
+Coleccion --> Categoria
+FuenteEstatica -->"*" Hecho
+
+
+Administrador --> Coleccion
+Visualizador --> Hecho
+Contribuyente --> Hecho
+Contribuyente --> SolicitudDeEliminacion
+
+Hecho --> Ubicacion
+Hecho --> OrigenDeHecho
+
+
+
+
+Hecho <|-- HechoMultimedia
+Hecho <|-- HechoTexto
+
+
+
+class Hecho {
+    - descipcion: String
+    - ubicacion: Ubicacion
+    - fecha: LocalDateTime
+    - origen: OrigenHecho
+
+}
+
+class HechoMultimedia {}
+class HechoTexto {}
+
+class Hecho {
+
+}
+
+class Ubicacion {
+    - longitud: Double
+    - latitud: Double
+}
+
+class Visualizador {
+}
+
+class Contribuyente {
+    + solicitarEliminacion(hecho): void
+}
+
+class Administrador {
+    + crearColeccion() : void
+    + importarCSV(): void
+    + revisarSolicitud(solicitud): void
+    + etiquetarHecho(hecho) : Hecho
+}
+
+class SolicitudDeEliminacion {
+    - hecho: Hecho
+    - texto: String
+}
+
+class Coleccion {
+    -hechos: List<Hecho>
+    -titulo: String
+    -descipcion: String
+    -categoria: Categoria
+}
+
+class Categoria {
+
+}
+
+enum OrigenDeHecho {
+    CARGA_MANUAL,
+    DATASET,
+    CONTRIBUYENTE
+}
+
+
+@enduml
