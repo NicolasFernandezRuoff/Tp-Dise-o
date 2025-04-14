@@ -1,40 +1,37 @@
 @startuml
 
 Coleccion -->"*" Hecho
-Coleccion --> FuenteEstatica
-Coleccion --> Categoria
-FuenteEstatica -->"*" Hecho
-
-
 Administrador --> Coleccion
-Visualizador --> Hecho
-Contribuyente --> Hecho
+SolicitudDeEliminacion --> Hecho
 Contribuyente --> SolicitudDeEliminacion
 
+Hecho --> Categoria
 Hecho --> Ubicacion
 Hecho --> OrigenDeHecho
 
+ManipuladorCSV --> Hecho: "Crea"
 
+class ManipuladorCSV {
+    -lector: BufferedReader
+    -linea: String
+    -partes: String[]
+    -patronLectura: String
 
-
-Hecho <|-- HechoMultimedia
-Hecho <|-- HechoTexto
-
-
+    +leerArchivo(path: String): void
+    -cargarHecho(): void
+}
 
 class Hecho {
+    - titulo: String
     - descipcion: String
     - ubicacion: Ubicacion
     - fecha: LocalDateTime
     - origen: OrigenHecho
-
+    - multimedia: List<URL>
 }
 
-class HechoMultimedia {}
-class HechoTexto {}
-
-class Hecho {
-
+class Contribuyente {
+    +solicitarEliminacion(): void
 }
 
 class Ubicacion {
@@ -42,18 +39,9 @@ class Ubicacion {
     - latitud: Double
 }
 
-class Visualizador {
-}
-
-class Contribuyente {
-    + solicitarEliminacion(hecho): void
-}
-
 class Administrador {
-    + crearColeccion() : void
-    + importarCSV(): void
     + revisarSolicitud(solicitud): void
-    + etiquetarHecho(hecho) : Hecho
+    + etiquetarHecho(hecho): Hecho
 }
 
 class SolicitudDeEliminacion {
@@ -66,10 +54,13 @@ class Coleccion {
     -titulo: String
     -descipcion: String
     -categoria: Categoria
+
+    + agregarHecho(hecho): void
+    + mostrarColeccionSegun(filtro ...): List<Hecho>
 }
 
 class Categoria {
-
+    -descripcion
 }
 
 enum OrigenDeHecho {
@@ -77,6 +68,7 @@ enum OrigenDeHecho {
     DATASET,
     CONTRIBUYENTE
 }
+
 
 
 @enduml
