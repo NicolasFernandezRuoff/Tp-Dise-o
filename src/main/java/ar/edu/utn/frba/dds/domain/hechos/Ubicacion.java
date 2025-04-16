@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.domain;
+package ar.edu.utn.frba.dds.domain.hechos;
 
 public class Ubicacion {
     private String latitud;
