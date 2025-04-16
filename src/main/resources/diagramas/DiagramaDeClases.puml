@@ -1,0 +1,116 @@
+@startuml
+
+Administrador --> Coleccion
+SolicitudDeEliminacion --> Hecho
+Contribuyente --> SolicitudDeEliminacion
+
+Coleccion --> Fuente
+Coleccion --> CriterioDePertenencia
+
+Hecho --> Categoria
+Hecho --> Ubicacion
+Hecho --> OrigenDeHecho
+
+FuenteEstatica ..> Hecho
+FuenteEstatica --|> Fuente
+FuenteDinamica --|> Fuente
+
+CriterioUbicacion --|> CriterioDePertenencia
+CriterioFechaDeAcontecimiento --|> CriterioDePertenencia
+CriterioCategoria --|> CriterioDePertenencia
+
+class Hecho {
+    - titulo: String
+    - descipcion: String
+    - ubicacion: Ubicacion
+    - fechaDeAcontecimiento: LocalDateTime
+    - fechaAlta: LocalDateTime
+    - categoria: Categoria
+    - origen: OrigenHecho
+    - multimedia: List<String>
+}
+
+class Contribuyente {
+    -nombre: String
+    -apellido: String
+    -edad: int
+    +solicitarEliminacion(hecho): void
+}
+
+class Ubicacion {
+    - longitud: Double
+    - latitud: Double
+}
+
+class Administrador {
+    - nombre: String
+    + etiquetarHecho(hecho): Hecho
+}
+
+class SolicitudDeEliminacion {
+    - hecho: Hecho
+    - texto: String
+}
+
+class FuenteDinamica {
+    -hechos:List<Hecho>
+    +agregarHecho(hecho):void
+    +obtenerHechos(): List<Hecho>
+}
+
+class FuenteEstatica {
+    -datasets: List<String>
+    -lector: BufferedReader
+    -linea: String
+    -partes: String[]
+    -patronLectura: String
+
+    +obtenerHechos(): List<Hecho>
+}
+
+interface Fuente{
+    +obtenerHechos(): List<Hecho>
+}
+
+class Coleccion {
+    -fuente: Fuente
+    -titulo: String
+    -descipcion: String
+    -criterio: List<CriterioDePertenencia>
+
+    + agregarHecho(hecho): void
+    + cumpleCriterio(hecho): Boolean
+    + filtrarSegunCriterios(): List<Hechos>
+}
+
+interface CriterioDePertenencia {
+    + cumpleCon(hecho: Hecho)
+}
+
+class CriterioUbicacion {
+    + cumpleCon(hecho: Hecho)
+}
+
+class CriterioFechaDeAcontecimiento {
+    + cumpleCon(hecho: Hecho)
+}
+
+class CriterioCategoria {
+    + cumpleCon(hecho: Hecho)
+}
+
+class Categoria {
+    -descripcion: String
+}
+
+enum OrigenDeHecho {
+    CARGA_MANUAL,
+    DATASET,
+    CONTRIBUYENTE
+}
+
+
+
+
+
+@enduml
