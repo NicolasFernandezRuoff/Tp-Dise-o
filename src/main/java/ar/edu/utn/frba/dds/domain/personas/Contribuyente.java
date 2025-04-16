@@ -19,7 +19,5 @@ public class Contribuyente {
         this.apellido = apellido;
         this.edad = edad;
     }
-    public void solicitarEliminacion(){
-        // ToDo: esperar la respuesta de los Nachos
-    }
+
 }

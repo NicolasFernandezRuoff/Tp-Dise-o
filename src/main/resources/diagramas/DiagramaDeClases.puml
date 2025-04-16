@@ -2,7 +2,7 @@
 
 Administrador --> Coleccion
 SolicitudDeEliminacion --> Hecho
-Contribuyente --> SolicitudDeEliminacion
+Contribuyente --> FuenteDinamica
 
 Coleccion --> Fuente
 Coleccion --> CriterioDePertenencia
@@ -34,7 +34,6 @@ class Contribuyente {
     -nombre: String
     -apellido: String
     -edad: int
-    +solicitarEliminacion(hecho): void
 }
 
 class Ubicacion {
@@ -50,6 +49,7 @@ class Administrador {
 class SolicitudDeEliminacion {
     - hecho: Hecho
     - texto: String
+    - caracteresMinimos: int
 }
 
 class FuenteDinamica {
@@ -99,9 +99,9 @@ class Categoria {
 }
 
 enum OrigenDeHecho {
-    CARGA_MANUAL,
-    DATASET,
-    CONTRIBUYENTE
+    ESTATICA,
+    DINAMICA,
+    INTERMEDIARIAS
 }
 
 
