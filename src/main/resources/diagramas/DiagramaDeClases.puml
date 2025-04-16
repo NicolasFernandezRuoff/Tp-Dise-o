@@ -38,13 +38,13 @@ class Contribuyente {
 }
 
 class Ubicacion {
-    - longitud: Double
-    - latitud: Double
+    - longitud: String
+    - latitud: String
 }
 
 class Administrador {
     - nombre: String
-    + etiquetarHecho(hecho): Hecho
+    + etiquetarHecho(hecho): Void
 }
 
 class SolicitudDeEliminacion {
@@ -60,10 +60,6 @@ class FuenteDinamica {
 
 class FuenteEstatica {
     -datasets: List<String>
-    -lector: BufferedReader
-    -linea: String
-    -partes: String[]
-    -patronLectura: String
 
     +obtenerHechos(): List<Hecho>
 }
@@ -76,27 +72,26 @@ class Coleccion {
     -fuente: Fuente
     -titulo: String
     -descipcion: String
-    -criterio: List<CriterioDePertenencia>
+    -criterios: List<CriterioDePertenencia>
 
-    + agregarHecho(hecho): void
-    + cumpleCriterio(hecho): Boolean
+    - cumpleCriterio(hecho): Boolean
     + filtrarSegunCriterios(): List<Hechos>
 }
 
 interface CriterioDePertenencia {
-    + cumpleCon(hecho: Hecho)
+    + cumpleCriterio(hecho): boolean
 }
 
 class CriterioUbicacion {
-    + cumpleCon(hecho: Hecho)
+    + cumpleCriterio(hecho): boolean
 }
 
 class CriterioFechaDeAcontecimiento {
-    + cumpleCon(hecho: Hecho)
+    + cumpleCriterio(hecho): boolean
 }
 
 class CriterioCategoria {
-    + cumpleCon(hecho: Hecho)
+    + cumpleCriterio(hecho): boolean
 }
 
 class Categoria {
