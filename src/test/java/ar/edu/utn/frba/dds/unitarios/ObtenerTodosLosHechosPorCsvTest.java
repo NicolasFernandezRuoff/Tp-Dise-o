@@ -15,7 +15,7 @@ public class ObtenerTodosLosHechosPorCsvTest {
     @BeforeEach
     public void setUp() {
         fuente = new FuenteEstatica();
-        String path = "src/main/resources/csv/desastres_tecnologicos_argentina.csv";
+        String path = "C:\\Users\\PC\\Desktop\\Progrmacion\\dienio\\2025-tpa-mi-no-grupo-20\\src\\main\\resources\\csv\\desastres_tecnologicos_argentina.csv";
         fuente.agregarDataset(path);
     }
 
@@ -24,7 +24,7 @@ public class ObtenerTodosLosHechosPorCsvTest {
     public void muestraEnPantalla() {
         List<Hecho> hechos = fuente.obtenerHechos();
         for (Hecho h : hechos) {
-            h.m();
+            h.mostrar();
         }
     }
 

@@ -8,7 +8,7 @@ import java.util.List;
 public class FuenteDinamica implements Fuente {
     private List<Hecho> hechos;
 
-    public FuenteDinamica() {
+    public FuenteDinamica(Hecho hecho1) {
         hechos = new ArrayList<>();
     }
     @Override

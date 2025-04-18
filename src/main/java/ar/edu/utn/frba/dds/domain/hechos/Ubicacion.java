@@ -15,4 +15,7 @@ public class Ubicacion {
     public void setLatitud(String latitud) {this.latitud = latitud;}
     public void setLongitud(String longitud) {this.longitud = longitud;}
 
+    public String getUbicacion() {
+        return "Latitud: " + latitud + ", Longitud: " + longitud;
+    }
 }

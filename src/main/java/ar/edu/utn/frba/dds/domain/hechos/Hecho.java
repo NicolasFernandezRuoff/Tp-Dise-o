@@ -5,38 +5,68 @@ import com.opencsv.bean.CsvDate;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 @Getter
 public class Hecho {
 
-    @CsvBindByName(column = "Título")
     private String titulo;
 
-    @CsvBindByName(column = "Descripción")
     private String descripcion;
 
-    @CsvBindByName(column = "Categoría")
-    private String categoria;
+    private Categoria categoria;
 
-    @CsvBindByName(column = "Latitud")
-    private String latitud;
+    private Ubicacion ubicacion;
 
-    @CsvBindByName(column = "Longitud")
-    private String longitud;
+    //////////////////////////////////
 
-    @CsvBindByName(column = "Fecha del hecho")
-    @CsvDate("dd/MM/yyyy")
     private LocalDate fechaAcontecimiento;
 
-    public Hecho() {}
+    private List<String> etiquetas;
 
-    // ToDo: Implementar la Fecha de Alta del Hecho (new Date) y lo de los criterios!
-    public void m() { // ToDo: Implementar la Fecha de Alta del Hecho (new Date) y lo de los criterios!
-        System.out.println(
-                "Título: " + this.getTitulo() + ", " + "Descripción: " + this.getDescripcion() + ", " +
-                        "Categoria: " + this.getCategoria() + ", " +
-                        "Fecha: " + this.getFechaAcontecimiento() + ", " +
-                        "Latitud: " + this.getLatitud() + ", " +
-                        "longitud: " + this.getLongitud());
+    private LocalDateTime fechaAlta;
+
+    private OrigenHecho origen;
+
+
+    public Hecho(String s, String string, Categoria categoria, Ubicacion ubicacion, LocalDate date) {
+        this.titulo = s;
+        this.descripcion = string;
+        this.categoria = categoria;
+        this.ubicacion = ubicacion;
+        this.fechaAcontecimiento = date;
     }
+
+    //todo ver el tipo de categoria (si l odejamos como categoria o string)
+    public Hecho(String titulo, String descripcion, Ubicacion ubicacion, LocalDate fechaDeAcontecimiento, Categoria categoria, OrigenHecho origen) {
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.ubicacion = ubicacion;
+        this.fechaAcontecimiento = fechaDeAcontecimiento;
+        this.fechaAlta = LocalDateTime.now();
+        this.categoria = categoria;
+        this.origen = origen;
+        this.etiquetas = new ArrayList<>();
+    }
+
+    public void mostrar() {
+        System.out.println(
+                        "Título: " + this.getTitulo() + ",\n" + "Descripción: " + this.getDescripcion() + ",\n" +
+                        "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
+                        "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
+                                "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
+                                "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
+                                "Etiquetas: " + this.getEtiquetas());
+
+    }
+
+
+    public void agregarEtiqueta(String etiqueta){
+        etiquetas.add(etiqueta);
+    }
+
+
 }
