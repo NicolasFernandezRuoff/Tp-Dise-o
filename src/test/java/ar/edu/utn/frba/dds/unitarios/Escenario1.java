@@ -7,15 +7,12 @@ import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
-import ar.edu.utn.frba.dds.domain.hechos.Ubicacion;
 import org.junit.jupiter.api.*;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
-import java.util.List;
 
-public class CrearColeccionManual {
+public class Escenario1 {
     //Fuente
     private FuenteEstatica fuente;
 
@@ -55,8 +52,9 @@ public class CrearColeccionManual {
 
         // Escenario 1.1
         fuente = new FuenteEstatica();
-        String path = "C:\\Users\\PC\\Desktop\\Progrmacion\\dienio\\2025-tpa-mi-no-grupo-20\\src\\main\\resources\\csv\\Escenario1.csv";
-        fuente.agregarDataset(path);
+        String pathDeNico = "C:\\Users\\PC\\Desktop\\Progrmacion\\dienio\\2025-tpa-mi-no-grupo-20\\src\\main\\resources\\csv\\Escenario1.csv";
+        String pathDeFacu = "D:\\FACUNDO\\UTN\\2025\\Diseño de Sistemas de Informacion\\2025-tpa-mi-no-grupo-20\\src\\main\\resources\\csv\\Escenario1.csv";
+        fuente.agregarDataset(pathDeFacu);
 
         coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba"); // Sin criterios asociodos
         coleccionPrueba.setFuente(fuente);
@@ -113,7 +111,6 @@ public class CrearColeccionManual {
         hecho.agregarEtiqueta("Olavarría");
         hecho.agregarEtiqueta("Grave");
         hecho.mostrar();
-
     }
 
 

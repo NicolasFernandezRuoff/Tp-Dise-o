@@ -18,6 +18,7 @@ FuenteDinamica --|> Fuente
 CriterioUbicacion --|> CriterioDePertenencia
 CriterioFechaDeAcontecimiento --|> CriterioDePertenencia
 CriterioCategoria --|> CriterioDePertenencia
+CriterioTitulo --|> CriterioDePertenencia
 
 class Hecho {
     - titulo: String
@@ -34,9 +35,9 @@ class Hecho {
 }
 
 class Contribuyente {
-    -nombre: String
-    -apellido: String
-    -edad: int
+    - nombre: String
+    - apellido: String
+    - edad: int
 }
 
 class Ubicacion {
@@ -56,29 +57,31 @@ class SolicitudDeEliminacion {
 }
 
 class FuenteDinamica {
-    -hechos:List<Hecho>
-    +agregarHecho(hecho):void
-    +obtenerHechos(): List<Hecho>
+    - hechos:List<Hecho>
+    + agregarHecho(hecho):void
+    + obtenerHechos(): List<Hecho>
 }
 
 class FuenteEstatica {
-    -datasets: List<String>
+    - datasets: List<String>
 
-    +obtenerHechos(): List<Hecho>
+    + obtenerHechos(): List<Hecho>
 }
 
 interface Fuente{
-    +obtenerHechos(): List<Hecho>
+    + obtenerHechos(): List<Hecho>
 }
 
 class Coleccion {
-    -fuente: Fuente
-    -titulo: String
-    -descipcion: String
-    -criterios: List<CriterioDePertenencia>
+    - fuente: Fuente
+    - titulo: String
+    - descipcion: String
+    - criterios: List<CriterioDePertenencia>
 
-    - cumpleCriterio(hecho): Boolean
-    + filtrarSegunCriterios(): List<Hechos>
+    + agregarCriteriosDePertenencia(criterio): void
+    + obtenerHechosDeFuente(): List<Hecho>
+    - hechoCumpleTodoCriterio(hecho): Boolean
+    + filtrarHechoPor(filtro): List<Hechos>
 }
 
 interface CriterioDePertenencia {
@@ -97,8 +100,12 @@ class CriterioCategoria {
     + cumpleCriterio(hecho): boolean
 }
 
+class CriterioTitulo {
+    + cumpleCriterio(hecho): boolean
+}
+
 class Categoria {
-    -descripcion: String
+    - descripcion: String
 }
 
 enum OrigenDeHecho {

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FuenteDinamica implements Fuente {
-    private List<Hecho> hechos;
+    private List<Hecho> hechos; //todo esto no va
 
     public FuenteDinamica(Hecho hecho1) {
         hechos = new ArrayList<>();

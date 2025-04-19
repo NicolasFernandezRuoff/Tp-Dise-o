@@ -38,11 +38,8 @@ public class Coleccion {
         return criterios.stream().allMatch(criterio -> criterio.cumpleCriterio(hecho));
     }
 
-    public List<Hecho> filtrarHechosPor(CriterioDePertenencia criterioDePertenencia){
-        return this.obtenerHechosDeFuente().stream().filter(hecho -> criterioDePertenencia.cumpleCriterio(hecho)).toList();
+    public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){
+        return this.obtenerHechosDeFuente().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
     }
 
-    public Hecho devolverPrimerHecho(List<Hecho> hechos) {
-        return hechos.get(0);
-    }
 }

@@ -54,12 +54,13 @@ public class Hecho {
 
     public void mostrar() {
         System.out.println(
-                        "Título: " + this.getTitulo() + ",\n" + "Descripción: " + this.getDescripcion() + ",\n" +
-                        "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
-                        "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
-                                "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
-                                "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
-                                "Etiquetas: " + this.getEtiquetas());
+                "Título: " + this.getTitulo() + ",\n" +
+                "Descripción: " + this.getDescripcion() + ",\n" +
+                "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
+                "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
+                "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
+                "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
+                "Etiquetas: " + this.getEtiquetas() + "\n");
 
     }
 
