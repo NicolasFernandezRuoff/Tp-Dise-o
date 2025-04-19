@@ -51,15 +51,22 @@ public class FuenteEstatica implements Fuente {
     }
 
     private void cargarHecho(List<Hecho> hechos) {
+        final int posTitulo = 0;
+        final int posDescripcion = 1;
+        final int posCategoria = 2;
+        final int posLatitud = 3;
+        final int posLongitud = 4;
+        final int posFecha = 5;
+
         partes = linea.split(patronLectura);
 
-        Categoria categoria = new Categoria(partes[2]);
-        Ubicacion ubicacion = new Ubicacion(partes[3], partes[4]);
+        Categoria categoria = new Categoria(partes[posCategoria]);
+        Ubicacion ubicacion = new Ubicacion(partes[posLatitud], partes[posLongitud]);
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        LocalDate fecha = LocalDate.parse(partes[5], formatter);
+        LocalDate fecha = LocalDate.parse(partes[posFecha], formatter);
 
-        Hecho hecho = new Hecho(partes[0], partes[1], ubicacion, fecha, categoria, OrigenHecho.DATASET);
+        Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.DATASET);
         hechos.add(hecho);
     }
 }

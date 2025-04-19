@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.unitarios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.domain.hechos.*;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
+import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

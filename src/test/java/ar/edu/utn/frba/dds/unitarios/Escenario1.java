@@ -9,6 +9,9 @@ import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import org.junit.jupiter.api.*;
 
+import java.net.URISyntaxException;
+
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -47,25 +50,24 @@ public class Escenario1 {
 
 
     @BeforeEach
-    public void setUp() {
-
+    public void setUp() throws URISyntaxException {
 
         // Escenario 1.1
         fuente = new FuenteEstatica();
-        String pathDeNico = "C:\\Users\\PC\\Desktop\\Progrmacion\\dienio\\2025-tpa-mi-no-grupo-20\\src\\main\\resources\\csv\\Escenario1.csv";
-        String pathDeFacu = "D:\\FACUNDO\\UTN\\2025\\Diseño de Sistemas de Informacion\\2025-tpa-mi-no-grupo-20\\src\\main\\resources\\csv\\Escenario1.csv";
-        fuente.agregarDataset(pathDeFacu);
+
+        String path = "src\\main\\resources\\csv\\Escenario1.csv";
+        fuente.agregarDataset(path);
 
         coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba"); // Sin criterios asociodos
         coleccionPrueba.setFuente(fuente);
 
-            // Escenario 1.2
+        // Escenario 1.2
         criteioFechaAcontecimiento = new CriterioFechaAcontecimiento(fechaInicial, fechaFinal);
 
         categoriaPrueba = new Categoria("Caída de aeronave");
         criterioCategoria = new CriterioCategoria(categoriaPrueba);
 
-            // Escenario 1.3
+        // Escenario 1.3
         categoriaFiltro = new Categoria("Caída de Aeronave");
         filtroCategoria = new CriterioCategoria(categoriaFiltro);
 
@@ -87,13 +89,13 @@ public class Escenario1 {
     public void criterioDePertenencia() {
         coleccionPrueba.agregarCriterioDePertenencia(criteioFechaAcontecimiento);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 3
-        Assertions.assertEquals(coleccionPrueba.obtenerHechosDeFuente().size(), 1);
+        Assertions.assertEquals(coleccionPrueba.obtenerHechosDeFuente().size(), 3);
 
         System.out.println("-------------------------------------------------------------------------");
 
         coleccionPrueba.agregarCriterioDePertenencia(criterioCategoria);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 2
-        Assertions.assertEquals(coleccionPrueba.obtenerHechosDeFuente().size(), 1);
+        Assertions.assertEquals(coleccionPrueba.obtenerHechosDeFuente().size(), 2);
     }
 
     // Test Escenario 1.3
@@ -106,13 +108,10 @@ public class Escenario1 {
     // Test Escenario 1.4
     @Test
     @DisplayName("Deseo aplicar Etiquetas")
-    public void aplicarEtiquetas(){
+    public void aplicarEtiquetas() {
         final Hecho hecho = coleccionPrueba.filtrarHechosPor(filtroDeTitulo).get(0);
         hecho.agregarEtiqueta("Olavarría");
         hecho.agregarEtiqueta("Grave");
         hecho.mostrar();
     }
-
-
-
 }

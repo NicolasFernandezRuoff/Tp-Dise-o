@@ -2,6 +2,7 @@
 
 Administrador --> Coleccion
 SolicitudDeEliminacion --> Hecho
+SolicitudDeEliminacion --> EstadoSolicitud
 Contribuyente --> FuenteDinamica
 
 Coleccion --> Fuente
@@ -48,12 +49,16 @@ class Ubicacion {
 class Administrador {
     - nombre: String
     + etiquetarHecho(hecho): Void
+    + aceptarSolicitud(unSolicitud): void
+    + rechazarSolicitud(unSolicitud): void
 }
+
 
 class SolicitudDeEliminacion {
     - hecho: Hecho
     - texto: String
     - caracteresMinimos: int
+    - estado : Estado
 }
 
 class FuenteDinamica {
@@ -114,7 +119,11 @@ enum OrigenDeHecho {
     INTERMEDIARIAS
 }
 
-
+enum EstadoSolicitud {
+    PENDIENTE,
+    ACEPTADA,
+    RECHAZADA
+}
 
 
 
