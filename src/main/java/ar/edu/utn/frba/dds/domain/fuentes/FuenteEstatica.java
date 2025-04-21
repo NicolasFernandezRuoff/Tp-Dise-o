@@ -34,11 +34,14 @@ public class FuenteEstatica extends Fuente {
         List<Hecho> hechos = new ArrayList<>();
 
         for (String archivo : datasets) {
-            try  {
+            try {
                 reader = new BufferedReader(new FileReader(archivo));
                 reader.readLine(); // Ignoramos primera linea donde aprarecen los campos
                 while (!((linea = reader.readLine()) == null)) {
-                    cargarHecho(hechos);
+                    Hecho hecho = crearHecho();
+                    if(!hechosEliminados.contains(hecho.getTitulo())) {
+                        hechos.add(hecho);
+                    }
                 }
                 reader.close();
                 linea = null;
@@ -50,7 +53,7 @@ public class FuenteEstatica extends Fuente {
         return hechos;
     }
 
-    private void cargarHecho(List<Hecho> hechos) {
+    private Hecho crearHecho() {
         final int posTitulo = 0;
         final int posDescripcion = 1;
         final int posCategoria = 2;
@@ -59,10 +62,6 @@ public class FuenteEstatica extends Fuente {
         final int posFecha = 5;
         partes = linea.split(patronLectura);
 
-        if (hechosEliminados.contains(partes[posTitulo])) {
-            return;
-        }
-
         Categoria categoria = new Categoria(partes[posCategoria]);
         Ubicacion ubicacion = new Ubicacion(partes[posLatitud], partes[posLongitud]);
 
@@ -70,9 +69,8 @@ public class FuenteEstatica extends Fuente {
         LocalDate fecha = LocalDate.parse(partes[posFecha], formatter);
 
         Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.DATASET, this);
-        hechos.add(hecho);
+        return hecho;
     }
-
 
 }
 

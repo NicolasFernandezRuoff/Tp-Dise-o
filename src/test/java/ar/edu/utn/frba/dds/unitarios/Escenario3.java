@@ -70,13 +70,15 @@ public class Escenario3 {
     public void comoPersonaContribuyente() {
         solicitud = new SolicitudDeEliminacion(hecho, texto);
         administrador = new Administrador("Administrador");
+        administrador.aceptarSolicitud(solicitud);
         System.out.println("Fuentes Eliminadas");
         System.out.println(fuente.getHechosEliminados());
+
+        System.out.println("Estado de solicitud: " +  solicitud.getEstado());
 
         // Prueba extra lo agrego a una coleccion y no deveria printearse
         System.out.println("Hechos Restantes (debe ser vacio)");
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar());
-
     }
 
 }

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.domain.personas;
 
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
+import ar.edu.utn.frba.dds.domain.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
 
 public class Administrador {
@@ -10,15 +11,15 @@ public class Administrador {
         this.nombre = nombre;
     }
 
-    public void etiquetarHecho(Hecho unHecho) {
-        // ToDo
+    public void etiquetarHecho(Hecho unHecho, String etiqueta) {
+        unHecho.agregarEtiqueta(etiqueta);
     }
 
     public void aceptarSolicitud(SolicitudDeEliminacion unSolicitud) {
-        //todo, hay que enconrar una forma de que el hecho quede "marcado" para que no se muestre en las colecciones
+        unSolicitud.aceptarSolicitud();
     }
 
     public void rechazarSolicitud(SolicitudDeEliminacion unSolicitud) {
-        //todo, se tiene que eliminar la solicitud
+        unSolicitud.rechazarSolicitud();
     }
 }

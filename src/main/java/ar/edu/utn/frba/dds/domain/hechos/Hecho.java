@@ -74,7 +74,6 @@ public class Hecho {
     }
 
     public void notificacionDeEliminacion() {
-        System.out.println(fuente);
         fuente.agregarAListaDeEliminados(this.titulo);
     }
 

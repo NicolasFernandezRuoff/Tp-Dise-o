@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class FuenteDinamica extends Fuente {
-    private List<Hecho> hechos; //todo esto no va
+    private List<Hecho> hechos; //todo esto no va a ir en un futuro
 
     public FuenteDinamica() {
         hechos = new ArrayList<>();

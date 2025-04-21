@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
+import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import org.junit.jupiter.api.*;
 
 import java.net.URISyntaxException;
@@ -48,6 +49,9 @@ public class Escenario1 {
     private Categoria categoriaPrueba;
     private Categoria categoriaFiltro;
 
+    //Administrador
+    private Administrador administrador;
+
 
     @BeforeEach
     public void setUp() throws URISyntaxException {
@@ -73,6 +77,8 @@ public class Escenario1 {
 
         // Escenario 1.4
         filtroDeTitulo = new CriterioTitulo("Caída de aeronave impacta en Olavarría");
+
+
 
     }
 
@@ -110,8 +116,11 @@ public class Escenario1 {
     @DisplayName("Deseo aplicar Etiquetas")
     public void aplicarEtiquetas() {
         final Hecho hecho = coleccionPrueba.filtrarHechosPor(filtroDeTitulo).get(0);
-        hecho.agregarEtiqueta("Olavarría");
-        hecho.agregarEtiqueta("Grave");
+        administrador = new Administrador("Administrador");
+        administrador.etiquetarHecho(hecho, "Olavarría");
+        administrador.etiquetarHecho(hecho, "Grave");
         hecho.mostrar();
+        Assertions.assertEquals("Olavarría", hecho.getEtiquetas().get(0));
+        Assertions.assertEquals("Grave", hecho.getEtiquetas().get(1));
     }
 }

@@ -11,6 +11,7 @@ Coleccion --> CriterioDePertenencia
 Hecho --> Categoria
 Hecho --> Ubicacion
 Hecho --> OrigenDeHecho
+Hecho --> Fuente
 
 FuenteEstatica ..> Hecho
 FuenteEstatica ..|> Fuente
@@ -31,6 +32,7 @@ class Hecho {
     - origen: OrigenHecho
     - multimedia: List<String>
     - etiqueta: List<String>
+    - fuente: Fuente
 
     + agregarEtiqueta(String etiqueta): void
 }
@@ -49,8 +51,8 @@ class Ubicacion {
 class Administrador {
     - nombre: String
     + etiquetarHecho(hecho): Void
-    + aceptarSolicitud(unSolicitud): void
-    + rechazarSolicitud(unSolicitud): void
+    + aceptarSolicitud(unaSolicitud): void
+    + rechazarSolicitud(unaSolicitud): void
 }
 
 class SolicitudDeEliminacion {
@@ -58,6 +60,10 @@ class SolicitudDeEliminacion {
     - texto: String
     - caracteresMinimos: int
     - estado : Estado
+
+    - cambiarEstado(EstadoSolicitud estado):void
+    + aceptarSolicitud(): void
+    + rechazarSolicitud(): void
 }
 
 class FuenteDinamica {
