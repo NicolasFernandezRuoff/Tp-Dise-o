@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FuenteEstatica implements Fuente {
+public class FuenteEstatica extends Fuente {
     private List<String> datasets;
     private String patronLectura = ",(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)";
     private String[] partes;
@@ -57,8 +57,11 @@ public class FuenteEstatica implements Fuente {
         final int posLatitud = 3;
         final int posLongitud = 4;
         final int posFecha = 5;
-
         partes = linea.split(patronLectura);
+
+        if (hechosEliminados.contains(partes[posTitulo])) {
+            return;
+        }
 
         Categoria categoria = new Categoria(partes[posCategoria]);
         Ubicacion ubicacion = new Ubicacion(partes[posLatitud], partes[posLongitud]);
@@ -66,7 +69,11 @@ public class FuenteEstatica implements Fuente {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         LocalDate fecha = LocalDate.parse(partes[posFecha], formatter);
 
-        Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.DATASET);
+        Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.DATASET, this);
         hechos.add(hecho);
     }
+
+
 }
+
+

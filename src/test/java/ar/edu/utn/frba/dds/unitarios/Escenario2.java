@@ -19,7 +19,7 @@ public class Escenario2 {
     @BeforeEach
     public void init() {
         unaFuente = new FuenteEstatica();
-        String path = "D:\\FACUNDO\\UTN\\2025\\Diseño de Sistemas de Informacion\\2025-tpa-mi-no-grupo-20\\src\\main\\resources\\csv\\desastres_tecnologicos_argentina.csv";
+        String path = "./src/main/resources/csv/desastres_tecnologicos_argentina.csv";
         unaFuente.agregarDataset(path);
 
         unaColeccion = new Coleccion("Coleccion Prueba", "Esto es una prueba"); // Sin criterios asociodos

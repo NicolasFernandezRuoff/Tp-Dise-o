@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.domain.hechos;
 
+import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
 import com.opencsv.bean.CsvBindByName;
 import com.opencsv.bean.CsvDate;
 import lombok.Getter;
@@ -31,9 +32,11 @@ public class Hecho {
 
     private OrigenHecho origen;
 
+    private Fuente fuente;
 
-    public Hecho(String s, String string, Categoria categoria, Ubicacion ubicacion, LocalDate date) {
-        this.titulo = s;
+
+    public Hecho(String titulo, String string, Categoria categoria, Ubicacion ubicacion, LocalDate date) {
+        this.titulo = titulo;
         this.descripcion = string;
         this.categoria = categoria;
         this.ubicacion = ubicacion;
@@ -41,7 +44,7 @@ public class Hecho {
     }
 
     //todo ver el tipo de categoria (si l odejamos como categoria o string)
-    public Hecho(String titulo, String descripcion, Ubicacion ubicacion, LocalDate fechaDeAcontecimiento, Categoria categoria, OrigenHecho origen) {
+    public Hecho(String titulo, String descripcion, Ubicacion ubicacion, LocalDate fechaDeAcontecimiento, Categoria categoria, OrigenHecho origen, Fuente fuente) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.ubicacion = ubicacion;
@@ -50,6 +53,7 @@ public class Hecho {
         this.categoria = categoria;
         this.origen = origen;
         this.etiquetas = new ArrayList<>();
+        this.fuente = fuente;
     }
 
     public void mostrar() {
@@ -69,5 +73,9 @@ public class Hecho {
         etiquetas.add(etiqueta);
     }
 
+    public void notificacionDeEliminacion() {
+        System.out.println(fuente);
+        fuente.agregarAListaDeEliminados(this.titulo);
+    }
 
 }

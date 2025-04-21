@@ -38,24 +38,44 @@ public class Escenario3 {
     // Administrador
     private Administrador administrador;
 
+    //Coleccion
+    private Coleccion coleccionPrueba;
+
     @BeforeEach
     public void init() {
 
         ubicacion = new Ubicacion("-32.786098","-60.741543");
         fechaDeHecho = LocalDate.parse("05/07/2005", formatter);
         categoria =new Categoria("Evento sanitario");
+        fuente = new FuenteDinamica();
         hecho = new Hecho("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe",
                 "Grave brote de enfermedad contagiosa ocurrió en las inmediaciones de San Lorenzo, Santa Fe. El incidente dejó varios heridos y daños materiales. Se ha declarado estado de emergencia en la región para facilitar la asistencia.",
                 ubicacion,
                 fechaDeHecho,
                 categoria,
-                OrigenHecho.CARGA_MANUAL);
+                OrigenHecho.CARGA_MANUAL,
+                fuente
+        );
+        fuente.agregarHecho(hecho);
+        texto = "Eliminalo porque quiero :> ";
+
+        //Extra
+        coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba"); // Sin criterios asociodos
+        coleccionPrueba.setFuente(fuente);
+
+
     }
     @Test
     @DisplayName("Como persona contribuyente, deseo poder solicitar la eliminación de un hecho")
     public void comoPersonaContribuyente() {
         solicitud = new SolicitudDeEliminacion(hecho, texto);
         administrador = new Administrador("Administrador");
+        System.out.println("Fuentes Eliminadas");
+        System.out.println(fuente.getHechosEliminados());
+
+        // Prueba extra lo agrego a una coleccion y no deveria printearse
+        System.out.println("Hechos Restantes (debe ser vacio)");
+        coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar());
 
     }
 

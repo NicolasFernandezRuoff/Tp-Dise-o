@@ -13,8 +13,8 @@ Hecho --> Ubicacion
 Hecho --> OrigenDeHecho
 
 FuenteEstatica ..> Hecho
-FuenteEstatica --|> Fuente
-FuenteDinamica --|> Fuente
+FuenteEstatica ..|> Fuente
+FuenteDinamica ..|> Fuente
 
 CriterioUbicacion --|> CriterioDePertenencia
 CriterioFechaDeAcontecimiento --|> CriterioDePertenencia
@@ -53,7 +53,6 @@ class Administrador {
     + rechazarSolicitud(unSolicitud): void
 }
 
-
 class SolicitudDeEliminacion {
     - hecho: Hecho
     - texto: String
@@ -73,8 +72,10 @@ class FuenteEstatica {
     + obtenerHechos(): List<Hecho>
 }
 
-interface Fuente{
+abstract Fuente{
+    - hechosEliminados: List<String>
     + obtenerHechos(): List<Hecho>
+    + agregarAListaDeEliminados(Titulo): void
 }
 
 class Coleccion {
