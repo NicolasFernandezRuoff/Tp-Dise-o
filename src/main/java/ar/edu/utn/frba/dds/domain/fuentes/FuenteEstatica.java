@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.domain.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import com.opencsv.bean.CsvToBeanBuilder;
 
 import javax.swing.*;
@@ -23,25 +24,22 @@ public class FuenteEstatica extends Fuente {
 
     public FuenteEstatica() {
         datasets = new ArrayList<>();
+        hechos = new ArrayList<>();
     }
 
     public void agregarDataset(String archivo) {
+        Validador.esArchivoCsv(archivo);
         datasets.add(archivo);
     }
 
     @Override
-    public List<Hecho> obtenerHechos() {
-        List<Hecho> hechos = new ArrayList<>();
-
+    public void cargarHechos() {
         for (String archivo : datasets) {
             try {
                 reader = new BufferedReader(new FileReader(archivo));
                 reader.readLine(); // Ignoramos primera linea donde aprarecen los campos
                 while (!((linea = reader.readLine()) == null)) {
-                    Hecho hecho = crearHecho();
-                    if(!hechosEliminados.contains(hecho.getTitulo())) {
-                        hechos.add(hecho);
-                    }
+                    agregarHecho();
                 }
                 reader.close();
                 linea = null;
@@ -50,10 +48,9 @@ public class FuenteEstatica extends Fuente {
                 JOptionPane.showMessageDialog(null, e);
             }
         }
-        return hechos;
     }
 
-    private Hecho crearHecho() {
+    private void agregarHecho() {
         final int posTitulo = 0;
         final int posDescripcion = 1;
         final int posCategoria = 2;
@@ -68,8 +65,8 @@ public class FuenteEstatica extends Fuente {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         LocalDate fecha = LocalDate.parse(partes[posFecha], formatter);
 
-        Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.DATASET, this);
-        return hecho;
+        Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.ESTATICA);
+        hechos.add(hecho);
     }
 
 }

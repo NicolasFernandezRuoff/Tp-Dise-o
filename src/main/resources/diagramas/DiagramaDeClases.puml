@@ -1,6 +1,5 @@
 @startuml
 
-Administrador --> Coleccion
 SolicitudDeEliminacion --> Hecho
 SolicitudDeEliminacion --> EstadoSolicitud
 Contribuyente --> FuenteDinamica
@@ -11,9 +10,8 @@ Coleccion --> CriterioDePertenencia
 Hecho --> Categoria
 Hecho --> Ubicacion
 Hecho --> OrigenDeHecho
-Hecho --> Fuente
 
-FuenteEstatica ..> Hecho
+Fuente -->"*" Hecho
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
 
@@ -32,9 +30,10 @@ class Hecho {
     - origen: OrigenHecho
     - multimedia: List<String>
     - etiqueta: List<String>
-    - fuente: Fuente
+    - estaEliminado: boolean
 
-    + agregarEtiqueta(String etiqueta): void
+    + agregarEtiqueta(etiqueta: String): void
+    + agregarMultimedia(multimedia: String): void
 }
 
 class Contribuyente {
@@ -48,40 +47,31 @@ class Ubicacion {
     - latitud: Double
 }
 
-class Administrador {
-    - nombre: String
-    + etiquetarHecho(hecho): Void
-    + aceptarSolicitud(unaSolicitud): void
-    + rechazarSolicitud(unaSolicitud): void
-}
-
 class SolicitudDeEliminacion {
     - hecho: Hecho
     - texto: String
     - caracteresMinimos: int
     - estado : Estado
-
-    - cambiarEstado(EstadoSolicitud estado):void
-    + aceptarSolicitud(): void
-    + rechazarSolicitud(): void
 }
 
 class FuenteDinamica {
-    - hechos:List<Hecho>
-    + agregarHecho(hecho):void
-    + obtenerHechos(): List<Hecho>
+    + cargarHechos(): void
 }
 
 class FuenteEstatica {
     - datasets: List<String>
-
-    + obtenerHechos(): List<Hecho>
+    - patronLectura: String
+    - partes: String[]
+    - linea: String
+    - reader: BufferedReader
+    + cargarHechos(): void
+    - agregarHecho(): void
 }
 
 abstract Fuente{
-    - hechosEliminados: List<String>
+    - hechos: List<String>
     + obtenerHechos(): List<Hecho>
-    + agregarAListaDeEliminados(Titulo): void
+    + cargarHechos(): void
 }
 
 class Coleccion {
@@ -120,6 +110,11 @@ class Categoria {
     - descripcion: String
 }
 
+class Validador {
+    + esNoNulo(clase: Class, objeto: Object): void
+    + esArchivoCsv(archivo: String): void
+}
+
 enum OrigenDeHecho {
     ESTATICA,
     DINAMICA,
@@ -131,7 +126,5 @@ enum EstadoSolicitud {
     ACEPTADA,
     RECHAZADA
 }
-
-
 
 @enduml

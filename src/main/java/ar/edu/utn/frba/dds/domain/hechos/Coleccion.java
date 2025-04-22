@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.domain.hechos;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -17,13 +18,11 @@ public class Coleccion {
     private Fuente fuente;
 
     public Coleccion(String titulo, String descripcion) {
-        if(Objects.isNull(titulo) || Objects.isNull(descripcion))
-            throw new IllegalArgumentException("Entrada de datos inválida");
-
+        Validador.esNoNulo(Coleccion.class, titulo, descripcion);
         this.titulo = titulo;
         this.descripcion = descripcion;
         criterios = new ArrayList<>();
-          }
+    }
 
     public void agregarCriterioDePertenencia(CriterioDePertenencia criterio) {
         criterios.add(criterio);

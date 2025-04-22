@@ -8,15 +8,11 @@ import java.util.List;
 
 @Getter
 public abstract class Fuente {
+    protected List<Hecho> hechos;
 
-    protected List<String> hechosEliminados = new ArrayList<>();
+    public void cargarHechos() { }
 
-    public abstract List<Hecho> obtenerHechos();
-
-    public void agregarAListaDeEliminados(String titulo){
-        hechosEliminados.add(titulo);
+    public List<Hecho> obtenerHechos() {
+        return hechos.stream().filter(hecho -> !hecho.isEliminado()).toList();
     }
-
-
-
 }

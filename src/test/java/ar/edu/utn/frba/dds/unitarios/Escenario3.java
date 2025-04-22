@@ -2,8 +2,9 @@ package ar.edu.utn.frba.dds.unitarios;
 
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.domain.hechos.*;
-import ar.edu.utn.frba.dds.domain.personas.Administrador;
+import ar.edu.utn.frba.dds.domain.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,32 +14,15 @@ import java.time.format.DateTimeFormatter;
 
 public class Escenario3 {
 
-    // Hecho
     private Hecho hecho;
-
-    //Fuentes
     private FuenteDinamica fuente;
-
-    //Ubuciacion
     private Ubicacion ubicacion;
-
-    //Fecha
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private LocalDate fechaDeHecho;
-
-    //Categoria
     private Categoria categoria;
-
-    //Texo
     private String texto;
-
-    //solicitud
-    private SolicitudDeEliminacion solicitud;
-
-    // Administrador
-    private Administrador administrador;
-
-    //Coleccion
+    private SolicitudDeEliminacion solicitud1;
+    private SolicitudDeEliminacion solicitud2;
     private Coleccion coleccionPrueba;
 
     @BeforeEach
@@ -53,32 +37,34 @@ public class Escenario3 {
                 ubicacion,
                 fechaDeHecho,
                 categoria,
-                OrigenHecho.CARGA_MANUAL,
-                fuente
+                OrigenHecho.DINAMICA
         );
         fuente.agregarHecho(hecho);
-        texto = "Eliminalo porque quiero :> ";
 
-        //Extra
+        texto = "texto de prueba ";
+        SolicitudDeEliminacion.setCaracteresMinimos(2); // Static para los test
+
+        // Extra
         coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba"); // Sin criterios asociodos
         coleccionPrueba.setFuente(fuente);
 
-
     }
+
     @Test
     @DisplayName("Como persona contribuyente, deseo poder solicitar la eliminación de un hecho")
     public void comoPersonaContribuyente() {
-        solicitud = new SolicitudDeEliminacion(hecho, texto);
-        administrador = new Administrador("Administrador");
-        administrador.aceptarSolicitud(solicitud);
-        System.out.println("Fuentes Eliminadas");
-        System.out.println(fuente.getHechosEliminados());
+        solicitud1 = new SolicitudDeEliminacion(hecho, texto);
+        solicitud1.setEstado(EstadoSolicitud.CANCELADO);
+        System.out.println("Estado de solicitud1 es: " +  solicitud1.getEstado());
 
-        System.out.println("Estado de solicitud: " +  solicitud.getEstado());
+        solicitud2 = new SolicitudDeEliminacion(hecho, texto);
+        solicitud2.setEstado(EstadoSolicitud.ACEPTADO);
+        solicitud2.getHecho().setEliminado(true);
+        System.out.println("Estado de solicitud2 es: " +  solicitud2.getEstado());
 
         // Prueba extra lo agrego a una coleccion y no deveria printearse
         System.out.println("Hechos Restantes (debe ser vacio)");
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar());
+        Assertions.assertEquals(0, coleccionPrueba.obtenerHechosDeFuente().size());
     }
-
 }

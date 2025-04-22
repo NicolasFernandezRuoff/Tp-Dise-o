@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.dds.unitarios;
 
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioFechaAcontecimiento;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
+import org.junit.jupiter.api.*;
 import java.util.List;
 
 public class Escenario2 {
@@ -21,6 +21,7 @@ public class Escenario2 {
         unaFuente = new FuenteEstatica();
         String path = "./src/main/resources/csv/desastres_tecnologicos_argentina.csv";
         unaFuente.agregarDataset(path);
+        unaFuente.cargarHechos();
 
         unaColeccion = new Coleccion("Coleccion Prueba", "Esto es una prueba"); // Sin criterios asociodos
         unaColeccion.setFuente(unaFuente);
@@ -29,6 +30,7 @@ public class Escenario2 {
     @DisplayName("Como persona administradora, deseo poder importar hechos desde un archivo CSV")
     public void importarHechos() {
         List<Hecho> hechosDeFuente = unaFuente.obtenerHechos();
-        hechosDeFuente.stream().forEach(hecho -> hecho.mostrar());
+        // hechosDeFuente.stream().forEach(hecho -> hecho.mostrar());
+        Assertions.assertEquals(10000, hechosDeFuente.size());
     }
 }
