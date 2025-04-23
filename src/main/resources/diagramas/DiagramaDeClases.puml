@@ -5,7 +5,8 @@ SolicitudDeEliminacion --> EstadoSolicitud
 Contribuyente --> FuenteDinamica
 
 Coleccion --> Fuente
-Coleccion --> CriterioDePertenencia
+Coleccion --> "*"CriterioDePertenencia
+
 
 Hecho --> Categoria
 Hecho --> Ubicacion
@@ -15,10 +16,10 @@ Fuente -->"*" Hecho
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
 
-CriterioUbicacion --|> CriterioDePertenencia
-CriterioFechaDeAcontecimiento --|> CriterioDePertenencia
-CriterioCategoria --|> CriterioDePertenencia
-CriterioTitulo --|> CriterioDePertenencia
+CriterioUbicacion ..|> CriterioDePertenencia
+CriterioFechaDeAcontecimiento ..|> CriterioDePertenencia
+CriterioCategoria ..|> CriterioDePertenencia
+CriterioTitulo ..|> CriterioDePertenencia
 
 class Hecho {
     - titulo: String
