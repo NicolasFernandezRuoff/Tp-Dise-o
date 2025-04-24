@@ -11,7 +11,8 @@ import java.util.Objects;
 @Getter
 public class SolicitudDeEliminacion {
     private final Hecho hecho;
-    private final String texto;
+    private final String motivoDeEliminacion;
+
 
     @Setter // Chequear la primer clase
     private static int caracteresMinimos = 500; // Static para test
@@ -19,12 +20,12 @@ public class SolicitudDeEliminacion {
     @Setter
     private EstadoSolicitud estado;
 
-    public SolicitudDeEliminacion(Hecho hecho, String texto) {
-        Validador.esNoNulo(SolicitudDeEliminacion.class, hecho, texto);
-        if(texto.length() < caracteresMinimos) // ToDo: delegar a validador
+    public SolicitudDeEliminacion(Hecho hecho, String motivoDeEliminacion) {
+        Validador.esNoNulo(SolicitudDeEliminacion.class, hecho, motivoDeEliminacion);
+        if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador
             throw new IllegalArgumentException("La texto debe tener al menos " + caracteresMinimos + " caracteres");
         this.estado = EstadoSolicitud.PENDIENTE;
         this.hecho = hecho;
-        this.texto = texto;
+        this.motivoDeEliminacion = motivoDeEliminacion;
     }
 }

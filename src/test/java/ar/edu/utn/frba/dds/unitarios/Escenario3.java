@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.unitarios;
 
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.domain.hechos.*;
+import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import ar.edu.utn.frba.dds.domain.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
 import org.junit.jupiter.api.Assertions;
@@ -24,9 +25,12 @@ public class Escenario3 {
     private SolicitudDeEliminacion solicitud1;
     private SolicitudDeEliminacion solicitud2;
     private Coleccion coleccionPrueba;
+    private Administrador administrador;
 
     @BeforeEach
     public void init() {
+
+        administrador = new Administrador("Administrador", "Pepito", 0);
 
         ubicacion = new Ubicacion("-32.786098","-60.741543");
         fechaDeHecho = LocalDate.parse("05/07/2005", formatter);
@@ -45,8 +49,8 @@ public class Escenario3 {
         SolicitudDeEliminacion.setCaracteresMinimos(2); // Static para los test
 
         // Extra
-        coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba"); // Sin criterios asociodos
-        coleccionPrueba.setFuente(fuente);
+        coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba", administrador); // Sin criterios asociodos
+        coleccionPrueba.agregarFuente(fuente);
 
     }
 

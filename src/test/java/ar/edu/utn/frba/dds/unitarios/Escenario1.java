@@ -6,7 +6,9 @@ import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioTitulo;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
+import ar.edu.utn.frba.dds.domain.hechos.Etiqueta;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
+import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import org.junit.jupiter.api.*;
 import java.net.URISyntaxException;
 import java.time.LocalDate;
@@ -29,6 +31,12 @@ public class Escenario1 {
     private Categoria categoriaPrueba;
     private Categoria categoriaFiltro;
 
+    private Etiqueta etiquetaOlavarria;
+    private Etiqueta etiquetaGrave;
+
+    private Administrador administrador;
+
+
     @BeforeEach
     public void setUp() throws URISyntaxException {
 
@@ -39,8 +47,10 @@ public class Escenario1 {
         fuente.agregarDataset(path);
         fuente.cargarHechos();
 
-        coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba");
-        coleccionPrueba.setFuente(fuente);
+        administrador = new Administrador("Administrador", "Pepito", 0);
+
+        coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba", administrador);
+        coleccionPrueba.agregarFuente(fuente);
 
         // Escenario 1.2
         criteioFechaAcontecimiento = new CriterioFechaAcontecimiento(fechaInicial, fechaFinal);
@@ -54,6 +64,8 @@ public class Escenario1 {
 
         // Escenario 1.4
         filtroDeTitulo = new CriterioTitulo("Caída de aeronave impacta en Olavarría");
+        etiquetaOlavarria = new Etiqueta("Olavarría");
+        etiquetaGrave = new Etiqueta("Grave");
     }
 
     // Test Escenario 1
@@ -91,10 +103,10 @@ public class Escenario1 {
     @DisplayName("Deseo aplicar Etiquetas")
     public void aplicarEtiquetas() {
         Hecho hecho = coleccionPrueba.filtrarHechosPor(filtroDeTitulo).get(0);
-        hecho.agregarEtiqueta("Olavarría");
-        hecho.agregarEtiqueta("Grave");
+        hecho.agregarEtiqueta(etiquetaOlavarria);
+        hecho.agregarEtiqueta(etiquetaGrave);
 
-        Assertions.assertEquals("Olavarría", hecho.getEtiquetas().get(0));
-        Assertions.assertEquals("Grave", hecho.getEtiquetas().get(1));
+        Assertions.assertEquals(etiquetaOlavarria, hecho.getEtiquetas().get(0));
+        Assertions.assertEquals(etiquetaGrave, hecho.getEtiquetas().get(1));
     }
 }

@@ -17,7 +17,7 @@ public class Hecho {
     private Categoria categoria;
     private Ubicacion ubicacion;
     private LocalDate fechaAcontecimiento;
-    private List<String> etiquetas;
+    private List<Etiqueta> etiquetas;
     private LocalDateTime fechaAlta;
     private OrigenHecho origen;
     @Setter
@@ -54,7 +54,7 @@ public class Hecho {
         this.multimedia.add(multimedia);
     }
 
-    public void agregarEtiqueta(String etiqueta){
+    public void agregarEtiqueta(Etiqueta etiqueta){
         etiquetas.add(etiqueta);
     }
 
