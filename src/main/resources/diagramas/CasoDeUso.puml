@@ -4,16 +4,19 @@
 :Aministrador:
 :Contribuyente:
 
+Contribuyente --|> Visualizador
+
 Visualizador --> (Navegar todos los hechos disponibles de una coleccion)
 (Navegar todos los hechos disponibles de una coleccion) .> (Aplicar Filtros) : extend
+Visualizador --> (Subir Hechos)
 Aministrador --> (Crear Coleccion)
 Aministrador --> (Importar hechos desde un .csv)
 Aministrador --> (Revisar Solicitudes de informacion)
 Aministrador --> (Someter un Hecho a etiquetado)
 
-(Revisar Solicitudes de informacion) .> (Aceptar Solicitud) : <<Include>>
-(Revisar Solicitudes de informacion) .> (Rechazar Solicitud) : <<Include>>
-
+(Revisar Solicitudes de informacion) .down.> (Aceptar Solicitud) : <<include>>
+(Revisar Solicitudes de informacion) .down.> (Rechazar Solicitud) : <<include>>
 Contribuyente --> (Solicitar la eliminacion de un Hecho)
+
 
 @enduml
