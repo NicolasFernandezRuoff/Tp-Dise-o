@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.unitarios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.domain.hechos.*;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
+import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
+import ar.edu.utn.frba.dds.domain.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.domain.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
 import org.junit.jupiter.api.Assertions;
@@ -21,19 +23,19 @@ public class Escenario3 {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private LocalDate fechaDeHecho;
     private Categoria categoria;
-    private String texto;
+    private String motivoDeEliminacion;
     private SolicitudDeEliminacion solicitud1;
     private SolicitudDeEliminacion solicitud2;
     private Coleccion coleccionPrueba;
     private Administrador administrador;
+    private Contribuyente contribuyente;
 
     @BeforeEach
     public void init() {
-
-        administrador = new Administrador("Administrador", "Pepito", 0);
-
-        ubicacion = new Ubicacion("-32.786098","-60.741543");
         fechaDeHecho = LocalDate.parse("05/07/2005", formatter);
+        administrador = new Administrador("Administrador", "Pepito", 0);
+        contribuyente = Contribuyente.crearCon("facundito", "contreras", fechaDeHecho);
+        ubicacion = new Ubicacion("-32.786098","-60.741543");
         categoria =new Categoria("Evento sanitario");
         fuente = new FuenteDinamica();
         hecho = new Hecho("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe",
@@ -45,7 +47,7 @@ public class Escenario3 {
         );
         fuente.agregarHecho(hecho);
 
-        texto = "texto de prueba ";
+        motivoDeEliminacion = "texto de prueba ";
         SolicitudDeEliminacion.setCaracteresMinimos(2); // Static para los test
 
         // Extra
@@ -57,14 +59,14 @@ public class Escenario3 {
     @Test
     @DisplayName("Como persona contribuyente, deseo poder solicitar la eliminación de un hecho")
     public void comoPersonaContribuyente() {
-        solicitud1 = new SolicitudDeEliminacion(hecho, texto);
-        solicitud1.setEstado(EstadoSolicitud.CANCELADO);
-        System.out.println("Estado de solicitud1 es: " +  solicitud1.getEstado());
+        solicitud1 = new SolicitudDeEliminacion(hecho, motivoDeEliminacion, contribuyente);
+        solicitud1.setEstado(CambioDeEstado.crearCon(EstadoSolicitud.CANCELADO));
+        System.out.println("Estado de solicitud1 es: " +  solicitud1.estadoReciente().getEstado());
 
-        solicitud2 = new SolicitudDeEliminacion(hecho, texto);
-        solicitud2.setEstado(EstadoSolicitud.ACEPTADO);
+        solicitud2 = new SolicitudDeEliminacion(hecho, motivoDeEliminacion, contribuyente);
+        solicitud2.setEstado(CambioDeEstado.crearCon(EstadoSolicitud.ACEPTADO));
         solicitud2.getHecho().setEliminado(true);
-        System.out.println("Estado de solicitud2 es: " +  solicitud2.getEstado());
+        System.out.println("Estado de solicitud2 es: " +  solicitud2.estadoReciente().getEstado());
 
         // Prueba extra lo agrego a una coleccion y no deveria printearse
         System.out.println("Hechos Restantes (debe ser vacio)");

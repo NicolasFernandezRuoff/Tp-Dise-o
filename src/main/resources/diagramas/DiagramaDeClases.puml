@@ -7,6 +7,7 @@ CambioDeEstado -->"*" EstadoSolicitud
 CambioDeEstado --> Administrador
 
 CriterioCategoria --> Categoria
+CriterioUbicacion --> Ubicacion
 
 Contribuyente --> FuenteDinamica
 Contribuyente --> SolicitudDeEliminacion
@@ -74,7 +75,7 @@ class Ubicacion {
 
 class SolicitudDeEliminacion {
     - hecho: Hecho
-    - texto: String
+    - motivoDeEliminacion: String
     - caracteresMinimos: int
     - cambiosDeEstado: List<CambioDeEstado>
     - contribuyente: Contribuyente
