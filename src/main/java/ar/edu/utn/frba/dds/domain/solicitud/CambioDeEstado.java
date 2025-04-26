@@ -17,6 +17,7 @@ public class CambioDeEstado {
     private LocalDateTime tiempoDeEstado;
     Administrador administrador;
 
+
     public static CambioDeEstado crearCon(EstadoSolicitud estado, Administrador administrador) {
         return CambioDeEstado
                 .builder()

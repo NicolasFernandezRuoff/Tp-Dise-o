@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.unitarios;
 
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.domain.hechos.*;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
@@ -29,6 +30,7 @@ public class Escenario3 {
     private Coleccion coleccionPrueba;
     private Administrador administrador;
     private Contribuyente contribuyente;
+    private GrupoDeCriterios grupoDeCriterios;
 
     @BeforeEach
     public void init() {
@@ -50,8 +52,10 @@ public class Escenario3 {
         motivoDeEliminacion = "texto de prueba ";
         SolicitudDeEliminacion.setCaracteresMinimos(2); // Static para los test
 
+        grupoDeCriterios = new GrupoDeCriterios("Grupo de Prueba");
+
         // Extra
-        coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba", administrador); // Sin criterios asociodos
+        coleccionPrueba = new Coleccion("Coleccion Prueba", grupoDeCriterios, administrador); // Sin criterios asociodos
         coleccionPrueba.agregarFuente(fuente);
 
     }
@@ -60,11 +64,11 @@ public class Escenario3 {
     @DisplayName("Como persona contribuyente, deseo poder solicitar la eliminación de un hecho")
     public void comoPersonaContribuyente() {
         solicitud1 = new SolicitudDeEliminacion(hecho, motivoDeEliminacion, contribuyente);
-        solicitud1.setEstado(CambioDeEstado.crearCon(EstadoSolicitud.CANCELADO));
+        solicitud1.agregarCambioDeEstado(CambioDeEstado.crearCon(EstadoSolicitud.CANCELADO)); // QUE ES ??
         System.out.println("Estado de solicitud1 es: " +  solicitud1.estadoReciente().getEstado());
 
         solicitud2 = new SolicitudDeEliminacion(hecho, motivoDeEliminacion, contribuyente);
-        solicitud2.setEstado(CambioDeEstado.crearCon(EstadoSolicitud.ACEPTADO));
+        solicitud2.agregarCambioDeEstado(CambioDeEstado.crearCon(EstadoSolicitud.ACEPTADO));
         solicitud2.getHecho().setEliminado(true);
         System.out.println("Estado de solicitud2 es: " +  solicitud2.estadoReciente().getEstado());
 

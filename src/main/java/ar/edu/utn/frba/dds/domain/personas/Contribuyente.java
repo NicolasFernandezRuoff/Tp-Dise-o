@@ -24,6 +24,7 @@ public class Contribuyente {
         if (Objects.isNull(nombre)) {
             throw new IllegalArgumentException("El nombre es obligatorio.");
         }
+
         return Contribuyente
                 .builder()
                 .nombre(nombre)
@@ -31,6 +32,7 @@ public class Contribuyente {
                 .fechaNacimiento(fechaNacimiento)
                 .build();
     }
+
     public static Contribuyente crearCon(String nombre, LocalDate fechaNacimiento) {
         if (Objects.isNull(nombre)) {
             throw new IllegalArgumentException("El nombre es obligatorio.");
@@ -41,6 +43,7 @@ public class Contribuyente {
                 .fechaNacimiento(fechaNacimiento)
                 .build();
     }
+
     public static Contribuyente crearCon(String nombre, String apellido) {
         if (Objects.isNull(nombre)) {
             throw new IllegalArgumentException("El nombre es obligatorio.");
@@ -56,8 +59,5 @@ public class Contribuyente {
         // Period es representa la diferencia entre 2 fechas sin tener en cuenta horas y minutos
         return Period.between(fechaNacimiento, LocalDate.now()).getYears();
     }
-
-    // Por TRAZABILIDAD
-    public void solictarEliminarUnHecho(){}
 
 }

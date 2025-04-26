@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.domain.hechos;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
@@ -14,22 +15,18 @@ import java.util.stream.Collectors;
 public class Coleccion {
 
     private final String titulo;
-    private final String descripcion;
-    private List<CriterioDePertenencia> criterios;
-    private Administrador admistrador;
+    @Setter
+    private String descripcion;
+    private final GrupoDeCriterios grupoCriterios;
+    private final Administrador admistrador;
     private List<Fuente> fuentes;
 
-    public Coleccion(String titulo, String descripcion, Administrador administrador) {
-        Validador.esNoNulo(Coleccion.class, titulo, descripcion);
+    public Coleccion(String titulo, GrupoDeCriterios grupoCriterios, Administrador administrador) {
+        Validador.esNoNulo(Coleccion.class, titulo, grupoCriterios);
         this.titulo = titulo;
-        this.descripcion = descripcion;
         this.admistrador = administrador;
-        criterios = new ArrayList<>();
-        fuentes = new ArrayList<>(); // Incializamos la coleecion sin fuente asociada
-    }
-
-    public void agregarCriterioDePertenencia(CriterioDePertenencia criterio) {
-        criterios.add(criterio);
+        this.grupoCriterios = grupoCriterios;
+        fuentes = new ArrayList<>();
     }
 
     public void agregarFuente(Fuente fuente) {
@@ -42,7 +39,7 @@ public class Coleccion {
     }
 
     private boolean hechoCumpleTodoCriterio(Hecho hecho) {
-        return criterios.stream().allMatch(criterio -> criterio.cumpleCriterio(hecho));
+        return grupoCriterios.hechoCumpleCriterios(hecho);
     }
 
     public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){

@@ -1,17 +1,16 @@
 package ar.edu.utn.frba.dds.domain.hechos;
 
+import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import lombok.Getter;
 
 import java.util.Objects;
 
 @Getter
 public class Etiqueta {
-    private String nombreDeEtiqueta;
+    private final String nombreDeEtiqueta;
 
     public Etiqueta(String nombreDeEtiqueta) {
-        if (Objects.isNull(nombreDeEtiqueta)) {
-            throw new IllegalArgumentException("El nombreDeEtiqueta es obligatorio.");
-        }
+        Validador.esNoNulo(Etiqueta.class, nombreDeEtiqueta);
         this.nombreDeEtiqueta = nombreDeEtiqueta;
     }
 }

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.unitarios;
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioCategoria;
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioFechaAcontecimiento;
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioTitulo;
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
@@ -11,6 +12,7 @@ import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import org.junit.jupiter.api.*;
 import java.net.URISyntaxException;
+import java.security.Guard;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -36,20 +38,22 @@ public class Escenario1 {
 
     private Administrador administrador;
 
+    private GrupoDeCriterios grupoDeCriterios;
 
     @BeforeEach
     public void setUp() throws URISyntaxException {
 
         // Escenario 1.1
-        fuente = new FuenteEstatica();
+
 
         String path = "src\\main\\resources\\csv\\Escenario1.csv";
-        fuente.agregarDataset(path);
-        fuente.cargarHechos();
+        fuente = new FuenteEstatica(path);
 
         administrador = new Administrador("Administrador", "Pepito", 0);
 
-        coleccionPrueba = new Coleccion("Coleccion Prueba", "Esto es una prueba", administrador);
+        grupoDeCriterios = new GrupoDeCriterios("Grupo Prueba");
+
+        coleccionPrueba = new Coleccion("Coleccion Prueba", grupoDeCriterios , administrador);
         coleccionPrueba.agregarFuente(fuente);
 
         // Escenario 1.2
@@ -79,13 +83,13 @@ public class Escenario1 {
     @Test
     @DisplayName("Deseo agrega criterios de pertenencia.")
     public void criterioDePertenencia() {
-        coleccionPrueba.agregarCriterioDePertenencia(criteioFechaAcontecimiento);
+        grupoDeCriterios.agregarCriterioDePertenencia(criteioFechaAcontecimiento);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 3
         Assertions.assertEquals(3, coleccionPrueba.obtenerHechosDeFuente().size());
 
         System.out.println("-------------------------------------------------------------------------");
 
-        coleccionPrueba.agregarCriterioDePertenencia(criterioCategoria);
+        grupoDeCriterios.agregarCriterioDePertenencia(criterioCategoria);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 2
         Assertions.assertEquals(2, coleccionPrueba.obtenerHechosDeFuente().size());
     }

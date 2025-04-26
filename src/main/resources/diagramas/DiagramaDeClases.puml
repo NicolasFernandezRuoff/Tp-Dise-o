@@ -46,7 +46,7 @@ class Hecho {
     - multimedia: List<Path>
     - etiqueta: List<Etiqueta>
     - estaEliminado: boolean
-    - contribuyente: Contribuyente // Chequear
+    - contribuyente: Contribuyente
 
     + agregarEtiqueta(etiqueta: String): void
     + agregarMultimedia(multimedia: String): void
@@ -115,7 +115,6 @@ class Coleccion {
     - grupoDeCriterios: grupoDeCriterios
     - administrador: Administrador
 
-    + agregarCriteriosDePertenencia(criterio): void
     + obtenerHechosDeFuente(): List<Hecho>
     - hechoCumpleTodoCriterio(hecho): Boolean
     + filtrarHechoPor(filtro): List<Hechos>
@@ -124,6 +123,7 @@ class Coleccion {
 class GrupoDeCriterios {
     - nombreGrupo: String
     - criterios: List<CriterioDePertenencia>
+    + hechoCumpleCriterios(hecho): Hecho
 }
 
 interface CriterioDePertenencia {

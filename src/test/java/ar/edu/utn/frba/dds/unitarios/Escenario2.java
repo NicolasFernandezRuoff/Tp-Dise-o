@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.unitarios;
 
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
@@ -19,16 +20,18 @@ public class Escenario2 {
 
     private Administrador administrador;
 
+    private GrupoDeCriterios grupoDeCriterios;
+
     @BeforeEach
     public void init() {
         administrador = new Administrador("Administrador", "Pepito", 0);
 
-        unaFuente = new FuenteEstatica();
-        String path = "./src/main/resources/csv/desastres_tecnologicos_argentina.csv";
-        unaFuente.agregarDataset(path);
-        unaFuente.cargarHechos();
 
-        unaColeccion = new Coleccion("Coleccion Prueba", "Esto es una prueba",administrador ); // Sin criterios asociodos
+        grupoDeCriterios = new GrupoDeCriterios("Grupo de Prueba");
+        String path = "./src/main/resources/csv/desastres_tecnologicos_argentina.csv";
+        unaFuente = new FuenteEstatica(path);
+
+        unaColeccion = new Coleccion("Coleccion Prueba", grupoDeCriterios,administrador ); // Sin criterios asociodos
         unaColeccion.agregarFuente(unaFuente);
     }
     @Test

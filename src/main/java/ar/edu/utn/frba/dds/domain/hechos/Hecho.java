@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.dds.domain.hechos;
 
 
+import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.Builder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -11,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
+@Builder
 public class Hecho {
     private final String titulo;
     private String descripcion;
@@ -21,8 +24,24 @@ public class Hecho {
     private LocalDateTime fechaAlta;
     private OrigenHecho origen;
     @Setter
+    private Contribuyente contribuyente; // Trazabilidad
+    @Setter
     private boolean eliminado;
     private List<String> multimedia;
+
+//    public static Hecho crearCon(String titulo, String descripcion, Ubicacion ubicacion, LocalDate fechaDeAcontecimiento, Categoria categoria, OrigenHecho origen) {
+//        Validador.esNoNulo(Hecho.class, titulo, descripcion, ubicacion, fechaDeAcontecimiento, categoria, origen);
+//        return Hecho
+//                .builder()
+//                .titulo(titulo)
+//                .descripcion(descripcion)
+//                .ubicacion(ubicacion)
+//                .fechaAcontecimiento(fechaDeAcontecimiento)
+//                .categoria(categoria)
+//                .origen(origen)
+//                .build();
+//    }
+//
 
     // TODO: Arreglar lo del constructor, pero antes esperar que contesten los Nacho's
     public Hecho(String titulo, String descripcion, Ubicacion ubicacion, LocalDate fechaDeAcontecimiento, Categoria categoria, OrigenHecho origen) {
@@ -37,6 +56,7 @@ public class Hecho {
         this.etiquetas = new ArrayList<>();
         this.eliminado = false;
         this.multimedia = new ArrayList<>();
+        this.contribuyente = null;
     }
 
     public void mostrar() {

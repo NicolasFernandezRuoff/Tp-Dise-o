@@ -9,11 +9,11 @@ import java.util.Objects;
 
 @Getter
 public class Administrador { // Por TRAZABILIDAD
-    private String nombre;
-    private String apellido;
-    private int identificador;
+    private final String nombre;
+    private final String apellido;
+    private final Integer identificador;
 
-    public Administrador(String nombre, String apellido ,int identificador) {
+    public Administrador(String nombre, String apellido, Integer identificador) {
         if (Objects.isNull(nombre)) {
             throw new IllegalArgumentException("El nombre y identificador son obligatorio.");
         }
@@ -21,16 +21,4 @@ public class Administrador { // Por TRAZABILIDAD
         this.apellido = apellido;
         this.nombre = nombre;
     }
-
-    public Coleccion crearColeccion(String titulo, String descripcion) {
-        return new Coleccion(titulo, descripcion, this);
-    }
-
-    //TODO: Hace falta hacer los metos o con dejarlo declarado estamos ???
-    public void agregarEtiqueta(Etiqueta etiqueta){}
-
-    public void aceptarSolicitud(SolicitudDeEliminacion solicitud){}
-
-    public void rechazarSolicitud(SolicitudDeEliminacion solicitud){}
-
 }

@@ -16,25 +16,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FuenteEstatica extends Fuente {
-    private String datasets;
-    private String patronLectura = ",(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)";
+    private final String dataset;
+    private final String patronLectura = ",(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)";
     private String[] partes;
     private String linea;
     private BufferedReader reader;
 
-    public FuenteEstatica() {
+    public FuenteEstatica(String dataset) {
+        Validador.esArchivoCsv(dataset);
         hechos = new ArrayList<>();
-    }
-
-    public void agregarDataset(String archivo) {
-        Validador.esArchivoCsv(archivo);
-        this.datasets = archivo;
+        this.dataset = dataset;
+        this.cargarHechos();
     }
 
     @Override
     public void cargarHechos() {
             try {
-                reader = new BufferedReader(new FileReader(datasets));
+                reader = new BufferedReader(new FileReader(dataset));
                 reader.readLine(); // Ignoramos primera linea donde aprarecen los campos
                 while (!((linea = reader.readLine()) == null)) {
                     agregarHecho();
