@@ -12,8 +12,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+
+//@Builder
 @Getter
-@Builder
 public class Hecho {
     private final String titulo;
     private String descripcion;

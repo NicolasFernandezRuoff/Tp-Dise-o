@@ -62,6 +62,7 @@ public class FuenteEstatica extends Fuente {
 
         Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.ESTATICA);
         hechos.add(hecho);
+
     }
 
 }

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.unitarios;
+package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioCategoria;
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioFechaAcontecimiento;
@@ -12,7 +12,6 @@ import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import org.junit.jupiter.api.*;
 import java.net.URISyntaxException;
-import java.security.Guard;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.unitarios;
+package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
