@@ -1,0 +1,44 @@
+package ar.edu.utn.frba.dds.domain.solicitud;
+
+import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.domain.hechos.Hecho;
+import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
+import ar.edu.utn.frba.dds.domain.validadores.Validador;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+@Getter
+public class SolicitudDeEliminacion {
+    private final Hecho hecho;
+    private final String motivoDeEliminacion;
+    @Setter
+    private static int caracteresMinimos = 500; // Static para test
+    private List<CambioDeEstado> cambiosDeEstado;
+    private final Contribuyente contribuyente;
+
+    public SolicitudDeEliminacion(Hecho hecho, String motivoDeEliminacion, Contribuyente contribuyente) {
+        Validador.esNoNulo(SolicitudDeEliminacion.class, hecho, motivoDeEliminacion);
+
+        if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador
+            throw new IllegalArgumentException("La texto debe tener al menos " + caracteresMinimos + " caracteres");
+        this.cambiosDeEstado = new ArrayList<>();
+        cambiosDeEstado.add(CambioDeEstado.crearCon(EstadoSolicitud.PENDIENTE));
+        this.hecho = hecho;
+        this.motivoDeEliminacion = motivoDeEliminacion;
+        this.contribuyente = contribuyente;
+    }
+
+    public void agregarCambioDeEstado(CambioDeEstado estado) {
+        cambiosDeEstado.add(estado);
+    }
+
+    public CambioDeEstado estadoReciente(){
+        return cambiosDeEstado.get(cambiosDeEstado.size() - 1);
+        //todo esto devuelve un CambioDeEstado, si la intencion es querer mostrarlo deberiamos agregarle ".getEstado()"
+        // por el momento en el test lo puese a mano
+    }
+}

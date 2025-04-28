@@ -1,11 +1,24 @@
 package ar.edu.utn.frba.dds.domain.personas;
 
-import ar.edu.utn.frba.dds.domain.hechos.Hecho;
+import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
+import ar.edu.utn.frba.dds.domain.hechos.Etiqueta;
+import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
+import lombok.Getter;
 
-class Administrador {
-    private String nombre;
+import java.util.Objects;
 
-    public void etiquetarHecho(Hecho unHecho) {
-        // ToDo
+@Getter
+public class Administrador { // Por TRAZABILIDAD
+    private final String nombre;
+    private final String apellido;
+    private final Integer identificador;
+
+    public Administrador(String nombre, String apellido, Integer identificador) {
+        if (Objects.isNull(nombre)) {
+            throw new IllegalArgumentException("El nombre y identificador son obligatorio.");
+        }
+        this.identificador = identificador;
+        this.apellido = apellido;
+        this.nombre = nombre;
     }
 }

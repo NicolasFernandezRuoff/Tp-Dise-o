@@ -2,11 +2,21 @@ package ar.edu.utn.frba.dds.domain.criterioDePertenencia;
 
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 
+import java.time.LocalDate;
+
 public class CriterioFechaAcontecimiento implements CriterioDePertenencia {
+
+    private final LocalDate fechaInicial;
+    private final LocalDate fechaFinal;
+
+    public CriterioFechaAcontecimiento(LocalDate fechaInicial, LocalDate fechaFinal) {
+        this.fechaInicial = fechaInicial;
+        this.fechaFinal = fechaFinal;
+    }
 
     @Override
     public boolean cumpleCriterio(Hecho unHecho) {
-        // ToDo
-        return false;
+        LocalDate fechaAcontecimiento = unHecho.getFechaAcontecimiento();
+        return fechaAcontecimiento.isAfter(fechaInicial) && fechaAcontecimiento.isBefore(fechaFinal);
     }
 }

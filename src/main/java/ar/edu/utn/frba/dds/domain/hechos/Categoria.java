@@ -1,14 +1,19 @@
 package ar.edu.utn.frba.dds.domain.hechos;
 
+import ar.edu.utn.frba.dds.domain.validadores.Validador;
+
 import java.util.Objects;
 
 public class Categoria {
-    private String descripcion;
+    private final String descripcion;
 
     public Categoria(String descripcion) {
-        if(Objects.isNull(descripcion))
-            throw new IllegalArgumentException("Entrada de dato inválida");
+        Validador.esNoNulo(Categoria.class, descripcion);
         this.descripcion = descripcion;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
     }
 
 }
