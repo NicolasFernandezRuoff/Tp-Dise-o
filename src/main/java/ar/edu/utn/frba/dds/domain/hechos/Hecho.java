@@ -29,8 +29,6 @@ public class Hecho {
 
 
     private Hecho(Builder builder) {
-        Validador.esNoNulo(Hecho.class, builder.titulo, builder.descripcion, builder.ubicacion, builder.fechaAcontecimiento, builder.categoria);
-
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
         this.ubicacion = builder.ubicacion;
@@ -97,6 +95,7 @@ public class Hecho {
         }
 
         public Hecho build() {
+            Validador.esNoNulo(Hecho.class, titulo, descripcion, ubicacion, fechaAcontecimiento, categoria);
             return new Hecho(this);
         }
     }
