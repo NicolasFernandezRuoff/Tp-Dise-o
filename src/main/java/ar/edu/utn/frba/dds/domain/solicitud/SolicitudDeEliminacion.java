@@ -1,15 +1,13 @@
 package ar.edu.utn.frba.dds.domain.solicitud;
 
-import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+
 
 @Getter
 public class SolicitudDeEliminacion {
@@ -26,7 +24,7 @@ public class SolicitudDeEliminacion {
         if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador
             throw new IllegalArgumentException("La texto debe tener al menos " + caracteresMinimos + " caracteres");
         this.cambiosDeEstado = new ArrayList<>();
-        cambiosDeEstado.add(CambioDeEstado.crearCon(EstadoSolicitud.PENDIENTE));
+        cambiosDeEstado.add(CambioDeEstado.builder().estado(EstadoSolicitud.PENDIENTE).build());
         this.hecho = hecho;
         this.motivoDeEliminacion = motivoDeEliminacion;
         this.contribuyente = contribuyente;

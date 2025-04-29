@@ -60,7 +60,15 @@ public class FuenteEstatica extends Fuente {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         LocalDate fecha = LocalDate.parse(partes[posFecha], formatter);
 
-        Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.ESTATICA);
+        Hecho hecho = Hecho.builder()
+                .titulo(partes[posTitulo])
+                .descripcion(partes[posDescripcion])
+                .ubicacion(ubicacion)
+                .fechaAcontecimiento(fecha)
+                .categoria(categoria)
+                .origen(OrigenHecho.ESTATICA)
+                .build();
+
         hechos.add(hecho);
 
     }

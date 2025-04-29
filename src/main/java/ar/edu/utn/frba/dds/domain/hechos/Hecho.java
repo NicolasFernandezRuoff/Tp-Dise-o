@@ -5,15 +5,12 @@ import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.Builder;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 
-//@Builder
 @Getter
 public class Hecho {
     private final String titulo;
@@ -30,34 +27,78 @@ public class Hecho {
     private boolean eliminado;
     private List<String> multimedia;
 
-//    public static Hecho crearCon(String titulo, String descripcion, Ubicacion ubicacion, LocalDate fechaDeAcontecimiento, Categoria categoria, OrigenHecho origen) {
-//        Validador.esNoNulo(Hecho.class, titulo, descripcion, ubicacion, fechaDeAcontecimiento, categoria, origen);
-//        return Hecho
-//                .builder()
-//                .titulo(titulo)
-//                .descripcion(descripcion)
-//                .ubicacion(ubicacion)
-//                .fechaAcontecimiento(fechaDeAcontecimiento)
-//                .categoria(categoria)
-//                .origen(origen)
-//                .build();
-//    }
-//
 
-    // TODO: Arreglar lo del constructor, pero antes esperar que contesten los Nacho's
-    public Hecho(String titulo, String descripcion, Ubicacion ubicacion, LocalDate fechaDeAcontecimiento, Categoria categoria, OrigenHecho origen) {
-        Validador.esNoNulo(Hecho.class, titulo, descripcion, ubicacion, fechaDeAcontecimiento, categoria);
-        this.titulo = titulo;
-        this.descripcion = descripcion;
-        this.ubicacion = ubicacion;
-        this.fechaAcontecimiento = fechaDeAcontecimiento;
-        this.categoria = categoria;
-        this.origen = origen;
+    private Hecho(Builder builder) {
+        Validador.esNoNulo(Hecho.class, builder.titulo, builder.descripcion, builder.ubicacion, builder.fechaAcontecimiento, builder.categoria);
+
+        this.titulo = builder.titulo;
+        this.descripcion = builder.descripcion;
+        this.ubicacion = builder.ubicacion;
+        this.fechaAcontecimiento = builder.fechaAcontecimiento;
+        this.categoria = builder.categoria;
+        this.origen = builder.origen;
         this.fechaAlta = LocalDateTime.now();
-        this.etiquetas = new ArrayList<>();
+        this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
+        this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
+        this.contribuyente = builder.contribuyente;
         this.eliminado = false;
-        this.multimedia = new ArrayList<>();
-        this.contribuyente = null;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private String titulo;
+        private String descripcion;
+        private Categoria categoria;
+        private Ubicacion ubicacion;
+        private LocalDate fechaAcontecimiento;
+        private OrigenHecho origen;
+        private List<Etiqueta> etiquetas;
+        private List<String> multimedia;
+        private Contribuyente contribuyente;
+
+        public Builder titulo(String titulo) {
+            this.titulo = titulo;
+            return this;
+        }
+        public Builder descripcion(String descripcion) {
+            this.descripcion = descripcion;
+            return this;
+        }
+        public Builder categoria(Categoria categoria) {
+            this.categoria = categoria;
+            return this;
+        }
+        public Builder ubicacion(Ubicacion ubicacion) {
+            this.ubicacion = ubicacion;
+            return this;
+        }
+        public Builder fechaAcontecimiento(LocalDate fechaAcontecimiento) {
+            this.fechaAcontecimiento = fechaAcontecimiento;
+            return this;
+        }
+        public Builder origen(OrigenHecho origen) {
+            this.origen = origen;
+            return this;
+        }
+        public Builder etiquetas(List<Etiqueta> etiquetas) {
+            this.etiquetas = etiquetas;
+            return this;
+        }
+        public Builder multimedia(List<String> multimedia) {
+            this.multimedia = multimedia;
+            return this;
+        }
+        public Builder contribuyente(Contribuyente contribuyente) {
+            this.contribuyente = contribuyente;
+            return this;
+        }
+
+        public Hecho build() {
+            return new Hecho(this);
+        }
     }
 
     public void mostrar() {
