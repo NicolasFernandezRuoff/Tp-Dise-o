@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.domain.fuentes;
 
+import ar.edu.utn.frba.dds.domain.exceptions.CargaDeHechosException;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.hechos.OrigenHecho;
@@ -41,7 +42,7 @@ public class FuenteEstatica extends Fuente {
                 linea = null;
                 partes = null;
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, e);
+                throw new CargaDeHechosException("Error al cargar los hechos desde el archivo: " + dataset, e);
             }
     }
 

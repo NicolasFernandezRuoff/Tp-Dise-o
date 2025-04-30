@@ -7,6 +7,8 @@ import java.time.Period;
 import java.util.Date;
 import java.util.Objects;
 
+import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
+
 
 @Builder
 public class Contribuyente {
@@ -22,7 +24,7 @@ public class Contribuyente {
     // Contribuyente Identificado
     public static Contribuyente crearCon(String nombre, String apellido, LocalDate fechaNacimiento) {
         if (Objects.isNull(nombre)) {
-            throw new IllegalArgumentException("El nombre es obligatorio.");
+            throw new CampoObligatorioException(nombre);
         }
 
         return Contribuyente
@@ -35,7 +37,7 @@ public class Contribuyente {
 
     public static Contribuyente crearCon(String nombre, LocalDate fechaNacimiento) {
         if (Objects.isNull(nombre)) {
-            throw new IllegalArgumentException("El nombre es obligatorio.");
+            throw new CampoObligatorioException(nombre);
         }
         return Contribuyente
                 .builder()
@@ -46,7 +48,7 @@ public class Contribuyente {
 
     public static Contribuyente crearCon(String nombre, String apellido) {
         if (Objects.isNull(nombre)) {
-            throw new IllegalArgumentException("El nombre es obligatorio.");
+            throw new CampoObligatorioException(nombre);
         }
         return Contribuyente
                 .builder()

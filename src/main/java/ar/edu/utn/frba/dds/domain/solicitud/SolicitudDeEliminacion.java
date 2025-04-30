@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.domain.solicitud;
 
+import ar.edu.utn.frba.dds.domain.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
@@ -24,7 +25,7 @@ public class SolicitudDeEliminacion {
         Validador.esNoNulo(SolicitudDeEliminacion.class, hecho, motivoDeEliminacion);
 
         if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador
-            throw new IllegalArgumentException("La texto debe tener al menos " + caracteresMinimos + " caracteres");
+            throw new CaracteresObligatoriosException(motivoDeEliminacion, caracteresMinimos);
         this.cambiosDeEstado = new ArrayList<>();
         cambiosDeEstado.add(CambioDeEstado.crearCon(EstadoSolicitud.PENDIENTE));
         this.hecho = hecho;
