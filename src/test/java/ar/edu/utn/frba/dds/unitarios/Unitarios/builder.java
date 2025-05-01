@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 public class builder {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private LocalDate fechaAcontecimiento = LocalDate.parse("01/01/2000", formatter);
@@ -28,54 +31,55 @@ public class builder {
     @Test
     @DisplayName("prueba de buider de Hecho")
     public void crearHecho() {
-        Hecho hecho1 = Hecho.builder()
+
+        assertDoesNotThrow(() -> {Hecho.builder()
                 .titulo("un titulo")
                 .descripcion("una descripcion")
                 .categoria(categoria)
                 .ubicacion(ubicacion)
                 .fechaAcontecimiento(fechaAcontecimiento)
-                .build();
-        System.out.println("mostrando hecho1:");
-        hecho1.mostrar();
+                .build();});
 
-        Hecho hechosinTitulo = Hecho.builder()
+        assertThrows(IllegalArgumentException.class, () -> {Hecho.builder()
                 .descripcion("una descripcion")
                 .categoria(categoria)
                 .ubicacion(ubicacion)
                 .fechaAcontecimiento(fechaAcontecimiento)
-                .build();
+                .build();});
 
-        System.out.println("mostrando hechosinTitulo:");
-        hechosinTitulo.mostrar();
     }
 
     @Test
     @DisplayName("prueba de builder de Contribuyente")
     public void crearContribuyente() {
-        Contribuyente contribuyenteNormal = Contribuyente.builder()
-                .nombre("facu")
-                .apellido("cahue")
-                .fechaNacimiento(fechaAcontecimiento)
-                .build();
-        System.out.println("1");
-        Contribuyente contribuyenteSinApellido = Contribuyente.builder()
-                .nombre("facu")
-                .fechaNacimiento(fechaAcontecimiento)
-                .build();
-        System.out.println("2");
-        Contribuyente contribuyenteSinfecha = Contribuyente.builder()
-                .nombre("facu")
-                .apellido("cahue")
-                .build();
-        System.out.println("3");
-        Contribuyente contribuyenteanonimo = Contribuyente.builder()
-                .build();
-        System.out.println("4");
-        Contribuyente contribuyenteDestructor = Contribuyente.builder()
-                .apellido("cahue")
-                .fechaNacimiento(fechaAcontecimiento)
-                .build();
-        System.out.println("5");
+        assertDoesNotThrow(() -> {
+            Contribuyente.builder()
+                    .nombre("facu")
+                    .apellido("cahue")
+                    .fechaNacimiento(fechaAcontecimiento)
+                    .build();
+        });
+        assertDoesNotThrow(() -> {
+            Contribuyente.builder()
+                    .nombre("facu")
+                    .fechaNacimiento(fechaAcontecimiento)
+                    .build();
+        });
+        assertDoesNotThrow(() -> {
+            Contribuyente.builder()
+                    .nombre("facu")
+                    .apellido("cahue")
+                    .build();
+        });
+        assertDoesNotThrow(() -> {
+            Contribuyente.builder()
+                    .build();
+        });
+        assertThrows(IllegalArgumentException.class, () -> {
+            Contribuyente.builder()
+                    .apellido("cahue")
+                    .fechaNacimiento(fechaAcontecimiento)
+                    .build();
+        });
     }
-
 }
