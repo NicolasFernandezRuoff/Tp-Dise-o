@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
+import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
+import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorCsvStrategy;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
@@ -30,10 +32,15 @@ public class Escenario2 {
         grupoDeCriterios = new GrupoDeCriterios("Grupo de Prueba");
         String path = "./src/main/resources/csv/desastres_tecnologicos_argentina.csv";
         unaFuente = new FuenteEstatica(path);
+        LectorArchivoStrategy lectorArchivo = new LectorCsvStrategy();
+        unaFuente.setLector(lectorArchivo);
+        unaFuente.cargarHechos();
 
         unaColeccion = new Coleccion("Coleccion Prueba", grupoDeCriterios,administrador ); // Sin criterios asociodos
         unaColeccion.agregarFuente(unaFuente);
     }
+
+    // Test 2: mostrar que se puede importar un csv correctamente
     @Test
     @DisplayName("Como persona administradora, deseo poder importar hechos desde un archivo CSV")
     public void importarHechos() {

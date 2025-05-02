@@ -28,7 +28,14 @@ Hecho --> Contribuyente
 
 Fuente -->"*" Hecho
 FuenteEstatica --|> Fuente
+FuenteEstatica --> LectorArchivoStrategy
 FuenteDinamica --|> Fuente
+
+LectorCsvStrategy ..|> LectorArchivoStrategy
+LectorArchivoStrategy ..> FactoryHecho
+
+FactoryHecho ..> Hecho
+FactoryHecho ..> CabeceraArchivo
 
 CriterioUbicacion ..|> CriterioDePertenencia
 CriterioFechaDeAcontecimiento ..|> CriterioDePertenencia
@@ -88,18 +95,39 @@ class CambioDeEstado {
     - administrador: Administrador
 }
 
-class FuenteDinamica {
-    + cargarHechos(): void
+interface LectorArchivoStrategy {
+    + leerArchivo(path): List<Hecho>
 }
 
-class FuenteEstatica {
-    - dataset: Path
+class FactoryHecho {
+    + crearHecho(partesHecho: String[]): Hecho
+}
+
+class LectorCsvStrategy {
     - patronLectura: Regex
     - partes: String[]
     - linea: String
     - reader: BufferedReader
+    + leerArchivo(path): List<Hecho>
+}
+
+enum CabeceraArchivo {
+    TITULO,
+    DESCRIPCION,
+    CATEGORIA,
+    LATITUD,
+    LONGITUD,
+    FECHA_HECHO
+}
+
+class FuenteEstatica {
+    - dataset: Path
+    - lector: LectorArchivoStrategy
     + cargarHechos(): void
-    - agregarHecho(): void
+}
+
+class FuenteDinamica {
+    + cargarHechos(): void
 }
 
 abstract Fuente {

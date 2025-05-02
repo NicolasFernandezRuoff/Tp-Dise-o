@@ -62,6 +62,7 @@ public class Escenario3 {
 
     }
 
+    // Test 3: mostrar que se puede aceptar o rechazar la solicitud de eliminación de un hecho
     @Test
     @DisplayName("Como persona contribuyente, deseo poder solicitar la eliminación de un hecho")
     public void comoPersonaContribuyente() {

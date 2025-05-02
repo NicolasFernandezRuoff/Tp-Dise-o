@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+// Probablemente la borremos por YAGNI
 public class FuenteDinamica extends Fuente {
 
     public FuenteDinamica() {
