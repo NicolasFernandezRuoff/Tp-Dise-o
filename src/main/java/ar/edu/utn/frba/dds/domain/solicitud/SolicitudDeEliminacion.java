@@ -36,7 +36,7 @@ public class SolicitudDeEliminacion {
 
     public CambioDeEstado estadoReciente(){
         return cambiosDeEstado.get(cambiosDeEstado.size() - 1);
-        //todo esto devuelve un CambioDeEstado, si la intencion es querer mostrarlo deberiamos agregarle ".getEstado()"
-        // por el momento en el test lo puese a mano
+        //Todo: resolver que hace este medoto. actualmente devuelve un objeto "CambioDeEstado", si la intencion
+        // es querer mostrar el estado deberiamos agregarle ".getEstado()" por el momento en el test lo puese a mano
     }
 }

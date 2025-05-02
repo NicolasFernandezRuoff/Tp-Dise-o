@@ -26,8 +26,15 @@ public class FactoryHecho {
         Ubicacion ubicacion = new Ubicacion(partesHecho[LATITUD], partesHecho[LONGITUD]);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         LocalDate fecha = LocalDate.parse(partesHecho[FECHA_HECHO], formatter);
-        // ToDo: aplicar builder de facu
-        Hecho hecho = new Hecho(partesHecho[TITULO], partesHecho[DESCRIPCION], ubicacion, fecha, categoria, OrigenHecho.ESTATICA);
-        return hecho;
+
+        return Hecho
+                .builder()
+                .titulo(partesHecho[TITULO])
+                .descripcion(partesHecho[DESCRIPCION])
+                .ubicacion(ubicacion)
+                .fechaAcontecimiento(fecha)
+                .categoria(categoria)
+                .origen(OrigenHecho.ESTATICA)
+                .build();
     }
 }
