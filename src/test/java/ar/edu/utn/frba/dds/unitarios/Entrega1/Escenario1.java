@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioFechaAcontecimie
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioTitulo;
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
+import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
+import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorCsvStrategy;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Etiqueta;
@@ -43,10 +45,12 @@ public class Escenario1 {
     public void setUp() throws URISyntaxException {
 
         // Escenario 1.1
-
-
         String path = "src\\main\\resources\\csv\\Escenario1.csv";
         fuente = new FuenteEstatica(path);
+        // Seteamos el tipo de algoritmo para leer CSVs
+        LectorArchivoStrategy lectorArchivo = new LectorCsvStrategy();
+        fuente.setLector(lectorArchivo);
+        fuente.cargarHechos();
 
         administrador = new Administrador("Administrador", "Pepito", 0);
 
@@ -71,16 +75,16 @@ public class Escenario1 {
         etiquetaGrave = new Etiqueta("Grave");
     }
 
-    // Test Escenario 1
+    // Test Escenario 1: mostrar cómo se crea una colección de forma manual a partir de estos datos.
     @Test
     @DisplayName("Como persona administradora, deseo crear una colección.")
     public void comoPersonaAdministradora() {
         Assertions.assertEquals(5, coleccionPrueba.obtenerHechosDeFuente().size());
     }
 
-    // Test Escenario 1.2
+    // Test Escenario 1.2: mostrar que el filtrado de hechos por criterios de pertenencia se hace correctamente.
     @Test
-    @DisplayName("Deseo agrega criterios de pertenencia.")
+    @DisplayName("Deseo agregar criterios de pertenencia.")
     public void criterioDePertenencia() {
         grupoDeCriterios.agregarCriterioDePertenencia(criteioFechaAcontecimiento);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 3
@@ -93,7 +97,7 @@ public class Escenario1 {
         Assertions.assertEquals(2, coleccionPrueba.obtenerHechosDeFuente().size());
     }
 
-    // Test Escenario 1.3
+    // Test Escenario 1.3: mostrar que el filtrado de hechos por un nuevo criterio que ingresa el usuario se hace correctamente
     @Test
     @DisplayName("Deseo aplicar filtros por visualizador")
     public void aplicarFiltros() {
@@ -101,7 +105,7 @@ public class Escenario1 {
         Assertions.assertEquals(0, coleccionPrueba.filtrarHechosPor(filtroCategoria).size());
     }
 
-    // Test Escenario 1.4
+    // Test Escenario 1.4: mostrar que las etiquetas se guardan correctamente en el hecho
     @Test
     @DisplayName("Deseo aplicar Etiquetas")
     public void aplicarEtiquetas() {

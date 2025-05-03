@@ -7,10 +7,9 @@ import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+
 
 @Getter
 public class SolicitudDeEliminacion {
@@ -27,7 +26,7 @@ public class SolicitudDeEliminacion {
         if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador
             throw new CaracteresObligatoriosException(motivoDeEliminacion, caracteresMinimos);
         this.cambiosDeEstado = new ArrayList<>();
-        cambiosDeEstado.add(CambioDeEstado.crearCon(EstadoSolicitud.PENDIENTE));
+        cambiosDeEstado.add(CambioDeEstado.builder().estado(EstadoSolicitud.PENDIENTE).build());
         this.hecho = hecho;
         this.motivoDeEliminacion = motivoDeEliminacion;
         this.contribuyente = contribuyente;
@@ -39,7 +38,7 @@ public class SolicitudDeEliminacion {
 
     public CambioDeEstado estadoReciente(){
         return cambiosDeEstado.get(cambiosDeEstado.size() - 1);
-        //todo esto devuelve un CambioDeEstado, si la intencion es querer mostrarlo deberiamos agregarle ".getEstado()"
-        // por el momento en el test lo puese a mano
+        //Todo: resolver que hace este medoto. actualmente devuelve un objeto "CambioDeEstado", si la intencion
+        // es querer mostrar el estado deberiamos agregarle ".getEstado()" por el momento en el test lo puese a mano
     }
 }

@@ -1,24 +1,22 @@
 package ar.edu.utn.frba.dds.domain.personas;
 
-import lombok.Builder;
-
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.Date;
 import java.util.Objects;
 
 import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
 
 
-@Builder
+
 public class Contribuyente {
     private String nombre;
     private String apellido;
     private LocalDate fechaNacimiento;
 
-    // Contribuyente Anonimo
-    public static Contribuyente crearCon() {
-        return Contribuyente.builder().build();
+    private Contribuyente(Builder builder) {
+        this.nombre = builder.nombre;
+        this.apellido = builder.apellido;
+        this.fechaNacimiento = builder.fechaNacimiento;
     }
 
     // Contribuyente Identificado
@@ -49,12 +47,35 @@ public class Contribuyente {
     public static Contribuyente crearCon(String nombre, String apellido) {
         if (Objects.isNull(nombre)) {
             throw new CampoObligatorioException(nombre);
+    public static Builder builder(){
+        return new Builder();
+    }
+
+    public static class Builder{
+        private String nombre;
+        private String apellido;
+        private LocalDate fechaNacimiento;
+
+        public Builder nombre(String nombre){
+            this.nombre = nombre;
+            return this;
         }
-        return Contribuyente
-                .builder()
-                .nombre(nombre)
-                .apellido(apellido)
-                .build();
+        public Builder apellido(String apellido){
+            this.apellido = apellido;
+            return this;
+        }
+        public Builder fechaNacimiento(LocalDate fechaNacimiento){
+            this.fechaNacimiento = fechaNacimiento;
+            return this;
+        }
+      
+      public Contribuyente build(){
+            if (Objects.isNull(nombre) && (!Objects.isNull(apellido) || !Objects.isNull(fechaNacimiento)) ) {
+                throw new IllegalArgumentException("El nombre es obligatorio.");
+              // TODO AGREGAR LA EXCEPTION PERSONALIZADA
+            }
+            return new Contribuyente(this);
+        }
     }
 
     public int getEdad() {

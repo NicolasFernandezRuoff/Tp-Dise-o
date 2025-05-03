@@ -36,17 +36,19 @@ public class Escenario3 {
     public void init() {
         fechaDeHecho = LocalDate.parse("05/07/2005", formatter);
         administrador = new Administrador("Administrador", "Pepito", 0);
-        contribuyente = Contribuyente.crearCon("facundito", "contreras", fechaDeHecho);
+        contribuyente = Contribuyente.builder().nombre("facundito").apellido("contreras").fechaNacimiento(fechaDeHecho).build();
         ubicacion = new Ubicacion("-32.786098","-60.741543");
         categoria =new Categoria("Evento sanitario");
         fuente = new FuenteDinamica();
-        hecho = new Hecho("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe",
-                "Grave brote de enfermedad contagiosa ocurrió en las inmediaciones de San Lorenzo, Santa Fe. El incidente dejó varios heridos y daños materiales. Se ha declarado estado de emergencia en la región para facilitar la asistencia.",
-                ubicacion,
-                fechaDeHecho,
-                categoria,
-                OrigenHecho.DINAMICA
-        );
+        hecho = Hecho.builder()
+                .titulo("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe")
+                .descripcion("Grave brote de enfermedad contagiosa ocurrió en las inmediaciones de San Lorenzo, Santa Fe. El incidente dejó varios heridos y daños materiales. Se ha declarado estado de emergencia en la región para facilitar la asistencia.")
+                .ubicacion(ubicacion)
+                .fechaAcontecimiento(fechaDeHecho)
+                .categoria(categoria)
+                .origen(OrigenHecho.DINAMICA)
+                .build();
+
         fuente.agregarHecho(hecho);
 
         motivoDeEliminacion = "texto de prueba ";
@@ -60,15 +62,16 @@ public class Escenario3 {
 
     }
 
+    // Test 3: mostrar que se puede aceptar o rechazar la solicitud de eliminación de un hecho
     @Test
     @DisplayName("Como persona contribuyente, deseo poder solicitar la eliminación de un hecho")
     public void comoPersonaContribuyente() {
         solicitud1 = new SolicitudDeEliminacion(hecho, motivoDeEliminacion, contribuyente);
-        solicitud1.agregarCambioDeEstado(CambioDeEstado.crearCon(EstadoSolicitud.CANCELADO)); // QUE ES ??
+        solicitud1.agregarCambioDeEstado(CambioDeEstado.builder().estado(EstadoSolicitud.CANCELADO).build());
         System.out.println("Estado de solicitud1 es: " +  solicitud1.estadoReciente().getEstado());
 
         solicitud2 = new SolicitudDeEliminacion(hecho, motivoDeEliminacion, contribuyente);
-        solicitud2.agregarCambioDeEstado(CambioDeEstado.crearCon(EstadoSolicitud.ACEPTADO));
+        solicitud2.agregarCambioDeEstado(CambioDeEstado.builder().estado(EstadoSolicitud.ACEPTADO).build());
         solicitud2.getHecho().setEliminado(true);
         System.out.println("Estado de solicitud2 es: " +  solicitud2.estadoReciente().getEstado());
 

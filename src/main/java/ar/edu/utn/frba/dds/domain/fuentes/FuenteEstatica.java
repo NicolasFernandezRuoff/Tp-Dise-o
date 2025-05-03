@@ -5,31 +5,21 @@ import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.domain.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
-import com.opencsv.bean.CsvToBeanBuilder;
 
-import javax.swing.*;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.List;
 
 public class FuenteEstatica extends Fuente {
     private final String dataset;
-    private final String patronLectura = ",(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)";
-    private String[] partes;
-    private String linea;
-    private BufferedReader reader;
+    private LectorArchivoStrategy lectorArchivo;
 
     public FuenteEstatica(String dataset) {
         Validador.esArchivoCsv(dataset);
         hechos = new ArrayList<>();
         this.dataset = dataset;
-        this.cargarHechos();
     }
-
+  
     @Override
     public void cargarHechos() {
             try {
@@ -44,26 +34,14 @@ public class FuenteEstatica extends Fuente {
             } catch (Exception e) {
                 throw new CargaDeHechosException("Error al cargar los hechos desde el archivo: " + dataset, e);
             }
+
+public void setLector(LectorArchivoStrategy lectorArchivo) {
+        this.lectorArchivo = lectorArchivo;
     }
 
-    private void agregarHecho() {
-        final int posTitulo = 0;
-        final int posDescripcion = 1;
-        final int posCategoria = 2;
-        final int posLatitud = 3;
-        final int posLongitud = 4;
-        final int posFecha = 5;
-        partes = linea.split(patronLectura);
-
-        Categoria categoria = new Categoria(partes[posCategoria]);
-        Ubicacion ubicacion = new Ubicacion(partes[posLatitud], partes[posLongitud]);
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        LocalDate fecha = LocalDate.parse(partes[posFecha], formatter);
-
-        Hecho hecho = new Hecho(partes[posTitulo], partes[posDescripcion], ubicacion, fecha, categoria, OrigenHecho.ESTATICA);
-        hechos.add(hecho);
-
+    @Override
+    public void cargarHechos() {
+        hechos = lectorArchivo.leerArchivo(dataset);
     }
 
 }
