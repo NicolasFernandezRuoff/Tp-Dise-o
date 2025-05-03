@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.domain.hechos;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
+// import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
@@ -17,15 +17,18 @@ public class Coleccion {
     private final String titulo;
     @Setter
     private String descripcion;
-    private final GrupoDeCriterios grupoCriterios;
+    // private final GrupoDeCriterios grupoCriterios;
+
+    private CriterioDePertenencia criterioDePertenencia;
+
     private final Administrador admistrador;
     private List<Fuente> fuentes;
 
-    public Coleccion(String titulo, GrupoDeCriterios grupoCriterios, Administrador administrador) {
+    public Coleccion(String titulo, CriterioDePertenencia criterioDePertenencia, Administrador administrador) {
         Validador.esNoNulo(Coleccion.class, titulo, grupoCriterios);
         this.titulo = titulo;
         this.admistrador = administrador;
-        this.grupoCriterios = grupoCriterios;
+        this.criterioDePertenencia = criterioDePertenencia;
         fuentes = new ArrayList<>();
     }
 
@@ -35,15 +38,19 @@ public class Coleccion {
 
     public List<Hecho> obtenerHechosDeFuente() {
         final List<Hecho> hechos = fuentes.stream().flatMap(fuente -> fuente.obtenerHechos().stream()).toList();
-        return hechos.stream().filter(hecho -> hechoCumpleTodoCriterio(hecho)).toList();
+        return hechos.stream().filter(hecho -> hechoCumpleCriterio(hecho)).toList();
     }
 
-    private boolean hechoCumpleTodoCriterio(Hecho hecho) {
-        return grupoCriterios.hechoCumpleCriterios(hecho);
+    private boolean hechoCumpleCriterio(Hecho hecho) {
+        return criterioDePertenencia.cumpleCriterio(hecho);
     }
 
     public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){
         return this.obtenerHechosDeFuente().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
     }
+
+    public void setCriterioDePertenencia(CriterioDePertenencia criterioDePertenencia) {
+        this.criterioDePertenencia = criterioDePertenencia;
+    }    
 
 }

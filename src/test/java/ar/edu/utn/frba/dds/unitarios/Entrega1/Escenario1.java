@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioCategoria;
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioFechaAcontecimiento;
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioTitulo;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorCsvStrategy;
@@ -26,7 +26,7 @@ public class Escenario1 {
     private LocalDate fechaInicial = LocalDate.parse("01/01/2000", formatter);
     private LocalDate fechaFinal = LocalDate.parse("01/01/2010", formatter);
 
-    private CriterioFechaAcontecimiento criteioFechaAcontecimiento;
+    private CriterioFechaAcontecimiento criterioFechaAcontecimiento;
     private CriterioCategoria criterioCategoria;
     private CriterioCategoria filtroCategoria;
     private CriterioTitulo filtroDeTitulo;
@@ -39,7 +39,6 @@ public class Escenario1 {
 
     private Administrador administrador;
 
-    private GrupoDeCriterios grupoDeCriterios;
 
     @BeforeEach
     public void setUp() throws URISyntaxException {
@@ -53,14 +52,13 @@ public class Escenario1 {
         fuente.cargarHechos();
 
         administrador = new Administrador("Administrador", "Pepito", 0);
+        CriterioDePertenencia criterioCombinado = criterioCategoria.and(criterioFechaAcontecimiento);
 
-        grupoDeCriterios = new GrupoDeCriterios("Grupo Prueba");
-
-        coleccionPrueba = new Coleccion("Coleccion Prueba", grupoDeCriterios , administrador);
+        coleccionPrueba = new Coleccion("Coleccion Prueba", criterioCombinado , administrador);
         coleccionPrueba.agregarFuente(fuente);
 
         // Escenario 1.2
-        criteioFechaAcontecimiento = new CriterioFechaAcontecimiento(fechaInicial, fechaFinal);
+        criterioFechaAcontecimiento = new CriterioFechaAcontecimiento(fechaInicial, fechaFinal);
 
         categoriaPrueba = new Categoria("Caída de aeronave");
         criterioCategoria = new CriterioCategoria(categoriaPrueba);
@@ -86,13 +84,15 @@ public class Escenario1 {
     @Test
     @DisplayName("Deseo agregar criterios de pertenencia.")
     public void criterioDePertenencia() {
-        grupoDeCriterios.agregarCriterioDePertenencia(criteioFechaAcontecimiento);
+
+        // Probamos el criterio combinado
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 3
         Assertions.assertEquals(3, coleccionPrueba.obtenerHechosDeFuente().size());
 
         System.out.println("-------------------------------------------------------------------------");
 
-        grupoDeCriterios.agregarCriterioDePertenencia(criterioCategoria);
+        //Cambiamos el criterio de pertenencia a solo por categoría
+        coleccionPrueba.setCriterioDePertenencia(criterioCategoria);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 2
         Assertions.assertEquals(2, coleccionPrueba.obtenerHechosDeFuente().size());
     }

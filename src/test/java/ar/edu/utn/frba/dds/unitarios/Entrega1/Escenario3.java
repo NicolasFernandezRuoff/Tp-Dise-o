@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.domain.hechos.*;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
@@ -30,7 +30,7 @@ public class Escenario3 {
     private Coleccion coleccionPrueba;
     private Administrador administrador;
     private Contribuyente contribuyente;
-    private GrupoDeCriterios grupoDeCriterios;
+    
 
     @BeforeEach
     public void init() {
@@ -54,10 +54,11 @@ public class Escenario3 {
         motivoDeEliminacion = "texto de prueba ";
         SolicitudDeEliminacion.setCaracteresMinimos(2); // Static para los test
 
-        grupoDeCriterios = new GrupoDeCriterios("Grupo de Prueba");
+         // Sin criterios asociado
+        CriterioDePertenencia criterioDePertenencia = null;
 
         // Extra
-        coleccionPrueba = new Coleccion("Coleccion Prueba", grupoDeCriterios, administrador); // Sin criterios asociodos
+        coleccionPrueba = new Coleccion("Coleccion Prueba", criterioDePertenencia, administrador); // Sin criterios asociodos
         coleccionPrueba.agregarFuente(fuente);
 
     }
