@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.domain.personas;
 
+import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
 import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
 import ar.edu.utn.frba.dds.domain.hechos.Etiqueta;
 import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
@@ -15,7 +16,7 @@ public class Administrador { // Por TRAZABILIDAD
 
     public Administrador(String nombre, String apellido, Integer identificador) {
         if (Objects.isNull(nombre)) {
-            throw new IllegalArgumentException("El nombre y identificador son obligatorio.");
+            throw new CampoObligatorioException(nombre);
         }
         this.identificador = identificador;
         this.apellido = apellido;

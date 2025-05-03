@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.Objects;
 
+import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
+
 
 
 public class Contribuyente {
@@ -17,6 +19,34 @@ public class Contribuyente {
         this.fechaNacimiento = builder.fechaNacimiento;
     }
 
+    // Contribuyente Identificado
+    public static Contribuyente crearCon(String nombre, String apellido, LocalDate fechaNacimiento) {
+        if (Objects.isNull(nombre)) {
+            throw new CampoObligatorioException(nombre);
+        }
+
+        return Contribuyente
+                .builder()
+                .nombre(nombre)
+                .apellido(apellido)
+                .fechaNacimiento(fechaNacimiento)
+                .build();
+    }
+
+    public static Contribuyente crearCon(String nombre, LocalDate fechaNacimiento) {
+        if (Objects.isNull(nombre)) {
+            throw new CampoObligatorioException(nombre);
+        }
+        return Contribuyente
+                .builder()
+                .nombre(nombre)
+                .fechaNacimiento(fechaNacimiento)
+                .build();
+    }
+
+    public static Contribuyente crearCon(String nombre, String apellido) {
+        if (Objects.isNull(nombre)) {
+            throw new CampoObligatorioException(nombre);
     public static Builder builder(){
         return new Builder();
     }
@@ -38,9 +68,11 @@ public class Contribuyente {
             this.fechaNacimiento = fechaNacimiento;
             return this;
         }
-        public Contribuyente build(){
+      
+      public Contribuyente build(){
             if (Objects.isNull(nombre) && (!Objects.isNull(apellido) || !Objects.isNull(fechaNacimiento)) ) {
                 throw new IllegalArgumentException("El nombre es obligatorio.");
+              // TODO AGREGAR LA EXCEPTION PERSONALIZADA
             }
             return new Contribuyente(this);
         }

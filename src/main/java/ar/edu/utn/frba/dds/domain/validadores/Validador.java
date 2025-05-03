@@ -1,19 +1,24 @@
 package ar.edu.utn.frba.dds.domain.validadores;
 
+import ar.edu.utn.frba.dds.domain.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
+
 public class Validador {
 
-    public static void esArchivoCsv(String archivo) {
+
+    // Cada vez que se use el validador habria que usar un try-catch para manejar la excepcion
+    public static void esArchivoCsv(String archivo) throws ArchivoInvalidoException {
         if (archivo == null || !archivo.toLowerCase().endsWith(".csv")) {
-            throw new IllegalArgumentException("El archivo debe tener extensión .csv");
+            throw new ArchivoInvalidoException("El archivo debe tener extensión .csv");
         }
     }
 
     // El Template es para que se pueda pasar cualquier clase y que sea mucho mas expresivo el mensaje de Exception
-    public static <T> void esNoNulo(Class<T> clase, Object ... objs) {
+    // Cada vez que se use el validador habria que usar un try-catch para manejar la excepcion
+    public static <T> void esNoNulo(Class<T> clase, Object ... objs) throws ObjetoNoNuloException {
         for (int i = 0; i < objs.length; i++) {
             if (objs[i] == null) {
-                throw new IllegalArgumentException("El objeto de la posición: '" + (i + 1) + "' no puede " +
-                        "ser nulo en el constructor de la clase: " + clase.getSimpleName());
+                throw new ObjetoNoNuloException(i + 1, clase.getSimpleName());
             }
         }
     }
