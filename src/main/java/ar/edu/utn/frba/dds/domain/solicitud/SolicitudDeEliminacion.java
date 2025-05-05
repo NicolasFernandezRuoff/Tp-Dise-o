@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.domain.solicitud;
 
 import ar.edu.utn.frba.dds.domain.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
@@ -20,7 +21,9 @@ public class SolicitudDeEliminacion {
     private List<CambioDeEstado> cambiosDeEstado;
     private final Contribuyente contribuyente;
 
-    public SolicitudDeEliminacion(Hecho hecho, String motivoDeEliminacion, Contribuyente contribuyente) {
+    public SolicitudDeEliminacion(Hecho hecho, String motivoDeEliminacion, Contribuyente contribuyente)
+            throws ObjetoNoNuloException, CaracteresObligatoriosException {
+
         Validador.esNoNulo(SolicitudDeEliminacion.class, hecho, motivoDeEliminacion);
 
         if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador

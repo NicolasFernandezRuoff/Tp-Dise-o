@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.unitarios.Unitarios;
 
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 import ar.edu.utn.frba.dds.domain.hechos.Ubicacion;
@@ -22,7 +23,9 @@ public class builder {
     private Ubicacion ubicacion;
 
     @BeforeEach
-    public void setUp() {
+    public void setUp()
+    throws ObjetoNoNuloException
+    {
         categoria = new Categoria("Categoria");
         ubicacion = new Ubicacion("500","10");
 

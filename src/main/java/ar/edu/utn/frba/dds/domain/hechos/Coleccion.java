@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.domain.hechos;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
 // import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
@@ -24,8 +25,8 @@ public class Coleccion {
     private final Administrador admistrador;
     private List<Fuente> fuentes;
 
-    public Coleccion(String titulo, CriterioDePertenencia criterioDePertenencia, Administrador administrador) {
-        Validador.esNoNulo(Coleccion.class, titulo, grupoCriterios);
+    public Coleccion(String titulo, CriterioDePertenencia criterioDePertenencia, Administrador administrador) throws ObjetoNoNuloException {
+        //Validador.esNoNulo(Coleccion.class, titulo, criterioDePertenencia);
         this.titulo = titulo;
         this.admistrador = administrador;
         this.criterioDePertenencia = criterioDePertenencia;

@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioCategoria;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioFechaAcontecimiento;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioTitulo;
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.*;
+import ar.edu.utn.frba.dds.domain.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorCsvStrategy;
@@ -41,7 +41,9 @@ public class Escenario1 {
 
 
     @BeforeEach
-    public void setUp() throws URISyntaxException {
+    public void setUp()
+            throws ArchivoInvalidoException, ObjetoNoNuloException, CampoObligatorioException
+    {
 
         // Escenario 1.1
         String path = "src\\main\\resources\\csv\\Escenario1.csv";
@@ -51,17 +53,17 @@ public class Escenario1 {
         fuente.setLector(lectorArchivo);
         fuente.cargarHechos();
 
-        administrador = new Administrador("Administrador", "Pepito", 0);
-        CriterioDePertenencia criterioCombinado = criterioCategoria.and(criterioFechaAcontecimiento);
 
-        coleccionPrueba = new Coleccion("Coleccion Prueba", criterioCombinado , administrador);
-        coleccionPrueba.agregarFuente(fuente);
+        administrador = new Administrador("Administrador", "Pepito", 0);
+
+
+
 
         // Escenario 1.2
         criterioFechaAcontecimiento = new CriterioFechaAcontecimiento(fechaInicial, fechaFinal);
-
         categoriaPrueba = new Categoria("Caída de aeronave");
         criterioCategoria = new CriterioCategoria(categoriaPrueba);
+
 
         // Escenario 1.3
         categoriaFiltro = new Categoria("Caída de Aeronave");
@@ -71,6 +73,12 @@ public class Escenario1 {
         filtroDeTitulo = new CriterioTitulo("Caída de aeronave impacta en Olavarría");
         etiquetaOlavarria = new Etiqueta("Olavarría");
         etiquetaGrave = new Etiqueta("Grave");
+
+        //CriterioDePertenencia criterioCombinado = filtroCategoria.and(criterioFechaAcontecimiento);
+        CriterioDePertenencia criterioSmoke = new CriterioSmoke();
+
+        coleccionPrueba = new Coleccion("Coleccion Prueba", criterioSmoke , administrador);
+        coleccionPrueba.agregarFuente(fuente);
     }
 
     // Test Escenario 1: mostrar cómo se crea una colección de forma manual a partir de estos datos.
@@ -85,7 +93,7 @@ public class Escenario1 {
     @DisplayName("Deseo agregar criterios de pertenencia.")
     public void criterioDePertenencia() {
 
-        // Probamos el criterio combinado
+        coleccionPrueba.setCriterioDePertenencia(criterioFechaAcontecimiento);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 3
         Assertions.assertEquals(3, coleccionPrueba.obtenerHechosDeFuente().size());
 

@@ -14,10 +14,10 @@ public class Administrador { // Por TRAZABILIDAD
     private final String apellido;
     private final Integer identificador;
 
-    public Administrador(String nombre, String apellido, Integer identificador) {
-        if (Objects.isNull(nombre)) {
+    public Administrador(String nombre, String apellido, Integer identificador) throws CampoObligatorioException{
+       if (Objects.isNull(nombre)) {
             throw new CampoObligatorioException(nombre);
-        }
+       }
         this.identificador = identificador;
         this.apellido = apellido;
         this.nombre = nombre;

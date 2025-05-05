@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
 import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.domain.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.domain.hechos.*;
 import ar.edu.utn.frba.dds.domain.personas.Administrador;
@@ -33,7 +36,9 @@ public class Escenario3 {
     
 
     @BeforeEach
-    public void init() {
+    public void init()
+    throws CampoObligatorioException, ObjetoNoNuloException
+    {
         fechaDeHecho = LocalDate.parse("05/07/2005", formatter);
         administrador = new Administrador("Administrador", "Pepito", 0);
         contribuyente = Contribuyente.builder().nombre("facundito").apellido("contreras").fechaNacimiento(fechaDeHecho).build();
@@ -66,7 +71,9 @@ public class Escenario3 {
     // Test 3: mostrar que se puede aceptar o rechazar la solicitud de eliminación de un hecho
     @Test
     @DisplayName("Como persona contribuyente, deseo poder solicitar la eliminación de un hecho")
-    public void comoPersonaContribuyente() {
+    public void comoPersonaContribuyente()
+    throws ObjetoNoNuloException, CaracteresObligatoriosException
+    {
         solicitud1 = new SolicitudDeEliminacion(hecho, motivoDeEliminacion, contribuyente);
         solicitud1.agregarCambioDeEstado(CambioDeEstado.builder().estado(EstadoSolicitud.CANCELADO).build());
         System.out.println("Estado de solicitud1 es: " +  solicitud1.estadoReciente().getEstado());

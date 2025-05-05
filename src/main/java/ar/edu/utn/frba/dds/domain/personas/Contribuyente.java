@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.domain.personas;
 
+
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.Objects;
@@ -20,7 +21,7 @@ public class Contribuyente {
     }
 
     // Contribuyente Identificado
-    public static Contribuyente crearCon(String nombre, String apellido, LocalDate fechaNacimiento) {
+    public static Contribuyente crearCon(String nombre, String apellido, LocalDate fechaNacimiento) throws CampoObligatorioException{
         if (Objects.isNull(nombre)) {
             throw new CampoObligatorioException(nombre);
         }
@@ -33,7 +34,7 @@ public class Contribuyente {
                 .build();
     }
 
-    public static Contribuyente crearCon(String nombre, LocalDate fechaNacimiento) {
+    public static Contribuyente crearCon(String nombre, LocalDate fechaNacimiento) throws CampoObligatorioException {
         if (Objects.isNull(nombre)) {
             throw new CampoObligatorioException(nombre);
         }
@@ -44,9 +45,17 @@ public class Contribuyente {
                 .build();
     }
 
-    public static Contribuyente crearCon(String nombre, String apellido) {
+    public static Contribuyente crearCon(String nombre, String apellido) throws  CampoObligatorioException{
         if (Objects.isNull(nombre)) {
             throw new CampoObligatorioException(nombre);
+        }
+        return Contribuyente
+                .builder()
+                .nombre(nombre)
+                .apellido(apellido)
+                .build();
+    }
+
     public static Builder builder(){
         return new Builder();
     }
