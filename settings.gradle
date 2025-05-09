@@ -1,0 +1,7 @@
+rootProyect.name = 'multi-module'
+
+include 'agregador'
+include 'dinamica'
+include 'domain'
+include 'estadisticas'
+include 'proxy'

@@ -1,11 +1,10 @@
 package ar.edu.utn.frba.dds.unitarios.Unitarios;
 
-import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.domain.hechos.Categoria;
-import ar.edu.utn.frba.dds.domain.hechos.Hecho;
-import ar.edu.utn.frba.dds.domain.hechos.Ubicacion;
-import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
-import ar.edu.utn.frba.dds.domain.solicitud.CambioDeEstado;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Categoria;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Contribuyente;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,7 +42,7 @@ public class builder {
                 .fechaAcontecimiento(fechaAcontecimiento)
                 .build();});
 
-        assertThrows(IllegalArgumentException.class, () -> {Hecho.builder()
+        assertThrows(ObjetoNoNuloException.class, () -> {Hecho.builder()
                 .descripcion("una descripcion")
                 .categoria(categoria)
                 .ubicacion(ubicacion)

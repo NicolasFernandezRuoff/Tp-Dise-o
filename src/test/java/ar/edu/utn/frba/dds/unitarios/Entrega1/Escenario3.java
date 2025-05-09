@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
-import ar.edu.utn.frba.dds.domain.exceptions.CaracteresObligatoriosException;
-import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.domain.fuentes.FuenteDinamica;
-import ar.edu.utn.frba.dds.domain.hechos.*;
-import ar.edu.utn.frba.dds.domain.personas.Administrador;
-import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
-import ar.edu.utn.frba.dds.domain.solicitud.CambioDeEstado;
-import ar.edu.utn.frba.dds.domain.solicitud.EstadoSolicitud;
-import ar.edu.utn.frba.dds.domain.solicitud.SolicitudDeEliminacion;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.dinamica.src.FuenteDinamica;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.*;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Administrador;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Contribuyente;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud.CambioDeEstado;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud.EstadoSolicitud;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud.SolicitudDeEliminacion;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

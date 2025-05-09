@@ -1,0 +1,123 @@
+package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos;
+
+
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Contribuyente;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.validadores.Validador;
+import lombok.Getter;
+import lombok.Setter;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+
+@Getter
+public class Hecho {
+    private final String titulo;
+    private String descripcion;
+    private Categoria categoria;
+    private Ubicacion ubicacion;
+    private LocalDate fechaAcontecimiento;
+    private List<Etiqueta> etiquetas;
+    private LocalDateTime fechaAlta;
+    private OrigenHecho origen;
+    @Setter
+    private Contribuyente contribuyente; // Trazabilidad
+    @Setter
+    private boolean eliminado;
+    private List<String> multimedia;
+
+
+    private Hecho(Builder builder) {
+        this.titulo = builder.titulo;
+        this.descripcion = builder.descripcion;
+        this.ubicacion = builder.ubicacion;
+        this.fechaAcontecimiento = builder.fechaAcontecimiento;
+        this.categoria = builder.categoria;
+        this.origen = builder.origen;
+        this.fechaAlta = LocalDateTime.now();
+        this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
+        this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
+        this.contribuyente = builder.contribuyente;
+        this.eliminado = false;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private String titulo;
+        private String descripcion;
+        private Categoria categoria;
+        private Ubicacion ubicacion;
+        private LocalDate fechaAcontecimiento;
+        private OrigenHecho origen;
+        private List<Etiqueta> etiquetas;
+        private List<String> multimedia;
+        private Contribuyente contribuyente;
+
+        public Builder titulo(String titulo) {
+            this.titulo = titulo;
+            return this;
+        }
+        public Builder descripcion(String descripcion) {
+            this.descripcion = descripcion;
+            return this;
+        }
+        public Builder categoria(Categoria categoria) {
+            this.categoria = categoria;
+            return this;
+        }
+        public Builder ubicacion(Ubicacion ubicacion) {
+            this.ubicacion = ubicacion;
+            return this;
+        }
+        public Builder fechaAcontecimiento(LocalDate fechaAcontecimiento) {
+            this.fechaAcontecimiento = fechaAcontecimiento;
+            return this;
+        }
+        public Builder origen(OrigenHecho origen) {
+            this.origen = origen;
+            return this;
+        }
+        public Builder etiquetas(List<Etiqueta> etiquetas) {
+            this.etiquetas = etiquetas;
+            return this;
+        }
+        public Builder multimedia(List<String> multimedia) {
+            this.multimedia = multimedia;
+            return this;
+        }
+        public Builder contribuyente(Contribuyente contribuyente) {
+            this.contribuyente = contribuyente;
+            return this;
+        }
+
+        public Hecho build() throws ObjetoNoNuloException {
+            Validador.esNoNulo(Hecho.class, titulo, descripcion, ubicacion, fechaAcontecimiento, categoria);
+            return new Hecho(this);
+        }
+    }
+
+    public void mostrar() {
+        System.out.println(
+                "Título: " + this.getTitulo() + ",\n" +
+                "Descripción: " + this.getDescripcion() + ",\n" +
+                "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
+                "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
+                "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
+                "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
+                "Etiquetas: " + this.getEtiquetas() + "\n");
+    }
+
+    public void agregarMultimedia(String multimedia) {
+        this.multimedia.add(multimedia);
+    }
+
+    public void agregarEtiqueta(Etiqueta etiqueta){
+        etiquetas.add(etiqueta);
+    }
+
+}

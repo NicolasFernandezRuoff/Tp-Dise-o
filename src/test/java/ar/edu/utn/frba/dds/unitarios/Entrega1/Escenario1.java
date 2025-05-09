@@ -1,19 +1,19 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.*;
-import ar.edu.utn.frba.dds.domain.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
-import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
-import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
-import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorCsvStrategy;
-import ar.edu.utn.frba.dds.domain.hechos.Categoria;
-import ar.edu.utn.frba.dds.domain.hechos.Coleccion;
-import ar.edu.utn.frba.dds.domain.hechos.Etiqueta;
-import ar.edu.utn.frba.dds.domain.hechos.Hecho;
-import ar.edu.utn.frba.dds.domain.personas.Administrador;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.*;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.FuenteEstatica;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.Lector.LectorArchivoStrategy;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.Lector.LectorCsvStrategy;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Categoria;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Coleccion;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Etiqueta;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Administrador;
 import org.junit.jupiter.api.*;
-import java.net.URISyntaxException;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
