@@ -1,7 +1,2 @@
-rootProyect.name = 'multi-module'
-
-include 'agregador'
-include 'dinamica'
-include 'domain'
-include 'estadisticas'
-include 'proxy'
+rootProject.name = 'MetaMapa'
+include 'agregador', 'dinamica', 'domain', 'estadisticas', 'estatica', 'proxy'
