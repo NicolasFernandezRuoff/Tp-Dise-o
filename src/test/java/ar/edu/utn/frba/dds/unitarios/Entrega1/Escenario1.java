@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioCategoria;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioFechaAcontecimiento;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioTitulo;
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.*;
+import ar.edu.utn.frba.dds.domain.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorCsvStrategy;
@@ -26,7 +26,7 @@ public class Escenario1 {
     private LocalDate fechaInicial = LocalDate.parse("01/01/2000", formatter);
     private LocalDate fechaFinal = LocalDate.parse("01/01/2010", formatter);
 
-    private CriterioFechaAcontecimiento criteioFechaAcontecimiento;
+    private CriterioFechaAcontecimiento criterioFechaAcontecimiento;
     private CriterioCategoria criterioCategoria;
     private CriterioCategoria filtroCategoria;
     private CriterioTitulo filtroDeTitulo;
@@ -39,10 +39,11 @@ public class Escenario1 {
 
     private Administrador administrador;
 
-    private GrupoDeCriterios grupoDeCriterios;
 
     @BeforeEach
-    public void setUp() throws URISyntaxException {
+    public void setUp()
+            throws ArchivoInvalidoException, ObjetoNoNuloException, CampoObligatorioException
+    {
 
         // Escenario 1.1
         String path = "src\\main\\resources\\csv\\Escenario1.csv";
@@ -52,18 +53,17 @@ public class Escenario1 {
         fuente.setLector(lectorArchivo);
         fuente.cargarHechos();
 
+
         administrador = new Administrador("Administrador", "Pepito", 0);
 
-        grupoDeCriterios = new GrupoDeCriterios("Grupo Prueba");
 
-        coleccionPrueba = new Coleccion("Coleccion Prueba", grupoDeCriterios , administrador);
-        coleccionPrueba.agregarFuente(fuente);
+
 
         // Escenario 1.2
-        criteioFechaAcontecimiento = new CriterioFechaAcontecimiento(fechaInicial, fechaFinal);
-
+        criterioFechaAcontecimiento = new CriterioFechaAcontecimiento(fechaInicial, fechaFinal);
         categoriaPrueba = new Categoria("Caída de aeronave");
         criterioCategoria = new CriterioCategoria(categoriaPrueba);
+
 
         // Escenario 1.3
         categoriaFiltro = new Categoria("Caída de Aeronave");
@@ -73,6 +73,12 @@ public class Escenario1 {
         filtroDeTitulo = new CriterioTitulo("Caída de aeronave impacta en Olavarría");
         etiquetaOlavarria = new Etiqueta("Olavarría");
         etiquetaGrave = new Etiqueta("Grave");
+
+        //CriterioDePertenencia criterioCombinado = filtroCategoria.and(criterioFechaAcontecimiento);
+        CriterioDePertenencia criterioSmoke = new CriterioSmoke();
+
+        coleccionPrueba = new Coleccion("Coleccion Prueba", criterioSmoke , administrador);
+        coleccionPrueba.agregarFuente(fuente);
     }
 
     // Test Escenario 1: mostrar cómo se crea una colección de forma manual a partir de estos datos.
@@ -86,13 +92,15 @@ public class Escenario1 {
     @Test
     @DisplayName("Deseo agregar criterios de pertenencia.")
     public void criterioDePertenencia() {
-        grupoDeCriterios.agregarCriterioDePertenencia(criteioFechaAcontecimiento);
+
+        coleccionPrueba.setCriterioDePertenencia(criterioFechaAcontecimiento);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 3
         Assertions.assertEquals(3, coleccionPrueba.obtenerHechosDeFuente().size());
 
         System.out.println("-------------------------------------------------------------------------");
 
-        grupoDeCriterios.agregarCriterioDePertenencia(criterioCategoria);
+        //Cambiamos el criterio de pertenencia a solo por categoría
+        coleccionPrueba.setCriterioDePertenencia(criterioCategoria);
         coleccionPrueba.obtenerHechosDeFuente().forEach(hecho -> hecho.mostrar()); // 2
         Assertions.assertEquals(2, coleccionPrueba.obtenerHechosDeFuente().size());
     }

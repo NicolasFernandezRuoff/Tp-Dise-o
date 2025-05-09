@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.domain.hechos;
 
 
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.personas.Contribuyente;
 import ar.edu.utn.frba.dds.domain.validadores.Validador;
 import lombok.Getter;
@@ -94,7 +95,7 @@ public class Hecho {
             return this;
         }
 
-        public Hecho build() {
+        public Hecho build() throws ObjetoNoNuloException {
             Validador.esNoNulo(Hecho.class, titulo, descripcion, ubicacion, fechaAcontecimiento, categoria);
             return new Hecho(this);
         }

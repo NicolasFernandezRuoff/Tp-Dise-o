@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.domain.criterioDePertenencia;
 
-import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
 
 public class CriterioTitulo implements CriterioDePertenencia {

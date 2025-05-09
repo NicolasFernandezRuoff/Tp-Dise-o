@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.domain.fuentes;
 
+import ar.edu.utn.frba.dds.domain.exceptions.ArchivoInvalidoException;
 import ar.edu.utn.frba.dds.domain.exceptions.CargaDeHechosException;
 import ar.edu.utn.frba.dds.domain.hechos.Categoria;
 import ar.edu.utn.frba.dds.domain.hechos.Hecho;
@@ -14,28 +15,13 @@ public class FuenteEstatica extends Fuente {
     private final String dataset;
     private LectorArchivoStrategy lectorArchivo;
 
-    public FuenteEstatica(String dataset) {
+    public FuenteEstatica(String dataset) throws ArchivoInvalidoException {
         Validador.esArchivoCsv(dataset);
         hechos = new ArrayList<>();
         this.dataset = dataset;
     }
-  
-    @Override
-    public void cargarHechos() {
-            try {
-                reader = new BufferedReader(new FileReader(dataset));
-                reader.readLine(); // Ignoramos primera linea donde aprarecen los campos
-                while (!((linea = reader.readLine()) == null)) {
-                    agregarHecho();
-                }
-                reader.close();
-                linea = null;
-                partes = null;
-            } catch (Exception e) {
-                throw new CargaDeHechosException("Error al cargar los hechos desde el archivo: " + dataset, e);
-            }
 
-public void setLector(LectorArchivoStrategy lectorArchivo) {
+    public void setLector(LectorArchivoStrategy lectorArchivo) {
         this.lectorArchivo = lectorArchivo;
     }
 

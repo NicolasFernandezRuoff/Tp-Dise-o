@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
-import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
+import ar.edu.utn.frba.dds.domain.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.domain.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.domain.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.domain.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorArchivoStrategy;
 import ar.edu.utn.frba.dds.domain.fuentes.Lector.LectorCsvStrategy;
@@ -22,21 +25,23 @@ public class Escenario2 {
 
     private Administrador administrador;
 
-    private GrupoDeCriterios grupoDeCriterios;
 
     @BeforeEach
-    public void init() {
+    public void init()
+    throws CampoObligatorioException, ArchivoInvalidoException, ObjetoNoNuloException
+    {
         administrador = new Administrador("Administrador", "Pepito", 0);
 
+        // Sin criterios asociado
+        CriterioDePertenencia criterioDePertenencia = null;
 
-        grupoDeCriterios = new GrupoDeCriterios("Grupo de Prueba");
         String path = "./src/main/resources/csv/desastres_tecnologicos_argentina.csv";
         unaFuente = new FuenteEstatica(path);
         LectorArchivoStrategy lectorArchivo = new LectorCsvStrategy();
         unaFuente.setLector(lectorArchivo);
         unaFuente.cargarHechos();
 
-        unaColeccion = new Coleccion("Coleccion Prueba", grupoDeCriterios,administrador ); // Sin criterios asociodos
+        unaColeccion = new Coleccion("Coleccion Prueba", criterioDePertenencia ,administrador ); // Sin criterios asociodos
         unaColeccion.agregarFuente(unaFuente);
     }
 
