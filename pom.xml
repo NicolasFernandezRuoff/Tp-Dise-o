@@ -17,7 +17,9 @@
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
     <version>3.4.5</version>
+    <relativePath/> <!-- Esto debe estar vacío o comentado si lo tenés -->
   </parent>
+
 
   <modules>
     <module>src/main/java/ar/edu/utn/frba/dds/MetaMapa/multimodel/agregador</module>
@@ -34,20 +36,31 @@
   </properties>
 
 
-
   <dependencyManagement>
     <dependencies>
+
+      <!-- Lombok -->
+      <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+        <version>1.18.30</version>
+        <scope>provided</scope>
+      </dependency>
+
+      <!-- Spring Boot starter -->
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter</artifactId>
         <version>3.4.5</version>
       </dependency>
+
+      <!-- Otros starters si querés -->
       <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-test</artifactId>
+        <artifactId>spring-boot-starter-web</artifactId>
         <version>3.4.5</version>
-        <scope>test</scope>
       </dependency>
+
     </dependencies>
   </dependencyManagement>
 

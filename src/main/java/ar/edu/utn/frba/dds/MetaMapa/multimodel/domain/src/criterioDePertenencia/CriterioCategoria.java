@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia
 import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Categoria;
 import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
 
+
 public class CriterioCategoria implements CriterioDePertenencia {
     private final Categoria categoria;
 

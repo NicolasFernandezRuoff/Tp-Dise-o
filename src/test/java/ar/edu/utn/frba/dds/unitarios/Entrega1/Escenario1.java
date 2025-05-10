@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
+
 import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.*;
 import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ArchivoInvalidoException;
 import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CampoObligatorioException;

@@ -6,7 +6,6 @@ import lombok.Getter;
 import java.time.LocalDateTime;
 
 @Getter
-
 public class CambioDeEstado {
     private EstadoSolicitud estado;
     private LocalDateTime tiempoDeEstado;
