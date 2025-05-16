@@ -1,4 +1,4 @@
-package src.exceptions;
+package exceptions;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

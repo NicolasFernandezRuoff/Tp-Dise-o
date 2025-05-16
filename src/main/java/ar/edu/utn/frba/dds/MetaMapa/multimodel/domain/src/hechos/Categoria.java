@@ -1,8 +1,7 @@
-package src.hechos;
+package hechos;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.exceptions.ObjetoNoNuloException;
-import src.validadores.Validador;
+import exceptions.ObjetoNoNuloException;
+import validadores.Validador;
 
 
 public class Categoria {

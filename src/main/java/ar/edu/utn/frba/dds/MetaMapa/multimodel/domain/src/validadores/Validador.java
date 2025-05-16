@@ -1,8 +1,8 @@
-package src.validadores;
+package validadores;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.exceptions.ArchivoInvalidoException;
-import src.exceptions.ObjetoNoNuloException;
+import exceptions.ArchivoInvalidoException;
+import exceptions.ObjetoNoNuloException;
 
 public class Validador {
 

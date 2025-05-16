@@ -1,11 +1,11 @@
 package FactoryHecho;
 
-import src.exceptions.ObjetoNoNuloException;
-import src.hechos.Categoria;
-import src.hechos.Hecho;
-import src.hechos.OrigenHecho;
-import src.hechos.Ubicacion;
-import src.validadores.Validador;
+import exceptions.ObjetoNoNuloException;
+import hechos.Categoria;
+import hechos.Hecho;
+import hechos.OrigenHecho;
+import hechos.Ubicacion;
+import validadores.Validador;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

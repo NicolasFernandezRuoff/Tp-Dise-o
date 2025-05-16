@@ -1,12 +1,8 @@
-package src.hechos;
+package hechos;
 
-
-
-
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.exceptions.ObjetoNoNuloException;
-import src.personas.Contribuyente;
-import src.validadores.Validador;
+import exceptions.ObjetoNoNuloException;
+import personas.Contribuyente;
+import validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
@@ -107,12 +103,12 @@ public class Hecho {
     public void mostrar() {
         System.out.println(
                 "Título: " + this.getTitulo() + ",\n" +
-                "Descripción: " + this.getDescripcion() + ",\n" +
-                "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
-                "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
-                "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
-                "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
-                "Etiquetas: " + this.getEtiquetas() + "\n");
+                        "Descripción: " + this.getDescripcion() + ",\n" +
+                        "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
+                        "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
+                        "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
+                        "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
+                        "Etiquetas: " + this.getEtiquetas() + "\n");
     }
 
     public void agregarMultimedia(String multimedia) {

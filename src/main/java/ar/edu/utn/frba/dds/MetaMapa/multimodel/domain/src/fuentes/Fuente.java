@@ -1,6 +1,6 @@
-package src.fuentes;
+package fuentes;
 
-import src.hechos.Hecho;
+import hechos.Hecho;
 import lombok.Getter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

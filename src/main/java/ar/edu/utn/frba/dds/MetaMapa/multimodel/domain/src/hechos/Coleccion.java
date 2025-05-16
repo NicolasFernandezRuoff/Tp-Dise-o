@@ -1,11 +1,11 @@
-package src.hechos;
+package hechos;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.criterioDePertenencia.CriterioDePertenencia;
+import criterioDePertenencia.CriterioDePertenencia;
 // import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
-import src.exceptions.ObjetoNoNuloException;
-import src.fuentes.Fuente;
-import src.personas.Administrador;
+import exceptions.ObjetoNoNuloException;
+import fuentes.Fuente;
+import personas.Administrador;
 import lombok.Setter;
 
 import java.util.ArrayList;

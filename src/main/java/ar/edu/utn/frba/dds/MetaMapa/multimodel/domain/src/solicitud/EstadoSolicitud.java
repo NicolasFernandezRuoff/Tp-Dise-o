@@ -1,4 +1,4 @@
-package src.solicitud;
+package solicitud;
 
 import lombok.Getter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

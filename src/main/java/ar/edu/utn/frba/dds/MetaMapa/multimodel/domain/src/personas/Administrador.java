@@ -1,8 +1,8 @@
-package src.personas;
+package personas;
 
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.exceptions.CampoObligatorioException;
+import exceptions.CampoObligatorioException;
 import lombok.Getter;
 
 import java.util.Objects;

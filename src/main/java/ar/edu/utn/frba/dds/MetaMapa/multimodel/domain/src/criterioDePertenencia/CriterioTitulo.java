@@ -1,7 +1,7 @@
-package src.criterioDePertenencia;
+package criterioDePertenencia;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.hechos.Hecho;
+import hechos.Hecho;
 
 
 public class CriterioTitulo implements CriterioDePertenencia {

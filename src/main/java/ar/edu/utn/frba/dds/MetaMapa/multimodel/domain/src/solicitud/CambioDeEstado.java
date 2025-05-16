@@ -1,8 +1,8 @@
-package src.solicitud;
+package solicitud;
 
 import lombok.Setter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.personas.Administrador;
+import personas.Administrador;
 import lombok.Getter;
 
 import java.time.LocalDateTime;

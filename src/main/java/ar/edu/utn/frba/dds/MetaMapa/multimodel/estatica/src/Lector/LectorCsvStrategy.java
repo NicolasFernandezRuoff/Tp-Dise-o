@@ -1,7 +1,7 @@
 package Lector;
 
 import FactoryHecho.FactoryHecho;
-import src.hechos.Hecho;
+import hechos.Hecho;
 
 import javax.swing.*;
 import java.io.BufferedReader;

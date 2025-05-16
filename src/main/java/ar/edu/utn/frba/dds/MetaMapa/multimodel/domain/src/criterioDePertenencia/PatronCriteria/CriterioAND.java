@@ -1,7 +1,6 @@
-package src.criterioDePertenencia.PatronCriteria;
-import src.criterioDePertenencia.CriterioDePertenencia;
-import src.criterioDePertenencia.CriterioDePertenencia;
-import src.hechos.Hecho;
+package criterioDePertenencia.PatronCriteria;
+import criterioDePertenencia.CriterioDePertenencia;
+import hechos.Hecho;
 
 
 

@@ -1,11 +1,11 @@
-package src.solicitud;
+package solicitud;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.exceptions.CaracteresObligatoriosException;
-import src.exceptions.ObjetoNoNuloException;
-import src.hechos.Hecho;
-import src.personas.Contribuyente;
-import src.validadores.Validador;
+import exceptions.CaracteresObligatoriosException;
+import exceptions.ObjetoNoNuloException;
+import hechos.Hecho;
+import personas.Contribuyente;
+import validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.ArrayList;

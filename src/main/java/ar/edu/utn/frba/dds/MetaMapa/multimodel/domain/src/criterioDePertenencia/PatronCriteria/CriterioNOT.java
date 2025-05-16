@@ -1,7 +1,7 @@
-package src.criterioDePertenencia.PatronCriteria;
+package criterioDePertenencia.PatronCriteria;
 
-import src.criterioDePertenencia.CriterioDePertenencia;
-import src.hechos.Hecho;
+import criterioDePertenencia.CriterioDePertenencia;
+import hechos.Hecho;
 
 public class CriterioNOT implements CriterioDePertenencia {
     private final CriterioDePertenencia criterio;

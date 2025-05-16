@@ -1,8 +1,8 @@
-package src.criterioDePertenencia;
+package criterioDePertenencia;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.hechos.Hecho;
-import src.hechos.Ubicacion;
+import hechos.Hecho;
+import hechos.Ubicacion;
 
 import java.util.Objects;
 

@@ -1,10 +1,10 @@
-package src.criterioDePertenencia;
+package criterioDePertenencia;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.criterioDePertenencia.PatronCriteria.CriterioAND;
-import src.criterioDePertenencia.PatronCriteria.CriterioNOT;
-import src.criterioDePertenencia.PatronCriteria.CriterioOR;
-import src.hechos.Hecho;
+import criterioDePertenencia.PatronCriteria.CriterioAND;
+import criterioDePertenencia.PatronCriteria.CriterioNOT;
+import criterioDePertenencia.PatronCriteria.CriterioOR;
+import hechos.Hecho;
 
 
 public interface CriterioDePertenencia {

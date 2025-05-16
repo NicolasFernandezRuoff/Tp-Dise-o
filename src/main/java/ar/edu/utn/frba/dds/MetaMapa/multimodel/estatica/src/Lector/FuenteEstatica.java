@@ -1,9 +1,10 @@
 package Lector;
 
-import src.exceptions.ArchivoInvalidoException;
-import src.fuentes.Fuente;
-import Lector.LectorArchivoStrategy;
-import src.validadores.Validador;
+import exceptions.ArchivoInvalidoException;
+import exceptions.ObjetoNoNuloException;
+import fuentes.Fuente;
+import hechos.Hecho;
+import validadores.Validador;
 
 import java.util.ArrayList;
 

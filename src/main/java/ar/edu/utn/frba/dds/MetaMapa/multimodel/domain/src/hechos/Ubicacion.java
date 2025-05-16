@@ -1,9 +1,9 @@
-package src.hechos;
+package hechos;
 
 import lombok.AllArgsConstructor;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.exceptions.ObjetoNoNuloException;
-import src.validadores.Validador;
+import exceptions.ObjetoNoNuloException;
+import validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 

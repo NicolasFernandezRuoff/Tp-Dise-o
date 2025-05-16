@@ -2,8 +2,8 @@
 package FuenteDinamica;
 import lombok.Getter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.fuentes.Fuente;
-import src.hechos.Hecho;
+import fuentes.Fuente;
+import hechos.Hecho;
 
 import java.util.ArrayList;
 

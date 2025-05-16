@@ -1,4 +1,4 @@
-package src.personas;
+package personas;
 
 
 import java.time.LocalDate;
@@ -7,7 +7,7 @@ import java.util.Objects;
 
 import lombok.Getter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import src.exceptions.CampoObligatorioException;
+import exceptions.CampoObligatorioException;
 
 
 

@@ -1,6 +1,6 @@
 package Lector;
 
-import src.hechos.Hecho;
+import hechos.Hecho;
 
 import java.util.List;
 
