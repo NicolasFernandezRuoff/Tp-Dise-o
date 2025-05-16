@@ -1,8 +1,6 @@
 package hechos;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import criterioDePertenencia.CriterioDePertenencia;
-// import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
 import exceptions.ObjetoNoNuloException;
 import fuentes.Fuente;
 import personas.Administrador;

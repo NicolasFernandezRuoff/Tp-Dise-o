@@ -1,11 +1,9 @@
 package criterioDePertenencia;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import criterioDePertenencia.PatronCriteria.CriterioAND;
 import criterioDePertenencia.PatronCriteria.CriterioNOT;
 import criterioDePertenencia.PatronCriteria.CriterioOR;
 import hechos.Hecho;
-
 
 public interface CriterioDePertenencia {
     public boolean cumpleCriterio(Hecho unHecho);

@@ -1,6 +1,5 @@
 package criterioDePertenencia;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import hechos.Hecho;
 
 

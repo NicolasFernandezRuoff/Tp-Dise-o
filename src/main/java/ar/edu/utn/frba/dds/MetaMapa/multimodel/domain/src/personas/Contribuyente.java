@@ -6,11 +6,10 @@ import java.time.Period;
 import java.util.Objects;
 
 import lombok.Getter;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import exceptions.CampoObligatorioException;
 
 
-
+@Getter
 public class Contribuyente {
     private String nombre;
     private String apellido;

@@ -1,9 +1,7 @@
 package criterioDePertenencia;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import hechos.Hecho;
 import hechos.Ubicacion;
-
 import java.util.Objects;
 
 

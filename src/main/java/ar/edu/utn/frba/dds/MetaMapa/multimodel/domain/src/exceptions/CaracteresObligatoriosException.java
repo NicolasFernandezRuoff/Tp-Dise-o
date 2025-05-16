@@ -1,6 +1,5 @@
 package exceptions;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 public class CaracteresObligatoriosException extends Exception {

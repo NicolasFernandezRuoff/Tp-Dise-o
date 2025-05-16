@@ -1,7 +1,5 @@
 package exceptions;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-
 
 public class CampoObligatorioException extends Exception {
     public CampoObligatorioException(String campo) {

@@ -1,6 +1,6 @@
 package solicitud;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 import exceptions.CaracteresObligatoriosException;
 import exceptions.ObjetoNoNuloException;
 import hechos.Hecho;

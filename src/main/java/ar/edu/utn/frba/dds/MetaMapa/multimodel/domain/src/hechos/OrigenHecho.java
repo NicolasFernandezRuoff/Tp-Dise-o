@@ -1,6 +1,5 @@
 package hechos;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 public enum OrigenHecho {

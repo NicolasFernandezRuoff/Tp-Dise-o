@@ -1,7 +1,6 @@
 package hechos;
 
 import lombok.Setter;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import exceptions.ObjetoNoNuloException;
 import validadores.Validador;
 import lombok.Getter;

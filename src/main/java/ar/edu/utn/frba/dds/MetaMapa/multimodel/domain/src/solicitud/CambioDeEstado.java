@@ -1,7 +1,5 @@
 package solicitud;
 
-import lombok.Setter;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import personas.Administrador;
 import lombok.Getter;
 

@@ -2,7 +2,6 @@ package fuentes;
 
 import hechos.Hecho;
 import lombok.Getter;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import java.util.List;
 
