@@ -1,8 +1,9 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.dinamica.src;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.fuentes.Fuente;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+package FuenteDinamica;
 import lombok.Getter;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.fuentes.Fuente;
+import src.hechos.Hecho;
 
 import java.util.ArrayList;
 

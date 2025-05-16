@@ -1,6 +1,8 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas;
+package src.personas;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CampoObligatorioException;
+
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.exceptions.CampoObligatorioException;
 import lombok.Getter;
 
 import java.util.Objects;

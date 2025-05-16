@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.Lector;
+package Lector;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+import src.hechos.Hecho;
 
 import java.util.List;
 

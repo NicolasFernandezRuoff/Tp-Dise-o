@@ -10,8 +10,9 @@
         <relativePath>../../../../../../../../../../../pom.xml</relativePath>
     </parent>
 
+    <groupId>ar.edu.utn.frba.dds</groupId>
     <artifactId>domain</artifactId>
-
+    <version>0.0.1-SNAPSHOT</version>
 
     <dependencies>
         <dependency>

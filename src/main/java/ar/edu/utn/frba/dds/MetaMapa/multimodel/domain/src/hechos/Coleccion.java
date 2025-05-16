@@ -1,14 +1,16 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos;
+package src.hechos;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.CriterioDePertenencia;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.criterioDePertenencia.CriterioDePertenencia;
 // import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.fuentes.Fuente;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Administrador;
+import src.exceptions.ObjetoNoNuloException;
+import src.fuentes.Fuente;
+import src.personas.Administrador;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+
 
 public class Coleccion {
 

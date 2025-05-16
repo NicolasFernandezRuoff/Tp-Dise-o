@@ -1,9 +1,11 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia;
+package src.criterioDePertenencia;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.PatronCriteria.CriterioAND;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.PatronCriteria.CriterioNOT;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.PatronCriteria.CriterioOR;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.criterioDePertenencia.PatronCriteria.CriterioAND;
+import src.criterioDePertenencia.PatronCriteria.CriterioNOT;
+import src.criterioDePertenencia.PatronCriteria.CriterioOR;
+import src.hechos.Hecho;
+
 
 public interface CriterioDePertenencia {
     public boolean cumpleCriterio(Hecho unHecho);

@@ -1,6 +1,8 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.PatronCriteria;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+package src.criterioDePertenencia.PatronCriteria;
+import src.criterioDePertenencia.CriterioDePertenencia;
+import src.criterioDePertenencia.CriterioDePertenencia;
+import src.hechos.Hecho;
+
 
 
 public class CriterioAND implements CriterioDePertenencia {

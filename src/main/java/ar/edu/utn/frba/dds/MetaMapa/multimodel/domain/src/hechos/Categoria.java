@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos;
+package src.hechos;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.validadores.Validador;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.exceptions.ObjetoNoNuloException;
+import src.validadores.Validador;
 
 
 public class Categoria {

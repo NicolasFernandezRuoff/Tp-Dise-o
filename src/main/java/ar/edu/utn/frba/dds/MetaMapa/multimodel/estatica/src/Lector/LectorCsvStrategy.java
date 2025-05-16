@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.Lector;
+package Lector;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.FactoryHecho.FactoryHecho;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+import FactoryHecho.FactoryHecho;
+import src.hechos.Hecho;
 
 import javax.swing.*;
 import java.io.BufferedReader;

@@ -1,4 +1,6 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions;
+package src.exceptions;
+
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 public class ArchivoInvalidoException extends Exception {

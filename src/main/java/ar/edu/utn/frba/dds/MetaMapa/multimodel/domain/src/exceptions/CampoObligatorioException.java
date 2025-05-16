@@ -1,4 +1,7 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions;
+package src.exceptions;
+
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 
 public class CampoObligatorioException extends Exception {
     public CampoObligatorioException(String campo) {

@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src;
+package Lector;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.fuentes.Fuente;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.Lector.LectorArchivoStrategy;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.validadores.Validador;
+import src.exceptions.ArchivoInvalidoException;
+import src.fuentes.Fuente;
+import Lector.LectorArchivoStrategy;
+import src.validadores.Validador;
 
 import java.util.ArrayList;
 

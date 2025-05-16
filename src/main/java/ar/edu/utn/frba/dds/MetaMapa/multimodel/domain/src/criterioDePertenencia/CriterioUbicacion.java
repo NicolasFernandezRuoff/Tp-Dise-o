@@ -1,9 +1,11 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia;
+package src.criterioDePertenencia;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Ubicacion;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.hechos.Hecho;
+import src.hechos.Ubicacion;
 
 import java.util.Objects;
+
 
 public class CriterioUbicacion implements CriterioDePertenencia {
     private final Ubicacion ubicacion;

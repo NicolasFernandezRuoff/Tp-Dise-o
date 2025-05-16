@@ -1,4 +1,7 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos;
+package src.hechos;
+
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 
 public enum OrigenHecho {
     ESTATICA,

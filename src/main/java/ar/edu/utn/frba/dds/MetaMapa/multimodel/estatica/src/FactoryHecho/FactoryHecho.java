@@ -1,11 +1,11 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.FactoryHecho;
+package FactoryHecho;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Categoria;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Ubicacion;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.validadores.Validador;
+import src.exceptions.ObjetoNoNuloException;
+import src.hechos.Categoria;
+import src.hechos.Hecho;
+import src.hechos.OrigenHecho;
+import src.hechos.Ubicacion;
+import src.validadores.Validador;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

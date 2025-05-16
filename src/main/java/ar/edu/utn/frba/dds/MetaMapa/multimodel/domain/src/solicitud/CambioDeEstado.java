@@ -1,6 +1,8 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud;
+package src.solicitud;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Administrador;
+import lombok.Setter;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.personas.Administrador;
 import lombok.Getter;
 
 import java.time.LocalDateTime;

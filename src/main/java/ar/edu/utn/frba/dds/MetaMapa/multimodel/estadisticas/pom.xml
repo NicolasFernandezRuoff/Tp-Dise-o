@@ -9,7 +9,9 @@
         <version>0.0.1-SNAPSHOT</version>
         <relativePath>../../../../../../../../../../../pom.xml</relativePath>
     </parent>
-    <artifactId>estaadisticas</artifactId>
+    <groupId>ar.edu.utn.frba.dds</groupId>
+    <artifactId>estadisticas</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
 
     <dependencies>
         <dependency>

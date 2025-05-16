@@ -1,10 +1,11 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud;
+package src.solicitud;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CaracteresObligatoriosException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Contribuyente;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.validadores.Validador;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.exceptions.CaracteresObligatoriosException;
+import src.exceptions.ObjetoNoNuloException;
+import src.hechos.Hecho;
+import src.personas.Contribuyente;
+import src.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.ArrayList;

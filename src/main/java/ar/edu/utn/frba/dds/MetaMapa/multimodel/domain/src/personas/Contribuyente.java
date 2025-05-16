@@ -1,11 +1,13 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas;
+package src.personas;
 
 
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.Objects;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CampoObligatorioException;
+import lombok.Getter;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.exceptions.CampoObligatorioException;
 
 
 

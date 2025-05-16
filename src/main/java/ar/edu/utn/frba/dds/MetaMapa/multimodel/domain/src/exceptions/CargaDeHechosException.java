@@ -1,4 +1,7 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions;
+package src.exceptions;
+
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 
 public class CargaDeHechosException extends RuntimeException {
         public CargaDeHechosException(String mensaje, Throwable causa) {

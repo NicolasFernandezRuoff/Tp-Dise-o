@@ -4,7 +4,6 @@
     <modelVersion>4.0.0</modelVersion>
 
 
-<!--    TODO    -->
     <parent>
         <groupId>ar.edu.utn.frba.dds</groupId>
         <artifactId>MetaMapa</artifactId>
@@ -12,8 +11,10 @@
         <relativePath>../../../../../../../../../../../pom.xml</relativePath>
     </parent>
 
-    <groupId>ar.edu.utn.frba.dds.MetaMapa.Multimodel.agregador</groupId>
+    <groupId>ar.edu.utn.frba.dds</groupId>
     <artifactId>agregador</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+
     <dependencies>
         <dependency>
             <groupId>org.projectlombok</groupId>

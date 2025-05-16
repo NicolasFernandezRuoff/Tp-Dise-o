@@ -1,8 +1,11 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia;
+package src.criterioDePertenencia;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.hechos.Hecho;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+
 
 import java.time.LocalDate;
+
 
 public class CriterioFechaAcontecimiento implements CriterioDePertenencia {
 

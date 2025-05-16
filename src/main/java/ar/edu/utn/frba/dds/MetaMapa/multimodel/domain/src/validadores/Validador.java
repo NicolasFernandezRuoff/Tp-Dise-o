@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.validadores;
+package src.validadores;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.exceptions.ArchivoInvalidoException;
+import src.exceptions.ObjetoNoNuloException;
 
 public class Validador {
 

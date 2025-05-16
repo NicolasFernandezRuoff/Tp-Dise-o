@@ -1,2 +1,0 @@
-rootProject.name = 'MetaMapa'
-include 'agregador', 'dinamica', 'domain', 'estadisticas', 'estatica', 'proxy'

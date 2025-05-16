@@ -1,6 +1,8 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia;
+package src.criterioDePertenencia;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import src.hechos.Hecho;
+
 
 public class CriterioTitulo implements CriterioDePertenencia {
     private final String titulo;

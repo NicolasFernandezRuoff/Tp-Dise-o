@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.MetaMapa.multimodel.estatica.src.FactoryHecho;
+package FactoryHecho;
 
 public enum CabeceraArchivo {
     TITULO,
