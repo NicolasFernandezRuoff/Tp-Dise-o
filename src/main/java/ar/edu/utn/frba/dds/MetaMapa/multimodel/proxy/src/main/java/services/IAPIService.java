@@ -1,6 +1,6 @@
-package main.services;
+package services;
 
-import main.models.dtos.HechoOutputDTO;
+import models.dtos.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
 import java.util.List;

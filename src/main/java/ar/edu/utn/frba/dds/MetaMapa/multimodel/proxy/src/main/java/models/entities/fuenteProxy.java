@@ -1,4 +1,4 @@
-package main.models.entities;
+package models.entities;
 
 public class fuenteProxy {
 }

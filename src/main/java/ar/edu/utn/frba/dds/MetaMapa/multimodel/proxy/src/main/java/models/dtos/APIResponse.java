@@ -1,4 +1,4 @@
-package main.models.dtos;
+package models.dtos;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;

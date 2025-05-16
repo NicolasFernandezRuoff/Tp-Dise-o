@@ -1,9 +1,9 @@
-package main.controllers;
+package controllers;
 
 
 
-import main.models.dtos.HechoOutputDTO;
-import main.services.Impl.APIService;
+import models.dtos.HechoOutputDTO;
+import services.Impl.APIService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,16 +16,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/proxy") // Exponemos nosotros a las agregador
 public class APIController {
-
+    @Autowired
     private APIService apiService;
 
-    public APIController(APIService apiService){
-        this.apiService = apiService;
-    }
 
 
 
-    @GetMapping("/API")
+    @GetMapping("/API/hechos")
     public Mono<List<HechoOutputDTO>> ObtenerHechosAPI(
             @RequestParam(name = "pagina", defaultValue = "1") Integer pagina,
             @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {

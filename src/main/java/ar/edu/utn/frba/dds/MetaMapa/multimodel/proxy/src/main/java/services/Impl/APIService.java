@@ -1,9 +1,9 @@
-package main.services.Impl;
+package services.Impl;
 
-import main.models.dtos.APIResponse;
+import models.dtos.APIResponse;
 import org.springframework.beans.factory.annotation.Value;
-import main.models.dtos.HechoOutputDTO;
-import main.services.IAPIService;
+import models.dtos.HechoOutputDTO;
+import services.IAPIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -23,6 +23,8 @@ public class APIService implements IAPIService {
             @Value("${APICatedra.api.base-url}") String baseUrl){
         this.apiKey = apiKey;
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
+        logger.info("API Key cargada: {}", apiKey != null ? "[CARGADA]" : "[NULL]");
+        logger.info("Base URL: {}", baseUrl);
     }
 
 
