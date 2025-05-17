@@ -1,6 +1,6 @@
 package service.impl;
 
-import service.IDinamicaService;
+import service.IExternService;
 
-public class DinamicaService implements IDinamicaService {
+public class DinamicaService implements IExternService {
 }

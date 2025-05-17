@@ -1,4 +1,4 @@
-package fuenteAgregadora;
+package models.fuenteAgregadora;
 
 import fuentes.Fuente;
 import hechos.Hecho;

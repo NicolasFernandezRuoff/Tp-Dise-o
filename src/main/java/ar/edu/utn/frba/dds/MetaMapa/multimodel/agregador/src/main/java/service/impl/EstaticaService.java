@@ -1,7 +1,6 @@
 package service.impl;
 
-import service.IAgregacionService;
-import service.IEstaticaService;
+import service.IExternService;
 
-public class EstaticaService implements IEstaticaService {
+public class EstaticaService implements IExternService {
 }
