@@ -1,5 +1,4 @@
-package models.dtos;
-
+package main.java.models.dtos;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
@@ -24,7 +23,7 @@ public class APIResponse {
     private int lastPage;
 
     @JsonProperty("last_page_url")
-    private int lastPageUrl;
+    private String lastPageUrl;
 
     @JsonProperty("next_page_url")
     private String nextPageUrl;
@@ -36,7 +35,7 @@ public class APIResponse {
     private String perPage;
 
     @JsonProperty("prev_page_url")
-    private String perPageUrl;
+    private String prevPageUrl;
 
     @JsonProperty("to")
     private int to;

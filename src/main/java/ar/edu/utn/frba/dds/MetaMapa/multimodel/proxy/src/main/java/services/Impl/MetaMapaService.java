@@ -1,4 +1,4 @@
-package services.Impl;
+package main.java.services.Impl;
 
 public class MetaMapaService {
 }

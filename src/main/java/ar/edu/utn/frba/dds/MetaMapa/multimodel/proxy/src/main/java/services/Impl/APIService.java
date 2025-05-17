@@ -1,9 +1,10 @@
-package services.Impl;
+package main.java.services.Impl;
 
-import models.dtos.APIResponse;
+import main.java.models.dtos.APIResponse;
 import org.springframework.beans.factory.annotation.Value;
-import models.dtos.HechoOutputDTO;
-import services.IAPIService;
+import main.java.models.dtos.HechoOutputDTO;
+import org.springframework.http.HttpStatus;
+import main.java.services.IAPIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class APIService implements IAPIService {
         this.apiKey = apiKey;
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         logger.info("API Key cargada: {}", apiKey != null ? "[CARGADA]" : "[NULL]");
+        System.out.println("API Key cargada: " + apiKey != null ? apiKey : "[NULL]");
         logger.info("Base URL: {}", baseUrl);
     }
 
@@ -34,10 +36,10 @@ public class APIService implements IAPIService {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("")
-                        .queryParam("key", apiKey)
                         .queryParam("page", pagina)
                         .queryParam("per_page", pageSize)
                         .build())
+                .header("Authorization", "Bearer " + apiKey)
                 .retrieve()
                 .bodyToMono(APIResponse.class)
                 .map(APIResponse::getData);

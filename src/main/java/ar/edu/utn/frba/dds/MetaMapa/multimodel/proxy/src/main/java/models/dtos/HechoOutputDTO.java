@@ -1,4 +1,4 @@
-package models.dtos;
+package main.java.models.dtos;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
