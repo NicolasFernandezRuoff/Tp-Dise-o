@@ -7,7 +7,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class ProxyApplication {
 
     public static void main(String[] args) {
-        System.out.println("HOLAA");
         SpringApplication.run(ProxyApplication.class, args);
     }
 }

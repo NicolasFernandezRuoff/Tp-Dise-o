@@ -30,7 +30,7 @@ public class APIController {
         // @RequestParam sirve para setear para por si el valor viene vacio
     }
 
-    @GetMapping("/test")
+    @GetMapping("/API/test")
     public String test() {
         System.out.println("Entró al controller TEST");
         return "OK!";
