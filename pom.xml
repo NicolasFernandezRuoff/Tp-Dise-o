@@ -22,12 +22,12 @@
 
 
   <modules>
-    <module>src/main/java/ar/edu/utn/frba/dds/MetaMapa/multimodel/agregador</module>
-    <module>src/main/java/ar/edu/utn/frba/dds/MetaMapa/multimodel/dinamica</module>
-    <module>src/main/java/ar/edu/utn/frba/dds/MetaMapa/multimodel/domain</module>
-    <module>src/main/java/ar/edu/utn/frba/dds/MetaMapa/multimodel/estadisticas</module>
-    <module>src/main/java/ar/edu/utn/frba/dds/MetaMapa/multimodel/estatica</module>
-    <module>src/main/java/ar/edu/utn/frba/dds/MetaMapa/multimodel/proxy</module>
+    <module>agregador</module>
+    <module>dinamica</module>
+    <module>domain</module>
+    <module>estadisticas</module>
+    <module>estatica</module>
+    <module>proxy</module>
   </modules>
 
 

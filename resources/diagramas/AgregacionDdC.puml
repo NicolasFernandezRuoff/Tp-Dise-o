@@ -1,0 +1,83 @@
+@startuml
+
+SolicitudDeEliminacion --> Hecho
+SolicitudDeEliminacion --> CambioDeEstado
+
+DetectorSpamTDIDF ..|> DetectorSpam
+DetectorSpamTDIDF ..> SolicitudDeEliminacion
+
+Coleccion --> Fuente
+
+Fuente -->"*" Hecho
+FuenteEstatica ..|> Fuente
+FuenteDinamica ..|> Fuente
+FuenteHandler ..|> Fuente
+
+class Hecho {
+    - titulo: String
+    - descipcion: String
+    - ubicacion: Ubicacion
+    - fechaDeAcontecimiento: LocalDateTime
+    - fechaAlta: LocalDateTime
+    - categoria: Categoria
+    - origen: OrigenHecho
+    - multimedia: List<Path>
+    - etiqueta: List<Etiqueta>
+    - estaEliminado: boolean
+    - contribuyente: Contribuyente
+
+    + agregarEtiqueta(etiqueta: String): void
+    + agregarMultimedia(multimedia: String): void
+}
+
+class SolicitudDeEliminacion {
+    - hecho: Hecho
+    - motivoDeEliminacion: String
+    - caracteresMinimos: int
+    - cambiosDeEstado: List<CambioDeEstado>
+    - contribuyente: Contribuyente
+    + estadoReciente(): CambiosDeEstado
+}
+
+class FuenteEstatica {
+    - dataset: Path
+    - lector: LectorArchivoStrategy
+    + cargarHechos(): void
+}
+
+class FuenteDinamica {
+    + cargarHechos(): void
+}
+
+interface Fuente {
+    + obtenerHechos(): List<Hecho>
+    + cargarHechos(): void
+}
+
+class Coleccion {
+    - fuentes: Fuente
+    - titulo: String
+    - descipcion: String
+    - criterioDePertenencia: CriterioDePertenencia
+    - administrador: Administrador
+    - identificador:
+    + obtenerHechosDeFuente(): List<Hecho>
+    - hechoCumpleTodoCriterio(hecho): Boolean
+    + filtrarHechoPor(filtro): List<Hechos>
+}
+
+class FuenteHandler {
+    -fuentes:List<Fuente>
+    +cargarHechos(): void
+    +obtenerHechos(): List<Hecho>
+}
+
+interface DetectorSpam {
+    + esSpam(String texto): boolean
+}
+
+class DetectorSpamTDIDF {
+    + esSpam(motivoDeSolicitud): boolean
+}
+
+@enduml
