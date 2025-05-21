@@ -2,23 +2,37 @@ package ar.edu.utn.frba.dds.metaMapa.models.dtos;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jdk.jshell.Snippet;
+import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
+@Builder
 public class HechoOutputDTO {
     private Long id;
     private String titulo;
     private String descripcion;
     private String categoria;
-    private Double latitud;
-    private Double longitud;
+    private ubicacionDTO ubicacion;
+    private List<String> etiquetas;
+
+    @JsonProperty("fechaAlta")
+    private LocalDateTime fechaAlta;
+
+    private String origen;
 
     //Esto sirve para que se recastee de una como localDateTime para respetar el tipo del JSON
     @JsonProperty("fecha_hecho")
     private LocalDateTime fechaHecho;
 
+
+    private String multimedia;
+
+
+    // Opcional ya que en fuente estatica no lo uso
     @JsonProperty("created_at")
     private LocalDateTime createdAt;
 

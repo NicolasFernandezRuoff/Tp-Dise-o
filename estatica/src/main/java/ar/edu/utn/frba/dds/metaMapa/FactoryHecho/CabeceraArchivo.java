@@ -1,4 +1,4 @@
-package FactoryHecho;
+package ar.edu.utn.frba.dds.metaMapa.FactoryHecho;
 
 public enum CabeceraArchivo {
     TITULO,

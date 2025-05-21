@@ -1,7 +1,7 @@
-package validadores;
+package ar.edu.utn.frba.dds.MetaMapa.validadores;
 
-import exceptions.ArchivoInvalidoException;
-import exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
 
 public class Validador {
 

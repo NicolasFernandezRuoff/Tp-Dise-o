@@ -1,7 +1,7 @@
-package Lector;
+package ar.edu.utn.frba.dds.metaMapa.Lector;
 
-import FactoryHecho.FactoryHecho;
-import hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.FactoryHecho.FactoryHecho;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
 import javax.swing.*;
 import java.io.BufferedReader;

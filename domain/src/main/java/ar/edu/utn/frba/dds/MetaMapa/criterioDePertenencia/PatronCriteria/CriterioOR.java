@@ -1,9 +1,10 @@
 package criterioDePertenencia.PatronCriteria;
 
-import criterioDePertenencia.CriterioDePertenencia;
-import hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
-public class CriterioOR implements CriterioDePertenencia{
+
+public class CriterioOR implements CriterioDePertenencia {
     private final CriterioDePertenencia criterio1;
     private final CriterioDePertenencia criterio2;
 

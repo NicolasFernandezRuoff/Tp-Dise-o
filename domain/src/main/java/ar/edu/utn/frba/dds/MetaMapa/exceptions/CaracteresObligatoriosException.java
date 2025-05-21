@@ -1,4 +1,4 @@
-package exceptions;
+package ar.edu.utn.frba.dds.MetaMapa.exceptions;
 
 
 

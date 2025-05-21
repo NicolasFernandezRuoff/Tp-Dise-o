@@ -3,6 +3,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 public class APIResponse {
@@ -11,7 +12,7 @@ public class APIResponse {
     private int currentPage;
 
     @JsonProperty("data")
-    private List<HechoOutputDTO> data;
+    private List<HechoInputDTO> data;
 
     @JsonProperty("first_page_url")
     private String firstPageUrl;

@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.services.Impl;
 
+import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.APIResponse;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.ubicacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.WebErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -43,7 +47,31 @@ public class APIService implements IAPIService {
                 .header("Authorization", "Bearer " + apiKey)
                 .retrieve()
                 .bodyToMono(APIResponse.class)
-                .map(APIResponse::getData)
+                .map(response -> response.getData().stream()
+                        .map(input -> this.buildDto(input)) // Usá lambda en vez de method reference
+                        .toList()
+                )
                 .doOnError(WebErrorHandler :: onErrorResume);
     }
+
+    private HechoOutputDTO buildDto(HechoInputDTO input){
+        return HechoOutputDTO.builder()
+                .id(input.getId())
+                .titulo(input.getTitulo())
+                .descripcion(input.getDescripcion())
+                .categoria(input.getCategoria())
+                .ubicacion(new ubicacionDTO(
+                        input.getLatitud(),
+                        input.getLongitud()
+                ))
+                .etiquetas(null)
+                .fechaHecho(input.getFechaHecho())
+                .fechaAlta(LocalDate.now().atStartOfDay())
+                .origen(OrigenHecho.PROXY.name())
+                .multimedia(null)
+                .createdAt(input.getCreatedAt())
+                .updatedAt(input.getUpdatedAt())
+                .build();
+    }
+
 }
