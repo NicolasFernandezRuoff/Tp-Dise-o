@@ -1,4 +1,4 @@
-package hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
 
 

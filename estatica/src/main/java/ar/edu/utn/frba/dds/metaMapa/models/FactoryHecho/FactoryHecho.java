@@ -1,11 +1,11 @@
-package FactoryHecho;
+package ar.edu.utn.frba.dds.metaMapa.models.FactoryHecho;
 
-import exceptions.ObjetoNoNuloException;
-import hechos.Categoria;
-import hechos.Hecho;
-import hechos.OrigenHecho;
-import hechos.Ubicacion;
-import validadores.Validador;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Categoria;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

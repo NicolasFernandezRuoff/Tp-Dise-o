@@ -1,8 +1,8 @@
-package hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
 import lombok.Setter;
-import exceptions.ObjetoNoNuloException;
-import validadores.Validador;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 import lombok.Getter;
 
 

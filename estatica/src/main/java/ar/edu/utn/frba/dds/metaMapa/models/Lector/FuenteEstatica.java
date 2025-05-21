@@ -1,10 +1,9 @@
-package Lector;
+package ar.edu.utn.frba.dds.metaMapa.models.Lector;
 
-import exceptions.ArchivoInvalidoException;
-import exceptions.ObjetoNoNuloException;
-import fuentes.Fuente;
-import hechos.Hecho;
-import validadores.Validador;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.MetaMapa.fuentes.Fuente;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 
 import java.util.ArrayList;
 import java.util.List;

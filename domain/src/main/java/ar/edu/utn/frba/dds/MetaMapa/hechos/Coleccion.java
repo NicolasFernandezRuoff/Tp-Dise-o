@@ -1,10 +1,10 @@
-package hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
-import criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.CriterioDePertenencia;
 // import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
-import exceptions.ObjetoNoNuloException;
-import fuentes.Fuente;
-import personas.Administrador;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.fuentes.Fuente;
+import ar.edu.utn.frba.dds.MetaMapa.personas.Administrador;
 import lombok.Setter;
 
 import java.util.ArrayList;

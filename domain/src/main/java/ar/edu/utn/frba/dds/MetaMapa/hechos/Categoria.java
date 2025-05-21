@@ -1,7 +1,7 @@
-package hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
-import exceptions.ObjetoNoNuloException;
-import validadores.Validador;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 
 
 public class Categoria {

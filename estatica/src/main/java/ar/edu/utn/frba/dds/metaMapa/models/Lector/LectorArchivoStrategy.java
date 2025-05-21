@@ -1,6 +1,6 @@
-package Lector;
+package ar.edu.utn.frba.dds.metaMapa.models.Lector;
 
-import hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
 import java.util.List;
 

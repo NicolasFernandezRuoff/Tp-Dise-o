@@ -1,7 +1,8 @@
-package criterioDePertenencia;
+package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia;
 
-import hechos.Categoria;
-import hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Categoria;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+
 
 
 public class CriterioCategoria implements CriterioDePertenencia {
