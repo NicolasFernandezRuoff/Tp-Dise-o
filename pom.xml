@@ -39,6 +39,14 @@
   <dependencyManagement>
     <dependencies>
 
+      <!-- Test Spring Boot -->
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <version>3.4.5</version>
+        <scope>test</scope>
+      </dependency>
+
       <!-- Lombok -->
       <dependency>
         <groupId>org.projectlombok</groupId>

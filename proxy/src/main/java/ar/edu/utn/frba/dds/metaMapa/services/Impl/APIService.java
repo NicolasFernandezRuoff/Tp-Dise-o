@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.Impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.APIResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.WebErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.Logger;
@@ -42,6 +43,7 @@ public class APIService implements IAPIService {
                 .header("Authorization", "Bearer " + apiKey)
                 .retrieve()
                 .bodyToMono(APIResponse.class)
-                .map(APIResponse::getData);
+                .map(APIResponse::getData)
+                .doOnError(WebErrorHandler :: onErrorResume);
     }
 }

@@ -1,0 +1,9 @@
+package ar.edu.utn.frba.dds.metaMapa.models.dtos;
+
+public class ColeccionesOutputDTO {
+    private String fuente;
+    private String titulo;
+    private String descpriccion;
+    private String criterioPertenencia;
+    // No creo que haga falta exponer el administrador y el criterio de pertenencia
+}
