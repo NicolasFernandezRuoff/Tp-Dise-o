@@ -36,6 +36,7 @@ public class FactoryHecho {
                             partesHecho[LATITUD],
                             partesHecho[LONGITUD]
                     ))
+                    .fechaAlta(LocalDate.now().atStartOfDay())
                     .fechaHecho(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
                     .origen(OrigenHecho.ESTATICA.name())
                     .build();

@@ -15,17 +15,16 @@ public class HechoOutputDTO {
     private String categoria;
     private UbicacionDTO ubicacion;
     private List<String> etiquetas;
+
+    @JsonProperty("fechaAlta")
     private LocalDateTime fechaAlta;
+
     private String origen;
 
     @JsonProperty("fecha_hecho")
     private LocalDateTime fechaHecho;
 
-    @JsonProperty("created_at")
-    private LocalDateTime createdAt;
-
-    @JsonProperty("updated_at")
-    private LocalDateTime updatedAt;
+    private List<String> multimedia;
 }
 
 //private Hecho(Hecho.Builder builder) {
