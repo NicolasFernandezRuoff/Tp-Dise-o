@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import ar.edu.utn.frba.dds.metaMapa.services.Impl.APIService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,7 +16,7 @@ import java.util.List;
 @RequestMapping("/proxy") // Exponemos nosotros a las agregador
 public class APIController {
     @Autowired
-    private APIService apiService;
+    private IAPIService apiService;
 
     @GetMapping("/API/hechos")
     public Mono<List<HechoOutputDTO>> obtenerHechosAPI(
@@ -36,3 +37,5 @@ public class APIController {
 
 
 }
+
+

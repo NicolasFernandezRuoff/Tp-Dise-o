@@ -3,10 +3,12 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
+@Component
 public class WebErrorHandler {
     private static final Logger logger = LoggerFactory.getLogger(WebErrorHandler.class);
 
