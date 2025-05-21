@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.FactoryHecho;
 
 import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Categoria;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.fuentes.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.fuentes.dtos.UbicacionDTO;
 import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Ubicacion;
 import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 
 import java.time.LocalDate;
@@ -13,9 +12,9 @@ import java.time.format.DateTimeFormatter;
 public class FactoryHecho {
     // Consideramos que al crearHecho le va a tener que llegar un vector ordenado por: Titulo, Desc, Cat, Lat, Long, Fecha
     // Si se llega a agregar o quitar una de las columnas mencionadas unicamente eliminamos ese campo en el enum y sacamos el campo acá
-    public static Hecho crearHecho(String[] partesHecho) throws ObjetoNoNuloException {
+    public static HechoOutputDTO crearHecho(String[] partesHecho) throws ObjetoNoNuloException {
         Validador.esNoNulo(FactoryHecho.class, (Object) partesHecho);
-
+        System.out.println("ENTRE A PARTE DE HECHO");
         int TITULO = CabeceraArchivo.TITULO.ordinal();
         int DESCRIPCION = CabeceraArchivo.DESCRIPCION.ordinal();
         int CATEGORIA = CabeceraArchivo.CATEGORIA.ordinal();
@@ -23,19 +22,31 @@ public class FactoryHecho {
         int LONGITUD = CabeceraArchivo.LONGITUD.ordinal();
         int FECHA_HECHO = CabeceraArchivo.FECHA_HECHO.ordinal();
 
-        Categoria categoria = new Categoria(partesHecho[CATEGORIA]);
-        Ubicacion ubicacion = new Ubicacion(partesHecho[LATITUD], partesHecho[LONGITUD]);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        LocalDate fecha = LocalDate.parse(partesHecho[FECHA_HECHO], formatter);
+        System.out.println("ANTES DE CREAR EL DTO");
 
-        return Hecho
-                .builder()
-                .titulo(partesHecho[TITULO])
-                .descripcion(partesHecho[DESCRIPCION])
-                .ubicacion(ubicacion)
-                .fechaAcontecimiento(fecha)
-                .categoria(categoria)
-                .origen(OrigenHecho.ESTATICA)
-                .build();
+
+
+        try {
+            return HechoOutputDTO.builder()
+                    .titulo(partesHecho[TITULO])
+                    .descripcion(partesHecho[DESCRIPCION])
+                    .categoria(partesHecho[CATEGORIA])
+                    .ubicacion(new UbicacionDTO(
+                            partesHecho[LATITUD],
+                            partesHecho[LONGITUD]
+                    ))
+                    .fechaHecho(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
+                    .origen(OrigenHecho.ESTATICA.name())
+                    .build();
+        } catch (Exception e) {
+            System.out.println("Error construyendo HechoOutputDTO con datos:");
+            for (int i = 0; i < partesHecho.length; i++) {
+                System.out.println("Parte[" + i + "]: " + partesHecho[i]);
+            }
+            e.printStackTrace();
+            throw e;
+        }
+
     }
 }
