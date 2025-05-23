@@ -5,5 +5,6 @@ public class ColeccionesOutputDTO {
     private String titulo;
     private String descpriccion;
     private String criterioPertenencia;
+    private List<HechoOutputDTO> hechos;
     // No creo que haga falta exponer el administrador y el criterio de pertenencia
 }

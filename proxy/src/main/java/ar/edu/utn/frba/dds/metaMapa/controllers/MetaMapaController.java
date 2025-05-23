@@ -12,15 +12,16 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 @RestController
-@RequestMapping("/proxy/MetaMapa") // Exponemos nosotros a las agregador
+@RequestMapping("/MetaMapa/proxy") // Exponemos nosotros a las agregador
 public class MetaMapaController {
     @Autowired
     private MetaMapaService metaMapaService;
+
     @Autowired
     private APIService apiService;
 
+    // Por URL nueva se genera un nueva instancia de fuente
 
-    // TODO repository
 
     //Para Otros TPs
     // GET/hechos
@@ -29,6 +30,7 @@ public class MetaMapaController {
     public Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(
             @PathVariable Integer idFuente,
             @RequestParam String baseUrl,
+            //TODO ver como expone agregacion
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false, name = "fecha_reporte_desde") String fechaReporteDesde,
             @RequestParam(required = false, name = "fecha_reporte_hasta") String fechaReporteHasta,
@@ -43,6 +45,7 @@ public class MetaMapaController {
                 fechaAcontecimientoDesde, fechaAcontecimientoHasta,
                 ubicacion );
     }
+
     // GET /colecciones
     // Solicita todas las colecciones del otro metamapa independientemente de la fuente
     @GetMapping("/Metamapa/Otros/colecciones")
@@ -87,7 +90,6 @@ public class MetaMapaController {
             @RequestParam(required = false) String ubicacion
     ){
         System.out.println("Hola entre a MetaMapa/hechos");
-     //   return apiService.buscarTodos(1,null,1,10);
         return Mono.empty();
     }
 

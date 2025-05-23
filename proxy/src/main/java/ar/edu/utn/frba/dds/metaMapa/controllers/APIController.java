@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/proxy") // Exponemos nosotros a las agregador
+@RequestMapping("/api/proxy") // Exponemos nosotros a las agregador
 public class APIController {
     private IAPIService apiService;
 
@@ -27,7 +27,6 @@ public class APIController {
             @RequestParam(name = "pagina", defaultValue = "1") Integer pagina,
             @RequestParam(name = "pageSize", required = false) Integer pageSize) {
 
-
         LocalDateTime fechaActualizacion = null;
         if (updatedAt != null) {
             fechaActualizacion = LocalDateTime.parse(updatedAt);
@@ -35,14 +34,12 @@ public class APIController {
 
         System.out.println("Fecha de actualizacion: " + fechaActualizacion);
         return this.apiService.buscarTodos(id, fechaActualizacion , pagina, pageSize);
-
-
         //Al hacer un GET de otra API se debe manejar asincronamiente CREO
         // Se le pone como Mono<List<>> ya que Mono es un objeto(Segun Documentacion) y al devolver una lista se le debe agregar el list
         // @RequestParam sirve para setear para por si el valor viene vacio
     }
 
-    @GetMapping("/API/test")
+    @GetMapping("/test")
     public String test() {
         System.out.println("Entró al controller TEST");
         return "OK!";
@@ -53,10 +50,17 @@ public class APIController {
             @PathVariable Integer idFuente,
             @PathVariable Integer idHecho
     ){
-        //return this.apiService.eliminarUnHecho(idFuente,idHecho);
-        return Mono.empty();
+        return this.apiService.eliminarUnHecho(idFuente,idHecho);
     }
 
+
+    @GetMapping("/{idFuente}/hechos/{idHecho}")
+    public Mono<HechoOutputDTO> obtenerHecho(
+            @PathVariable Integer idFuente,
+            @PathVariable Integer idHecho
+    ){
+        return this.apiService.buscarHechoPor(idFuente,idHecho);
+    }
 
 }
 

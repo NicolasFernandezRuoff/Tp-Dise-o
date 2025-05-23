@@ -8,7 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dtos.ubicacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.ErroresPersonalizados.Fuente404;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.ErroresPersonalizados.Hecho404;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IAPIRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,10 +30,10 @@ public class APIService implements IAPIService {
     private final WebClient webClient;
     private final ErrorHandler errorHandler;
 
-    private final IAPIRepository apiRepository;
+    private final IHechoRepository apiRepository;
     private final Integer idFuente;
     public APIService(
-            IAPIRepository ApiRepository,
+            IHechoRepository ApiRepository,
             ErrorHandler errorHandler,
             @Value("${APICatedra.api.key}") String apiKey,
             @Value("${APICatedra.api.base-url}") String baseUrl){
@@ -73,16 +73,22 @@ public class APIService implements IAPIService {
                 .doOnError(ErrorHandler::onErrorResume); // verificacion de error
     }
 
-    //@Override
-    //public Mono<HechoOutputDTO> eliminarUnHecho(Integer idFuente, Integer idHecho) {
-    //    return this.apiRepository.eliminarPor(idFuente, idHecho)
-    //            .switchIfEmpty(Mono.error(new Hecho404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)))
-    //            .map(hecho -> {
-    //                hecho.setEliminado(true);
-    //                hecho.setUpdatedAt(LocalDate.now().atStartOfDay());
-    //                return hecho;
-    //            });
-    //}
+    @Override
+    public Mono<HechoOutputDTO> eliminarUnHecho(Integer idFuente, Integer idHecho) {
+        return this.apiRepository.eliminarPor(idFuente, idHecho)
+                .switchIfEmpty(Mono.error(new Hecho404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)))
+                .map(hecho -> {
+                    hecho.setEliminado(true);
+                    hecho.setUpdatedAt(LocalDate.now().atStartOfDay());
+                    return hecho;
+                });
+    }
+
+    @Override
+    public Mono<HechoOutputDTO> buscarHechoPor(Integer idFuente, Integer idHecho) {
+        return this.apiRepository.obtenerHechoPor(idFuente, idHecho)
+                .switchIfEmpty(Mono.error(new Hecho404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
+    }
 
     @Override
     public Mono<Void> solicitarHechosAPI(Integer pagina, Integer pageSize){

@@ -62,7 +62,7 @@ public class MetaMapaService implements IMetaMapaService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> obtenerHechosPorIdDeColeccion (String baseUrl, String id){
+    public Mono<List<HechoOutputDTO>> obtenerHechosPorIdDeColeccion (String baseUrl, String id  ){
         WebClient client = this.buildWebClient(baseUrl);
         return client.get()
                 .uri(uriBuilder -> uriBuilder

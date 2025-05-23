@@ -1,11 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IAPIRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IHechoRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 @Repository
-public class ApiRepository implements IAPIRepository {
+public class HechoRepository implements IHechoRepository {
     private final Map<Integer, List<HechoOutputDTO>> diccionarioDeFuentes = new HashMap<>();
     //           diccionario<ClaveFuente(Solo APIs), List<HechoOutputDTO>>
 
@@ -57,6 +56,20 @@ public class ApiRepository implements IAPIRepository {
             return hechos.stream().filter(h -> h.getUpdatedAt().isAfter(updatedAt)).toList();
     }
 
+
+    @Override
+    public Mono<HechoOutputDTO> eliminarPor(Integer idFuente, Integer idHecho) {
+        return this.obtenerHechoPor(idFuente, idHecho); // Busco el hecho por una id;
+    }
+
+    @Override
+    public Mono<HechoOutputDTO> obtenerHechoPor(Integer idFuente, Integer idHecho) {
+        HechoOutputDTO hecho = diccionarioDeFuentes.get(idFuente).get(idHecho - 1);
+        if (diccionarioDeFuentes.containsKey(idFuente) && hecho != null) {
+            return Mono.just(hecho);
+        }
+        return Mono.empty();
+    }
 
 
 
