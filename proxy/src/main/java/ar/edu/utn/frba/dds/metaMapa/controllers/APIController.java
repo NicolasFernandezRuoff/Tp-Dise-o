@@ -23,10 +23,20 @@ public class APIController {
     @GetMapping("/{id}/hechos")
     public Mono<List<HechoOutputDTO>> obtenerHechosAPI(
             @PathVariable Integer id,
-            @RequestParam(name = "lastUpdate", required = false) LocalDateTime updatedAt,
+            @RequestParam(name = "lastUpdate", required = false) String updatedAt,
             @RequestParam(name = "pagina", defaultValue = "1") Integer pagina,
             @RequestParam(name = "pageSize", required = false) Integer pageSize) {
-        return this.apiService.buscarTodos(id,updatedAt,pagina, pageSize);
+
+
+        LocalDateTime fechaActualizacion = null;
+        if (updatedAt != null) {
+            fechaActualizacion = LocalDateTime.parse(updatedAt);
+        }
+
+        System.out.println("Fecha de actualizacion: " + fechaActualizacion);
+        return this.apiService.buscarTodos(id, fechaActualizacion , pagina, pageSize);
+
+
         //Al hacer un GET de otra API se debe manejar asincronamiente CREO
         // Se le pone como Mono<List<>> ya que Mono es un objeto(Segun Documentacion) y al devolver una lista se le debe agregar el list
         // @RequestParam sirve para setear para por si el valor viene vacio

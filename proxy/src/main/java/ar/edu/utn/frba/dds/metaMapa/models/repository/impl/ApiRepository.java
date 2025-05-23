@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,22 +35,26 @@ public class ApiRepository implements IAPIRepository {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> obtenerHechosDeUnaPagina(Integer idFuente, Integer pagina, Integer pageSize) {
+    public Mono<List<HechoOutputDTO>> obtenerHechosDeUnaPagina(Integer idFuente, Integer pagina, Integer pageSize, LocalDateTime updatedAt) {
         if (!diccionarioDeFuentes.containsKey(idFuente)) return Mono.empty(); // Medio que no hace falta porque ya paso la verificacion del principio pero por las dudas
-        List<HechoOutputDTO> hechos = diccionarioDeFuentes.get(idFuente); // Pido los hechos por id de fuente
-        if (pageSize == null || pagina == null) {
-            System.out.println("pageSize o pagina es null -> devolviendo todos los hechos");
+        List<HechoOutputDTO> hechos = this.filtrarPorFecha(diccionarioDeFuentes.get(idFuente), updatedAt); // Pido los hechos por id de fuente
+        if (pageSize == null) {
             return Mono.just(hechos);
         }
 
         int tamañoRealDiccionario = Math.min(hechos.size(), pageSize); // Por si el pageSize es mas grande que el tamaño del diccionario
-
         int desde = (pagina - 1) * tamañoRealDiccionario;
         int hasta = Math.min(desde + tamañoRealDiccionario, hechos.size());
 
-        System.out.println("Devolviendo hechos paginados: from " + desde + " to " + hasta);
         return Mono.just(hechos.subList(desde, hasta));
 
+    }
+
+    private  List<HechoOutputDTO> filtrarPorFecha(List<HechoOutputDTO> hechos, LocalDateTime updatedAt) {
+        if (updatedAt == null)
+            return hechos;
+        else
+            return hechos.stream().filter(h -> h.getUpdatedAt().isAfter(updatedAt)).toList();
     }
 
 

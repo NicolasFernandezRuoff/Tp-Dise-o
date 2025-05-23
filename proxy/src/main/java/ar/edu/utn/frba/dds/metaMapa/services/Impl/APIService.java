@@ -47,7 +47,7 @@ public class APIService implements IAPIService {
     @Override
     public Mono<List<HechoOutputDTO>> buscarTodos(Integer idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
         if (this.apiRepository.existeHechoCargado(idFuente, pageSize))  // Verifico que lo buscado exista
-            return this.apiRepository.obtenerHechosDeUnaPagina(idFuente, pagina, pageSize);
+            return this.apiRepository.obtenerHechosDeUnaPagina(idFuente, pagina, pageSize, updatedAt);
         else
             return Mono.error(new Fuente404("No se econtro hechos asociado a la fuente ID: " + idFuente));
     }
@@ -55,10 +55,6 @@ public class APIService implements IAPIService {
 
 
     private Mono<List<HechoOutputDTO>> solicitarApi(Integer id,Integer pagina,Integer pageSize) {
-        System.out.println("Entre a solicitar api");
-        System.out.println("id: " + id);
-        System.out.println("pagina: " + pagina);
-        System.out.println("pageSize: " + pageSize);
 
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -94,7 +90,7 @@ public class APIService implements IAPIService {
         return this.solicitarApi(idFuente, pagina, pageSize)
                 .flatMap(hechos -> {
                     if (hechos.isEmpty()) {
-                        System.out.println("Hechos actualizados");
+                        System.out.println("HECHOS ACTUALIZADOS");
                         return Mono.empty(); // para detener la recursión
                     } else {
                         return solicitarHechosAPI(pagina + 1, pageSize); // proxima página
