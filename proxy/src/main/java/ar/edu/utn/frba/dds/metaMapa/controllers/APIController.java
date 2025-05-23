@@ -13,15 +13,19 @@ import java.util.List;
 @RestController
 @RequestMapping("/proxy") // Exponemos nosotros a las agregador
 public class APIController {
-    @Autowired
     private IAPIService apiService;
+
+    public APIController(IAPIService apiService){
+        this.apiService = apiService;
+        this.apiService.solicitarHechosAPI(1, 100).subscribe(); // Actualizar la base de datos personal
+    }
 
     @GetMapping("/{id}/hechos")
     public Mono<List<HechoOutputDTO>> obtenerHechosAPI(
             @PathVariable Integer id,
-            @RequestParam(name = "updated_at", required = false) LocalDateTime updatedAt,
+            @RequestParam(name = "lastUpdate", required = false) LocalDateTime updatedAt,
             @RequestParam(name = "pagina", defaultValue = "1") Integer pagina,
-            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+            @RequestParam(name = "pageSize", required = false) Integer pageSize) {
         return this.apiService.buscarTodos(id,updatedAt,pagina, pageSize);
         //Al hacer un GET de otra API se debe manejar asincronamiente CREO
         // Se le pone como Mono<List<>> ya que Mono es un objeto(Segun Documentacion) y al devolver una lista se le debe agregar el list
@@ -39,7 +43,8 @@ public class APIController {
             @PathVariable Integer idFuente,
             @PathVariable Integer idHecho
     ){
-        return this.apiService.eliminarUnHecho(idFuente,idHecho);
+        //return this.apiService.eliminarUnHecho(idFuente,idHecho);
+        return Mono.empty();
     }
 
 

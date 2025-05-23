@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.ubicacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.ErroresPersonalizados.Fuente404;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.ErroresPersonalizados.Hecho404;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IAPIRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
@@ -44,18 +45,21 @@ public class APIService implements IAPIService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> buscarTodos(Integer id, LocalDateTime updatedAt, Integer pagina, Integer pageSize) { // TODO agregar filtro updeteDate
-        logger.info("Haciendo el get de la Pagina: " + pagina);
-        if (this.apiRepository.existePaginaDeFuente(id, pagina, pageSize))  // Verifico que lo buscado exista
-            return this.apiRepository.obtenerHechosDeUnaPagina(id, pagina, pageSize);
+    public Mono<List<HechoOutputDTO>> buscarTodos(Integer idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
+        if (this.apiRepository.existeHechoCargado(idFuente, pageSize))  // Verifico que lo buscado exista
+            return this.apiRepository.obtenerHechosDeUnaPagina(idFuente, pagina, pageSize);
         else
-            return this.solicitarApi(id, pagina, pageSize);
-
-        }
+            return Mono.error(new Fuente404("No se econtro hechos asociado a la fuente ID: " + idFuente));
+    }
 
 
 
     private Mono<List<HechoOutputDTO>> solicitarApi(Integer id,Integer pagina,Integer pageSize) {
+        System.out.println("Entre a solicitar api");
+        System.out.println("id: " + id);
+        System.out.println("pagina: " + pagina);
+        System.out.println("pageSize: " + pageSize);
+
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("")
@@ -69,18 +73,32 @@ public class APIService implements IAPIService {
                         .map(this::buildDto)
                         .toList()
                 )
-                .doOnNext(hechos -> this.apiRepository.guardarHechos(id, pagina, hechos).subscribe()) // Se guardan los hechos sin dañar el return
+                .doOnNext(hechos -> this.apiRepository.guardarHechos(id, hechos).subscribe()) // Se guardan los hechos sin dañar el return
                 .doOnError(ErrorHandler::onErrorResume); // verificacion de error
     }
 
+    //@Override
+    //public Mono<HechoOutputDTO> eliminarUnHecho(Integer idFuente, Integer idHecho) {
+    //    return this.apiRepository.eliminarPor(idFuente, idHecho)
+    //            .switchIfEmpty(Mono.error(new Hecho404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)))
+    //            .map(hecho -> {
+    //                hecho.setEliminado(true);
+    //                hecho.setUpdatedAt(LocalDate.now().atStartOfDay());
+    //                return hecho;
+    //            });
+    //}
+
     @Override
-    public Mono<HechoOutputDTO> eliminarUnHecho(Integer idFuente, Integer idHecho) {
-        return this.apiRepository.eliminarPor(idFuente, idHecho)
-                .switchIfEmpty(Mono.error(new Hecho404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)))
-                .map(hecho -> {
-                    hecho.setEliminado(true);
-                    hecho.setUpdatedAt(LocalDate.now().atStartOfDay());
-                    return hecho;
+    public Mono<Void> solicitarHechosAPI(Integer pagina, Integer pageSize){
+
+        return this.solicitarApi(idFuente, pagina, pageSize)
+                .flatMap(hechos -> {
+                    if (hechos.isEmpty()) {
+                        System.out.println("Hechos actualizados");
+                        return Mono.empty(); // para detener la recursión
+                    } else {
+                        return solicitarHechosAPI(pagina + 1, pageSize); // proxima página
+                    }
                 });
     }
 
@@ -96,11 +114,11 @@ public class APIService implements IAPIService {
                         input.getLatitud(),
                         input.getLongitud()
                 ))
-                .etiquetas(null)
-                .fechaHecho(input.getFechaHecho())
-                .fechaAlta(LocalDate.now().atStartOfDay())
-                .origen(OrigenHecho.PROXY.name())
-                .multimedia(null)
+                .etiquetas(null) // Por API de la cateda
+                .fechaHecho(input.getFechaHecho()) // Fecha del hecho
+                .fechaAlta(LocalDate.now().atStartOfDay()) // Fecha de ahora
+                .origen(OrigenHecho.PROXY.name()) // Nombre de la fuente
+                .multimedia(null) // Por API de la cateda
                 .createdAt(input.getCreatedAt())
                 .updatedAt(input.getUpdatedAt())
                 .eliminado(false) // Prestablecido de base

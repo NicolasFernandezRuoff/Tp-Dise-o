@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface IAPIRepository {
 
-    boolean existePaginaDeFuente(Integer idFuente, Integer pagina, Integer pageSize);
+    boolean existeHechoCargado(Integer idFuente, Integer pageSize);
     Mono<List<HechoOutputDTO>> obtenerHechosDeUnaPagina(Integer idFuente, Integer pagina, Integer pageSize);
-    Mono<Void> guardarHechos(Integer idFuente, Integer pagina, List<HechoOutputDTO> hechos);
-    Mono<HechoOutputDTO> eliminarPor(Integer idFuente,Integer idHecho);
+    Mono<Void> guardarHechos(Integer idFuente, List<HechoOutputDTO> hechos);
+    //Mono<HechoOutputDTO> eliminarPor(Integer idFuente,Integer idHecho);
 }

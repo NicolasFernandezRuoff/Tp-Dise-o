@@ -12,7 +12,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 @RestController
-@RequestMapping("/proxy") // Exponemos nosotros a las agregador
+@RequestMapping("/proxy/MetaMapa") // Exponemos nosotros a las agregador
 public class MetaMapaController {
     @Autowired
     private MetaMapaService metaMapaService;
@@ -87,7 +87,8 @@ public class MetaMapaController {
             @RequestParam(required = false) String ubicacion
     ){
         System.out.println("Hola entre a MetaMapa/hechos");
-        return apiService.buscarTodos(1,null,1,10);
+     //   return apiService.buscarTodos(1,null,1,10);
+        return Mono.empty();
     }
 
 
