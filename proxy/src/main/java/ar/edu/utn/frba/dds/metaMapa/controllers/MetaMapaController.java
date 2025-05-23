@@ -19,12 +19,15 @@ public class MetaMapaController {
     @Autowired
     private APIService apiService;
 
+
+    // TODO repository
+
     //Para Otros TPs
     // GET/hechos
     //GET http://localhost:8081/proxy/MeteMapa/hechos?baseUrl=http://api.catedra.com&categoria=Derrumbe%20de%20cerro&fecha_reporte_desde=2025-05-01&fecha_reporte_hasta=2025-05-10&ubicacion=Cosquín
-    @GetMapping("/MeteMapa/Otros/hechos") //Despues nos daran una ruta mejor
-    //TODO mejorar ruta
+    @GetMapping("/{idFuente}/hechos") //Despues nos daran una ruta mejor
     public Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(
+            @PathVariable Integer idFuente,
             @RequestParam String baseUrl,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false, name = "fecha_reporte_desde") String fechaReporteDesde,
@@ -34,6 +37,7 @@ public class MetaMapaController {
             @RequestParam(required = false) String ubicacion
     ){
         return metaMapaService.obtenerHechosOtroMetaMapa(
+                idFuente,
                 baseUrl, categoria,
                 fechaReporteDesde, fechaReporteHasta,
                 fechaAcontecimientoDesde, fechaAcontecimientoHasta,
@@ -83,7 +87,7 @@ public class MetaMapaController {
             @RequestParam(required = false) String ubicacion
     ){
         System.out.println("Hola entre a MetaMapa/hechos");
-        return apiService.buscarTodos(1,10);
+        return apiService.buscarTodos(1,null,1,10);
     }
 
 

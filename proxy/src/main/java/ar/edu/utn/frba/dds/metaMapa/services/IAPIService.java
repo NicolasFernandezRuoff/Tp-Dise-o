@@ -3,9 +3,11 @@ package ar.edu.utn.frba.dds.metaMapa.services;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
 public interface IAPIService {
-    Mono<List<HechoOutputDTO>> buscarTodos(Integer pagina, Integer pageSize);
+    Mono<List<HechoOutputDTO>> buscarTodos(Integer id, LocalDateTime updatedAt, Integer pagina, Integer pageSize);
+    Mono<HechoOutputDTO> eliminarUnHecho(Integer idFuente,Integer idHecho);
 }

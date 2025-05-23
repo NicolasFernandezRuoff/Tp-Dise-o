@@ -1,20 +1,25 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.ErroresPersonalizados.Hecho404;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
 @Component
-public class WebErrorHandler {
-    private static final Logger logger = LoggerFactory.getLogger(WebErrorHandler.class);
+public class ErrorHandler { // Errroes de de gets a APIs o a metamapas
+    private static final Logger logger = LoggerFactory.getLogger(ErrorHandler.class);
 
+    // Errores de tipo clinete
     public <T> Mono<T> handle(ClientResponse respuesta) {
         HttpStatusCode estado = respuesta.statusCode(); // A la respuesta le saco el codigo estaod
-        return respuesta.bodyToMono(String.class)  // tengo que devolverlo en Mono sino me rompe todo
+        return respuesta.bodyToMono(String.class)
                 .flatMap(body -> {
                     logger.error("Error HTTP {}:{}", estado.value(), body);
                     return Mono.error(new RuntimeException("Error HTTP " + estado.value() + ": " + body));
@@ -29,4 +34,5 @@ public class WebErrorHandler {
         }
         return Mono.error(new RuntimeException("Error en la comunicación con el servidor remoto", ex));
     }
+
 }

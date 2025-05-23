@@ -2,9 +2,9 @@ package ar.edu.utn.frba.dds.metaMapa.models.dtos;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jdk.jshell.Snippet;
 import lombok.Builder;
 import lombok.Data;
+import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -12,7 +12,8 @@ import java.util.List;
 @Data
 @Builder
 public class HechoOutputDTO {
-    private Long id;
+    private Integer idFuente;
+    private Integer idHehco;
     private String titulo;
     private String descripcion;
     private String categoria;
@@ -30,6 +31,8 @@ public class HechoOutputDTO {
 
 
     private String multimedia;
+
+    private boolean eliminado;
 
 
     // Opcional ya que en fuente estatica no lo uso

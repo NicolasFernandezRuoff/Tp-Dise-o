@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface IMetaMapaService {
 
-    Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(String baseUrl, String categoria,
+    Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(Integer idFuente, String baseUrl, String categoria,
                                                          String fechaReporteDesde, String fechaReporteHasta,
                                                          String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
                                                          String ubicacion );

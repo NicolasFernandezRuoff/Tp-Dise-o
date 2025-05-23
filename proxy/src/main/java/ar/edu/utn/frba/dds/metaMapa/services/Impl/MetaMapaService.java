@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.Impl;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.WebErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,15 +17,15 @@ import java.util.List;
 @Service
 public class MetaMapaService implements IMetaMapaService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
-    private WebErrorHandler errorHandler = new WebErrorHandler();
+    private ErrorHandler errorHandler = new ErrorHandler();
 
-    public MetaMapaService(WebErrorHandler errorHandler) {
+    public MetaMapaService(ErrorHandler errorHandler) {
         this.errorHandler = errorHandler;
     }
 
     // Solicito (/GET) todos los hechos
     @Override
-    public Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(String baseUrl, String categoria,
+    public Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(Integer idFuente, String baseUrl, String categoria,
                                                                 String fechaReporteDesde, String fechaReporteHasta,
                                                                 String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
                                                                 String ubicacion) {
@@ -44,7 +44,7 @@ public class MetaMapaService implements IMetaMapaService {
                 .retrieve()
                 .bodyToFlux(HechoOutputDTO.class)
                 .collectList()
-                .doOnError(WebErrorHandler::onErrorResume);
+                .doOnError(ErrorHandler::onErrorResume);
     }
 
     // Solicito (/GET) todas las colecciones sin importar las fuentes
@@ -58,7 +58,7 @@ public class MetaMapaService implements IMetaMapaService {
                 .retrieve()
                 .bodyToFlux(ColeccionesOutputDTO.class)
                 .collectList()
-                .doOnError(WebErrorHandler::onErrorResume);
+                .doOnError(ErrorHandler::onErrorResume);
     }
 
     @Override
@@ -71,7 +71,7 @@ public class MetaMapaService implements IMetaMapaService {
                 .retrieve()
                 .bodyToFlux(HechoOutputDTO.class)
                 .collectList()
-                .doOnError(WebErrorHandler::onErrorResume);
+                .doOnError(ErrorHandler::onErrorResume);
     }
 
     @Override
@@ -83,7 +83,7 @@ public class MetaMapaService implements IMetaMapaService {
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, this.errorHandler :: handle)
                 .bodyToMono(Void.class) // No esperamos respuesta
-                .onErrorResume(WebErrorHandler::onErrorResume);
+                .onErrorResume(ErrorHandler::onErrorResume);
     }
 
 
