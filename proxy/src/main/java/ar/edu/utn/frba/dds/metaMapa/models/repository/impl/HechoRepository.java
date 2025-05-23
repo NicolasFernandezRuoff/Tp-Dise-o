@@ -16,6 +16,13 @@ public class HechoRepository implements IHechoRepository {
     private final Map<Integer, List<HechoOutputDTO>> diccionarioDeFuentes = new HashMap<>();
     //           diccionario<ClaveFuente(Solo APIs), List<HechoOutputDTO>>
 
+
+    @Override
+    public Mono<Void> actualizarHechos(Integer idFuente, List<HechoOutputDTO> hechosActuales){
+        diccionarioDeFuentes.put(idFuente, hechosActuales);
+        return Mono.empty();
+    }
+
     @Override
     public Mono<Void> guardarHechos(Integer idFuente, List<HechoOutputDTO> nuevosHechos) {
         diccionarioDeFuentes.merge(idFuente, nuevosHechos, (hechosViejos, hechosNuevos) -> {

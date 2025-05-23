@@ -17,10 +17,13 @@ public class HechosScheduler {
     public HechosScheduler(IAPIService apiService) {
         this.apiService = apiService;
     }
+    //cron = "* 2 * * * *"
 
-    @Scheduled(cron = "* 30 * * * *") // cata 0s 30m 0h 0d 0m 0dw
+    @Scheduled(fixedRate = 3600000) // cata 0s 30m 0h 0d 0m 0dw
+    //@Scheduled(fixedRate = 60000)
     public void actualizarHechos() {
-        apiService.solicitarHechosAPI(1, 100)
+        System.out.println("Actualizando Hechos");
+        apiService.actualizarHechos(1,1,100)
                 .doOnSuccess(v -> logger.info("Actualización de hechos en la api completada"))
                 .doOnError(e -> logger.error("Error en la actualización de hechos en la api: {}", e.getMessage()))
                 .subscribe();

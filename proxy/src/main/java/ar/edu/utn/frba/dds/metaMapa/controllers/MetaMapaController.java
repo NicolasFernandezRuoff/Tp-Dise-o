@@ -3,24 +3,22 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
+import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
 import ar.edu.utn.frba.dds.metaMapa.services.Impl.APIService;
 import ar.edu.utn.frba.dds.metaMapa.services.Impl.MetaMapaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/MetaMapa/proxy") // Exponemos nosotros a las agregador
+@RequestMapping("/api/proxy/MetaMpa") // Exponemos nosotros a las agregador
 public class MetaMapaController {
     @Autowired
-    private MetaMapaService metaMapaService;
-
-    @Autowired
-    private APIService apiService;
-
-    // Por URL nueva se genera un nueva instancia de fuente
+    private IMetaMapaService metaMapaService;
 
 
     //Para Otros TPs
@@ -29,8 +27,6 @@ public class MetaMapaController {
     @GetMapping("/{idFuente}/hechos") //Despues nos daran una ruta mejor
     public Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(
             @PathVariable Integer idFuente,
-            @RequestParam String baseUrl,
-            //TODO ver como expone agregacion
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false, name = "fecha_reporte_desde") String fechaReporteDesde,
             @RequestParam(required = false, name = "fecha_reporte_hasta") String fechaReporteHasta,
@@ -39,42 +35,47 @@ public class MetaMapaController {
             @RequestParam(required = false) String ubicacion
     ){
         return metaMapaService.obtenerHechosOtroMetaMapa(
-                idFuente,
-                baseUrl, categoria,
+                idFuente, categoria,
                 fechaReporteDesde, fechaReporteHasta,
                 fechaAcontecimientoDesde, fechaAcontecimientoHasta,
-                ubicacion );
+                ubicacion);
+    }
+
+    @PostMapping("/{id}")
+    public Mono<Integer> guardarPath(
+            @RequestParam String baseUrl
+    ){
+        return this.metaMapaService.agregarPath(baseUrl);
     }
 
     // GET /colecciones
     // Solicita todas las colecciones del otro metamapa independientemente de la fuente
-    @GetMapping("/Metamapa/Otros/colecciones")
+    @GetMapping("/{idFuente}/colecciones")
     public Mono<List<ColeccionesOutputDTO>> obtenerColeccionesOtorMetaMapa(
-            @RequestParam String baseUrl
+            @RequestParam Integer idFuente
     ) {
-        return metaMapaService.obtenerColeccionesOtorMetaMapa(baseUrl);
+        return metaMapaService.obtenerColeccionesOtorMetaMapa(idFuente);
     }
 
     // GET /colecciones/:identificador/ hechos
     // Solicito los hechos asociados a un ID de una coleccion
-    @GetMapping("/MetaMapa/Otros/{id}/hechos")
+    @GetMapping("/{idFuente}/colecciones/{idColeccion}/hechos")
     public Mono<List<HechoOutputDTO>> obtenerHechoOtroMetaMapa(
-            @RequestParam String id,
-            @RequestParam String baseUrl
+            @RequestParam Integer idFuente,
+            @RequestParam Integer idColeccion
     ) {
-        return metaMapaService.obtenerHechosPorIdDeColeccion(baseUrl, id);
+        return metaMapaService.obtenerHechosPorIdDeColeccion(idFuente, idColeccion);
     }
 
     // POST /solicitudes
     // Crea una solicitud de eliminacion con los datos que tenga en el JSON
-    @PostMapping("/Metamapa/Otros/solicitudes")
+    @PostMapping("/{idFuente}/solicitudes")
     public Mono<Void> obtenerHechoOtroMetaMapa(
-            @RequestParam String baseUrl,
+            @RequestParam Integer idFuente,
             @RequestBody SolicitudEliminacion solicitud
     ){
-        return  metaMapaService.generarSolicitudDeEliminacion(baseUrl, solicitud);
+        return  metaMapaService.generarSolicitudDeEliminacion(idFuente, solicitud);
     }
-
 
 
 
@@ -93,15 +94,9 @@ public class MetaMapaController {
         return Mono.empty();
     }
 
-
-
-
-
-
-    @GetMapping("/MeteMapa/test")
+    @GetMapping("/test")
     public String test() {
         System.out.println("Entró al controller TEST");
         return "OK!";
     }
-
 }

@@ -9,16 +9,18 @@ import java.util.List;
 
 public interface IMetaMapaService {
 
-    Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(Integer idFuente, String baseUrl, String categoria,
+    Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(Integer idFuente, String categoria,
                                                          String fechaReporteDesde, String fechaReporteHasta,
                                                          String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
                                                          String ubicacion );
 
 
 
-    Mono<List<ColeccionesOutputDTO>> obtenerColeccionesOtorMetaMapa (String baseUrl);
+    Mono<List<ColeccionesOutputDTO>> obtenerColeccionesOtorMetaMapa(Integer idFuente);
 
-    Mono<List<HechoOutputDTO>> obtenerHechosPorIdDeColeccion (String baseUrl, String id);
+    Mono<List<HechoOutputDTO>> obtenerHechosPorIdDeColeccion(Integer idFuente, Integer idColecion);
 
-    Mono<Void> generarSolicitudDeEliminacion(String baseUrl, SolicitudEliminacion solicitudEliminacion);
+    Mono<Void> generarSolicitudDeEliminacion(Integer idFuente, SolicitudEliminacion solicitudEliminacion);
+
+    Mono<Integer> agregarPath(String baseUrl);
 }

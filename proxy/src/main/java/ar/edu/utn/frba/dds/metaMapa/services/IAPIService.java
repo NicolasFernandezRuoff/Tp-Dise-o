@@ -8,8 +8,9 @@ import java.util.List;
 
 
 public interface IAPIService {
-    Mono<List<HechoOutputDTO>> buscarTodos(Integer idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize);
+    Mono<List<HechoOutputDTO>> buscarTodos(Integer idFuente,LocalDateTime updatedAt,Integer pagina,  Integer pageSize);
     Mono<HechoOutputDTO> eliminarUnHecho(Integer idFuente,Integer idHecho);
     Mono<HechoOutputDTO> buscarHechoPor(Integer idFuente,Integer idHecho);
     Mono<Void> solicitarHechosAPI(Integer pagina, Integer pageSize);
+    Mono<Void> actualizarHechos(Integer id,Integer pagina,Integer pageSize);
 }

@@ -19,4 +19,14 @@ public class ProxyRepository implements IProxyRepository {
         diccionarioFuentesPath.put(idFuente, path);
         return Mono.empty();
     }
+
+    @Override
+    public boolean existeUnPath(Integer idFuente){
+        return diccionarioFuentesPath.containsKey(idFuente);
+    }
+
+    @Override
+    public String pathdPor(Integer idFuente){
+        return diccionarioFuentesPath.get(idFuente);
+    }
 }

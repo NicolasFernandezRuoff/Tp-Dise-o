@@ -17,7 +17,6 @@ public class APIController {
 
     public APIController(IAPIService apiService){
         this.apiService = apiService;
-        this.apiService.solicitarHechosAPI(1, 100).subscribe(); // Actualizar la base de datos personal
     }
 
     @GetMapping("/{id}/hechos")
@@ -31,8 +30,6 @@ public class APIController {
         if (updatedAt != null) {
             fechaActualizacion = LocalDateTime.parse(updatedAt);
         }
-
-        System.out.println("Fecha de actualizacion: " + fechaActualizacion);
         return this.apiService.buscarTodos(id, fechaActualizacion , pagina, pageSize);
         //Al hacer un GET de otra API se debe manejar asincronamiente CREO
         // Se le pone como Mono<List<>> ya que Mono es un objeto(Segun Documentacion) y al devolver una lista se le debe agregar el list

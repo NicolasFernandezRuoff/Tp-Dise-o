@@ -13,4 +13,5 @@ public interface IHechoRepository {
     Mono<Void> guardarHechos(Integer idFuente, List<HechoOutputDTO> hechos);
     Mono<HechoOutputDTO> eliminarPor(Integer idFuente,Integer idHecho);
     Mono<HechoOutputDTO> obtenerHechoPor(Integer idFuente, Integer idHecho);
+    public Mono<Void> actualizarHechos(Integer idFuente, List<HechoOutputDTO> hechosActuales);
 }

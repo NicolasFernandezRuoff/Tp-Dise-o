@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dtos;
 
+import java.util.List;
+
 public class ColeccionesOutputDTO {
     private String fuente;
     private String titulo;
