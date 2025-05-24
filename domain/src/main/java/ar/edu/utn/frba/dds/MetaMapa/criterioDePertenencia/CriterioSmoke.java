@@ -1,5 +1,5 @@
-package criterioDePertenencia;
-import hechos.Hecho;
+package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
 
 public class CriterioSmoke implements CriterioDePertenencia {

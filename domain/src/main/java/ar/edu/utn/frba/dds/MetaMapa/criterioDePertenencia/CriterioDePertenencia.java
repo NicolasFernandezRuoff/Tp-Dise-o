@@ -1,9 +1,9 @@
-package criterioDePertenencia;
+package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia;
 
-import criterioDePertenencia.PatronCriteria.CriterioAND;
-import criterioDePertenencia.PatronCriteria.CriterioNOT;
-import criterioDePertenencia.PatronCriteria.CriterioOR;
-import hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.PatronCriteria.CriterioAND;
+import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.PatronCriteria.CriterioNOT;
+import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.PatronCriteria.CriterioOR;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
 
 public interface CriterioDePertenencia {
