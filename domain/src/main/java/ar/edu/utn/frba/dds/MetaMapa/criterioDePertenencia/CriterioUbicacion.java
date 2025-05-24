@@ -1,7 +1,7 @@
-package criterioDePertenencia;
+package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia;
 
-import hechos.Hecho;
-import hechos.Ubicacion;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Ubicacion;
 
 import java.util.Objects;
 

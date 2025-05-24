@@ -1,9 +1,8 @@
-package fuenteDinamica;
+package ar.edu.utn.frba.dds.metamapa.FuenteDinamica;
 
+import ar.edu.utn.frba.dds.MetaMapa.fuentes.Fuente;
 import lombok.Getter;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import fuentes.Fuente;
-import hechos.Hecho;
 import java.util.List;
 
 import java.util.ArrayList;
@@ -12,16 +11,4 @@ import java.util.ArrayList;
 @Getter
 public class FuenteDinamica implements Fuente {
 
-    public FuenteDinamica() {
-    }
-
-    @Override
-    public void cargarHechos() {
-
-    }
-
-    @Override
-    public List<Hecho> obtenerHechos() {
-        return List.of();
-    }
 }

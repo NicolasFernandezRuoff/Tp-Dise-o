@@ -1,8 +1,8 @@
-package hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
-import exceptions.ObjetoNoNuloException;
-import personas.Contribuyente;
-import validadores.Validador;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.personas.Contribuyente;
+import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;

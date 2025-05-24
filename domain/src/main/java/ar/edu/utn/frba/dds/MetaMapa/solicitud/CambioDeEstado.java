@@ -1,7 +1,7 @@
-package solicitud;
+package ar.edu.utn.frba.dds.MetaMapa.solicitud;
 
 import lombok.Setter;
-import personas.Administrador;
+import ar.edu.utn.frba.dds.MetaMapa.personas.Administrador;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
