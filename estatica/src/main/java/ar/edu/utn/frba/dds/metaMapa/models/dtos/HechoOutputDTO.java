@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.MetaMapa.fuentes.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.dtos;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
@@ -9,7 +9,8 @@ import java.util.List;
 @Data
 @Builder
 public class HechoOutputDTO {
-    private Long id;
+    private Integer idFuente;
+    private Integer idHecho;
     private String titulo;
     private String descripcion;
     private String categoria;

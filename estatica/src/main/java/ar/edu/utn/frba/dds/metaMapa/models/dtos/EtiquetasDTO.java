@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.MetaMapa.fuentes.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.dtos;
 
 import lombok.Data;
 

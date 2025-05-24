@@ -1,12 +1,12 @@
-package ar.edu.utn.frba.dds.metaMapa.models.Lector;
+package ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector;
 
-import ar.edu.utn.frba.dds.MetaMapa.fuentes.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 public interface LectorArchivoStrategy {
-    public abstract Mono<List<HechoOutputDTO>> leerArchivo(String path);
+    public List<HechoOutputDTO> leerArchivo(String path, Integer idFuente);
 }
 
 // Consideramos la posibilidad de que se quiera cambiar la lectura a otro tipo de archivos
