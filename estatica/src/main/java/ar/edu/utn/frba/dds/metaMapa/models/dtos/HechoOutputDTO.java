@@ -25,7 +25,12 @@ public class HechoOutputDTO {
     @JsonProperty("fecha_hecho")
     private LocalDateTime fechaHecho;
 
+    @JsonProperty("updated_at")
+    private LocalDateTime updatedAt;
+
     private List<String> multimedia;
+
+
 }
 
 //private Hecho(Hecho.Builder builder) {

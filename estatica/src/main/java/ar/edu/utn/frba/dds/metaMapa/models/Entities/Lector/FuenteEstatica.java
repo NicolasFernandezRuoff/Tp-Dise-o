@@ -11,11 +11,9 @@ public class FuenteEstatica implements Fuente {
     private final String dataset;
     private LectorArchivoStrategy lectorArchivo;
     private Integer idFuente;
-    //private List<Hecho> hechos;
     
     public FuenteEstatica(String dataset, Integer idFuente) throws ArchivoInvalidoException {
         Validador.esArchivoCsv(dataset);
-        //hechos = new ArrayList<>();
         this.idFuente = idFuente;
         this.dataset = dataset;
     }
@@ -24,17 +22,9 @@ public class FuenteEstatica implements Fuente {
         this.lectorArchivo = lectorArchivo;
     }
 
-
-
-
     public List<HechoOutputDTO> obtenerHechos() {
         return lectorArchivo.leerArchivo(dataset, idFuente);
     }
-
-//    @Override
-//    public void cargarHechos() {
-//        hechos = lectorArchivo.leerArchivo(dataset);
-//    }
 
     
 

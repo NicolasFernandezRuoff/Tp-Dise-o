@@ -8,4 +8,5 @@ public interface IPathRepository {
     void guardarDiccionarioPath(Integer id, String path);
     List<Integer> todosLosPaths();
     String idPorPath(Integer idFuente);
+    boolean tienePathLaFuente(Integer idFuente);
 }

@@ -13,6 +13,11 @@ public class PathRepository implements IPathRepository {
     private final Map<Integer, String> diccionarioPaths = new HashMap<>();
 
     @Override
+    public boolean tienePathLaFuente(Integer idFuente){
+        return this.diccionarioPaths.containsKey(idFuente);
+    }
+
+    @Override
     public void guardarDiccionarioPath(Integer id, String path){
         diccionarioPaths.put(id, path);
     }

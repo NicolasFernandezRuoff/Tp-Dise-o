@@ -3,11 +3,10 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.EstaticaService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -20,13 +19,38 @@ public class EstaticaController {
 
     @GetMapping("/hechos")
     public List<HechoOutputDTO> obternerHehcosEstatica(
+            @RequestParam(name = "lastUpdate", required = false) String updateAt
     ){
-        return estaticaService.obternerTodosLosHechosDeEstatica();
+        LocalDateTime fechaActualizacion = null;
+        if (updateAt != null) {
+            fechaActualizacion = LocalDateTime.parse(updateAt);
+        }
+        return estaticaService.obternerTodosLosHechosDeEstatica(fechaActualizacion);
     }
+
+    @GetMapping("/{id}/hechos")
+    public List<HechoOutputDTO> obternerHehcosEstatica(
+            @PathVariable Integer id,
+            @RequestParam(name = "lastUpdate", required = false) String updateAt
+    ){
+        LocalDateTime fechaActualizacion = null;
+        if (updateAt != null) {
+            fechaActualizacion = LocalDateTime.parse(updateAt);
+        }
+        return estaticaService.obtenerHechosPorFuente(id, fechaActualizacion);
+    }
+
+
+    @PostMapping("/path")
+    public Integer agregarPath(
+            @RequestParam String path
+    ){
+        return this.estaticaService.agregarPath(path);
+    }
+
 
     @GetMapping("/test")
     public String test() {
-        System.out.println("entró al test");
         return "funciona";
     }
 }

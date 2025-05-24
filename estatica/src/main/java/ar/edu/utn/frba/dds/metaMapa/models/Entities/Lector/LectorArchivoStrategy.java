@@ -6,7 +6,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface LectorArchivoStrategy {
-    public List<HechoOutputDTO> leerArchivo(String path, Integer idFuente);
+    List<HechoOutputDTO> leerArchivo(String path, Integer idFuente);
 }
 
 // Consideramos la posibilidad de que se quiera cambiar la lectura a otro tipo de archivos
