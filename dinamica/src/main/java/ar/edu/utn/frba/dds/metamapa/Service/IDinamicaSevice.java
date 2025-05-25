@@ -15,5 +15,5 @@ import java.util.List;
 public interface IDinamicaSevice {
 
     Mono<List<HechoOutputDTO>> obtenerHechos(LocalDateTime fechaActualizacion);
-    Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, FilePart imagenes);
+    Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes);
 }

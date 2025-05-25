@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.io.IOException;
@@ -19,6 +20,7 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -34,44 +36,39 @@ public class DinamicaService  implements IDinamicaSevice {
     }
 
     @Override
-    public Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, FilePart imagen){
-        this.comprobarDatos(hecho, imagen);
+    public Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes){
+        this.comprobarDatos(hecho, imagenes);
         //TODO: transformar la imagen en url
         //TODO: verificar si la persona que lo emite es registrada o no y si ya paso una semana desde la subida()
         Mono<List<String>> urlMultimedia;// momentaneo hasta implementacion de arriba
-        System.out.println("ANTES DE LLAMAR A LA FUNCION");
-        urlMultimedia = this.mapearimagenAUrl(imagen);
+        if (imagenes == null || imagenes.isEmpty()) {
+            urlMultimedia = Mono.just(Collections.emptyList()); // Es vacia
+        } else {
+            urlMultimedia = this.mapearimagenAUrl(imagenes); // las urls de las fotos
+        }
+
         HechoOutputDTO hechoMapeado = this.hechoMapper(hecho, urlMultimedia);
         return this.dinamicaRepository.guardar(hechoMapeado);
     }
 
 
-    private Mono<List<String>> mapearimagenAUrl(FilePart imagen){
+    private Mono<List<String>> mapearimagenAUrl(List<FilePart> imagenes){
 
-        Path directorioImagenes = Paths.get("dinamica//src//main//resources/imagenes");
+
+        Path pathProyecto = Paths.get("").toAbsolutePath(); // Path de tu pc Para poderr guardarse correctamente
+        Path directorioImagenes = pathProyecto.resolve("dinamica//src//main//resources/imagenes");
         System.out.println(directorioImagenes.toString());
         String rutaImagenes = directorioImagenes.toFile().getAbsolutePath();
         System.out.println("RUTA DE IMAGEN: " + rutaImagenes);
-        System.out.println("IMAGEN: " + imagen);
-       List<String> urlMultimedia = new ArrayList<>();
-        Path destino = Paths.get(rutaImagenes, imagen.filename());
-        System.out.println("Path destino "+ destino.toString());
-        return imagen.transferTo(destino).thenReturn(List.of(destino.toString()));
+       // System.out.println("IMAGEN: " + imagen);
 
-       // for (MultipartFile imagen : imagenes) {
-            //try {
-              //  System.out.println("Entro al for");
-              //  byte[] bytesImagenes  = imagen.getBytes();
-              //  Path rutaCompleta = Paths.get(rutaImagenes +"//"+ imagen.getOriginalFilename());
-             //   System.out.println(rutaCompleta.toString());
-            //    Files.write(rutaCompleta, bytesImagenes);
-           //     urlMultimedia.add(rutaCompleta.toString());
-          //  } catch (IOException e) {
-          //      throw new RuntimeException(e);
-         //   }
-       // }
-
-       //return urlMultimedia;
+       return Flux.fromIterable(imagenes)// Itero el fulx
+               .flatMap( imagen -> {
+                   Path destino = Paths.get(rutaImagenes, imagen.filename()); // Saco el path por imagen
+                   System.out.println("Path destino "+ destino.toString());
+                   return imagen.transferTo(destino).thenReturn("/imagenes/" + imagen.filename()); // Ruta relativa para persistir
+               })
+               .collectList();
     }
 
 
@@ -93,7 +90,7 @@ public class DinamicaService  implements IDinamicaSevice {
     }
 
 
-    private void comprobarDatos(HechoInputDTO hecho,  FilePart imagen){
+    private void comprobarDatos(HechoInputDTO hecho,  List<FilePart> imagen){
         if (hecho.getTitulo() == null )
             throw new IllegalArgumentException("El Titulo no puede ser nulo");
         if(hecho.getDescripcion() == null)

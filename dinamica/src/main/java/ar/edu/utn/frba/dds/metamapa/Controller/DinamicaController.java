@@ -10,6 +10,7 @@ import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
@@ -39,25 +40,25 @@ public class DinamicaController {
     @PostMapping(value = "/hechos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Mono<HechoOutputDTO> crearHecho(
             @RequestPart("hecho") HechoInputDTO hecho,
-            @RequestPart(value = "file", required = false) Mono<FilePart> imagenes // para cargar imagenes de forma dinamica
+            @RequestPart(value = "file", required = false) Flux<FilePart> imagenes // para cargar imagenes de forma dinamica
     ){
         System.out.println("Entro a la funcion de /hechos");
         //return this.dinamicaService.cargarHecho(hecho, imagenes);
 
         return imagenes
-                .doOnSubscribe(sub -> System.out.println("📦 Subscribed to imagenes"))
                 .doOnNext(imagen -> {
                     System.out.println("🖼 Imagen recibida: " + imagen.filename());
                     imagen.headers().forEach((key, value) -> {
                         System.out.println("Header: " + key + " -> " + value);
                     });
                 })
-                .flatMap(imagen -> {
-                    System.out.println("📤 Enviando imagen a servicio");
-                    return this.dinamicaService.cargarHecho(hecho, imagen);
+                .collectList() // juntamos todas las imágenes en una lista
+                .flatMap(listaImagenes -> {
+                    System.out.println("📤 Enviando " + listaImagenes.size() + " imagen(es) a servicio");
+                    return this.dinamicaService.cargarHecho(hecho, listaImagenes);
                 })
                 .switchIfEmpty(Mono.defer(() -> {
-                    System.out.println("🚫 No se recibió imagen. Llamando a cargarHecho con null.");
+                    System.out.println("🚫 No se recibió ninguna imagen. Llamando a cargarHecho con null.");
                     return this.dinamicaService.cargarHecho(hecho, null);
                 }));
     }
