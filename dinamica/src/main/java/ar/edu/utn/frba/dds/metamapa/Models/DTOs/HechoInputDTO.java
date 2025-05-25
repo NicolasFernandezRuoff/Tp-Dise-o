@@ -13,9 +13,8 @@ public class HechoInputDTO {
     private String descripcion;
     private CategoriaDTO categoria;
     private UbicacionDTO ubicacion;
-    private List<String> etiquetas;
-
-    @JsonProperty("fecha_hecho")
-    private LocalDateTime fechaHecho;
+    private Integer idContribuyente;
+    @JsonProperty("fechaDeAcontecimiento")
+    private String fechaDeAcontecimiento;
 
 }

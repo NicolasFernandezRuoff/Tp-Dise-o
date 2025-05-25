@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metamapa.Models.Repository.imlp.DinamicaRepository;
 import ar.edu.utn.frba.dds.metamapa.Models.Utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metamapa.Service.IDinamicaSevice;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.web.reactive.ReactiveMultipartProperties;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,20 +30,21 @@ public class DinamicaService  implements IDinamicaSevice {
 
     @Autowired
     private DinamicaRepository dinamicaRepository;
+    @Autowired
+    private ReactiveMultipartProperties reactiveMultipartProperties;
 
     @Override
     public Mono<List<HechoOutputDTO>> obtenerHechos(LocalDateTime fechaActualizacion) {
+        System.out.println("Entre a obtenerHechos de la actualizacion " + fechaActualizacion);
         return dinamicaRepository.BuscarHechos(fechaActualizacion);
     }
 
     @Override
     public Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes){
-        this.comprobarDatos(hecho, imagenes);
-        //TODO: transformar la imagen en url
-        //TODO: verificar si la persona que lo emite es registrada o no y si ya paso una semana desde la subida()
-        Mono<List<String>> urlMultimedia;// momentaneo hasta implementacion de arriba
+        this.comprobarDatos(hecho);
+        List<String> urlMultimedia;// momentaneo hasta implementacion de arriba
         if (imagenes == null || imagenes.isEmpty()) {
-            urlMultimedia = Mono.just(Collections.emptyList()); // Es vacia
+            urlMultimedia = null;// Es vacia
         } else {
             urlMultimedia = this.mapearimagenAUrl(imagenes); // las urls de las fotos
         }
@@ -52,21 +54,41 @@ public class DinamicaService  implements IDinamicaSevice {
     }
 
 
-    private Mono<List<String>> mapearimagenAUrl(List<FilePart> imagenes){
+    private List<String> mapearimagenAUrl(List<FilePart> imagenes){
+
         Path pathProyecto = Paths.get("").toAbsolutePath(); // Path de tu pc Para poderr guardarse correctamente
         Path directorioImagenes = pathProyecto.resolve("dinamica//src//main//resources/imagenes");
-        String rutaImagenes = directorioImagenes.toFile().getAbsolutePath();;
+        String rutaImagenes = directorioImagenes.toFile().getAbsolutePath();
 
-       return Flux.fromIterable(imagenes)// Itero el fulx
-               .flatMap( imagen -> {
-                   Path destino = Paths.get(rutaImagenes, imagen.filename()); // Saco el path por imagen
-                   return imagen.transferTo(destino).thenReturn("2025-tpa-mi-no-grupo-20/dinamica/src/main/resources/imagenes/" + imagen.filename()); // Ruta relativa para persistir
-               })
-               .collectList();
+
+        List<String> rutas  = new ArrayList<>();
+        for (FilePart imagen : imagenes) {
+            //Integer idImagen = IdHechosGenerador.generarImagen();
+            Path directorioImagen = Paths.get(rutaImagenes, imagen.filename());
+            // Path directorioImagen = Paths.get(rutaImagenes, String.valueOf(idImagen));
+            imagen.transferTo(directorioImagen);
+            rutas.add("/2025-tpa-mi-no-grupo-20/dinamica/src/main/resources/imagenes/" + imagen.filename());
+        }
+        return rutas;
     }
 
-    private HechoOutputDTO hechoMapper(HechoInputDTO input, Mono<List<String>> urlsMultimedia) {
-        List<String> urls = urlsMultimedia.block();
+    @Override
+    public Mono<HechoOutputDTO> obtenerHechosPorId(Integer idHechos){
+
+        return this.dinamicaRepository.buscarPorId(idHechos)
+                .switchIfEmpty(Mono.error(new Exception("No existe el hecho a buscar con el id " + idHechos)));
+    }
+
+    @Override
+    public Mono<Void> generarSolicitud(HechoInputDTO hecho) {
+        contribuyenteValido(hecho.getIdContribuyente());
+        return Mono.empty();
+    }
+
+    private HechoOutputDTO hechoMapper(HechoInputDTO input, List<String> urls) {
+
+        LocalDateTime fechaActualizacion = LocalDateTime.parse(input.getFechaDeAcontecimiento());
+
         return HechoOutputDTO.builder()
                 .idFuente(1)
                 .idHecho(IdHechosGenerador.generarId())
@@ -74,16 +96,19 @@ public class DinamicaService  implements IDinamicaSevice {
                 .descripcion(input.getDescripcion())
                 .categoria(input.getCategoria())
                 .ubicacion(input.getUbicacion())
-                .etiquetas(input.getEtiquetas())
-                .fechaAlta(LocalDate.now().atStartOfDay())
+                .etiquetas(null)
+                .fechaAlta(LocalDateTime.now())
                 .origen(OrigenHecho.DINAMICA.name())
-                .fechaHecho(input.getFechaHecho())
+                .fechaDeAcontecimiento(fechaActualizacion)
                 .multimedia(urls)
+                .eliminado(false)
+                .updateAt(LocalDateTime.now())
+                .idContribuyente(input.getIdContribuyente())
                 .build();
     }
 
 
-    private void comprobarDatos(HechoInputDTO hecho,  List<FilePart> imagen){
+    private void comprobarDatos(HechoInputDTO hecho){
         if (hecho.getTitulo() == null )
             throw new IllegalArgumentException("El Titulo no puede ser nulo");
         if(hecho.getDescripcion() == null)
@@ -96,7 +121,12 @@ public class DinamicaService  implements IDinamicaSevice {
             throw new IllegalArgumentException("La Longitud de la Ubicacion no puede ser nula");
         if(hecho.getUbicacion().getLatitud() == null)
             throw new IllegalArgumentException("La Latitud de la Ubicacion no puede ser nula");
-        if(hecho.getEtiquetas() == null)
-            throw new IllegalArgumentException("La Fecha del Hecho no puede ser nula");
+    }
+
+    private void contribuyenteValido(Integer idContribuyente){
+        if(idContribuyente == null){}
+       //     throw new ErrorDeAcceso();
+
+        //todo comprobar si
     }
 }

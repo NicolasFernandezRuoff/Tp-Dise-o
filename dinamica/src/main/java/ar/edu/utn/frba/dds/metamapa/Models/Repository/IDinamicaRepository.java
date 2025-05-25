@@ -10,7 +10,6 @@ import java.util.List;
 public interface IDinamicaRepository {
 
     Mono<List<HechoOutputDTO>> BuscarHechos(LocalDateTime lastUpdate);
-    Mono<HechoOutputDTO> buscarPorId(int id);
+    Mono<HechoOutputDTO> buscarPorId(Integer id);
     Mono<HechoOutputDTO> guardar(HechoOutputDTO hecho);
-
 }

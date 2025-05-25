@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Service.IDinamicaSevice;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Controller;
@@ -35,9 +36,17 @@ public class DinamicaController {
         return this.dinamicaService.obtenerHechos(fechaActualizacion);
     }
 
+    @GetMapping("/hechos/{idHechos}")
+    public Mono<HechoOutputDTO> obtenerHechosPorId(
+            @PathVariable Integer idHechos
+            ){
+        return this.dinamicaService.obtenerHechosPorId(idHechos);
+    }
+
 
     //@PostMapping("/hechos")
     @PostMapping(value = "/hechos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public Mono<HechoOutputDTO> crearHecho(
             @RequestPart("hecho") HechoInputDTO hecho,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes // para cargar imagenes de forma dinamica
@@ -50,5 +59,14 @@ public class DinamicaController {
                 .switchIfEmpty(Mono.defer(() -> {
                     return this.dinamicaService.cargarHecho(hecho, null);
                 }));
+    }
+
+    @PostMapping("/hechos/solicitud")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Mono<HechoOutputDTO> solicitarCambio(
+            @RequestBody HechoInputDTO hecho
+    ){
+        //return this.dinamicaService.generarSolicitud(hecho);
+        return Mono.empty();
     }
 }

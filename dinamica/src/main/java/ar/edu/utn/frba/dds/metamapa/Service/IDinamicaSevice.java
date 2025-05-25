@@ -16,4 +16,6 @@ public interface IDinamicaSevice {
 
     Mono<List<HechoOutputDTO>> obtenerHechos(LocalDateTime fechaActualizacion);
     Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes);
+    Mono<HechoOutputDTO> obtenerHechosPorId(Integer idHechos);
+    Mono<Void> generarSolicitud(HechoInputDTO hecho);
 }

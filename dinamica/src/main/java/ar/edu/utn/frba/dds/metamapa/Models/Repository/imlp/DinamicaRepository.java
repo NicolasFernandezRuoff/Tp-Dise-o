@@ -22,19 +22,29 @@ public class DinamicaRepository implements IDinamicaRepository {
 
     @Override
     public Mono<List<HechoOutputDTO>> BuscarHechos(LocalDateTime lastUpdate) {
-        return Mono.just(hechos);
+        System.out.println("fecha en el BucarHechos: " + lastUpdate);
+        return Mono.just(this.filtrarPorFecha(this.hechos, lastUpdate));
+    }
+
+
+    private  List<HechoOutputDTO> filtrarPorFecha(List<HechoOutputDTO> hechos, LocalDateTime updatedAt) {
+        System.out.println("fecha en filtrarPorFecha: " + updatedAt);
+        if (updatedAt == null)
+            return hechos;
+        else
+            return hechos.stream().filter(h -> h.getUpdateAt().isAfter(updatedAt)).toList();
     }
 
     @Override
-    public Mono<HechoOutputDTO> buscarPorId(int id) {
-        return Mono.justOrEmpty(hechos.stream() //implementacion momentanea hasta que haya una base de datos persistente
+    public Mono<HechoOutputDTO> buscarPorId(Integer id) {
+        return Mono.justOrEmpty(this.hechos.stream() //implementacion momentanea hasta que haya una base de datos persistente
                 .filter(h -> h.getIdHecho() == id)
                 .findFirst());
     }
 
     @Override
     public Mono<HechoOutputDTO> guardar(HechoOutputDTO hecho) {
-        hechos.add(hecho); //implementacion momentanea hasta que haya una base de datos persistente
+        this.hechos.add(hecho); //implementacion momentanea hasta que haya una base de datos persistente
         return Mono.just(hecho);
     }
 }
