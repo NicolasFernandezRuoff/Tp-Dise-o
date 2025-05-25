@@ -42,23 +42,12 @@ public class DinamicaController {
             @RequestPart("hecho") HechoInputDTO hecho,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes // para cargar imagenes de forma dinamica
     ){
-        System.out.println("Entro a la funcion de /hechos");
-        //return this.dinamicaService.cargarHecho(hecho, imagenes);
-
         return imagenes
-                .doOnNext(imagen -> {
-                    System.out.println("🖼 Imagen recibida: " + imagen.filename());
-                    imagen.headers().forEach((key, value) -> {
-                        System.out.println("Header: " + key + " -> " + value);
-                    });
-                })
                 .collectList() // juntamos todas las imágenes en una lista
-                .flatMap(listaImagenes -> {
-                    System.out.println("📤 Enviando " + listaImagenes.size() + " imagen(es) a servicio");
+                .flatMap(listaImagenes -> { // Caso hay umagnes
                     return this.dinamicaService.cargarHecho(hecho, listaImagenes);
                 })
                 .switchIfEmpty(Mono.defer(() -> {
-                    System.out.println("🚫 No se recibió ninguna imagen. Llamando a cargarHecho con null.");
                     return this.dinamicaService.cargarHecho(hecho, null);
                 }));
     }

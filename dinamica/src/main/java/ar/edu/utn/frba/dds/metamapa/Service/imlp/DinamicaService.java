@@ -53,29 +53,22 @@ public class DinamicaService  implements IDinamicaSevice {
 
 
     private Mono<List<String>> mapearimagenAUrl(List<FilePart> imagenes){
-
-
         Path pathProyecto = Paths.get("").toAbsolutePath(); // Path de tu pc Para poderr guardarse correctamente
         Path directorioImagenes = pathProyecto.resolve("dinamica//src//main//resources/imagenes");
-        System.out.println(directorioImagenes.toString());
-        String rutaImagenes = directorioImagenes.toFile().getAbsolutePath();
-        System.out.println("RUTA DE IMAGEN: " + rutaImagenes);
-       // System.out.println("IMAGEN: " + imagen);
+        String rutaImagenes = directorioImagenes.toFile().getAbsolutePath();;
 
        return Flux.fromIterable(imagenes)// Itero el fulx
                .flatMap( imagen -> {
                    Path destino = Paths.get(rutaImagenes, imagen.filename()); // Saco el path por imagen
-                   System.out.println("Path destino "+ destino.toString());
-                   return imagen.transferTo(destino).thenReturn("/imagenes/" + imagen.filename()); // Ruta relativa para persistir
+                   return imagen.transferTo(destino).thenReturn("2025-tpa-mi-no-grupo-20/dinamica/src/main/resources/imagenes/" + imagen.filename()); // Ruta relativa para persistir
                })
                .collectList();
     }
 
-
     private HechoOutputDTO hechoMapper(HechoInputDTO input, Mono<List<String>> urlsMultimedia) {
         List<String> urls = urlsMultimedia.block();
         return HechoOutputDTO.builder()
-                .idFuente(1) // buena hardcodeada bro
+                .idFuente(1)
                 .idHecho(IdHechosGenerador.generarId())
                 .titulo(input.getTitulo())
                 .descripcion(input.getDescripcion())
