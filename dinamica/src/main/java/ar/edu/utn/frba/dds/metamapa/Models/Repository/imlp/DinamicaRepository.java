@@ -7,12 +7,17 @@ import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 
 @Repository
 public class DinamicaRepository implements IDinamicaRepository {
     private List<HechoOutputDTO> hechos;
+
+    public DinamicaRepository() {
+        this.hechos = new ArrayList<>();
+    }
 
 
     @Override

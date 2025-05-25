@@ -13,7 +13,7 @@ public class HechoOutputDTO {
     private Integer idHecho;
     private String titulo;
     private String descripcion;
-    private String categoria;
+    private CategoriaDTO categoria;
     private UbicacionDTO ubicacion;
     private List<String> etiquetas;
 
