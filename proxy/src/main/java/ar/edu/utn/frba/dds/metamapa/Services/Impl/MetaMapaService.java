@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -30,10 +31,10 @@ public class MetaMapaService implements IMetaMapaService {
 
     // Solicito (/GET) todos los hechos
     @Override
-    public Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(Integer idFuente, String categoria,
-                                                                String fechaReporteDesde, String fechaReporteHasta,
-                                                                String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
-                                                                String ubicacion) {
+    public Flux<HechoOutputDTO> obtenerHechosOtroMetaMapa(Integer idFuente, String categoria,
+                                                          String fechaReporteDesde, String fechaReporteHasta,
+                                                          String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
+                                                          String ubicacion) {
 
         WebClient client = this.buildWebClient(idFuente);
         return client.get()
@@ -48,13 +49,12 @@ public class MetaMapaService implements IMetaMapaService {
                         .build())
                 .retrieve()
                 .bodyToFlux(HechoOutputDTO.class)
-                .collectList()
                 .doOnError(ErrorHandler::onErrorResume);
     }
 
     // Solicito (/GET) todas las colecciones sin importar las fuentes
     @Override
-    public  Mono<List<ColeccionesOutputDTO>> obtenerColeccionesOtorMetaMapa(Integer idFuente){
+    public  Flux<ColeccionesOutputDTO> obtenerColeccionesOtorMetaMapa(Integer idFuente){
         WebClient client = this.buildWebClient(idFuente);
         return client.get()
                 .uri( uriBuilder -> uriBuilder
@@ -62,12 +62,11 @@ public class MetaMapaService implements IMetaMapaService {
                         .build())
                 .retrieve()
                 .bodyToFlux(ColeccionesOutputDTO.class)
-                .collectList()
                 .doOnError(ErrorHandler::onErrorResume);
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> obtenerHechosPorIdDeColeccion(Integer idFuente, Integer idColecion){
+    public Flux<HechoOutputDTO> obtenerHechosPorIdDeColeccion(Integer idFuente, Integer idColecion){
         WebClient client = this.buildWebClient(idFuente);
         return client.get()
                 .uri(uriBuilder -> uriBuilder
@@ -75,7 +74,6 @@ public class MetaMapaService implements IMetaMapaService {
                         .build())
                 .retrieve()
                 .bodyToFlux(HechoOutputDTO.class)
-                .collectList()
                 .doOnError(ErrorHandler::onErrorResume);
     }
 
@@ -86,9 +84,9 @@ public class MetaMapaService implements IMetaMapaService {
                 .uri("/solicitudes")
                 .bodyValue(solicitudEliminacion)
                 .retrieve()
-                .onStatus(HttpStatusCode::isError, this.errorHandler :: handle)
+                .onStatus(HttpStatusCode::isError, this.errorHandler :: handleMono)
                 .bodyToMono(Void.class) // No esperamos respuesta
-                .onErrorResume(ErrorHandler::onErrorResume);
+                .onErrorResume(ErrorHandler::onErrorResumeMono);
     }
 
     @Override

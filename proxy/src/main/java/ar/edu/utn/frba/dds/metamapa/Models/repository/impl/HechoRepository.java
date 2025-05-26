@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metamapa.Models.repository.impl;
 import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.repository.IHechoRepository;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
@@ -41,18 +42,18 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> obtenerHechosDeUnaPagina(Integer idFuente, Integer pagina, Integer pageSize, LocalDateTime updatedAt) {
-        if (!diccionarioDeFuentes.containsKey(idFuente)) return Mono.empty(); // Medio que no hace falta porque ya paso la verificacion del principio pero por las dudas
+    public Flux<HechoOutputDTO> obtenerHechosDeUnaPagina(Integer idFuente, Integer pagina, Integer pageSize, LocalDateTime updatedAt) {
+        if (!diccionarioDeFuentes.containsKey(idFuente)) return Flux.empty(); // Medio que no hace falta porque ya paso la verificacion del principio pero por las dudas
         List<HechoOutputDTO> hechos = this.filtrarPorFecha(diccionarioDeFuentes.get(idFuente), updatedAt); // Pido los hechos por id de fuente
         if (pageSize == null) {
-            return Mono.just(hechos);
+            return Flux.fromIterable(hechos);
         }
 
         int tamañoRealDiccionario = Math.min(hechos.size(), pageSize); // Por si el pageSize es mas grande que el tamaño del diccionario
         int desde = (pagina - 1) * tamañoRealDiccionario;
         int hasta = Math.min(desde + tamañoRealDiccionario, hechos.size());
 
-        return Mono.just(hechos.subList(desde, hasta));
+        return Flux.fromIterable(hechos.subList(desde, hasta));
 
     }
 

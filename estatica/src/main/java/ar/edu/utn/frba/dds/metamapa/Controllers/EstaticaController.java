@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metamapa.Controllers;
 import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Services.impl.EstaticaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -44,6 +45,7 @@ public class EstaticaController {
 
     //TODO poder pasarle un file
     @PostMapping("/path")
+    @ResponseStatus(HttpStatus.CREATED)
     public String agregarPath(
             @RequestParam String path
     ){

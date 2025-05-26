@@ -52,11 +52,11 @@ public class APIService implements IAPIService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> buscarTodos(Integer idFuente,LocalDateTime updatedAt,Integer pagina,  Integer pageSize) {
+    public Flux<HechoOutputDTO> buscarTodos(Integer idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
         if (this.hechosRepository.existeHechoCargado(idFuente, pageSize))  // Verifico que lo buscado exista
             return this.hechosRepository.obtenerHechosDeUnaPagina(idFuente, pagina, pageSize, updatedAt);
         else
-            return Mono.error(new Error404("No se econtro hechos asociado a la fuente ID: " + idFuente));
+            return Flux.error(new Error404("No se econtro hechos asociado a la fuente ID: " + idFuente));
     }
 
 

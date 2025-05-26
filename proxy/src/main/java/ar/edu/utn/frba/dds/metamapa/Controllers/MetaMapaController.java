@@ -5,7 +5,9 @@ import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.dtos.SolicitudEliminacion;
 import ar.edu.utn.frba.dds.metamapa.Services.IMetaMapaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -21,7 +23,7 @@ public class MetaMapaController {
     // GET/hechos
     //GET http://localhost:8081/proxy/MeteMapa/hechos?baseUrl=http://api.catedra.com&categoria=Derrumbe%20de%20cerro&fecha_reporte_desde=2025-05-01&fecha_reporte_hasta=2025-05-10&ubicacion=Cosquín
     @GetMapping("/{idFuente}/hechos") //Despues nos daran una ruta mejor
-    public Mono<List<HechoOutputDTO>> obtenerHechosOtroMetaMapa(
+    public Flux<HechoOutputDTO> obtenerHechosOtroMetaMapa(
             @PathVariable Integer idFuente,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false, name = "fecha_reporte_desde") String fechaReporteDesde,
@@ -38,6 +40,7 @@ public class MetaMapaController {
     }
 
     @PostMapping("/{id}")
+    @ResponseStatus(HttpStatus.CREATED)
     public Mono<Integer> guardarPath(
             @RequestParam String baseUrl
     ){
@@ -47,7 +50,7 @@ public class MetaMapaController {
     // GET /colecciones
     // Solicita todas las colecciones del otro metamapa independientemente de la fuente
     @GetMapping("/{idFuente}/colecciones")
-    public Mono<List<ColeccionesOutputDTO>> obtenerColeccionesOtorMetaMapa(
+    public Flux<ColeccionesOutputDTO> obtenerColeccionesOtorMetaMapa(
             @RequestParam Integer idFuente
     ) {
         return metaMapaService.obtenerColeccionesOtorMetaMapa(idFuente);
@@ -56,7 +59,7 @@ public class MetaMapaController {
     // GET /colecciones/:identificador/ hechos
     // Solicito los hechos asociados a un ID de una coleccion
     @GetMapping("/{idFuente}/colecciones/{idColeccion}/hechos")
-    public Mono<List<HechoOutputDTO>> obtenerHechoOtroMetaMapa(
+    public Flux<HechoOutputDTO> obtenerHechoOtroMetaMapa(
             @RequestParam Integer idFuente,
             @RequestParam Integer idColeccion
     ) {
@@ -66,28 +69,12 @@ public class MetaMapaController {
     // POST /solicitudes
     // Crea una solicitud de eliminacion con los datos que tenga en el JSON
     @PostMapping("/{idFuente}/solicitudes")
+    @ResponseStatus(HttpStatus.CREATED)
     public Mono<Void> obtenerHechoOtroMetaMapa(
             @RequestParam Integer idFuente,
             @RequestBody SolicitudEliminacion solicitud
     ){
         return  metaMapaService.generarSolicitudDeEliminacion(idFuente, solicitud);
-    }
-
-
-
-    //No hace falta pero para probar viene de 10
-    //Para Exponer Nuestreo Tp
-    @GetMapping("/MeteMapa/hechos")
-    public Mono<List<HechoOutputDTO>> obtenerHechosMetaMapa(
-            @RequestParam(required = false) String categoria,
-            @RequestParam(required = false, name = "fecha_reporte_desde") String fechaReporteDesde,
-            @RequestParam(required = false, name = "fecha_reporte_hasta") String fechaReporteHasta,
-            @RequestParam(required = false, name = "fecha_acontecimiento_desde") String fechaAcontecimientoDesde,
-            @RequestParam(required = false, name = "fecha_acontecimiento_hasta") String fechaAcontecimientoHasta,
-            @RequestParam(required = false) String ubicacion
-    ){
-        System.out.println("Hola entre a MetaMapa/hechos");
-        return Mono.empty();
     }
 
     @GetMapping("/test")

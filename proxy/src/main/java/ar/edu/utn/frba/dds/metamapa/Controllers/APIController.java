@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metamapa.Controllers;
 import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Services.IAPIService;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
@@ -18,7 +19,7 @@ public class APIController {
     }
 
     @GetMapping("/{id}/hechos")
-    public Mono<List<HechoOutputDTO>> obtenerHechosAPI(
+    public Flux<HechoOutputDTO> obtenerHechosAPI(
             @PathVariable Integer id,
             @RequestParam(name = "lastUpdate", required = false) String updatedAt,
             @RequestParam(name = "pagina", defaultValue = "1") Integer pagina,

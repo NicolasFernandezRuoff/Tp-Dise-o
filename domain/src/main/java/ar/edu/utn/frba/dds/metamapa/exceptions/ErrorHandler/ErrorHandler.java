@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +63,16 @@ public class ErrorHandler {
     }
 
     // Errores de tipo clinete
-    public <T> Mono<T> handle(ClientResponse respuesta) {
+    public <T> Flux<T> handle(ClientResponse respuesta) {
+        HttpStatusCode estado = respuesta.statusCode(); // A la respuesta le saco el codigo estaod
+        return respuesta.bodyToFlux(String.class)
+                .flatMap(body -> {
+                    logger.error("Error HTTP {}:{}", estado.value(), body);
+                    return Flux.error(new RuntimeException("Error HTTP " + estado.value() + ": " + body));
+                });
+    }
+
+    public <T> Mono<T> handleMono(ClientResponse respuesta) {
         HttpStatusCode estado = respuesta.statusCode(); // A la respuesta le saco el codigo estaod
         return respuesta.bodyToMono(String.class)
                 .flatMap(body -> {
@@ -71,7 +81,16 @@ public class ErrorHandler {
                 });
     }
 
-    public static <T> Mono<T> onErrorResume(Throwable ex) {
+    public static <T> Flux<T> onErrorResume(Throwable ex) {
+        logger.error("Error inesperado en WebClient: {}", ex.getMessage(), ex);
+        if (ex instanceof WebClientResponseException) { // porque no todos los errores son te tipo WebClientResponseException
+            WebClientResponseException we = (WebClientResponseException) ex; // Se castea porque la clase WebClientResponseException tiene los chiches para los erroers
+            return Flux.error(new RuntimeException("HTTP Error " + we.getRawStatusCode() + ": " + we.getResponseBodyAsString()));
+        }
+        return Flux.error(new RuntimeException("Error en la comunicación con el servidor remoto", ex));
+    }
+
+    public static <T> Mono<T> onErrorResumeMono(Throwable ex) {
         logger.error("Error inesperado en WebClient: {}", ex.getMessage(), ex);
         if (ex instanceof WebClientResponseException) { // porque no todos los errores son te tipo WebClientResponseException
             WebClientResponseException we = (WebClientResponseException) ex; // Se castea porque la clase WebClientResponseException tiene los chiches para los erroers

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.SolicitudDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.Repository.IDinamicaRepository;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
@@ -23,10 +24,9 @@ public class DinamicaRepository implements IDinamicaRepository {
 
 
     @Override
-    public Mono<List<HechoOutputDTO>> BuscarHechos(LocalDateTime lastUpdate) {
-        return Mono.just(this.filtrarPorFecha(this.hechos, lastUpdate));
+    public Flux<HechoOutputDTO> BuscarHechos(LocalDateTime lastUpdate) {
+        return Flux.fromIterable(this.filtrarPorFecha(this.hechos, lastUpdate));
     }
-
 
     private  List<HechoOutputDTO> filtrarPorFecha(List<HechoOutputDTO> hechos, LocalDateTime updatedAt) {
         if (updatedAt == null)
@@ -67,8 +67,8 @@ public class DinamicaRepository implements IDinamicaRepository {
     }
 
     @Override
-    public Mono<List<SolicitudDTO>> obtenerSolicitudes() {
-        return Mono.just(this.solicitudHechos);
+    public Flux<SolicitudDTO> obtenerSolicitudes() {
+        return Flux.fromIterable(this.solicitudHechos);
     }
 
     @Override

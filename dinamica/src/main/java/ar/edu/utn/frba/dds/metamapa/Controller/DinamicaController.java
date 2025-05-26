@@ -26,9 +26,9 @@ public class DinamicaController {
 
 
     @GetMapping("/hechos")
-    public Mono<List<HechoOutputDTO>> obtenerHechos(
+    public Flux<HechoOutputDTO> obtenerHechos(
             @RequestParam(name = "lastUpdate", required = false) String updateAt
-            ){
+    ){
         LocalDateTime fechaActualizacion = null;
         if (updateAt != null) {
             fechaActualizacion = LocalDateTime.parse(updateAt);
@@ -69,7 +69,7 @@ public class DinamicaController {
     }
 
     @GetMapping("/solicitudes")
-    public Mono<List<SolicitudDTO>> obtenerSolicitudes(
+    public Flux<SolicitudDTO> obtenerSolicitudes(
             @RequestParam Integer idAdministrador
     ){
         return this.dinamicaService.obtenerSolicitudes(idAdministrador);
@@ -86,6 +86,7 @@ public class DinamicaController {
 
 
     @PostMapping("/solicitudes/aceptar/{idSolicitud}")
+    @ResponseStatus(HttpStatus.CREATED)
     public Mono<SolicitudDTO> aceptarSolicitudes(
             @PathVariable Integer idSolicitud,
             @RequestParam Integer idAdministrador
@@ -94,6 +95,7 @@ public class DinamicaController {
     }
 
     @PostMapping("/solicitudes/rechazar/{idSolicitud}")
+    @ResponseStatus(HttpStatus.CREATED)
     public Mono<SolicitudDTO> rechazarSolicitudes(
             @PathVariable Integer idSolicitud,
             @RequestParam Integer idAdministrador
@@ -102,6 +104,7 @@ public class DinamicaController {
     }
 
     @PostMapping("/solicitudes/aceptar-con-sugerencia/{idSolicitud}")
+    @ResponseStatus(HttpStatus.CREATED)
     public Mono<SolicitudDTO> aceptarSolicitudesConSugerencia(
             @PathVariable Integer idSolicitud,
             @RequestParam Integer idAdministrador,

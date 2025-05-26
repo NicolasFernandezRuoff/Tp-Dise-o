@@ -40,7 +40,7 @@ public class DinamicaService  implements IDinamicaSevice {
 
 
     @Override
-    public Mono<List<HechoOutputDTO>> obtenerHechos(LocalDateTime fechaActualizacion) {
+    public Flux<HechoOutputDTO> obtenerHechos(LocalDateTime fechaActualizacion) {
         return dinamicaRepository.BuscarHechos(fechaActualizacion);
     }
 
@@ -80,7 +80,7 @@ public class DinamicaService  implements IDinamicaSevice {
     }
 
     @Override
-    public Mono<List<SolicitudDTO>> obtenerSolicitudes(Integer idAdministrador) {
+    public Flux<SolicitudDTO> obtenerSolicitudes(Integer idAdministrador) {
         if (this.esAdministrador(idAdministrador)) {
             return this.dinamicaRepository.obtenerSolicitudes();
         } else {
