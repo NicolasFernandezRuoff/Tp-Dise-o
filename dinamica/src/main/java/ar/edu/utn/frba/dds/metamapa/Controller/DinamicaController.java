@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metamapa.Controller;
 
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.Models.DTOs.SolicitudDTO;
 import ar.edu.utn.frba.dds.metamapa.Service.IDinamicaSevice;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -44,7 +45,6 @@ public class DinamicaController {
     }
 
 
-    //@PostMapping("/hechos")
     @PostMapping(value = "/hechos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<HechoOutputDTO> crearHecho(
@@ -61,12 +61,56 @@ public class DinamicaController {
                 }));
     }
 
-    @PostMapping("/hechos/solicitud")
+    @PostMapping( "/solicitudes")
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<HechoOutputDTO> solicitarCambio(
-            @RequestBody HechoInputDTO hecho
+    public Mono<SolicitudDTO> crearSolicitud(
+            @RequestBody SolicitudDTO solicitud
     ){
-        //return this.dinamicaService.generarSolicitud(hecho);
-        return Mono.empty();
+        return this.dinamicaService.generarSolicitud(solicitud);
     }
+
+    @GetMapping("/solicitudes")
+    public Mono<List<SolicitudDTO>> obtenerSolicitudes(
+            @RequestParam Integer idAdministrador
+    ){
+        return this.dinamicaService.obtenerSolicitudes(idAdministrador);
+    }
+
+
+    @GetMapping("/solicitudes/{idsolicitud}")
+    public Mono<SolicitudDTO> obtenerSolicitudPorId(
+            @PathVariable Integer idsolicitud,
+            @RequestParam Integer idAdministrador
+    ){
+        return this.dinamicaService.obtenerSolicitudesPorId(idAdministrador, idsolicitud);
+    }
+
+
+    @PostMapping("/solicitudes/aceptar/{idSolicitud}")
+    public Mono<SolicitudDTO> aceptarSolicitudes(
+            @PathVariable Integer idSolicitud,
+            @RequestParam Integer idAdministrador
+    ){
+        return this.dinamicaService.aceptarSolicitudes(idAdministrador, idSolicitud);
+    }
+
+    @PostMapping("/solicitudes/rechazar/{idSolicitud}")
+    public Mono<SolicitudDTO> rechazarSolicitudes(
+            @PathVariable Integer idSolicitud,
+            @RequestParam Integer idAdministrador
+    ){
+        return this.dinamicaService.rechazarSolicitudes(idAdministrador, idSolicitud);
+    }
+
+    @PostMapping("/solicitudes/aceptar-con-sugerencia/{idSolicitud}")
+    public Mono<SolicitudDTO> aceptarSolicitudesConSugerencia(
+            @PathVariable Integer idSolicitud,
+            @RequestParam Integer idAdministrador,
+            @RequestBody SolicitudDTO solicitudSugerida
+    ){
+        return this.dinamicaService.aceptarSolicitudesConSugerencia(idAdministrador, idSolicitud, solicitudSugerida);
+    }
+
+
+
 }

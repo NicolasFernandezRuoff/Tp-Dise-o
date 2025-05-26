@@ -16,5 +16,4 @@ public class HechoInputDTO {
     private Integer idContribuyente;
     @JsonProperty("fechaDeAcontecimiento")
     private String fechaDeAcontecimiento;
-
 }
