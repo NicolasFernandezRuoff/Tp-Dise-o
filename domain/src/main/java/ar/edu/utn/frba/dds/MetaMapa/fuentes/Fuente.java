@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.MetaMapa.fuentes;
 
-import reactor.core.publisher.Mono;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
 import java.util.List;
 

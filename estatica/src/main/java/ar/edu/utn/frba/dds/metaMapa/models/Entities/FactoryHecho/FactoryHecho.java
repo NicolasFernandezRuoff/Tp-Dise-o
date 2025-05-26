@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class FactoryHecho {
@@ -33,10 +34,10 @@ public class FactoryHecho {
                             partesHecho[LATITUD],
                             partesHecho[LONGITUD]
                     ))
-                    .fechaAlta(LocalDate.now().atStartOfDay())
+                    .fechaAlta(LocalDateTime.now())
                     .fechaHecho(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
                     .origen(OrigenHecho.ESTATICA.name())
-                    .updatedAt(LocalDate.now().atStartOfDay())
+                    .updatedAt(LocalDateTime.now())
                     .build();
         } catch (Exception e) {
             e.printStackTrace();

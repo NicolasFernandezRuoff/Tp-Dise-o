@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.PatronCriteria;
 import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
+
 public class CriterioOR implements CriterioDePertenencia {
     private final CriterioDePertenencia criterio1;
     private final CriterioDePertenencia criterio2;

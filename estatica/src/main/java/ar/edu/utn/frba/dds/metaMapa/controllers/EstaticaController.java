@@ -41,8 +41,9 @@ public class EstaticaController {
     }
 
 
+    //TODO poder pasarle un file
     @PostMapping("/path")
-    public Integer agregarPath(
+    public String agregarPath(
             @RequestParam String path
     ){
         return this.estaticaService.agregarPath(path);

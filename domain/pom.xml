@@ -11,28 +11,27 @@
     </parent>
 
     <groupId>ar.edu.utn.frba.dds</groupId>
-    <artifactId>domain</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <artifactId>dinamica</artifactId>
 
     <dependencies>
         <dependency>
+            <groupId>ar.edu.utn.frba.dds</groupId>
+            <artifactId>domain</artifactId>
+        </dependency>
+
+                <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
 
-        <!-- Reactor para trabajar con Mono/Flux -->
         <dependency>
-            <groupId>io.projectreactor</groupId>
-            <artifactId>reactor-core</artifactId>
-            <version>3.7.0</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
-
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-annotations</artifactId>
-        </dependency>
+        
     </dependencies>
+
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>

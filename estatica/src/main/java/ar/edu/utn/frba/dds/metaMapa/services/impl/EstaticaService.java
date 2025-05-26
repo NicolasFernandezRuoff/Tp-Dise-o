@@ -70,12 +70,12 @@ public class EstaticaService implements IEstaticaService {
     }
 
     @Override
-    public Integer agregarPath(String path) {
+    public String agregarPath(String path) {
         try {
             Validador.esArchivoCsv(path); //valida si el path es legible
             int id = IdGenerador.generarFuenteId();
             this.pathRepository.guardarDiccionarioPath(id, path);
-            return id;
+            return "IdFuente: " + id + "\n";
         } catch (ArchivoInvalidoException e) {
             throw new FormatoInvalido400("El archivo se tiene un formato registrado: " + path, e);
         }

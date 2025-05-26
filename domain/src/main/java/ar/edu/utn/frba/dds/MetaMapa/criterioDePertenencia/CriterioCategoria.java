@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.MetaMapa.hechos.Categoria;
 import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
 
-
 public class CriterioCategoria implements CriterioDePertenencia {
     private final Categoria categoria;
 

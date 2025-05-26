@@ -36,17 +36,18 @@ public class Coleccion {
     }
 
 //    public List<Hecho> obtenerHechosDeFuente() {
-//        final List<Hecho> hechos = fuentes.stream().flatMap(fuente -> fuente.obtenerHechos().stream()).toList();
-//        return hechos.stream().filter(hecho -> hechoCumpleCriterio(hecho)).toList();
-//    }
+ //       final List<Hecho> hechos = fuentes.stream().flatMap(fuente -> fuente.obtenerHechos().stream()).toList();
+  //      return hechos.stream().filter(hecho -> hechoCumpleCriterio(hecho)).toList();
+   // }
+    //TODo IMPLEMETAR ESTO con agregacion
 
     private boolean hechoCumpleCriterio(Hecho hecho) {
         return criterioDePertenencia.cumpleCriterio(hecho);
     }
 
-//    public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){
-//        return this.obtenerHechosDeFuente().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
-//    }
+    //public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){
+     //   return this.obtenerHechosDeFuente().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
+    //}
 
     public void setCriterioDePertenencia(CriterioDePertenencia criterioDePertenencia) {
         this.criterioDePertenencia = criterioDePertenencia;

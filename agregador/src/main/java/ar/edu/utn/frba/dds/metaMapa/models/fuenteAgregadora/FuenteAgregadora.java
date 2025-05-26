@@ -1,18 +1,18 @@
-package ar.edu.utn.frba.dds.metaMapa.models.fuenteAgregadora;
+package models.fuenteAgregadora;
 
-import ar.edu.utn.frba.dds.MetaMapa.fuentes.Fuente;
-
+import fuentes.Fuente;
+import hechos.Hecho;
 
 import java.util.List;
 
 public class FuenteAgregadora implements Fuente {
-//
-//    @Override
-//    public void cargarHechos() {
-//    }
 
-//    @Override
-//    public List<Hecho> obtenerHechos() {
-//        return List.of();
-//    }
+    @Override
+    public void cargarHechos() {
+    }
+
+    @Override
+    public List<Hecho> obtenerHechos() {
+        return List.of();
+    }
 }

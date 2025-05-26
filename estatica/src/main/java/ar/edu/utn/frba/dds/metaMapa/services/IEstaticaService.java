@@ -10,5 +10,5 @@ import java.util.List;
 public interface IEstaticaService {
     List<HechoOutputDTO> obtenerHechosPorFuente(Integer id, LocalDateTime updateAt);
     List<HechoOutputDTO> obternerTodosLosHechosDeEstatica(LocalDateTime updateAt);
-    Integer agregarPath(String path) throws ArchivoInvalidoException;
+    String agregarPath(String path) throws ArchivoInvalidoException;
 }
