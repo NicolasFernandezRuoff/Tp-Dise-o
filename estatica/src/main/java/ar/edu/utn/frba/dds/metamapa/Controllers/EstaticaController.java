@@ -1,10 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.controllers;
+package ar.edu.utn.frba.dds.metamapa.Controllers;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.services.impl.EstaticaService;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.Services.impl.EstaticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
 import java.util.List;

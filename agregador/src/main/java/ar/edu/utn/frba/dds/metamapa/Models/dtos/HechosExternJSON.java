@@ -1,4 +1,4 @@
-package models.dtos;
+package ar.edu.utn.frba.dds.metamapa.Models.dtos;
 
 import lombok.Data;
 
@@ -6,5 +6,5 @@ import java.util.List;
 
 @Data
 public class HechosExternJSON {
-    private List<HechoDTO> hechosDTO;
+    private List<models.dtos.HechoDTO> hechosDTO;
 }

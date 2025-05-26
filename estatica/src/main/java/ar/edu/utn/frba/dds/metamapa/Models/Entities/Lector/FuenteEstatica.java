@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector;
+package ar.edu.utn.frba.dds.metamapa.Models.Entities.Lector;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.MetaMapa.fuentes.Fuente;
-import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.metamapa.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
 
 
 import java.util.List;

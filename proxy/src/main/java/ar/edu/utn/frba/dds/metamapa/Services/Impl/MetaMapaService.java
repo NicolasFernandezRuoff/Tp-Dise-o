@@ -1,13 +1,13 @@
-package ar.edu.utn.frba.dds.metaMapa.services.Impl;
+package ar.edu.utn.frba.dds.metamapa.Services.Impl;
 
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
-import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metamapa.Models.repository.IProxyRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.utils.IdFuenteGenerador;
+import ar.edu.utn.frba.dds.metamapa.Services.IMetaMapaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;

@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.aplicativo;
+package ar.edu.utn.frba.dds.metamapa.aplicativo;
 
-import ar.edu.utn.frba.dds.metaMapa.models.Repository.IPathRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.Utils.IdGenerador;
+import ar.edu.utn.frba.dds.metamapa.Models.Repository.IPathRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.Utils.IdGenerador;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;

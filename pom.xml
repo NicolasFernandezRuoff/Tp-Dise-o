@@ -63,12 +63,6 @@
         <version>3.4.5</version>
       </dependency>
 
-      <!-- Otros starters si querés -->
-      <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
-        <version>3.4.5</version>
-      </dependency>
 
       <dependency>
         <groupId>ar.edu.utn.frba.dds</groupId>

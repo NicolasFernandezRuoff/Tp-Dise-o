@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.services;
+package ar.edu.utn.frba.dds.metamapa.Services;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ArchivoInvalidoException;
 
 import java.time.LocalDateTime;
 import java.util.List;

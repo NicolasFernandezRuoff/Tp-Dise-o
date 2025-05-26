@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metamapa.Models.Repository.imlp;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.SolicitudDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.Repository.IDinamicaRepository;
 import org.springframework.stereotype.Repository;
@@ -37,8 +37,8 @@ public class DinamicaRepository implements IDinamicaRepository {
 
     @Override
     public Mono<HechoOutputDTO> buscarHechoPorId(Integer idHecho) {
-        return Mono.justOrEmpty(this.hechos.stream() //implementacion momentanea hasta que haya una base de datos persistente
-                .filter(h -> h.getIdHecho() == idHecho)
+        return Mono.justOrEmpty(this.hechos.stream()
+                .filter(h -> h.getIdHecho().equals(idHecho))
                 .findFirst());
     }
 

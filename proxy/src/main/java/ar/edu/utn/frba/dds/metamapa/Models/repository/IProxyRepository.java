@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repository;
+package ar.edu.utn.frba.dds.metamapa.Models.repository;
 
 import reactor.core.publisher.Mono;
 

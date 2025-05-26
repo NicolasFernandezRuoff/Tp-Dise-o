@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metamapa.Models.entities.FuenteDinamica;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.MetaMapa.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.fuentes.Fuente;
 import lombok.Getter;
 
 import java.util.List;

@@ -1,10 +1,10 @@
-package ar.edu.utn.frba.dds.MetaMapa.solicitud;
+package ar.edu.utn.frba.dds.metamapa.solicitud;
 
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.CaracteresObligatoriosException;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
-import ar.edu.utn.frba.dds.MetaMapa.personas.Contribuyente;
-import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
+import ar.edu.utn.frba.dds.metamapa.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metamapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.metamapa.personas.Contribuyente;
+import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.ArrayList;

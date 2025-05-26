@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler;
+package ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler;
 
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error500;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.ErrorDTO;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.ErrorDeAcceso;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error500;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.ErrorDTO;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.ErrorDeAcceso;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;

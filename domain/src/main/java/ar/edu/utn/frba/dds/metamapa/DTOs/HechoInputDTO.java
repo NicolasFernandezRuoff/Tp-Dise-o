@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.MetaMapa.DTOs;
+package ar.edu.utn.frba.dds.metamapa.DTOs;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;

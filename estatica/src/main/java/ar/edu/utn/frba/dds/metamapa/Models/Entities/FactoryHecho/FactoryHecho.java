@@ -1,12 +1,12 @@
-package ar.edu.utn.frba.dds.metaMapa.models.Entities.FactoryHecho;
+package ar.edu.utn.frba.dds.metamapa.Models.Entities.FactoryHecho;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.CategoriaDTO;
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.UbicacionDTO;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metaMapa.models.Utils.IdGenerador;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
+import ar.edu.utn.frba.dds.metamapa.DTOs.CategoriaDTO;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.DTOs.UbicacionDTO;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metamapa.Models.Utils.IdGenerador;
+import ar.edu.utn.frba.dds.metamapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

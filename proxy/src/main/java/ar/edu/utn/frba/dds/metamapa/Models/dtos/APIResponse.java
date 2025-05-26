@@ -1,9 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
+package ar.edu.utn.frba.dds.metamapa.Models.dtos;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Data
 public class APIResponse {

@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.unitarios.Unitarios;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Categoria;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Hecho;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.Ubicacion;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Contribuyente;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.Categoria;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.Hecho;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.personas.Contribuyente;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

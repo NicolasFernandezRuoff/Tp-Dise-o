@@ -1,12 +1,12 @@
-package service.impl;
+package ar.edu.utn.frba.dds.metamapa.service.impl;
 
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechosExternJSON;
+import ar.edu.utn.frba.dds.metamapa.service.IExternService;
 import models.dtos.HechoDTO;
-import models.dtos.HechosExternJSON;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-import service.IExternService;
 import java.util.List;
 
 @Service

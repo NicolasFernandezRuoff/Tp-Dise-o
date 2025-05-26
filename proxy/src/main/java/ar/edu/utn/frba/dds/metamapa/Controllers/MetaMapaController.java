@@ -1,17 +1,13 @@
-package ar.edu.utn.frba.dds.metaMapa.controllers;
+package ar.edu.utn.frba.dds.metamapa.Controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
-import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
-import ar.edu.utn.frba.dds.metaMapa.services.Impl.APIService;
-import ar.edu.utn.frba.dds.metaMapa.services.Impl.MetaMapaService;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metamapa.Services.IMetaMapaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController

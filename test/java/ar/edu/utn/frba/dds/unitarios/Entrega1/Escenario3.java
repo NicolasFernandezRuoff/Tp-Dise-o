@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CampoObligatorioException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.CaracteresObligatoriosException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.dinamica.src.FuenteDinamica;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.hechos.*;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Administrador;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.personas.Contribuyente;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud.CambioDeEstado;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud.EstadoSolicitud;
-import ar.edu.utn.frba.dds.MetaMapa.multimodel.domain.src.solicitud.SolicitudDeEliminacion;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metamapa.multimodel.dinamica.src.FuenteDinamica;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.*;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.personas.Administrador;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.personas.Contribuyente;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.solicitud.CambioDeEstado;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.solicitud.EstadoSolicitud;
+import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.solicitud.SolicitudDeEliminacion;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -1,6 +1,6 @@
-package service.impl;
+package ar.edu.utn.frba.dds.metamapa.service.impl;
 
-import service.IAgregacionService;
+import ar.edu.utn.frba.dds.metamapa.service.IAgregacionService;
 
 public class AgregacionService implements IAgregacionService {
 }

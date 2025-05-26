@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector;
+package ar.edu.utn.frba.dds.metamapa.Models.Entities.Lector;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error500;
-import ar.edu.utn.frba.dds.metaMapa.models.Entities.FactoryHecho.FactoryHecho;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error500;
+import ar.edu.utn.frba.dds.metamapa.Models.Entities.FactoryHecho.FactoryHecho;
 
 import java.io.BufferedReader;
 import java.io.FileReader;

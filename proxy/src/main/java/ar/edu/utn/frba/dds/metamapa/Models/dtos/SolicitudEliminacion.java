@@ -1,8 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
-
-import lombok.Setter;
-
-import java.util.List;
+package ar.edu.utn.frba.dds.metamapa.Models.dtos;
 
 public class SolicitudEliminacion {
     private String idHecho;

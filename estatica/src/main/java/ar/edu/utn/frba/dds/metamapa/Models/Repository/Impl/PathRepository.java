@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.models.Repository.Impl;
+package ar.edu.utn.frba.dds.metamapa.Models.Repository.Impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.Repository.IPathRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.Repository.IPathRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;

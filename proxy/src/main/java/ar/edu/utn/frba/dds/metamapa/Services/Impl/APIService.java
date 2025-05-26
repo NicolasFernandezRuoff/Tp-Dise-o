@@ -1,17 +1,17 @@
-package ar.edu.utn.frba.dds.metaMapa.services.Impl;
+package ar.edu.utn.frba.dds.metamapa.Services.Impl;
 
 
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.APIResponse;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.ubicacionDTO;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
-import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metamapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.APIResponse;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.Models.dtos.ubicacionDTO;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metamapa.Models.repository.IHechoRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.repository.IProxyRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.utils.IdFuenteGenerador;
+import ar.edu.utn.frba.dds.metamapa.Services.IAPIService;
 import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,7 +61,6 @@ public class APIService implements IAPIService {
 
 
     private Mono<List<HechoOutputDTO>> solicitarApi(Integer id,Integer pagina,Integer pageSize) {
-        System.out.println("Pagina: " + pagina);
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("")

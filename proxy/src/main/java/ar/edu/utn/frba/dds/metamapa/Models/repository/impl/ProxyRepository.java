@@ -1,13 +1,10 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
+package ar.edu.utn.frba.dds.metamapa.Models.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.repository.IProxyRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Repository

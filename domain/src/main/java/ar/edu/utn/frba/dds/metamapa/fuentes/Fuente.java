@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.MetaMapa.fuentes;
+package ar.edu.utn.frba.dds.metamapa.fuentes;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
 
 import java.util.List;
 

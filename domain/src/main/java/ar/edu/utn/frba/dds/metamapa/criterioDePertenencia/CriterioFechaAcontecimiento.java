@@ -1,5 +1,5 @@
-package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+package ar.edu.utn.frba.dds.metamapa.criterioDePertenencia;
+import ar.edu.utn.frba.dds.metamapa.hechos.Hecho;
 
 
 

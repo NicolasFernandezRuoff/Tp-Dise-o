@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.PatronCriteria;
+package ar.edu.utn.frba.dds.metamapa.criterioDePertenencia.PatronCriteria;
 
-import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.metamapa.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metamapa.hechos.Hecho;
 
 public class CriterioNOT implements CriterioDePertenencia {
     private final CriterioDePertenencia criterio;

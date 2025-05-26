@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
+package ar.edu.utn.frba.dds.metamapa.Models.dtos;
 
 import java.util.List;
 

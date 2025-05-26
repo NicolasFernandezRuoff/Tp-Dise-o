@@ -1,6 +1,4 @@
-package ar.edu.utn.frba.dds.MetaMapa.solicitud;
-
-import lombok.Getter;
+package ar.edu.utn.frba.dds.metamapa.solicitud;
 
 public enum EstadoSolicitud {
     PENDIENTE,

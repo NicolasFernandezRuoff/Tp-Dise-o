@@ -1,16 +1,16 @@
-package ar.edu.utn.frba.dds.metaMapa.services.impl;
+package ar.edu.utn.frba.dds.metamapa.Services.impl;
 
-import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.ErrorDeAcceso;
-import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
-import ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector.FuenteEstatica;
-import ar.edu.utn.frba.dds.metaMapa.models.Repository.IHechosRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.Repository.IPathRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.Utils.IdGenerador;
-import ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector.LectorCsvStrategy;
-import ar.edu.utn.frba.dds.metaMapa.services.IEstaticaService;
+import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.ErrorDeAcceso;
+import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
+import ar.edu.utn.frba.dds.metamapa.Models.Entities.Lector.FuenteEstatica;
+import ar.edu.utn.frba.dds.metamapa.Models.Repository.IHechosRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.Repository.IPathRepository;
+import ar.edu.utn.frba.dds.metamapa.Models.Utils.IdGenerador;
+import ar.edu.utn.frba.dds.metamapa.Models.Entities.Lector.LectorCsvStrategy;
+import ar.edu.utn.frba.dds.metamapa.Services.IEstaticaService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
