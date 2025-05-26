@@ -1,9 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.Entities.FactoryHecho;
 
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.CategoriaDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.UbicacionDTO;
 import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.Utils.IdGenerador;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.UbicacionDTO;
 import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 
@@ -29,15 +30,15 @@ public class FactoryHecho {
                     .idHecho(IdGenerador.generarId())
                     .titulo(partesHecho[TITULO])
                     .descripcion(partesHecho[DESCRIPCION])
-                    .categoria(partesHecho[CATEGORIA])
+                    .categoria(new CategoriaDTO(partesHecho[CATEGORIA]))
                     .ubicacion(new UbicacionDTO(
                             partesHecho[LATITUD],
                             partesHecho[LONGITUD]
                     ))
                     .fechaAlta(LocalDateTime.now())
-                    .fechaHecho(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
+                    .fechaDeAcontecimiento(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
                     .origen(OrigenHecho.ESTATICA.name())
-                    .updatedAt(LocalDateTime.now())
+                    .updateAt(LocalDateTime.now())
                     .build();
         } catch (Exception e) {
             e.printStackTrace();

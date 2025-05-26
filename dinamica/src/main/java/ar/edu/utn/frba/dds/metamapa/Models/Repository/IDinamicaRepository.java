@@ -1,11 +1,9 @@
 package ar.edu.utn.frba.dds.metamapa.Models.Repository;
 
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoInputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.SolicitudDTO;
 import reactor.core.publisher.Mono;
 
-import javax.swing.text.StyledEditorKit;
 import java.time.LocalDateTime;
 import java.util.List;
 

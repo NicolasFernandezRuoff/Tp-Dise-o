@@ -1,10 +1,7 @@
-package ar.edu.utn.frba.dds.metamapa.Models.DTOs;
+package ar.edu.utn.frba.dds.MetaMapa.DTOs;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Builder

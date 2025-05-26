@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metamapa.Models.Repository.imlp;
 
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoInputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.SolicitudDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.Repository.IDinamicaRepository;
 import org.springframework.stereotype.Repository;

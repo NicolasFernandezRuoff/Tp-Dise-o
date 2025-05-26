@@ -76,6 +76,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
+
         <dependency>
             <groupId>ar.edu.utn.frba.dds</groupId>
             <artifactId>dinamica</artifactId>

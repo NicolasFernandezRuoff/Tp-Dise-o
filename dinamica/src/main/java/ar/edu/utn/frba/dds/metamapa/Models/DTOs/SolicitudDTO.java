@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metamapa.Models.DTOs;
 
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.entities.FuenteDinamica.EstadosSolicitud;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
 

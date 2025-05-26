@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.EstaticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +25,8 @@ public class EstaticaController {
         if (updateAt != null) {
             fechaActualizacion = LocalDateTime.parse(updateAt);
         }
+
+        System.out.println("Hola entre a estatica");
         return estaticaService.obternerTodosLosHechosDeEstatica(fechaActualizacion);
     }
 

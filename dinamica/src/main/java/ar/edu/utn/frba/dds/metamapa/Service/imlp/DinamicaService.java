@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.dds.metamapa.Service.imlp;
 
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoInputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoInputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.SolicitudDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.Errors.Error404;
-import ar.edu.utn.frba.dds.metamapa.Models.Errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metamapa.Models.Repository.imlp.DinamicaRepository;
 import ar.edu.utn.frba.dds.metamapa.Models.Utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metamapa.Models.entities.FuenteDinamica.EstadosSolicitud;

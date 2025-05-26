@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Errors;
+package ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores;
 
 
 import lombok.Data;

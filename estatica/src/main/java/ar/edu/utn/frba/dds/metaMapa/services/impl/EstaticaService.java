@@ -1,18 +1,17 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.MetaMapa.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 import ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector.FuenteEstatica;
-import ar.edu.utn.frba.dds.metaMapa.models.Entities.erroresPersonalizados.FormatoInvalido400;
-import ar.edu.utn.frba.dds.metaMapa.models.Entities.erroresPersonalizados.Fuente404;
 import ar.edu.utn.frba.dds.metaMapa.models.Repository.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.Repository.IPathRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.Utils.IdGenerador;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector.LectorCsvStrategy;
 import ar.edu.utn.frba.dds.metaMapa.services.IEstaticaService;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -64,7 +63,7 @@ public class EstaticaService implements IEstaticaService {
         String path = this.pathRepository.idPorPath(id);
             return this.obtenerHechosPorPath(path, id);
         }else {
-            throw new Fuente404("Fuente no encontrada al idPorPath: ");
+            throw new Error404("Fuente no encontrada al idPorPath: ");
         }
 
     }
@@ -77,7 +76,7 @@ public class EstaticaService implements IEstaticaService {
             this.pathRepository.guardarDiccionarioPath(id, path);
             return "IdFuente: " + id + "\n";
         } catch (ArchivoInvalidoException e) {
-            throw new FormatoInvalido400("El archivo se tiene un formato registrado: " + path, e);
+            throw new ErrorDeAcceso("El archivo se tiene un formato registrado: " + path);
         }
 
     }

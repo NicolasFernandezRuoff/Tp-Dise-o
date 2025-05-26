@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.services.Impl;
 
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ErrorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.ErrorHandler;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.ErroresPersonalizados.Fuente404;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
@@ -101,7 +101,7 @@ public class MetaMapaService implements IMetaMapaService {
 
     private WebClient buildWebClient(Integer idFuente) {
         if (!this.proxyRepository.existeUnPath(idFuente)){
-            Mono.error(new Fuente404("No se econtro hechos asociado a la fuente ID: " + idFuente));
+            Mono.error(new Error404("No se econtro hechos asociado a la fuente ID: " + idFuente));
         }
         String baseUrl = this.proxyRepository.pathdPor(idFuente);
         return WebClient.builder().baseUrl(baseUrl).build();

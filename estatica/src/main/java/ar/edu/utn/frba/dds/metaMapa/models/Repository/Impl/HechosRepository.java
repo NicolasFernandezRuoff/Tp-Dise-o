@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.Repository.Impl;
 
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.Repository.IHechosRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -37,6 +37,6 @@ public class HechosRepository implements IHechosRepository {
         if (updatedAt == null)
             return hechos;
         else
-            return hechos.stream().filter(h -> h.getUpdatedAt().isAfter(updatedAt)).toList();
+            return hechos.stream().filter(h -> h.getUpdateAt().isAfter(updatedAt)).toList();
     }
 }

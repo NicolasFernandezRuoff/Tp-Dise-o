@@ -12,7 +12,7 @@ public class FuenteAgregadora implements Fuente {
     }
 
     @Override
-    public List<Hecho> obtenerHechos() {
+    public List<ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO> obtenerHechos() {
         return List.of();
     }
 }

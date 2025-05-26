@@ -28,6 +28,7 @@
     <module>estadisticas</module>
     <module>estatica</module>
     <module>proxy</module>
+    <module>MetaMapaApplication</module>
   </modules>
 
 
@@ -72,6 +73,25 @@
       <dependency>
         <groupId>ar.edu.utn.frba.dds</groupId>
         <artifactId>domain</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+
+      <!-- Importacion de modulos -->
+      <dependency>
+        <groupId>ar.edu.utn.frba.dds</groupId>
+        <artifactId>estatica</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+
+      <dependency>
+        <groupId>ar.edu.utn.frba.dds</groupId>
+        <artifactId>proxy</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+
+      <dependency>
+        <groupId>ar.edu.utn.frba.dds</groupId>
+        <artifactId>dinamica</artifactId>
         <version>0.0.1-SNAPSHOT</version>
       </dependency>
 

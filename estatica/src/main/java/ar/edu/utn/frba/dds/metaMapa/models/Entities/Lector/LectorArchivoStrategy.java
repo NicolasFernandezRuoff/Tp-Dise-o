@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.Entities.Lector;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import reactor.core.publisher.Mono;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 
 import java.util.List;
 

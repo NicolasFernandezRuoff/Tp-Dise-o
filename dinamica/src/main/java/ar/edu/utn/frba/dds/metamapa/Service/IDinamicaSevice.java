@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metamapa.Service;
 
 
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoInputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoInputDTO;
+import ar.edu.utn.frba.dds.MetaMapa.DTOs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metamapa.Models.DTOs.SolicitudDTO;
 import org.springframework.http.codec.multipart.FilePart;
 import reactor.core.publisher.Mono;
