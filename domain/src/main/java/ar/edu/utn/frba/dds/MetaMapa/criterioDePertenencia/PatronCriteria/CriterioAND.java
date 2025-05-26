@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
 
 
 
-
 public class CriterioAND implements CriterioDePertenencia {
     private final CriterioDePertenencia criterio1;
     private final CriterioDePertenencia criterio2;
