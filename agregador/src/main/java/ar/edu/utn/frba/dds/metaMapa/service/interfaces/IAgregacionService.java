@@ -11,5 +11,6 @@ public interface IAgregacionService {
     Mono<HechoDTO> create(HechoDTO hechoDTO);
     // Mono<Void> delete(Long idHecho);
     Mono<Void> actualizarHechosModificados();
-    Mono<List<HechoDTO>> findAllColecciones();
+    Mono<List<HechoDTO>> findById(Long id);
+    Mono<List<HechoDTO>> findAll();
 }

@@ -11,26 +11,26 @@ import java.util.Map;
 
 @Repository
 public class ProxyRepository implements IProxyRepository {
-    private final Map<Integer, String> diccionarioFuentesPath = new HashMap<>();
+    private final Map<Long, String> diccionarioFuentesPath = new HashMap<>();
 
     @Override
-    public Mono<Void> guardarPath(Integer idFuente, String path) {
+    public Mono<Void> guardarPath(Long idFuente, String path) {
         diccionarioFuentesPath.put(idFuente, path);
         return Mono.empty();
     }
 
     @Override
-    public boolean existeUnPath(Integer idFuente){
+    public boolean existeUnPath(Long idFuente){
         return diccionarioFuentesPath.containsKey(idFuente);
     }
 
     @Override
-    public String pathdPor(Integer idFuente){
+    public String pathdPor(Long idFuente){
         return diccionarioFuentesPath.get(idFuente);
     }
 
     @Override
-    public List<Integer> obtenerIdFuentes(){
+    public List<Long> obtenerIdFuentes(){
         return new ArrayList<>(diccionarioFuentesPath.keySet());
     }
 }

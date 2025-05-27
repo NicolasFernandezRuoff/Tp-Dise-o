@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.models.utils;
 
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class IdFuenteGenerador {
-    private static final AtomicInteger contador = new AtomicInteger(0);
+    private static final AtomicLong contador = new AtomicLong(0);
 
-    public static int generarId() {
+    public static Long generarId() {
         return contador.incrementAndGet();
     }
 }

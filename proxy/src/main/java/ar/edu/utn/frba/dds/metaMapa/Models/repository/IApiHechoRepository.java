@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -9,11 +9,11 @@ import java.util.List;
 
 public interface IApiHechoRepository {
 
-    boolean existeHechoCargado(Integer idFuente, Integer pageSize);
-    Flux<HechoOutputDTO> obtenerHechosDeUnaPagina(Integer idFuente, Integer pagina, Integer pageSize, LocalDateTime updatedAt);
-    Mono<Void> guardarHechos(Integer idFuente, List<HechoOutputDTO> hechos);
-    Mono<HechoOutputDTO> eliminarPor(Integer idFuente,Integer idHecho);
-    Mono<HechoOutputDTO> obtenerHechoPor(Integer idFuente, Integer idHecho);
-    Mono<Void> actualizarHechos(Integer idFuente, List<HechoOutputDTO> hechosActuales);
-    Flux<HechoOutputDTO> getTodosLosHechos(LocalDateTime updatedAt);
+    boolean existeHechoCargado(Long idFuente, Integer pageSize);
+    Flux<HechoDTO> obtenerHechosDeUnaPagina(Long idFuente, Integer pagina, Integer pageSize, LocalDateTime updatedAt);
+    Mono<Void> guardarHechos(Long idFuente, List<HechoDTO> hechos);
+    Mono<HechoDTO> eliminarPor(Long idFuente,Long idHecho);
+    Mono<HechoDTO> obtenerHechoPor(Long idFuente, Long idHecho);
+    Mono<Void> actualizarHechos(Long idFuente, List<HechoDTO> hechosActuales);
+    Flux<HechoDTO> getTodosLosHechos(LocalDateTime updatedAt);
 }

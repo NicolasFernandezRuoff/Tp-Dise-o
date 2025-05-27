@@ -1,16 +1,18 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 
-import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.DataHechoAPI;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.APIResponse;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.ubicacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
+import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +27,7 @@ import java.util.List;
 
 
 @Service
-public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPIService {
+public class APIService implements IAPIService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
     private final String apiKey;
     private final WebClient webClient;
@@ -33,7 +35,7 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
 
     private final IApiHechoRepository hechosRepository;
     private final IProxyRepository proxyRepository;
-    private final Integer idFuente;
+    private final Long idFuente;
 
     public APIService(
             IApiHechoRepository ApiRepository,
@@ -51,12 +53,12 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
     }
 
     @Override
-    public Flux<HechoOutputDTO> todosLosHechos(LocalDateTime updatedAt){
+    public Flux<HechoDTO> todosLosHechos(LocalDateTime updatedAt){
         return this.hechosRepository.getTodosLosHechos(updatedAt);
     }
 
     @Override
-    public Flux<HechoOutputDTO> buscarTodos(Integer idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
+    public Flux<HechoDTO> buscarTodos(Long idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
         if (this.hechosRepository.existeHechoCargado(idFuente, pageSize))  // Verifico que lo buscado exista
             return this.hechosRepository.obtenerHechosDeUnaPagina(idFuente, pagina, pageSize, updatedAt);
         else
@@ -64,7 +66,7 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
     }
 
 
-    private Mono<List<HechoOutputDTO>> solicitarApi(Integer id,Integer pagina,Integer pageSize) {
+    private Mono<List<HechoDTO>> solicitarApi(Long id,Integer pagina,Integer pageSize) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("")
@@ -75,7 +77,7 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
                 .retrieve()
                 .bodyToMono(APIResponse.class)
                 .map(response -> response.getData().stream() // Map al DTO necesitado para agregacion
-                        .map(this::buildDto)
+                        .map(this::mapperAPItoHechoDTO)
                         .toList()
                 )
                 .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()) // Se guardan los hechos sin dañar el return
@@ -83,18 +85,18 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
     }
 
     @Override
-    public Mono<HechoOutputDTO> eliminarUnHecho(Integer idFuente, Integer idHecho) {
+    public Mono<HechoDTO> eliminarUnHecho(Long idFuente, Long idHecho) {
         return this.hechosRepository.eliminarPor(idFuente, idHecho)
                 .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)))
                 .map(hecho -> {
                     hecho.setEliminado(true);
-                    hecho.setUpdatedAt(LocalDate.now().atStartOfDay());
+                    hecho.setUpdateAt(LocalDateTime.now());
                     return hecho;
                 });
     }
 
     @Override
-    public Mono<HechoOutputDTO> buscarHechoPor(Integer idFuente, Integer idHecho) {
+    public Mono<HechoDTO> buscarHechoPor(Long idFuente, Long idHecho) {
         return this.hechosRepository.obtenerHechoPor(idFuente, idHecho)
                 .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
     }
@@ -115,7 +117,7 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
 
 
     @Override
-    public Mono<Void> actualizarHechos(Integer id, Integer pagina, Integer pageSize) {
+    public Mono<Void> actualizarHechos(Long id, Integer pagina, Integer pageSize) {
         return obtenerTodosLosHechos(id, pagina, pageSize)
                 .collectList()
                 .flatMap(hechos -> {
@@ -128,7 +130,7 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
     }
 
 
-    private Flux<HechoOutputDTO> obtenerTodosLosHechos(Integer id, Integer pagina, Integer pageSize) {
+    private Flux<HechoDTO> obtenerTodosLosHechos(Long id, Integer pagina, Integer pageSize) {
         return this.solicitarApi(id, pagina, pageSize)
                 .flatMapMany(hechos -> {
                     if (hechos.isEmpty()) {
@@ -140,26 +142,41 @@ public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPISer
                 });
     }
 
-    private HechoOutputDTO buildDto(HechoInputDTO input){
-        return HechoOutputDTO.builder()
+    private HechoDTO contruirHecho(HechoDTO input){
+        return HechoDTO.builder()
                 .idFuente(idFuente) // Ya que es la primera intancia bien conocida en el caso de metamapa no es asi
-                .idHehco(input.getId())
+                .idHecho(input.getIdHecho())
                 .titulo(input.getTitulo())
                 .descripcion(input.getDescripcion())
                 .categoria(input.getCategoria())
-                .ubicacion(new ubicacionDTO(
-                        input.getLatitud(),
-                        input.getLongitud()
-                ))
+                .ubicacion(input.getUbicacion())
                 .etiquetas(null) // Por API de la cateda
-                .fechaHecho(input.getFechaHecho()) // Fecha del hecho
+                .fechaAcontecimiento(input.getFechaAcontecimiento()) // Fecha del hecho
                 .fechaAlta(LocalDate.now().atStartOfDay()) // Fecha de ahora
-                .origen(OrigenHecho.PROXY.name()) // Nombre de la fuente
+                .origen(OrigenHecho.PROXY) // Nombre de la fuente
                 .multimedia(null) // Por API de la cateda
-                .createdAt(input.getCreatedAt())
-                .updatedAt(input.getUpdatedAt())
+                .updateAt(input.getUpdateAt())
                 .eliminado(false) // Prestablecido de base
                 .build();
     }
 
+    private HechoDTO mapperAPItoHechoDTO(DataHechoAPI apiResponse){
+        Categoria categoria = new Categoria(apiResponse.getCategoria());
+        Ubicacion ubicacion = new Ubicacion(apiResponse.getLatitud(), apiResponse.getLongitud());
+        return HechoDTO.builder()
+                .idFuente(idFuente)
+                .idHecho(apiResponse.getId())
+                .titulo(apiResponse.getTitulo())
+                .descripcion(apiResponse.getDescripcion())
+                .categoria(categoria)
+                .ubicacion(ubicacion)
+                .etiquetas(null)
+                .fechaAcontecimiento(apiResponse.getFecha_hecho())
+                .fechaAlta(apiResponse.getCreated_at())
+                .origen(OrigenHecho.PROXY)
+                .multimedia(null)
+                .updateAt(apiResponse.getUpdated_at())
+                .eliminado(false)
+                .build();
+    }
 }

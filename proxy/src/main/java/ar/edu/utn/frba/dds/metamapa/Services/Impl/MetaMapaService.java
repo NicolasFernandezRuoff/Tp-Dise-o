@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
+import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class MetaMapaService implements ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService {
+public class MetaMapaService implements IMetaMapaService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
     private ErrorHandler errorHandler = new ErrorHandler();
     private IProxyRepository proxyRepository;
@@ -31,11 +32,11 @@ public class MetaMapaService implements ar.edu.utn.frba.dds.metaMapa.services.IM
     }
 
     @Override
-    public Flux<HechoOutputDTO> obtenerTodosHechosOtroMetaMapa(LocalDateTime fecha) {
-        List<Integer> todosLosIds = this.proxyRepository.obtenerIdFuentes();
-        List<Flux<HechoOutputDTO>> todosHechosMetamapa = new ArrayList<>();
-        for (Integer IdCliente : todosLosIds) { // Si no hay fuentes no deveria entrar al for por lo tanto no es necesario mockear la llamad
-            Flux<HechoOutputDTO> hechos = this.obtenerHechosOtroMetaMapa(IdCliente, null, null, null, null, null, null);
+    public Flux<HechoDTO> obtenerTodosHechosOtroMetaMapa(LocalDateTime fecha) {
+        List<Long> todosLosIds = this.proxyRepository.obtenerIdFuentes();
+        List<Flux<HechoDTO>> todosHechosMetamapa = new ArrayList<>();
+        for (Long IdCliente : todosLosIds) { // Si no hay fuentes no deberia entrar al for por lo tanto no es necesario mockear la llamad
+            Flux<HechoDTO> hechos = this.obtenerHechosOtroMetaMapa(IdCliente, null, null, null, null, null, null);
             todosHechosMetamapa.add(hechos);
         }
         return Flux.merge(todosHechosMetamapa);
@@ -44,7 +45,7 @@ public class MetaMapaService implements ar.edu.utn.frba.dds.metaMapa.services.IM
 
     // Solicito (/GET) todos los hechos
     @Override
-    public Flux<HechoOutputDTO> obtenerHechosOtroMetaMapa(Integer idFuente, String categoria,
+    public Flux<HechoDTO> obtenerHechosOtroMetaMapa(Long idFuente, String categoria,
                                                           String fechaReporteDesde, String fechaReporteHasta,
                                                           String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
                                                           String ubicacion) {
@@ -61,13 +62,13 @@ public class MetaMapaService implements ar.edu.utn.frba.dds.metaMapa.services.IM
                         .queryParam("ubicacion", ubicacion)
                         .build())
                 .retrieve()
-                .bodyToFlux(HechoOutputDTO.class)
+                .bodyToFlux(HechoDTO.class)
                 .doOnError(ErrorHandler::onErrorResume);
     }
 
     // Solicito (/GET) todas las colecciones sin importar las fuentes
     @Override
-    public  Flux<ColeccionesOutputDTO> obtenerColeccionesOtorMetaMapa(Integer idFuente){
+    public  Flux<ColeccionesOutputDTO> obtenerColeccionesOtroMetaMapa(Long idFuente){
         WebClient client = this.buildWebClient(idFuente);
         return client.get()
                 .uri( uriBuilder -> uriBuilder
@@ -79,19 +80,19 @@ public class MetaMapaService implements ar.edu.utn.frba.dds.metaMapa.services.IM
     }
 
     @Override
-    public Flux<HechoOutputDTO> obtenerHechosPorIdDeColeccion(Integer idFuente, Integer idColecion){
+    public Flux<HechoDTO> obtenerHechosPorIdDeColeccion(Long idFuente, Long idColecion){
         WebClient client = this.buildWebClient(idFuente);
         return client.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/colecciones/{idColecion}/hechos")
                         .build())
                 .retrieve()
-                .bodyToFlux(HechoOutputDTO.class)
+                .bodyToFlux(HechoDTO.class)
                 .doOnError(ErrorHandler::onErrorResume);
     }
 
     @Override
-    public  Mono<Void> generarSolicitudDeEliminacion(Integer idFuente, SolicitudEliminacion solicitudEliminacion) {
+    public  Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudEliminacion solicitudEliminacion) {
         WebClient client = this.buildWebClient(idFuente);
         return client.post()
                 .uri("/solicitudes")
@@ -103,14 +104,14 @@ public class MetaMapaService implements ar.edu.utn.frba.dds.metaMapa.services.IM
     }
 
     @Override
-    public Mono<Integer> agregarPath(String baseUrl){
-        int IdFuenteNueva = IdFuenteGenerador.generarId();
+    public Mono<Long> agregarPath(String baseUrl){
+        Long IdFuenteNueva = IdFuenteGenerador.generarId();
         this.proxyRepository.guardarPath(IdFuenteNueva, baseUrl);
         return Mono.just(IdFuenteNueva); // Id fuente nueva
     }
 
 
-    private WebClient buildWebClient(Integer idFuente) {
+    private WebClient buildWebClient(Long idFuente) {
         if (!this.proxyRepository.existeUnPath(idFuente)){
             Mono.error(new Error404("No se econtro hechos asociado a la fuente ID: " + idFuente));
         }

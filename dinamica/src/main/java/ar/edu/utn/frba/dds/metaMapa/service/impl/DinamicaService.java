@@ -1,14 +1,16 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.Errores.ErrorDeAcceso;
-import ar.edu.utn.frba.dds.metaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuenteDinamica.EstadosSolicitud;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuenteDinamica.EstadosSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.codec.multipart.FilePart;
@@ -40,12 +42,12 @@ public class DinamicaService implements IDinamicaService {
 
 
     @Override
-    public Flux<HechoOutputDTO> obtenerHechos(LocalDateTime fechaActualizacion) {
+    public Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion) {
         return dinamicaRepository.BuscarHechos(fechaActualizacion);
     }
 
     @Override
-    public Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes){
+    public Mono<HechoDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes){
         this.comprobarDatos(hecho);
         Mono<List<String>> urlsMono;
         if (imagenes == null || imagenes.isEmpty()) {
@@ -55,7 +57,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         return urlsMono.flatMap(urls -> {
-            HechoOutputDTO hechoMapeado = this.hechoMapper(hecho, urls);
+            HechoDTO hechoMapeado = this.hechoMapper(hecho, urls);
             this.notificarAgregacion(hechoMapeado);
             return this.dinamicaRepository.guardar(hechoMapeado);
         });
@@ -63,7 +65,7 @@ public class DinamicaService implements IDinamicaService {
 
 
     @Override
-    public Mono<HechoOutputDTO> obtenerHechosPorId(Integer idHechos){
+    public Mono<HechoDTO> obtenerHechosPorId(Long idHechos){
 
         return this.dinamicaRepository.buscarHechoPorId(idHechos)
                 .switchIfEmpty(Mono.error(new Error404("No existe el hecho a buscar con el id " + idHechos)));
@@ -80,7 +82,7 @@ public class DinamicaService implements IDinamicaService {
     }
 
     @Override
-    public Flux<SolicitudDTO> obtenerSolicitudes(Integer idAdministrador) {
+    public Flux<SolicitudDTO> obtenerSolicitudes(Long idAdministrador) {
         if (this.esAdministrador(idAdministrador)) {
             return this.dinamicaRepository.obtenerSolicitudes();
         } else {
@@ -89,7 +91,7 @@ public class DinamicaService implements IDinamicaService {
     }
 
     @Override
-    public Mono<SolicitudDTO> obtenerSolicitudesPorId(Integer idAdministrador, Integer idSolicitud){
+    public Mono<SolicitudDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idSolicitud){
         if (this.esAdministrador(idAdministrador)) {
             return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
                     .switchIfEmpty(Mono.error(new Error404("No existe el solicitud con id " + idSolicitud)));
@@ -99,7 +101,7 @@ public class DinamicaService implements IDinamicaService {
     }
 
     @Override
-    public Mono<SolicitudDTO> aceptarSolicitudes(Integer idAdministrador, Integer idSolicitud) {
+    public Mono<SolicitudDTO> aceptarSolicitudes(Long idAdministrador, Long idSolicitud) {
         if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
             return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
         }
@@ -112,7 +114,7 @@ public class DinamicaService implements IDinamicaService {
                 .flatMap(solicitudDTO -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitudDTO.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
-                                    HechoOutputDTO hechoModificado = this.sobreescribirHecho(hechoOriginal, solicitudDTO.getSolicitudDehecho());
+                                    HechoDTO hechoModificado = this.sobreescribirHecho(hechoOriginal, solicitudDTO.getSolicitudDehecho());
                                     this.dinamicaRepository.actualizarHecho(hechoModificado);
 
                                     if (!solicitudDTO.getEstado().equals(EstadosSolicitud.PENDIENTE)) {
@@ -127,7 +129,7 @@ public class DinamicaService implements IDinamicaService {
     }
 
     @Override
-    public Mono<SolicitudDTO> rechazarSolicitudes(Integer idAdministrador,Integer idSolicitud){
+    public Mono<SolicitudDTO> rechazarSolicitudes(Long idAdministrador,Long idSolicitud){
         if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
             return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
         }
@@ -148,7 +150,7 @@ public class DinamicaService implements IDinamicaService {
     }
 
     @Override
-    public Mono<SolicitudDTO> aceptarSolicitudesConSugerencia(Integer idAdministrador,Integer idSolicitud, SolicitudDTO solicitudSugerida){
+    public Mono<SolicitudDTO> aceptarSolicitudesConSugerencia(Long idAdministrador,Long idSolicitud, SolicitudDTO solicitudSugerida){
         if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
             return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
         }
@@ -161,7 +163,7 @@ public class DinamicaService implements IDinamicaService {
                 .flatMap(solicitudDTO -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitudDTO.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
-                                    HechoOutputDTO hechoModificado = this.sobreescribirHecho(hechoOriginal, solicitudDTO.getSolicitudDehecho());
+                                    HechoDTO hechoModificado = this.sobreescribirHecho(hechoOriginal, solicitudDTO.getSolicitudDehecho());
                                     this.dinamicaRepository.actualizarHecho(hechoModificado);
 
                                     if (!solicitudDTO.getEstado().equals(EstadosSolicitud.PENDIENTE)) {
@@ -182,7 +184,7 @@ public class DinamicaService implements IDinamicaService {
 
         return Flux.fromIterable(imagenes)
                 .flatMap(imagen -> {
-                    Integer idImagen = IdHechosGenerador.generarImagen(); // Generador de id
+                    Long idImagen = IdHechosGenerador.generarImagen(); // Generador de id
                     // En un futuro este generador de id va a estar administrador por la BD de la imagnes
                     String originalFileName = imagen.filename();// hola.jpg
                     String extension = ""; //nuevo nombre
@@ -198,21 +200,21 @@ public class DinamicaService implements IDinamicaService {
                 .collectList(); // devuelve Mono<List<String>>
     }
 
-    private HechoOutputDTO hechoMapper(HechoInputDTO input, List<String> urls) {
-
-        LocalDateTime fechaActualizacion = LocalDateTime.parse(input.getFechaDeAcontecimiento());
-
-        return HechoOutputDTO.builder()
-                .idFuente(1)
+    private HechoDTO hechoMapper(HechoInputDTO input, List<String> urls) {
+        LocalDateTime fechaActualizacion = LocalDateTime.parse(input.getFechaAcontecimiento());
+        Categoria categoria = new Categoria(input.getCategoria().getDescripcion());
+        Ubicacion ubicacion = new Ubicacion(input.getUbicacion().getLatitud(),input.getUbicacion().getLongitud());
+        return HechoDTO.builder()
+                .idFuente(1L)
                 .idHecho(IdHechosGenerador.generarId())
                 .titulo(input.getTitulo())
                 .descripcion(input.getDescripcion())
-                .categoria(input.getCategoria())
-                .ubicacion(input.getUbicacion())
+                .categoria(categoria)
+                .ubicacion(ubicacion)
                 .etiquetas(null)
                 .fechaAlta(LocalDateTime.now())
-                .origen(OrigenHecho.DINAMICA.name())
-                .fechaDeAcontecimiento(fechaActualizacion)
+                .origen(OrigenHecho.DINAMICA)
+                .fechaAcontecimiento(fechaActualizacion)
                 .multimedia(urls)
                 .eliminado(false)
                 .updateAt(LocalDateTime.now())
@@ -221,22 +223,25 @@ public class DinamicaService implements IDinamicaService {
     }
 
 
-    private HechoOutputDTO sobreescribirHecho(HechoOutputDTO original, HechoInputDTO modificado) {
-        return HechoOutputDTO.builder()//TODO para modificar un hecho hay q que pasarte todo el hecho, en un futuro cuando implementemos base de datos ver si hay un a funcion para que pueda ser parcialmente o si hay que crear otra funcion aparte
+    private HechoDTO sobreescribirHecho(HechoDTO original, HechoInputDTO modificado) {
+        Categoria categoria = new Categoria(modificado.getCategoria().getDescripcion());
+        Ubicacion ubicacion = new Ubicacion(modificado.getUbicacion().getLatitud(),modificado.getUbicacion().getLongitud());
+
+        return HechoDTO.builder()//TODO para modificar un hecho hay q que pasarte todo el hecho, en un futuro cuando implementemos base de datos ver si hay un a funcion para que pueda ser parcialmente o si hay que crear otra funcion aparte
                 .idHecho(original.getIdHecho())
                 .idFuente(original.getIdFuente())
                 .titulo(modificado.getTitulo())
                 .descripcion(modificado.getDescripcion())
-                .categoria(modificado.getCategoria())
-                .ubicacion(modificado.getUbicacion())
+                .categoria(categoria)
+                .ubicacion(ubicacion)
                 .etiquetas(original.getEtiquetas())
                 .fechaAlta(original.getFechaAlta())
                 .origen(original.getOrigen())
-                .fechaDeAcontecimiento(original.getFechaDeAcontecimiento())
+                .fechaAcontecimiento(original.getFechaAcontecimiento())
                 .updateAt(LocalDateTime.now()) // Se modifica cuadno se acepta
                 .multimedia(original.getMultimedia())
                 .idContribuyente(modificado.getIdContribuyente())
-                .eliminado(original.getEliminado())
+                .eliminado(original.isEliminado())
                 .build();
     }
 
@@ -257,8 +262,8 @@ public class DinamicaService implements IDinamicaService {
 
 
     private Mono<Void> validadModificacion(SolicitudDTO solicitud){
-        Integer idContribuyente = solicitud.getSolicitudDehecho().getIdContribuyente();
-        Integer idHecho = solicitud.getIdHecho();
+        Long idContribuyente = solicitud.getSolicitudDehecho().getIdContribuyente();
+        Long idHecho = solicitud.getIdHecho();
         if(idContribuyente == null) {
             return Mono.error(new ErrorDeAcceso("Un usuario anónimo no puede modificar los hechos"));
         }
@@ -280,12 +285,11 @@ public class DinamicaService implements IDinamicaService {
                 });
     }
 
-    private boolean esAdministrador(Integer idAdministrador){
+    private boolean esAdministrador(Long idAdministrador){
         return this.dinamicaRepository.esAdministrador(idAdministrador);
     }
 
-    private void notificarAgregacion(HechoOutputDTO hecho) {
-        System.out.println(hecho);
+    private void notificarAgregacion(HechoDTO hecho) {
         this.webClient.post()
                 .uri(uriBuilder -> uriBuilder.path("/api/agregacion/hechos").build())
                 .bodyValue(hecho)

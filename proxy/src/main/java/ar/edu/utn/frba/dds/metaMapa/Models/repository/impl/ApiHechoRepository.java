@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -15,20 +15,20 @@ import java.util.stream.Collectors;
 
 @Repository
 public class ApiHechoRepository implements IApiHechoRepository {
-    private final Map<Integer, List<HechoOutputDTO>> diccionarioDeFuentes = new HashMap<>();
+    private final Map<Long, List<HechoDTO>> diccionarioDeFuentes = new HashMap<>();
     //           diccionario<ClaveFuente(Solo APIs), List<HechoOutputDTO>>
 
 
     @Override
-    public Mono<Void> actualizarHechos(Integer idFuente, List<HechoOutputDTO> hechosActuales){
+    public Mono<Void> actualizarHechos(Long idFuente, List<HechoDTO> hechosActuales){
         diccionarioDeFuentes.put(idFuente, hechosActuales);
         return Mono.empty();
     }
 
     @Override
-    public Mono<Void> guardarHechos(Integer idFuente, List<HechoOutputDTO> nuevosHechos) {
+    public Mono<Void> guardarHechos(Long idFuente, List<HechoDTO> nuevosHechos) {
         diccionarioDeFuentes.merge(idFuente, nuevosHechos, (hechosViejos, hechosNuevos) -> {
-            List<HechoOutputDTO> combinados = new ArrayList<>(hechosViejos);
+            List<HechoDTO> combinados = new ArrayList<>(hechosViejos);
             combinados.addAll(hechosNuevos);
             return combinados;
         });
@@ -36,8 +36,8 @@ public class ApiHechoRepository implements IApiHechoRepository {
     }
 
     @Override
-    public Flux<HechoOutputDTO> getTodosLosHechos(LocalDateTime updatedAt) {
-        List<HechoOutputDTO> todosLosHechos = diccionarioDeFuentes.values().stream()
+    public Flux<HechoDTO> getTodosLosHechos(LocalDateTime updatedAt) {
+        List<HechoDTO> todosLosHechos = diccionarioDeFuentes.values().stream()
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
 
@@ -45,16 +45,16 @@ public class ApiHechoRepository implements IApiHechoRepository {
     }
 
     @Override
-    public boolean existeHechoCargado(Integer idFuente, Integer pageSize){
+    public boolean existeHechoCargado(Long idFuente, Integer pageSize){
         return diccionarioDeFuentes.containsKey(idFuente) // Si existe la fuente
                  || pageSize == null;
         //          si quiere todas las paginas
     }
 
     @Override
-    public Flux<HechoOutputDTO> obtenerHechosDeUnaPagina(Integer idFuente, Integer pagina, Integer pageSize, LocalDateTime updatedAt) {
+    public Flux<HechoDTO> obtenerHechosDeUnaPagina(Long idFuente, Integer pagina, Integer pageSize, LocalDateTime updatedAt) {
         if (!diccionarioDeFuentes.containsKey(idFuente)) return Flux.empty(); // Medio que no hace falta porque ya paso la verificacion del principio pero por las dudas
-        List<HechoOutputDTO> hechos = this.filtrarPorFecha(diccionarioDeFuentes.get(idFuente), updatedAt); // Pido los hechos por id de fuente
+        List<HechoDTO> hechos = this.filtrarPorFecha(diccionarioDeFuentes.get(idFuente), updatedAt); // Pido los hechos por id de fuente
         if (pageSize == null) {
             return Flux.fromIterable(hechos);
         }
@@ -67,28 +67,25 @@ public class ApiHechoRepository implements IApiHechoRepository {
 
     }
 
-    private  List<HechoOutputDTO> filtrarPorFecha(List<HechoOutputDTO> hechos, LocalDateTime updatedAt) {
+    private  List<HechoDTO> filtrarPorFecha(List<HechoDTO> hechos, LocalDateTime updatedAt) {
         if (updatedAt == null)
             return hechos;
         else
-            return hechos.stream().filter(h -> h.getUpdatedAt().isAfter(updatedAt)).toList();
+            return hechos.stream().filter(h -> h.getUpdateAt().isAfter(updatedAt)).toList();
     }
 
 
     @Override
-    public Mono<HechoOutputDTO> eliminarPor(Integer idFuente, Integer idHecho) {
+    public Mono<HechoDTO> eliminarPor(Long idFuente, Long idHecho) {
         return this.obtenerHechoPor(idFuente, idHecho); // Busco el hecho por una id;
     }
 
     @Override
-    public Mono<HechoOutputDTO> obtenerHechoPor(Integer idFuente, Integer idHecho) {
-        HechoOutputDTO hecho = diccionarioDeFuentes.get(idFuente).get(idHecho - 1);
+    public Mono<HechoDTO> obtenerHechoPor(Long idFuente, Long idHecho) {
+        HechoDTO hecho = diccionarioDeFuentes.get(idFuente).get((int) (idHecho - 1));
         if (diccionarioDeFuentes.containsKey(idFuente) && hecho != null) {
             return Mono.just(hecho);
         }
         return Mono.empty();
     }
-
-
-
 }

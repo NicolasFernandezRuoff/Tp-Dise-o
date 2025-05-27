@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
@@ -28,7 +28,8 @@ public class HechoRepository implements IHechoRepository {
                 new FuenteKey(
                         hecho.getOrigen(),
                         hecho.getIdFuente()));
-        hechosPorClave.put(hechoKey, hecho); // Implícitamente, se crea el hashcode y se inserta
+        hechosPorClave.put(hechoKey, hecho); // Implícitamente, se crea el hashcode y se inserta);
+        //System.out.println("\nID:" + hecho.getId() + "/ " + hecho.getTitulo() + "/ " + hecho.getDescripcion() + "/ " + hecho.getFechaAlta() + "/ " + hecho.getCategoria() + "/ " + hecho.getIdFuente() + "/" + hecho.getOrigen() + "/ " + hecho.getFechaAcontecimiento());
         return Mono.just(hecho);
     }
 
@@ -48,6 +49,7 @@ public class HechoRepository implements IHechoRepository {
     @Override
     public Mono<List<Hecho>> findAll() {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
+        System.out.println("Cantidad de hechos guardados: "+hechosBuscados.size());
         return Mono.just(hechosBuscados);
     }
 
@@ -61,8 +63,11 @@ public class HechoRepository implements IHechoRepository {
         if(hechoBuscado == null) {
             return Mono.empty();
         }
+//NOOOOOOOOOOOO asi sos
 
         return Mono.just(hechoBuscado);
     }
 
 }
+
+

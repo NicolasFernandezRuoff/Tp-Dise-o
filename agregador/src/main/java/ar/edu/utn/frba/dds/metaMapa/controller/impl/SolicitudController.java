@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +22,7 @@ public class SolicitudController implements ISolicitudController {
         this.solicitudService = solicitudService;
     }
 
+    @Override
     @PostMapping(PATH_SOLICITUDES)
     public Mono<SolicitudDeEliminacionDTO> create(@Valid @RequestBody SolicitudDeEliminacionDTO solicitud) {
         return solicitudService.create(solicitud);

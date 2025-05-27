@@ -1,17 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.criterioDePertenencia.CriterioTitulo;
-import ar.edu.utn.frba.dds.metaMapa.hechos.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.hechos.FuenteKey;
-import ar.edu.utn.frba.dds.metaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.personas.Administrador;
-import ar.edu.utn.frba.dds.metaMapa.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
-import ar.edu.utn.frba.dds.metaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,11 +25,11 @@ public class ColeccionRepository implements IColeccionRepository {
     public ColeccionRepository(IHechoRepository hechoRepository) {
         this.hechoRepository = hechoRepository;
         try {
-            CriterioDePertenencia criterio = new CriterioTitulo("Caída de aeronave impacta en Olavarría"); // Acepta cualquier hecho
-
+            // CriterioDePertenencia criterio = new CriterioTitulo("Caída de aeronave impacta en Olavarría"); // Acepta cualquier hecho
+            CriterioDePertenencia criterio = hecho -> true;
             Coleccion coleccionEjemplo = new Coleccion("Colección de Prueba", criterio);
             coleccionEjemplo.agregarFuente(new FuenteKey(OrigenHecho.ESTATICA, 3L));
-            coleccionEjemplo.agregarFuente(new FuenteKey(OrigenHecho.PROXY, 1L));
+            coleccionEjemplo.agregarFuente(new FuenteKey(OrigenHecho.DINAMICA, 1L));
 
             this.add(coleccionEjemplo);
         } catch (ObjetoNoNuloException e) {
@@ -40,19 +38,13 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> obtenerHechosPorColeccion(Long coleccionId) {
-        Coleccion coleccionConsulta = colecciones.get(coleccionId);
-        if (coleccionConsulta == null) {
-            return Mono.empty(); // ToDo: exception de notFound
-        }
-        // ToDo: exception para fuentekey no encontrada
-        List<FuenteKey> fuenteKeys = coleccionConsulta.getFuentesKeys();
+    public Mono<List<Hecho>> findHechosByFuenteKeys(List<FuenteKey> fuenteKeys) {
         List<Hecho> hechosDeFuentes = fuenteKeys.stream()
-                .map(hechosPorFuente::get)                        // obtenemos List<Hecho> por cada FuenteKey
-                .filter(Objects::nonNull)                         // evitamos posibles null si alguna clave no está presente
+                .map(hechosPorFuente::get)
+                .filter(Objects::nonNull)
                 .flatMap(List::stream)
-                .filter(coleccionConsulta::hechoCumpleCriterio)   // convertimos cada lista en un stream de Hecho
                 .collect(Collectors.toList());
+
         return Mono.just(hechosDeFuentes);
     }
 
@@ -67,6 +59,12 @@ public class ColeccionRepository implements IColeccionRepository {
         List<Hecho> hechos = hechosPorFuente.computeIfAbsent(fuenteKey, k -> new ArrayList<>());
         hechos.add(hecho);
         return this.hechoRepository.save(hecho); // Guardamos paralelamente en hechoRepository
+    }
+
+    @Override
+    public Mono<Coleccion> findById(Long id) {
+        Coleccion coleccionBuscada = colecciones.get(id);
+        return Mono.just(coleccionBuscada);
     }
 
 }

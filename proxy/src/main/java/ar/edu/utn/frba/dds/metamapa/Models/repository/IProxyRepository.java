@@ -5,8 +5,8 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IProxyRepository {
-    Mono<Void> guardarPath(Integer idFuente, String path);
-    boolean existeUnPath (Integer idFuente);
-    String pathdPor(Integer idFuente);
-    List<Integer> obtenerIdFuentes();
+    Mono<Void> guardarPath(Long idFuente, String path);
+    boolean existeUnPath (Long idFuente);
+    String pathdPor(Long idFuente);
+    List<Long> obtenerIdFuentes();
 }

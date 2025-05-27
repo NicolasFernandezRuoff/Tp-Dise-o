@@ -10,25 +10,25 @@ import java.util.Map;
 
 @Repository
 public class PathRepository implements IPathRepository {
-    private final Map<Integer, String> diccionarioPaths = new HashMap<>();
+    private final Map<Long, String> diccionarioPaths = new HashMap<>();
 
     @Override
-    public boolean tienePathLaFuente(Integer idFuente){
+    public boolean tienePathLaFuente(Long idFuente){
         return this.diccionarioPaths.containsKey(idFuente);
     }
 
     @Override
-    public void guardarDiccionarioPath(Integer id, String path){
+    public void guardarDiccionarioPath(Long id, String path){
         diccionarioPaths.put(id, path);
     }
 
     @Override
-    public List<Integer> todosLosPaths() {
+    public List<Long> todosLosPaths() {
         return new ArrayList<>(diccionarioPaths.keySet());
     }
 
     @Override
-    public String idPorPath(Integer idFuente){
+    public String idPorPath(Long idFuente){
         return diccionarioPaths.get(idFuente);
     }
 }

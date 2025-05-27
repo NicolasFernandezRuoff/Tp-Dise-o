@@ -1,6 +1,6 @@
 package unitarios;
 
-import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.clients.DinamicaClient;
 import org.junit.jupiter.api.*;
 import okhttp3.mockwebserver.MockResponse;

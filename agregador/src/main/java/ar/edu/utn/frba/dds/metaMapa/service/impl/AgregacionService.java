@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.ColeccionNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.HechoValidationException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
@@ -9,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -66,6 +70,7 @@ public class AgregacionService implements IAgregacionService {
     }
 
     public HechoDTO hechoToDTO(Hecho hecho) {
+        validarHecho(hecho);
         return HechoDTO.builder()
                 .idHecho(hecho.getId())
                 .idFuente(hecho.getIdFuente())
@@ -82,13 +87,42 @@ public class AgregacionService implements IAgregacionService {
     }
 
     @Override
-    public Mono<List<HechoDTO>> findAllColecciones(){
-        return agregacionRepository.findAllColecciones()
-                .map(hechos -> hechos
-                        .stream()
-                        .map(this::hechoToDTO)
-                        .collect(Collectors.toList()));
+    public Mono<List<HechoDTO>> findById(Long id) {
+        return this.agregacionRepository.findColeccionById(id)
+                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
+                .flatMap(coleccion -> {
+                    List<FuenteKey> fuenteKeys = coleccion.getFuentesKeys();
+                    return agregacionRepository.findByFuenteKeys(fuenteKeys)
+                            .map(hechos -> hechos.stream()
+                                    .filter(coleccion::hechoCumpleCriterio)
+                                    .map(this::hechoToDTO)
+                                    .collect(Collectors.toList())
+                            );
+                });
     }
 
-    
+    private void validarHecho(Hecho hecho) {
+        if (hecho.getId() == null ||
+            hecho.getDescripcion() == null ||
+            hecho.getOrigen() == null ||
+            hecho.getFechaAcontecimiento() == null ||
+            hecho.getFechaAlta() == null ||
+            hecho.getUbicacion() == null ||
+            hecho.getCategoria() == null ||
+            hecho.getTitulo() == null ||
+            hecho.getIdFuente() == null) {
+            throw new HechoValidationException("¡Faltan parámetros para crear un Hecho!");
+        }
+    }
+
+    @Override
+    public Mono<List<HechoDTO>> findAll() {
+        return this.agregacionRepository.findAll()
+                .flatMapMany(Flux::fromIterable)
+                .map(this::hechoToDTO)
+                .collectList()
+                .doOnError(e -> {
+                    logger.error("Error al convertir hechos a DTOs", e);
+                });
+    }
 }

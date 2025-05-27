@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.service;
 
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDTO;
 import org.springframework.http.codec.multipart.FilePart;
 import reactor.core.publisher.Flux;
@@ -13,17 +14,17 @@ import java.util.List;
 
 public interface IDinamicaService {
 
-    Flux<HechoOutputDTO> obtenerHechos(LocalDateTime fechaActualizacion);
-    Mono<HechoOutputDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes);
-    Mono<HechoOutputDTO> obtenerHechosPorId(Integer idHechos);
+    Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion);
+    Mono<HechoDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes);
+    Mono<HechoDTO> obtenerHechosPorId(Long idHechos);
     Mono<SolicitudDTO> generarSolicitud(SolicitudDTO solicitud);
 
 
 
-    Flux<SolicitudDTO> obtenerSolicitudes(Integer idAdministrador);
-    Mono<SolicitudDTO> obtenerSolicitudesPorId(Integer idAdministrador, Integer idsolicitud);
-    Mono<SolicitudDTO> aceptarSolicitudes(Integer idAdministrador,Integer idSolicitud);
-    Mono<SolicitudDTO> rechazarSolicitudes(Integer idAdministrador,Integer idSolicitud);
-    Mono<SolicitudDTO> aceptarSolicitudesConSugerencia(Integer idAdministrador,Integer idSolicitud, SolicitudDTO solicitudSugerida);
+    Flux<SolicitudDTO> obtenerSolicitudes(Long idAdministrador);
+    Mono<SolicitudDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idsolicitud);
+    Mono<SolicitudDTO> aceptarSolicitudes(Long idAdministrador,Long idSolicitud);
+    Mono<SolicitudDTO> rechazarSolicitudes(Long idAdministrador,Long idSolicitud);
+    Mono<SolicitudDTO> aceptarSolicitudesConSugerencia(Long idAdministrador,Long idSolicitud, SolicitudDTO solicitudSugerida);
 }
 

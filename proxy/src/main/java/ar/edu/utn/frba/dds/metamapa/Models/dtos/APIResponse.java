@@ -11,7 +11,7 @@ public class APIResponse {
     private int currentPage;
 
     @JsonProperty("data")
-    private List<HechoInputDTO> data;
+    private List<DataHechoAPI> data;
 
     @JsonProperty("first_page_url")
     private String firstPageUrl;

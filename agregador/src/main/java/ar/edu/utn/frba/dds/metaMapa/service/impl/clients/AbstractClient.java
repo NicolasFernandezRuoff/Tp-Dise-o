@@ -1,19 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl.clients;
 
-import ar.edu.utn.frba.dds.metaMapa.hechos.Categoria;
-import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IClient;
 import lombok.Setter;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 
@@ -60,6 +56,7 @@ public abstract class AbstractClient implements IClient {
                             .categoria(res.getCategoria())
                             .ubicacion(res.getUbicacion())
                             .fechaAcontecimiento(res.getFechaAcontecimiento())
+                            .fechaAlta(res.getFechaAlta())
                             .etiquetas(res.getEtiquetas())
                             .origen(res.getOrigen())
                             .multimedia(res.getMultimedia())

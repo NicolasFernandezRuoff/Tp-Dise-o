@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 public interface IHechosRepository {
-    void guardarHechsoPorIdFuente(Integer id, List<HechoOutputDTO> hechos);
-    List<HechoOutputDTO> hechosPorIdFuente(Integer id, LocalDateTime updateAt);
-    boolean perteneceLaFuente(Integer idFuente);
+    void guardarHechsoPorIdFuente(Long id, List<HechoDTO> hechos);
+    List<HechoDTO> hechosPorIdFuente(Long id, LocalDateTime updateAt);
+    boolean perteneceLaFuente(Long idFuente);
 }

@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.exceptions.CaracteresObligatoriosException;
-import ar.edu.utn.frba.dds.metaMapa.solicitud.CambioDeEstado;
-import ar.edu.utn.frba.dds.metaMapa.solicitud.EstadoSolicitud;
-import ar.edu.utn.frba.dds.metaMapa.solicitud.SolicitudDeEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.SolicitudNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.CambioDeEstado;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.EstadoSolicitud;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
@@ -75,6 +76,7 @@ public class SolicitudService implements ISolicitudService {
 
     private Mono<SolicitudDeEliminacion> addState(Long id, EstadoSolicitud state) {
         return solicitudRepository.findById(id)
+                .switchIfEmpty(Mono.error(new SolicitudNotFoundException(id)))
                 .flatMap(solicitud -> {
                     solicitud.agregarCambioDeEstado(CambioDeEstado.builder()
                             .estado(state)

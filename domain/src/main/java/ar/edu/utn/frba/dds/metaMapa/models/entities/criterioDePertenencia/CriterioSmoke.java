@@ -1,0 +1,9 @@
+package ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+
+
+public class CriterioSmoke implements CriterioDePertenencia {
+    public boolean cumpleCriterio(Hecho unHecho) {
+        return true;
+    }
+}

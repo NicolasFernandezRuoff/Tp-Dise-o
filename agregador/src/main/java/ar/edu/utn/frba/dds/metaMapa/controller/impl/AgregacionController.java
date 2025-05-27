@@ -21,12 +21,18 @@ public class AgregacionController implements IAgregacionController {
 
     @PostMapping("/hechos")
     public Mono<HechoDTO> save(@Valid @RequestBody HechoDTO hechoDTO) {
-        System.out.println("titulo del dto que llega: " + hechoDTO.getTitulo());
         return agregacionService.create(hechoDTO);
     }
 
-    @GetMapping("/colecciones")
-    public Mono<List<HechoDTO>> findAllColecciones() {
-        return agregacionService.findAllColecciones();
+    @GetMapping("/colecciones/{id}")
+    public Mono<List<HechoDTO>> findById(@PathVariable Long id) {
+        return agregacionService.findById(id);
     }
+
+    @GetMapping("/hechos")
+    public Mono<List<HechoDTO>> findAll() {
+        return agregacionService.findAll();
+    }
+    // ODA COMO ANDAMO?? -> ︻╦╤─ ҉ Te disparo piu piu
+
 }

@@ -1,20 +1,20 @@
 package ar.edu.utn.frba.dds.metaMapa.models.utils;
 
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class IdHechosGenerador {
-    private static final AtomicInteger contador = new AtomicInteger(0);
-    private static final AtomicInteger contadorImagnes = new AtomicInteger(0);
-    private static final AtomicInteger contadorSolicitudes = new AtomicInteger(0);
+    private static final AtomicLong contador = new AtomicLong(0);
+    private static final AtomicLong contadorImagnes = new AtomicLong(0);
+    private static final AtomicLong contadorSolicitudes = new AtomicLong(0);
 
-    public static int generarId() {
+    public static Long generarId() {
         return contador.incrementAndGet();
     }
 
-    public static int generarImagen() {
+    public static Long generarImagen() {
         return contadorImagnes.incrementAndGet();
     }
-    public static int generarSolicitud() {
+    public static Long generarSolicitud() {
         return contadorSolicitudes.incrementAndGet();
     }
 }

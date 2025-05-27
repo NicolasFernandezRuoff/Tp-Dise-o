@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IHechosRepository;
 import org.springframework.stereotype.Repository;
 
@@ -12,28 +12,28 @@ import java.util.Map;
 
 @Repository
 public class HechosRepository implements IHechosRepository {
-    private final Map<Integer, List<HechoOutputDTO>> diccionarioHehosPorFuente = new HashMap<>();
+    private final Map<Long, List<HechoDTO>> diccionarioHehosPorFuente = new HashMap<>();
 
     @Override
-    public boolean perteneceLaFuente(Integer idFuente){
+    public boolean perteneceLaFuente(Long idFuente){
         return diccionarioHehosPorFuente.containsKey(idFuente);
     }
 
     @Override
-    public void guardarHechsoPorIdFuente(Integer id, List<HechoOutputDTO> hechos){
+    public void guardarHechsoPorIdFuente(Long id, List<HechoDTO> hechos){
         diccionarioHehosPorFuente.put(id, hechos);
     }
 
     @Override
-    public List<HechoOutputDTO> hechosPorIdFuente(Integer id, LocalDateTime updateAt){
-        List<HechoOutputDTO> hechos = diccionarioHehosPorFuente.get(id);
+    public List<HechoDTO> hechosPorIdFuente(Long id, LocalDateTime updateAt){
+        List<HechoDTO> hechos = diccionarioHehosPorFuente.get(id);
         if (updateAt != null){
             return this.filtrarPorFecha(hechos, updateAt);
         }
         return diccionarioHehosPorFuente.get(id);
     }
 
-    private  List<HechoOutputDTO> filtrarPorFecha(List<HechoOutputDTO> hechos, LocalDateTime updatedAt) {
+    private  List<HechoDTO> filtrarPorFecha(List<HechoDTO> hechos, LocalDateTime updatedAt) {
         if (updatedAt == null)
             return hechos;
         else
