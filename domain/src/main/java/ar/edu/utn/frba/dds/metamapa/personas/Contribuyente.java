@@ -1,11 +1,11 @@
-package ar.edu.utn.frba.dds.metamapa.personas;
-
+package ar.edu.utn.frba.dds.MetaMapa.personas;
 
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.Objects;
 
-import ar.edu.utn.frba.dds.metamapa.exceptions.CampoObligatorioException;
+import lombok.Getter;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.CampoObligatorioException;
 
 
 

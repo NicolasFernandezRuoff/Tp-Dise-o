@@ -1,16 +1,19 @@
-package ar.edu.utn.frba.dds.metamapa.hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
-import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
-import lombok.Getter;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 
-
-@Getter
 public class Etiqueta {
     private final String nombreDeEtiqueta;
 
-    public Etiqueta(String nombreDeEtiqueta) throws ObjetoNoNuloException {
-        Validador.esNoNulo(Etiqueta.class, nombreDeEtiqueta);
+    @JsonCreator
+    public Etiqueta(String nombreDeEtiqueta) {
         this.nombreDeEtiqueta = nombreDeEtiqueta;
     }
+
+    @JsonValue
+    public String getNombreDeEtiqueta() {
+        return nombreDeEtiqueta;
+    }
+
 }

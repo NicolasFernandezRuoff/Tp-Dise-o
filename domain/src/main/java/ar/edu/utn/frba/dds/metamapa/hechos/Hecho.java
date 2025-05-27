@@ -1,14 +1,16 @@
-package ar.edu.utn.frba.dds.metamapa.hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
-import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metamapa.personas.Contribuyente;
-import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.personas.Contribuyente;
+import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 
 @Getter
@@ -21,24 +23,28 @@ public class Hecho {
     private List<Etiqueta> etiquetas;
     private LocalDateTime fechaAlta;
     private OrigenHecho origen;
-    @Setter
-    private Contribuyente contribuyente; // Trazabilidad
+    //@Setter
+    //private Contribuyente contribuyente; // Trazabilidad
     @Setter
     private boolean eliminado;
     private List<String> multimedia;
-
+    @Getter
+    private Long idFuente;
+    @Setter
+    private Long id;
 
     private Hecho(Builder builder) {
+        this.idFuente = builder.idFuente;
         this.titulo = builder.titulo;
         this.descripcion = builder.descripcion;
         this.ubicacion = builder.ubicacion;
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
         this.categoria = builder.categoria;
         this.origen = builder.origen;
-        this.fechaAlta = LocalDateTime.now();
+        this.fechaAlta = builder.fechaAlta;
         this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        this.contribuyente = builder.contribuyente;
+        // this.contribuyente = builder.contribuyente;
         this.eliminado = false;
     }
 
@@ -47,6 +53,8 @@ public class Hecho {
     }
 
     public static class Builder {
+        private Long id;
+        private Long idFuente;
         private String titulo;
         private String descripcion;
         private Categoria categoria;
@@ -55,8 +63,17 @@ public class Hecho {
         private OrigenHecho origen;
         private List<Etiqueta> etiquetas;
         private List<String> multimedia;
-        private Contribuyente contribuyente;
+        private LocalDateTime fechaAlta;
+        // private Contribuyente contribuyente;
 
+        public Builder id(Long id) {
+            this.id = id;
+            return this;
+        }
+        public Builder idFuente(Long idFuente) {
+            this.idFuente = idFuente;
+            return this;
+        }
         public Builder titulo(String titulo) {
             this.titulo = titulo;
             return this;
@@ -89,13 +106,17 @@ public class Hecho {
             this.multimedia = multimedia;
             return this;
         }
-        public Builder contribuyente(Contribuyente contribuyente) {
-            this.contribuyente = contribuyente;
+//      public Builder contribuyente(Contribuyente contribuyente) {
+//          this.contribuyente = contribuyente;
+//          return this;
+//      }
+
+        public Builder fechaAlta(LocalDateTime fechaAlta) {
+            this.fechaAlta = fechaAlta;
             return this;
         }
 
-        public Hecho build() throws ObjetoNoNuloException {
-            Validador.esNoNulo(Hecho.class, titulo, descripcion, ubicacion, fechaAcontecimiento, categoria);
+        public Hecho build() {
             return new Hecho(this);
         }
     }

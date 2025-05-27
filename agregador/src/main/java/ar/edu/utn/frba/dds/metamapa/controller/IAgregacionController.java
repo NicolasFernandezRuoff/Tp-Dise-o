@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metamapa.controller;
+package ar.edu.utn.frba.dds.metaMapa.controller;
 
 public interface IAgregacionController {
 

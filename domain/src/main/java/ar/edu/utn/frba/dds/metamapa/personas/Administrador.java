@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metamapa.personas;
+package ar.edu.utn.frba.dds.MetaMapa.personas;
 
 
-import ar.edu.utn.frba.dds.metamapa.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.CampoObligatorioException;
 import lombok.Getter;
 
 import java.util.Objects;

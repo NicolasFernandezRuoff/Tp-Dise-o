@@ -1,7 +1,5 @@
-package ar.edu.utn.frba.dds.metamapa.hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
-import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,8 +9,7 @@ public class Ubicacion {
     private String latitud;
     private String longitud;
 
-    public Ubicacion(String latitud, String longitud) throws ObjetoNoNuloException {
-        Validador.esNoNulo(Ubicacion.class, latitud, longitud);
+    public Ubicacion(String latitud, String longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
     }

@@ -1,56 +1,43 @@
-package ar.edu.utn.frba.dds.metamapa.hechos;
+package ar.edu.utn.frba.dds.MetaMapa.hechos;
 
-import ar.edu.utn.frba.dds.metamapa.criterioDePertenencia.CriterioDePertenencia;
-// import ar.edu.utn.frba.dds.domain.criterioDePertenencia.GrupoDeCriterios;
-import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metamapa.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metamapa.personas.Administrador;
-import lombok.Setter;
-
+import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.FuenteKey.*;
+import lombok.Getter;
+import ar.edu.utn.frba.dds.MetaMapa.personas.Administrador;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.concurrent.atomic.AtomicLong;
 
 public class Coleccion {
 
     private final String titulo;
-    @Setter
+    private final AtomicLong idGenerator = new AtomicLong(1);
     private String descripcion;
-    // private final GrupoDeCriterios grupoCriterios;
-
     private CriterioDePertenencia criterioDePertenencia;
+    private final Administrador administrador;
+    @Getter
+    private List<FuenteKey> fuentesKeys;
 
-    private final Administrador admistrador;
-    private List<Fuente> fuentes;
-
-    public Coleccion(String titulo, CriterioDePertenencia criterioDePertenencia, Administrador administrador) throws ObjetoNoNuloException {
-        //Validador.esNoNulo(Coleccion.class, titulo, criterioDePertenencia);
+    public Coleccion(String titulo,
+                     CriterioDePertenencia criterioDePertenencia,
+                     Administrador administrador) throws ObjetoNoNuloException {
         this.titulo = titulo;
-        this.admistrador = administrador;
+        this.administrador = administrador;
         this.criterioDePertenencia = criterioDePertenencia;
-        fuentes = new ArrayList<>();
+        this.fuentesKeys = new ArrayList<>();
     }
 
-    public void agregarFuente(Fuente fuente) {
-        fuentes.add(fuente);
+    public void agregarFuente(FuenteKey fuenteKey) {
+        fuentesKeys.add(fuenteKey);
     }
 
-//    public List<Hecho> obtenerHechosDeFuente() {
- //       final List<Hecho> hechos = fuentes.stream().flatMap(fuente -> fuente.obtenerHechos().stream()).toList();
-  //      return hechos.stream().filter(hecho -> hechoCumpleCriterio(hecho)).toList();
-   // }
-    //TODo IMPLEMETAR ESTO con agregacion
-
-    private boolean hechoCumpleCriterio(Hecho hecho) {
+    public boolean hechoCumpleCriterio(Hecho hecho) {
         return criterioDePertenencia.cumpleCriterio(hecho);
     }
 
-    //public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){
-     //   return this.obtenerHechosDeFuente().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
-    //}
-
-    public void setCriterioDePertenencia(CriterioDePertenencia criterioDePertenencia) {
-        this.criterioDePertenencia = criterioDePertenencia;
-    }    
+//    public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){
+//        return hechos().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
+//    }
 
 }

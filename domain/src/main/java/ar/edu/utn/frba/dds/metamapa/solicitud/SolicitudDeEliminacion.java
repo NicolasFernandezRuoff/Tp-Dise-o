@@ -1,37 +1,32 @@
-package ar.edu.utn.frba.dds.metamapa.solicitud;
-
-import ar.edu.utn.frba.dds.metamapa.exceptions.CaracteresObligatoriosException;
-import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metamapa.hechos.Hecho;
-import ar.edu.utn.frba.dds.metamapa.personas.Contribuyente;
-import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
+package ar.edu.utn.frba.dds.MetaMapa.solicitud;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.MetaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+import ar.edu.utn.frba.dds.MetaMapa.personas.Contribuyente;
+import ar.edu.utn.frba.dds.MetaMapa.validadores.Validador;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
-
+@Setter
 @Getter
 public class SolicitudDeEliminacion {
-    private final Hecho hecho;
-    private final String motivoDeEliminacion;
-    @Setter
-    private static int caracteresMinimos = 500; // Static para test
+    private Hecho hecho;
+    private String motivoDeEliminacion;
+    public static int caracteresMinimos = 500; // Static para test
     private List<CambioDeEstado> cambiosDeEstado;
-    private final Contribuyente contribuyente;
+    // private final Contribuyente contribuyente; ToDo: ver contribuyente
+    private Long id;
 
-    public SolicitudDeEliminacion(Hecho hecho, String motivoDeEliminacion, Contribuyente contribuyente)
-            throws ObjetoNoNuloException, CaracteresObligatoriosException {
-
-        Validador.esNoNulo(SolicitudDeEliminacion.class, hecho, motivoDeEliminacion);
-
+    public SolicitudDeEliminacion(Hecho hecho, String motivoDeEliminacion) throws CaracteresObligatoriosException {
         if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador
             throw new CaracteresObligatoriosException(motivoDeEliminacion, caracteresMinimos);
         this.cambiosDeEstado = new ArrayList<>();
         cambiosDeEstado.add(CambioDeEstado.builder().estado(EstadoSolicitud.PENDIENTE).build());
         this.hecho = hecho;
         this.motivoDeEliminacion = motivoDeEliminacion;
-        this.contribuyente = contribuyente;
     }
 
     public void agregarCambioDeEstado(CambioDeEstado estado) {

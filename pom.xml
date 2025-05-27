@@ -63,30 +63,62 @@
         <version>3.4.5</version>
       </dependency>
 
-
+      <!-- Otros starters si querés -->
       <dependency>
-        <groupId>ar.edu.utn.frba.dds</groupId>
-        <artifactId>domain</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
-      </dependency>
-
-      <!-- Importacion de modulos -->
-      <dependency>
-        <groupId>ar.edu.utn.frba.dds</groupId>
-        <artifactId>estatica</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
-      </dependency>
-
-      <dependency>
-        <groupId>ar.edu.utn.frba.dds</groupId>
-        <artifactId>proxy</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+        <version>3.4.5</version>
       </dependency>
 
       <dependency>
         <groupId>ar.edu.utn.frba.dds</groupId>
         <artifactId>dinamica</artifactId>
         <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+
+        <dependency>
+            <groupId>ar.edu.utn.frba.dds</groupId>
+            <artifactId>domain</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+
+      <dependency>
+        <groupId>ar.edu.utn.frba.dds</groupId>
+        <artifactId>agregador</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>5.10.2</version>
+        <scope>test</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-core</artifactId>
+        <version>5.18.0</version>
+        <scope>test</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>com.squareup.okhttp3</groupId>
+        <artifactId>mockwebserver</artifactId>
+        <version>4.12.0</version>
+        <scope>test</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>com.github.haifengl</groupId>
+        <artifactId>smile-core</artifactId>
+        <version>3.0.0</version>
+      </dependency>
+
+      <dependency>
+        <groupId>com.github.haifengl</groupId>
+        <artifactId>smile-nlp</artifactId>
+        <version>3.0.0</version>
       </dependency>
 
     </dependencies>

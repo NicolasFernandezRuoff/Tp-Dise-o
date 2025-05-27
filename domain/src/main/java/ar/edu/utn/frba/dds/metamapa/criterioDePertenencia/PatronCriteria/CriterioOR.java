@@ -1,7 +1,13 @@
+<<<<<<< HEAD:domain/src/main/java/ar/edu/utn/frba/dds/metamapa/criterioDePertenencia/PatronCriteria/CriterioOR.java
 package ar.edu.utn.frba.dds.metamapa.criterioDePertenencia.PatronCriteria;
 
 import ar.edu.utn.frba.dds.metamapa.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metamapa.hechos.Hecho;
+=======
+package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.PatronCriteria;
+import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
+>>>>>>> origin/E2-Agregacion:domain/src/main/java/ar/edu/utn/frba/dds/MetaMapa/criterioDePertenencia/PatronCriteria/CriterioOR.java
 
 
 public class CriterioOR implements CriterioDePertenencia {
