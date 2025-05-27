@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Entities.Lector;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.lector;
 
-import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
 
 import java.util.List;
 

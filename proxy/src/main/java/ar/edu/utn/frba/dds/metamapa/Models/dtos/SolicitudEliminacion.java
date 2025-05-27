@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metamapa.Models.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.dtos;
 
 public class SolicitudEliminacion {
     private String idHecho;

@@ -1,14 +1,7 @@
-<<<<<<< HEAD:domain/src/main/java/ar/edu/utn/frba/dds/metamapa/criterioDePertenencia/PatronCriteria/CriterioAND.java
-package ar.edu.utn.frba.dds.metamapa.criterioDePertenencia.PatronCriteria;
-import ar.edu.utn.frba.dds.metamapa.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metamapa.hechos.Hecho;
 
-
-=======
-package ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.PatronCriteria;
-import ar.edu.utn.frba.dds.MetaMapa.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
->>>>>>> origin/E2-Agregacion:domain/src/main/java/ar/edu/utn/frba/dds/MetaMapa/criterioDePertenencia/PatronCriteria/CriterioAND.java
+package ar.edu.utn.frba.dds.metaMapa.criterioDePertenencia.patronCriteria;
+import ar.edu.utn.frba.dds.metaMapa.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
 
 public class CriterioAND implements CriterioDePertenencia {
     private final CriterioDePertenencia criterio1;

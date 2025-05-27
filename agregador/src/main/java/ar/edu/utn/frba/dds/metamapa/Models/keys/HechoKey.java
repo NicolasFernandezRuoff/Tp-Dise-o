@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.keys;
 
-import ar.edu.utn.frba.dds.MetaMapa.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.hechos.FuenteKey;
 
 import java.util.Objects;
 

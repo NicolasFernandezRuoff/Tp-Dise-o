@@ -1,18 +1,18 @@
 package ar.edu.utn.frba.dds.unitarios.Entrega1;
 
 
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.criterioDePertenencia.*;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.exceptions.CampoObligatorioException;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metamapa.multimodel.estatica.src.FuenteEstatica;
-import ar.edu.utn.frba.dds.metamapa.multimodel.estatica.src.Lector.LectorArchivoStrategy;
-import ar.edu.utn.frba.dds.metamapa.multimodel.estatica.src.Lector.LectorCsvStrategy;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.Categoria;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.Coleccion;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.Etiqueta;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.hechos.Hecho;
-import ar.edu.utn.frba.dds.metamapa.multimodel.domain.src.personas.Administrador;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.criterioDePertenencia.*;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.exceptions.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.estatica.src.FuenteEstatica;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.estatica.src.Lector.LectorArchivoStrategy;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.estatica.src.Lector.LectorCsvStrategy;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.hechos.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.hechos.Etiqueta;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.multimodel.domain.src.personas.Administrador;
 import org.junit.jupiter.api.*;
 
 import java.time.LocalDate;

@@ -1,12 +1,13 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Entities.FactoryHecho;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.factoryHecho;
 
-import ar.edu.utn.frba.dds.metamapa.DTOs.CategoriaDTO;
-import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.DTOs.UbicacionDTO;
-import ar.edu.utn.frba.dds.metamapa.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metamapa.Models.Utils.IdGenerador;
-import ar.edu.utn.frba.dds.metamapa.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metamapa.validadores.Validador;
+import ar.edu.utn.frba.dds.metaMapa.dtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.validadores.Validador;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
+
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -41,6 +42,7 @@ public class FactoryHecho {
                     .updateAt(LocalDateTime.now())
                     .build();
         } catch (Exception e) {
+
             e.printStackTrace();
             throw e;
         }

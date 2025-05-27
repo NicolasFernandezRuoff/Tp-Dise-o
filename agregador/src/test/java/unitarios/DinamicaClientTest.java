@@ -1,7 +1,6 @@
 package unitarios;
 
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.service.impl.clients.AbstractClient;
+import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.clients.DinamicaClient;
 import org.junit.jupiter.api.*;
 import okhttp3.mockwebserver.MockResponse;
@@ -22,8 +21,8 @@ public class DinamicaClientTest {
 
         String baseUrl = mockWebServer.url("/").toString(); // Básicamente, agrega la url donde corre el mockWebServer
 
-        client = new DinamicaClient(null, "api-key-fake", baseUrl);
-        client.setPATH_API("/api/v1/dinamicas/hechos");
+        client = new DinamicaClient(null, baseUrl);
+        client.setPATH_API("/api/dinamicas/hechos");
     }
 
     @AfterEach

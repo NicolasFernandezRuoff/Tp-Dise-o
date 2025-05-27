@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Repository.Impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
-import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.Repository.IHechosRepository;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IHechosRepository;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;

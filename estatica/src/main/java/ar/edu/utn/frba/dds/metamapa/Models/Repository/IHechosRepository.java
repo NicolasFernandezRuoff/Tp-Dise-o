@@ -1,6 +1,7 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Repository;
+package ar.edu.utn.frba.dds.metaMapa.models.repository;
 
-import ar.edu.utn.frba.dds.metamapa.DTOs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoOutputDTO;
+
 
 import java.time.LocalDateTime;
 import java.util.List;

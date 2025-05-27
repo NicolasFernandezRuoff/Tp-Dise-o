@@ -1,21 +1,31 @@
-package ar.edu.utn.frba.dds.metamapa.Controllers;
+package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Services.IAPIService;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @RestController
-@RequestMapping("/api/proxy") // Exponemos nosotros a las agregador
+@RequestMapping("/api/proxies") // Exponemos nosotros a las agregador
 public class APIController {
     private IAPIService apiService;
 
     public APIController(IAPIService apiService){
         this.apiService = apiService;
+    }
+
+    @GetMapping("/hechos")
+    public Flux<HechoOutputDTO> obtenerTodosLosHechos(
+            @RequestParam(name = "lastUpdate", required = false) String updatedAt
+    ){
+        LocalDateTime fechaActualizacion = null;
+        if (updatedAt != null) {
+            fechaActualizacion = LocalDateTime.parse(updatedAt);
+        }
+        return this.apiService.todosLosHechos(fechaActualizacion);
     }
 
     @GetMapping("/{id}/hechos")

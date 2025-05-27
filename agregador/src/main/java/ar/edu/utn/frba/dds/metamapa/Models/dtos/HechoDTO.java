@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dtos;
 
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Categoria;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Etiqueta;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.dtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.hechos.Etiqueta;
+import ar.edu.utn.frba.dds.metaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.hechos.Ubicacion;
 import lombok.Builder;
 import lombok.Data;
 import jakarta.validation.constraints.NotNull;
@@ -23,7 +25,7 @@ public class HechoDTO {
     @NotNull(message = "¡La ubicación es obligatoria para la creación de un hecho!")
     private Ubicacion ubicacion;
     @NotNull(message = "¡La fecha del acontecimiento es obligatoria para la creación de un hecho!")
-    private LocalDate fechaAcontecimiento;
+    private LocalDateTime fechaAcontecimiento;
     @NotNull(message = "¡La fecha de alta es obligatoria para la creación de un hecho!")
     private LocalDateTime fechaAlta;
     @NotNull(message = "¡El tipo de servicio es obligatorio para la creación de un hecho!")
@@ -31,7 +33,7 @@ public class HechoDTO {
     @NotNull(message = "¡El ID de la fuente es obligatorio para la creación de un hecho!")
     private Long idFuente;
     @NotNull(message = "¡El ID es obligatorio para la creación de un hecho!")
-    private Long id;
+    private Long idHecho;
 
     private List<Etiqueta> etiquetas;
     private boolean eliminado;

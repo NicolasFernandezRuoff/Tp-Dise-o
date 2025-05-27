@@ -1,7 +1,6 @@
 package unitarios;
 
-import ar.edu.utn.frba.dds.MetaMapa.hechos.Hecho;
-import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.clients.DinamicaClient;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -24,8 +23,8 @@ public class EstaticaClientTest {
 
         String baseUrl = mockWebServer.url("/").toString();
 
-        client = new DinamicaClient(null, "api-key-fake", baseUrl);
-        client.setPATH_API("/api/v1/estaticas/hechos");
+        client = new DinamicaClient(null, baseUrl);
+        client.setPATH_API("/api/estaticas/hechos");
     }
 
     @AfterEach

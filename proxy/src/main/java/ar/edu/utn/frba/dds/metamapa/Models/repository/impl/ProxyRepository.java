@@ -1,10 +1,12 @@
-package ar.edu.utn.frba.dds.metamapa.Models.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
-import ar.edu.utn.frba.dds.metamapa.Models.repository.IProxyRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Repository
@@ -25,5 +27,10 @@ public class ProxyRepository implements IProxyRepository {
     @Override
     public String pathdPor(Integer idFuente){
         return diccionarioFuentesPath.get(idFuente);
+    }
+
+    @Override
+    public List<Integer> obtenerIdFuentes(){
+        return new ArrayList<>(diccionarioFuentesPath.keySet());
     }
 }

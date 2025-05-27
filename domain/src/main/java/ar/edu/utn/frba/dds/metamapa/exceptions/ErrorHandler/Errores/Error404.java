@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores;
+package ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.Errores;
 
 public class Error404 extends RuntimeException{
     public Error404(String message) {

@@ -1,0 +1,9 @@
+package ar.edu.utn.frba.dds.metaMapa.models.entities.fuenteDinamica;
+
+public enum EstadosSolicitud {
+    PENDIENTE,
+    ACEPTADO,
+    RECHAZADO,
+    ACEPTADO_CON_SUGERENCIA
+}
+

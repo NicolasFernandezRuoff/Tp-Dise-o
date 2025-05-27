@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Entities.FactoryHecho;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.factoryHecho;
 
 public enum CabeceraArchivo {
     TITULO,

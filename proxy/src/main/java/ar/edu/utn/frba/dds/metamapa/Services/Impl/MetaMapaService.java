@@ -1,13 +1,12 @@
-package ar.edu.utn.frba.dds.metamapa.Services.Impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.SolicitudEliminacion;
-import ar.edu.utn.frba.dds.metamapa.Models.repository.IProxyRepository;
-import ar.edu.utn.frba.dds.metamapa.Models.utils.IdFuenteGenerador;
-import ar.edu.utn.frba.dds.metamapa.Services.IMetaMapaService;
+import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;
@@ -16,10 +15,12 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class MetaMapaService implements IMetaMapaService {
+public class MetaMapaService implements ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
     private ErrorHandler errorHandler = new ErrorHandler();
     private IProxyRepository proxyRepository;
@@ -28,6 +29,18 @@ public class MetaMapaService implements IMetaMapaService {
         this.errorHandler = errorHandler;
         this.proxyRepository = proxyRepository;
     }
+
+    @Override
+    public Flux<HechoOutputDTO> obtenerTodosHechosOtroMetaMapa(LocalDateTime fecha) {
+        List<Integer> todosLosIds = this.proxyRepository.obtenerIdFuentes();
+        List<Flux<HechoOutputDTO>> todosHechosMetamapa = new ArrayList<>();
+        for (Integer IdCliente : todosLosIds) { // Si no hay fuentes no deveria entrar al for por lo tanto no es necesario mockear la llamad
+            Flux<HechoOutputDTO> hechos = this.obtenerHechosOtroMetaMapa(IdCliente, null, null, null, null, null, null);
+            todosHechosMetamapa.add(hechos);
+        }
+        return Flux.merge(todosHechosMetamapa);
+    }
+
 
     // Solicito (/GET) todos los hechos
     @Override

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Repository;
+package ar.edu.utn.frba.dds.metaMapa.models.repository;
 
 import java.util.List;
 

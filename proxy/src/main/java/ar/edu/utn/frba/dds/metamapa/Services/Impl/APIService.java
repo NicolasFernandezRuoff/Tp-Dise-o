@@ -1,17 +1,16 @@
-package ar.edu.utn.frba.dds.metamapa.Services.Impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 
-import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metamapa.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.APIResponse;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.ubicacionDTO;
-import ar.edu.utn.frba.dds.metamapa.exceptions.ErrorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.metamapa.Models.repository.IHechoRepository;
-import ar.edu.utn.frba.dds.metamapa.Models.repository.IProxyRepository;
-import ar.edu.utn.frba.dds.metamapa.Models.utils.IdFuenteGenerador;
-import ar.edu.utn.frba.dds.metamapa.Services.IAPIService;
+import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.exceptions.errorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metaMapa.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.APIResponse;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.ubicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,18 +25,18 @@ import java.util.List;
 
 
 @Service
-public class APIService implements IAPIService {
+public class APIService implements ar.edu.utn.frba.dds.metaMapa.services.IAPIService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
     private final String apiKey;
     private final WebClient webClient;
     private final ErrorHandler errorHandler;
 
-    private final IHechoRepository hechosRepository;
+    private final IApiHechoRepository hechosRepository;
     private final IProxyRepository proxyRepository;
     private final Integer idFuente;
 
     public APIService(
-            IHechoRepository ApiRepository,
+            IApiHechoRepository ApiRepository,
             IProxyRepository proxyRepository,
             ErrorHandler errorHandler,
             @Value("${APICatedra.api.key}") String apiKey,
@@ -49,6 +48,11 @@ public class APIService implements IAPIService {
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.idFuente = IdFuenteGenerador.generarId();
         this.errorHandler = errorHandler;
+    }
+
+    @Override
+    public Flux<HechoOutputDTO> todosLosHechos(LocalDateTime updatedAt){
+        return this.hechosRepository.getTodosLosHechos(updatedAt);
     }
 
     @Override

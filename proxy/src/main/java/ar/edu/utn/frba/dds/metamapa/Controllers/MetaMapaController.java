@@ -1,24 +1,35 @@
-package ar.edu.utn.frba.dds.metamapa.Controllers;
+package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.SolicitudEliminacion;
-import ar.edu.utn.frba.dds.metamapa.Services.IMetaMapaService;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/proxy/MetaMpa") // Exponemos nosotros a las agregador
+@RequestMapping("/api/proxies/metamapa") // Exponemos nosotros a las agregador
 public class MetaMapaController {
+
     @Autowired
     private IMetaMapaService metaMapaService;
 
 
+    @GetMapping("/hechos")
+    public Flux<HechoOutputDTO> obtenerTodosLosHechosMetamapa(
+            @RequestParam(name = "lastUpdate", required = false) String updatedAt
+    ){
+        LocalDateTime fechaActualizacion = null;
+        if (updatedAt != null) {
+            fechaActualizacion = LocalDateTime.parse(updatedAt);
+        }
+        return metaMapaService.obtenerTodosHechosOtroMetaMapa(fechaActualizacion);
+    }
     //Para Otros TPs
     // GET/hechos
     //GET http://localhost:8081/proxy/MeteMapa/hechos?baseUrl=http://api.catedra.com&categoria=Derrumbe%20de%20cerro&fecha_reporte_desde=2025-05-01&fecha_reporte_hasta=2025-05-10&ubicacion=Cosquín

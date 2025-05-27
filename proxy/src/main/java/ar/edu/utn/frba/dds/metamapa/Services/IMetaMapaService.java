@@ -1,12 +1,12 @@
-package ar.edu.utn.frba.dds.metamapa.Services;
+package ar.edu.utn.frba.dds.metaMapa.services;
 
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metamapa.Models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
 public interface IMetaMapaService {
 
@@ -24,4 +24,6 @@ public interface IMetaMapaService {
     Mono<Void> generarSolicitudDeEliminacion(Integer idFuente, SolicitudEliminacion solicitudEliminacion);
 
     Mono<Integer> agregarPath(String baseUrl);
+
+    Flux<HechoOutputDTO> obtenerTodosHechosOtroMetaMapa(LocalDateTime fecha);
 }

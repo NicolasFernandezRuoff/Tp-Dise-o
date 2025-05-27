@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metamapa.Schedulers;
+package ar.edu.utn.frba.dds.metaMapa.schedulers;
 
 
-import ar.edu.utn.frba.dds.metamapa.Services.IAPIService;
+import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;

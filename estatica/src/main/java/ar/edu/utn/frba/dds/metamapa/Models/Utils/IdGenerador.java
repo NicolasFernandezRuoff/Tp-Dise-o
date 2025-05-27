@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metamapa.Models.Utils;
+package ar.edu.utn.frba.dds.metaMapa.models.utils;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

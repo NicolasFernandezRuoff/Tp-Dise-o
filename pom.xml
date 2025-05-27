@@ -17,7 +17,7 @@
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
     <version>3.4.5</version>
-    <relativePath/> <!-- Esto debe estar vacío o comentado si lo tenés -->
+    <relativePath/>
   </parent>
 
 
@@ -28,7 +28,7 @@
     <module>estadisticas</module>
     <module>estatica</module>
     <module>proxy</module>
-    <module>MetaMapaApplication</module>
+    <module>metaMapaApplication</module>
   </modules>
 
 
@@ -40,7 +40,6 @@
   <dependencyManagement>
     <dependencies>
 
-      <!-- Test Spring Boot -->
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-test</artifactId>
@@ -48,7 +47,6 @@
         <scope>test</scope>
       </dependency>
 
-      <!-- Lombok -->
       <dependency>
         <groupId>org.projectlombok</groupId>
         <artifactId>lombok</artifactId>
@@ -56,17 +54,9 @@
         <scope>provided</scope>
       </dependency>
 
-      <!-- Spring Boot starter -->
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter</artifactId>
-        <version>3.4.5</version>
-      </dependency>
-
-      <!-- Otros starters si querés -->
-      <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
         <version>3.4.5</version>
       </dependency>
 
