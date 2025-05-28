@@ -1,9 +1,10 @@
 @startuml
-top to bottom direction
+left to right direction
 
 ' === Estilos personalizados ===
 skinparam component {
   BackgroundColor<<UI>> LightYellow
+  BackgroundColor<<Spam>> #FFA07A
   BackgroundColor<<Externa>> #D5E8D4
   BackgroundColor<<DB>> LightGreen
   BackgroundColor<<Clientes>> #F0F0F0
@@ -31,20 +32,20 @@ cloud "Servicio Externo MetaMapa" {
   [Servicio Externo Metamapa] <<Externa>>
 }
 
+component "UI Solicitudes" as UIAgregador <<UI>>
+component "Spam Detector" as SpamDetector <<Spam>>
 ' === Agregador con módulo Clientes ===
 node "Agregador" {
   [API Agregador]
-  component "UI Solicitudes" as UIAgregador <<UI>>
+
   [Agregación]
-  [Solicitudes]
+
 
   Reloj --> [Agregación]
   [API Agregador] --> [Agregación]
-  [Agregación] --> [Solicitudes]
-  UIAgregador --> [Solicitudes]
 
   [Otro Metamapa] ..> [API Agregador] : consume
-
+  [Agregación] -right- [Solicitudes]
 
 
 
@@ -55,13 +56,16 @@ node "Agregador" {
     [Agregación] --> [API Dinámica Client]
   }
 }
-  Visitante2 --> UIAgregador
+
+  SpamDetector -right-> [Solicitudes]
+  UIAgregador -right-> SpamDetector
+  Visitante2 -right-> UIAgregador
 
   database "Hechos y Solicitudes" {
     component "Solicitudes de Eliminación" <<DB>>
     component "Hechos" <<DB>>
   }
-  [Solicitudes] --> "Solicitudes de Eliminación"
+  '[Solicitudes] --> "Solicitudes de Eliminación"
   [Agregación] --> "Hechos"
 
 ' === Fuente de Datos Estática ===
@@ -138,5 +142,4 @@ database "Hechos y Solicitudes 2" {
 
 ' === Push Base desde Dinámica al Agregador ===
 [API Dinámica] .left.> [API Agregador] : PushBase
-
 @enduml
