@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.DataHechoAPI;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.externos.DataHechoAPI;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.APIResponse;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.externos.APIResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
@@ -20,8 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -53,18 +51,47 @@ public class APIService implements IAPIService {
     }
 
     @Override
-    public Flux<HechoDTO> todosLosHechos(LocalDateTime updatedAt){
-        return this.hechosRepository.getTodosLosHechos(updatedAt);
+    public Flux<HechoDTO> obtenerHechos(LocalDateTime updatedAt){
+        return this.hechosRepository.obtenerHechos(updatedAt);
     }
 
     @Override
-    public Flux<HechoDTO> buscarTodos(Long idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
+    public Flux<HechoDTO> obtenerHechosAPI(Long idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
         if (this.hechosRepository.existeHechoCargado(idFuente, pageSize))  // Verifico que lo buscado exista
             return this.hechosRepository.obtenerHechosDeUnaPagina(idFuente, pagina, pageSize, updatedAt);
         else
             return Flux.error(new Error404("No se econtro hechos asociado a la fuente ID: " + idFuente));
     }
 
+    @Override
+    public Mono<HechoDTO> marcarHechoComoEliminar(Long idFuente, Long idHecho) {
+        return this.hechosRepository.eliminarPor(idFuente, idHecho)
+                .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " en la fuente con ID: " + idFuente)))
+                .map(hecho -> {
+                    hecho.setEliminado(true);
+                    hecho.setUpdateAt(LocalDateTime.now());
+                    return hecho;
+                });
+    }
+
+    @Override
+    public Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho) {
+        return this.hechosRepository.obtenerHechoPor(idFuente, idHecho)
+                .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
+    }
+
+    @Override
+    public Mono<Void> actualizarHechos(Long id, Integer pagina, Integer pageSize) {
+        return obtenerTodosLosHechos(id, pagina, pageSize)
+                .collectList()
+                .flatMap(hechos -> {
+                    if (hechos.isEmpty()) {
+                        return Mono.empty();
+                    } else {
+                        return this.hechosRepository.actualizarHechos(id, hechos);
+                    }
+                });
+    }
 
     private Mono<List<HechoDTO>> solicitarApi(Long id,Integer pagina,Integer pageSize) {
         return webClient.get()
@@ -84,52 +111,6 @@ public class APIService implements IAPIService {
                 .doOnError(ErrorHandler::onErrorResume); // verificacion de error
     }
 
-    @Override
-    public Mono<HechoDTO> eliminarUnHecho(Long idFuente, Long idHecho) {
-        return this.hechosRepository.eliminarPor(idFuente, idHecho)
-                .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)))
-                .map(hecho -> {
-                    hecho.setEliminado(true);
-                    hecho.setUpdateAt(LocalDateTime.now());
-                    return hecho;
-                });
-    }
-
-    @Override
-    public Mono<HechoDTO> buscarHechoPor(Long idFuente, Long idHecho) {
-        return this.hechosRepository.obtenerHechoPor(idFuente, idHecho)
-                .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
-    }
-
-    @Override
-    public Mono<Void> solicitarHechosAPI(Integer pagina, Integer pageSize){
-
-        return this.solicitarApi(idFuente, pagina, pageSize)
-                .flatMap(hechos -> {
-                    if (hechos.isEmpty()) {
-                        System.out.println("HECHOS CARGADOS");
-                        return Mono.empty(); // para detener la recursión
-                    } else {
-                        return solicitarHechosAPI(pagina + 1, pageSize); // proxima página
-                    }
-                });
-    }
-
-
-    @Override
-    public Mono<Void> actualizarHechos(Long id, Integer pagina, Integer pageSize) {
-        return obtenerTodosLosHechos(id, pagina, pageSize)
-                .collectList()
-                .flatMap(hechos -> {
-                    if (hechos.isEmpty()) {
-                        return Mono.empty();
-                    } else {
-                        return this.hechosRepository.actualizarHechos(id, hechos);
-                    }
-                });
-    }
-
-
     private Flux<HechoDTO> obtenerTodosLosHechos(Long id, Integer pagina, Integer pageSize) {
         return this.solicitarApi(id, pagina, pageSize)
                 .flatMapMany(hechos -> {
@@ -140,24 +121,6 @@ public class APIService implements IAPIService {
                                 .concatWith(obtenerTodosLosHechos(id, pagina + 1, pageSize));
                     }
                 });
-    }
-
-    private HechoDTO contruirHecho(HechoDTO input){
-        return HechoDTO.builder()
-                .idFuente(idFuente) // Ya que es la primera intancia bien conocida en el caso de metamapa no es asi
-                .idHecho(input.getIdHecho())
-                .titulo(input.getTitulo())
-                .descripcion(input.getDescripcion())
-                .categoria(input.getCategoria())
-                .ubicacion(input.getUbicacion())
-                .etiquetas(null) // Por API de la cateda
-                .fechaAcontecimiento(input.getFechaAcontecimiento()) // Fecha del hecho
-                .fechaAlta(LocalDate.now().atStartOfDay()) // Fecha de ahora
-                .origen(OrigenHecho.PROXY) // Nombre de la fuente
-                .multimedia(null) // Por API de la cateda
-                .updateAt(input.getUpdateAt())
-                .eliminado(false) // Prestablecido de base
-                .build();
     }
 
     private HechoDTO mapperAPItoHechoDTO(DataHechoAPI apiResponse){

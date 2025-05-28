@@ -22,6 +22,8 @@ public class SolicitudController implements ISolicitudController {
         this.solicitudService = solicitudService;
     }
 
+    //TODO al momento que se cree una nueva solicitud habría que considerar que un mismo usuario no pueda solicitar
+    // la eliminacion de un mismo hecho
     @Override
     @PostMapping(PATH_SOLICITUDES)
     public Mono<SolicitudDeEliminacionDTO> create(@Valid @RequestBody SolicitudDeEliminacionDTO solicitud) {
@@ -46,8 +48,9 @@ public class SolicitudController implements ISolicitudController {
     }
 
     @Override
+    @GetMapping(PATH_SOLICITUDES)
     public Mono<List<SolicitudDeEliminacionDTO>> findAll() {
-        return null;
+        return solicitudService.findAll();
     }
 
 }

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IDinamicaRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -15,7 +15,7 @@ import java.util.List;
 @Repository
 public class DinamicaRepository implements IDinamicaRepository {
     private List<HechoDTO> hechos;
-    private List<SolicitudDTO> solicitudHechos;
+    private List<SolicitudDeModificacionDTO> solicitudHechos;
 
     public DinamicaRepository() {
         this.hechos = new ArrayList<>();
@@ -49,7 +49,7 @@ public class DinamicaRepository implements IDinamicaRepository {
     }
 
     @Override
-    public Mono<SolicitudDTO> generarSolicitud(SolicitudDTO solicitudHecho){
+    public Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitudHecho){
         solicitudHechos.add(solicitudHecho);
         return Mono.just(solicitudHecho);
     }
@@ -60,14 +60,14 @@ public class DinamicaRepository implements IDinamicaRepository {
     }
 
     @Override
-    public Mono<SolicitudDTO> buscarSolisitudPorId(Long idSolicitud){
+    public Mono<SolicitudDeModificacionDTO> buscarSolisitudPorId(Long idSolicitud){
         return Mono.justOrEmpty(this.solicitudHechos.stream() //implementacion momentanea hasta que haya una base de datos persistente
-                .filter(s -> s.getIdSolicitud() == idSolicitud)
+                .filter(s -> s.getIdModificacion() == idSolicitud)
                 .findFirst());
     }
 
     @Override
-    public Flux<SolicitudDTO> obtenerSolicitudes() {
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes() {
         return Flux.fromIterable(this.solicitudHechos);
     }
 
@@ -82,8 +82,8 @@ public class DinamicaRepository implements IDinamicaRepository {
 
     @Override
     public Boolean esValidaLaSolicitud(Long idSolicitud) {
-        for (SolicitudDTO solicitud : solicitudHechos) {
-            if (solicitud.getIdSolicitud().equals(idSolicitud)) {
+        for (SolicitudDeModificacionDTO solicitud : solicitudHechos) {
+            if (solicitud.getIdModificacion().equals(idSolicitud)) {
                 return true;
             }
         }
@@ -92,7 +92,7 @@ public class DinamicaRepository implements IDinamicaRepository {
 
     @Override
     public Boolean existeUnHechoConId(Long idHecho) {
-        for (SolicitudDTO solicitud : solicitudHechos) {
+        for (SolicitudDeModificacionDTO solicitud : solicitudHechos) {
             if (solicitud.getIdHecho().equals(idHecho)) {
                 return true;
             }

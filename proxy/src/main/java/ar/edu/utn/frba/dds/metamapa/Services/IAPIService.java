@@ -8,10 +8,9 @@ import java.time.LocalDateTime;
 
 
 public interface IAPIService {
-    Flux<HechoDTO> buscarTodos(Long idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize);
-    Mono<HechoDTO> eliminarUnHecho(Long idFuente,Long idHecho);
-    Mono<HechoDTO> buscarHechoPor(Long idFuente,Long idHecho);
-    Mono<Void> solicitarHechosAPI(Integer pagina, Integer pageSize);
+    Flux<HechoDTO> obtenerHechos(LocalDateTime updatedAt);
+    Flux<HechoDTO> obtenerHechosAPI(Long idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize);
+    Mono<HechoDTO> marcarHechoComoEliminar(Long idFuente,Long idHecho);
+    Mono<HechoDTO> obtenerHechoPorId(Long idFuente,Long idHecho);
     Mono<Void> actualizarHechos(Long id,Integer pagina,Integer pageSize);
-    Flux<HechoDTO> todosLosHechos(LocalDateTime updatedAt);
 }

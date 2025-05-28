@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.*;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error500;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDTO;
@@ -60,6 +61,41 @@ public class ErrorHandler {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(buildErrorDTO(e, HttpStatus.INTERNAL_SERVER_ERROR));
+    }
+
+    @ExceptionHandler(AlreadyCancelled.class)
+    public ResponseEntity<ErrorDTO> manejoErrorBadRequest(AlreadyCancelled e) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(buildErrorDTO(e, HttpStatus.BAD_REQUEST));
+    }
+
+    @ExceptionHandler(ColeccionNotFoundException.class)
+    public ResponseEntity<ErrorDTO> manejoErrorBadRequest(ColeccionNotFoundException e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
+    }
+
+    @ExceptionHandler(HechoNotFoundException.class)
+    public ResponseEntity<ErrorDTO> manejoErrorBadRequest(HechoNotFoundException e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
+    }
+
+    @ExceptionHandler(SolicitudNotFoundException.class)
+    public ResponseEntity<ErrorDTO> manejoErrorBadRequest(SolicitudNotFoundException e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
+    }
+
+    @ExceptionHandler(HechoValidationException.class)
+    public ResponseEntity<ErrorDTO> manejoErrorBadRequest(HechoValidationException e) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(buildErrorDTO(e, HttpStatus.BAD_REQUEST));
     }
 
     // Errores de tipo clinete

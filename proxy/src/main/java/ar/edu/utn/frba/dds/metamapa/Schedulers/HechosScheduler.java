@@ -23,7 +23,6 @@ public class HechosScheduler {
     //@Scheduled(fixedRate = 60000)
     @Scheduled(fixedRate = tiempoDeRepeticion) // cata 0s 30m 0h 0d 0m 0dw
     public void actualizarHechos() {
-        System.out.println("Actualizando Hechos en api/proxy");
         apiService.actualizarHechos(1L,1,100)
                 .doOnSuccess(v -> logger.info("Actualización de los hechos de la api CATEDRA completada"))
                 .doOnError(e -> logger.error("Error en la actualización de hechos en la api: {}", e.getMessage()))

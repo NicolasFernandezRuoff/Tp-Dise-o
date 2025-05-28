@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,8 +19,8 @@ public class Hecho {
     private List<Etiqueta> etiquetas;
     private LocalDateTime fechaAlta;
     private OrigenHecho origen;
-    //@Setter
-    //private Contribuyente contribuyente; // Trazabilidad
+    @Setter
+    private Long idContribuyente;
     @Setter
     private boolean eliminado;
     private List<String> multimedia;
@@ -28,6 +29,7 @@ public class Hecho {
     @Getter
     @Setter
     private Long id;
+    private LocalDateTime updateAt;
 
     private Hecho(Builder builder) {
         this.idFuente = builder.idFuente;
@@ -41,8 +43,9 @@ public class Hecho {
         this.fechaAlta = builder.fechaAlta;
         this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        // this.contribuyente = builder.contribuyente;
-        this.eliminado = false;
+        this.idContribuyente = builder.idContribuyente;
+        this.eliminado = builder.eliminado;
+        this.updateAt = builder.updateAt;
     }
 
     public static Builder builder() {
@@ -61,7 +64,9 @@ public class Hecho {
         private List<Etiqueta> etiquetas;
         private List<String> multimedia;
         private LocalDateTime fechaAlta;
-        // private Contribuyente contribuyente;
+        private LocalDateTime updateAt;
+        private Long idContribuyente;
+        private boolean eliminado;
 
         public Builder id(Long id) {
             this.id = id;
@@ -103,10 +108,19 @@ public class Hecho {
             this.multimedia = multimedia;
             return this;
         }
-//      public Builder contribuyente(Contribuyente contribuyente) {
-//          this.contribuyente = contribuyente;
-//          return this;
-//      }
+        public Builder updateAt(LocalDateTime updateAt) {
+            this.updateAt = updateAt;
+            return this;
+        }
+        public Builder idContribuyente(Long idContribuyente) {
+            this.idContribuyente = idContribuyente;
+            return this;
+        }
+
+        public Builder eliminado(boolean eliminado) {
+            this.eliminado = eliminado;
+            return this;
+        }
 
         public Builder fechaAlta(LocalDateTime fechaAlta) {
             this.fechaAlta = fechaAlta;

@@ -19,14 +19,14 @@ public class APIController implements IAPIController {
 
     @Override
     @GetMapping("/hechos")
-    public Flux<HechoDTO> obtenerTodosLosHechos(
+    public Flux<HechoDTO> obtenerHechos(
             @RequestParam(name = "lastUpdate", required = false) String updatedAt
     ){
         LocalDateTime fechaActualizacion = null;
         if (updatedAt != null) {
             fechaActualizacion = LocalDateTime.parse(updatedAt);
         }
-        return this.apiService.todosLosHechos(fechaActualizacion);
+        return this.apiService.obtenerHechos(fechaActualizacion);
     }
 
     @Override
@@ -41,38 +41,37 @@ public class APIController implements IAPIController {
         if (updatedAt != null) {
             fechaActualizacion = LocalDateTime.parse(updatedAt);
         }
-        return this.apiService.buscarTodos(id, fechaActualizacion , pagina, pageSize);
+        return this.apiService.obtenerHechosAPI(id, fechaActualizacion , pagina, pageSize);
         //Al hacer un GET de otra API se debe manejar asincronamiente CREO
         // Se le pone como Mono<List<>> ya que Mono es un objeto(Segun Documentacion) y al devolver una lista se le debe agregar el list
         // @RequestParam sirve para setear para por si el valor viene vacio
     }
 
-    @Override
-    @GetMapping("/test")
-    public String test() {
-        System.out.println("Entró al controller TEST");
-        return "OK!";
-    }
 
     @Override
     @PatchMapping("/{idFuente}/hechos/{idHecho}")
-    public Mono<HechoDTO> patchHecho( // Devulvo el hecho modificado
+    public Mono<HechoDTO> marcarHechoComoEliminar( // Devulvo el hecho modificado
             @PathVariable Long idFuente,
             @PathVariable Long idHecho
     ){
-        return this.apiService.eliminarUnHecho(idFuente,idHecho);
+        return this.apiService.marcarHechoComoEliminar(idFuente,idHecho);
     }
 
 
     @Override
     @GetMapping("/{idFuente}/hechos/{idHecho}")
-    public Mono<HechoDTO> obtenerHecho(
+    public Mono<HechoDTO> obtenerHechoPorId(
             @PathVariable Long idFuente,
             @PathVariable Long idHecho
     ){
-        return this.apiService.buscarHechoPor(idFuente,idHecho);
+        return this.apiService.obtenerHechoPorId(idFuente,idHecho);
     }
 
+    @Override
+    @GetMapping("/test")
+    public String test() {
+        return "OK!";
+    }
 }
 
 

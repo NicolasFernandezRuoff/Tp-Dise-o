@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.SolicitudNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.SpamException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.AlreadyCancelled;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.EstadoSolicitud;
@@ -13,8 +13,12 @@ import ar.edu.utn.frba.dds.metaMapa.models.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
+import jakarta.validation.ValidationException;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SolicitudService implements ISolicitudService {
@@ -34,10 +38,6 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Mono<SolicitudDeEliminacionDTO> create(SolicitudDeEliminacionDTO solicitudDTO) {
-        if(spamDetector.esSpam(solicitudDTO.getMotivoDeEliminacion())) {
-            System.out.println("¿Entró como Spam?");
-            throw new SpamException("¡El motivo de eliminación es spam!");
-        }
         return dtoToSolicitud(solicitudDTO)
                 .flatMap(this.solicitudRepository::save)
                 .map(this::solicitudToDTO);
@@ -51,6 +51,8 @@ public class SolicitudService implements ISolicitudService {
                             hecho,
                             solicitudDTO.getMotivoDeEliminacion()
                     );
+                    checkIfSpam(solicitud);
+
                     return Mono.just(solicitud);
                 } catch (CaracteresObligatoriosException e) {
                     return Mono.error(e);
@@ -62,6 +64,8 @@ public class SolicitudService implements ISolicitudService {
         return SolicitudDeEliminacionDTO.builder()
                 .hechoKey(new HechoKey(solicitud.getHecho().getId(), new FuenteKey(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())))
                 .motivoDeEliminacion(solicitud.getMotivoDeEliminacion())
+                .estadoReciente(solicitud.estadoReciente())
+                .idSolicitud(solicitud.getId())
                 .build();
     }
 
@@ -73,7 +77,6 @@ public class SolicitudService implements ISolicitudService {
                             solicitud.getHecho().getId(),
                             new FuenteKey(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())
                     );
-                    System.out.println("HechoKey: " + hechoKey.getIdHecho() + "|" + hechoKey.getFuenteKey().getOrigen() + "|" + hechoKey.getFuenteKey().getIdFuente());
                     return hechoRepository.delete(hechoKey) // Seteamos en true el isEliminado en el hecho solicitado
                             .thenReturn(solicitud);
                 }).map(this::solicitudToDTO);
@@ -88,11 +91,32 @@ public class SolicitudService implements ISolicitudService {
         return solicitudRepository.findById(id)
                 .switchIfEmpty(Mono.error(new SolicitudNotFoundException(id)))
                 .flatMap(solicitud -> {
+                    if(solicitud.estadoReciente().getEstado() == EstadoSolicitud.CANCELADO) {
+                        throw new AlreadyCancelled("¡La solicitud ya ha sido cancelada!");
+                    }
                     solicitud.agregarCambioDeEstado(CambioDeEstado.builder()
                             .estado(state)
                             .build());
                     return this.solicitudRepository.save(solicitud);
                 });
+    }
+
+    public void checkIfSpam(SolicitudDeEliminacion solicitud) {
+        String motivo = solicitud.getMotivoDeEliminacion();
+        if(spamDetector.esSpam(motivo)) {
+            CambioDeEstado rechazado = CambioDeEstado.builder()
+                    .estado(EstadoSolicitud.CANCELADO)
+                    .build();
+            solicitud.agregarCambioDeEstado(rechazado);
+        }
+    }
+
+    public Mono<List<SolicitudDeEliminacionDTO>> findAll(){
+        return solicitudRepository.findAll()
+                .map(s -> s.stream()
+                        .map(this::solicitudToDTO)
+                        .collect(Collectors.toList())
+                );
     }
 
 }

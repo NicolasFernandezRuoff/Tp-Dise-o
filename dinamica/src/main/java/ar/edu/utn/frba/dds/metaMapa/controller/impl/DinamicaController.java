@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 import ar.edu.utn.frba.dds.metaMapa.controller.IDinamicaController;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -51,7 +51,6 @@ public class DinamicaController implements IDinamicaController {
             @RequestPart("hecho") HechoInputDTO hecho,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
     ) {
-        System.out.println("Entre a crear hecho Dinamica");
         if (imagenes == null) {
             return this.dinamicaService.cargarHecho(hecho, null);
         }
@@ -62,17 +61,17 @@ public class DinamicaController implements IDinamicaController {
     }
 
     @Override
-    @PostMapping( "/solicitudes")
+    @PostMapping( "/solicitudes")                                                   //TODO comvertirlo a patch cuando haya base de datos (poder pasarlke parametro esfecificos)
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<SolicitudDTO> crearSolicitud(
-            @RequestBody SolicitudDTO solicitud
+    public Mono<SolicitudDeModificacionDTO> crearSolicitud(
+            @RequestBody SolicitudDeModificacionDTO solicitud
     ){
         return this.dinamicaService.generarSolicitud(solicitud);
     }
 
     @Override
     @GetMapping("/solicitudes")
-    public Flux<SolicitudDTO> obtenerSolicitudes(
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(
             @RequestParam Long idAdministrador
     ){
         return this.dinamicaService.obtenerSolicitudes(idAdministrador);
@@ -81,7 +80,7 @@ public class DinamicaController implements IDinamicaController {
 
     @Override
     @GetMapping("/solicitudes/{idsolicitud}")
-    public Mono<SolicitudDTO> obtenerSolicitudPorId(
+    public Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorId(
             @PathVariable Long idsolicitud,
             @RequestParam Long idAdministrador
     ){
@@ -91,7 +90,7 @@ public class DinamicaController implements IDinamicaController {
     @Override
     @PostMapping("/solicitudes/aceptacion/{idSolicitud}")
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<SolicitudDTO> aceptarSolicitudes(
+    public Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(
             @PathVariable Long idSolicitud,
             @RequestParam Long idAdministrador
     ){
@@ -101,7 +100,7 @@ public class DinamicaController implements IDinamicaController {
     @Override
     @PostMapping("/solicitudes/rechazo/{idSolicitud}")
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<SolicitudDTO> rechazarSolicitudes(
+    public Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(
             @PathVariable Long idSolicitud,
             @RequestParam Long idAdministrador
     ){
@@ -111,10 +110,10 @@ public class DinamicaController implements IDinamicaController {
     @Override
     @PostMapping("/solicitudes/sugerencia/{idSolicitud}")
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<SolicitudDTO> aceptarSolicitudesConSugerencia(
+    public Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(
             @PathVariable Long idSolicitud,
             @RequestParam Long idAdministrador,
-            @RequestBody SolicitudDTO solicitudSugerida
+            @RequestBody SolicitudDeModificacionDTO solicitudSugerida
     ){
         return this.dinamicaService.aceptarSolicitudesConSugerencia(idAdministrador, idSolicitud, solicitudSugerida);
     }

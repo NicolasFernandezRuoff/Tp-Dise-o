@@ -40,7 +40,7 @@ public class Coleccion {
         return criterioDePertenencia.cumpleCriterio(hecho);
     }
 
-//    public List<Hecho> filtrarHechosPor(CriterioDePertenencia filtro){
+//    public List<Hecho> filtrarHechosPor(List<Hecho> hechos, CriterioDePertenencia filtro){
 //        return hechos().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
 //    }
 

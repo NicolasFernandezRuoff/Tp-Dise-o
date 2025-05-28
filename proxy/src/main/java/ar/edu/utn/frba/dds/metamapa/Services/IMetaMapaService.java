@@ -10,12 +10,12 @@ import java.time.LocalDateTime;
 
 public interface IMetaMapaService {
 
-    Flux<HechoDTO> obtenerHechosOtroMetaMapa(Long idFuente, String categoria,
+    Flux<HechoDTO> obtenerHechosPorIdMetaMapa(Long idFuente, String categoria,
                                              String fechaReporteDesde, String fechaReporteHasta,
                                              String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
                                              String ubicacion);
-    Flux<ColeccionesOutputDTO> obtenerColeccionesOtroMetaMapa(Long idFuente);
-    Flux<HechoDTO> obtenerHechosPorIdDeColeccion(Long idFuente, Long idColecion);
+    Flux<ColeccionesOutputDTO> obtenerColeccionesPorIdMetaMapa(Long idFuente);
+    Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(Long idFuente, Long idColecion);
     Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudEliminacion solicitudEliminacion);
     Mono<Long> agregarPath(String baseUrl);
     Flux<HechoDTO> obtenerTodosHechosOtroMetaMapa(LocalDateTime fecha);

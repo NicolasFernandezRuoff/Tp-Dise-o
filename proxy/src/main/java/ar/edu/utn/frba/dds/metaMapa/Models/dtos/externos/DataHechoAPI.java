@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.dtos.externos;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;

@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 
 public class CorpusLoader {
 
-    public static List<String> cargarCorpusDesdeArchivo(String nombreArchivo) throws IOException {
+    public static List<String> leerCorpus(String nombreArchivo) throws IOException {
         InputStream is = CorpusLoader.class.getClassLoader().getResourceAsStream(nombreArchivo);
         if (is == null) {
             throw new IOException("No se encontró el archivo: " + nombreArchivo);

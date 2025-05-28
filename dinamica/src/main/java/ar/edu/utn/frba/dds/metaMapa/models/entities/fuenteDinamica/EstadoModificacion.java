@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuenteDinamica;
 
-public enum EstadosSolicitud {
+public enum EstadoModificacion {
     PENDIENTE,
     ACEPTADO,
     RECHAZADO,

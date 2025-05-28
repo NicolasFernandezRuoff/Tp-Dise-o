@@ -41,11 +41,11 @@ public class DinamicaClientTest {
                     "latitud": -34.6037,
                     "longitud": -58.3816
                   },
-                  "fechaAcontecimiento": "2025-05-22",
+                  "fechaAcontecimiento": "2025-05-23T10:15:30",
                   "fechaAlta": "2025-05-23T10:15:30",
                   "origen": "DINAMICA",
                   "idFuente": 12345,
-                  "id": 67890,
+                  "idHecho": 67890,
                   "eliminado": false,
                   "multimedia": [
                     "https://example.com/foto1.jpg",

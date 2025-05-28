@@ -36,7 +36,7 @@ public class ApiHechoRepository implements IApiHechoRepository {
     }
 
     @Override
-    public Flux<HechoDTO> getTodosLosHechos(LocalDateTime updatedAt) {
+    public Flux<HechoDTO> obtenerHechos(LocalDateTime updatedAt) {
         List<HechoDTO> todosLosHechos = diccionarioDeFuentes.values().stream()
                 .flatMap(List::stream)
                 .collect(Collectors.toList());

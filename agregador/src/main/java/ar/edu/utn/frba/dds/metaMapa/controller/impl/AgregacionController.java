@@ -33,6 +33,5 @@ public class AgregacionController implements IAgregacionController {
     public Mono<List<HechoDTO>> findAll() {
         return agregacionService.findAll();
     }
-    // ODA COMO ANDAMO?? -> ︻╦╤─ ҉ Te disparo piu piu
 
 }

@@ -1,27 +1,26 @@
 @startuml
 
 SolicitudDeEliminacion --> Hecho
-SolicitudDeEliminacion --> CambioDeEstado
+SolicitudDeEliminacion -->"*" CambioDeEstado
+SolicitudDeEliminacion --> EstadoEliminacion
 
-DetectorSpamTDIDF ..|> DetectorSpam
-DetectorSpamTDIDF ..> SolicitudDeEliminacion
+DetectorSpamTFIDF ..|> DetectorSpam
+DetectorSpamTFIDF ..> SolicitudDeEliminacion
+DetectorSpamTFIDF --> VectorizadorTFIDF
+DetectorSpamTFIDF ..> CorpusLoader
 
-CambioDeEstado -->"*" EstadoSolicitud
+CambioDeEstado --> EstadoEliminacion
 CambioDeEstado --> Administrador
 
 CriterioCategoria --> Categoria
 CriterioUbicacion --> Ubicacion
 
-Contribuyente --> FuenteDinamica
 Contribuyente --> SolicitudDeEliminacion
 
-Coleccion --> Fuente
-Coleccion --> GrupoDeCriterios
+Coleccion --> CriterioDePertenencia
 Coleccion --> Administrador
 
 Etiqueta --> Administrador
-
-GrupoDeCriterios -->"*" CriterioDePertenencia
 
 Hecho --> Categoria
 Hecho --> Ubicacion
@@ -29,11 +28,7 @@ Hecho --> OrigenDeHecho
 Hecho --> "*" Etiqueta
 Hecho --> Contribuyente
 
-Fuente -->"*" Hecho
-FuenteEstatica ..|> Fuente
 FuenteEstatica --> LectorArchivoStrategy
-FuenteDinamica ..|> Fuente
-FuenteHandler ..|> Fuente
 
 LectorCsvStrategy ..|> LectorArchivoStrategy
 LectorArchivoStrategy ..> FactoryHecho
@@ -41,12 +36,18 @@ LectorArchivoStrategy ..> FactoryHecho
 FactoryHecho ..> Hecho
 FactoryHecho ..> CabeceraArchivo
 
+CriterioNOT ..|> CriterioDePertenencia
+CriterioOR ..|> CriterioDePertenencia
+CriterioAND ..|> CriterioDePertenencia
 CriterioUbicacion ..|> CriterioDePertenencia
 CriterioFechaDeAcontecimiento ..|> CriterioDePertenencia
 CriterioCategoria ..|> CriterioDePertenencia
 CriterioTitulo ..|> CriterioDePertenencia
+CriterioEliminado ..|> CriterioDePertenencia
+
 
 class Hecho {
+    - id: Long
     - titulo: String
     - descipcion: String
     - ubicacion: Ubicacion
@@ -58,7 +59,7 @@ class Hecho {
     - etiqueta: List<Etiqueta>
     - estaEliminado: boolean
     - contribuyente: Contribuyente
-
+    - idFuente: Long
     + agregarEtiqueta(etiqueta: String): void
     + agregarMultimedia(multimedia: String): void
 }
@@ -71,12 +72,14 @@ class Etiqueta {
 class Contribuyente {
     - nombre: String
     - apellido: String
-    - fechaNacimiento: LocalDateTime
+    - fechaNacimiento: LocalDate
+    - id: Long
 }
 
 class Administrador {
     - nombre: String
     - apellido: String
+    - id: Long
 }
 
 class Ubicacion {
@@ -86,15 +89,16 @@ class Ubicacion {
 
 class SolicitudDeEliminacion {
     - hecho: Hecho
-    - motivoDeEliminacion: String
+    - motivoDeEliminacion: Motivo
     - caracteresMinimos: int
     - cambiosDeEstado: List<CambioDeEstado>
     - contribuyente: Contribuyente
-    + estadoReciente(): CambiosDeEstado
+    - estado: EstadoEliminacion
+    - id: Long
 }
 
 class CambioDeEstado {
-    - estado: EstadoSolicitud
+    - estado: EstadoEliminacion
     - tiempoDeEstado: LocalDateTime
     - administrador: Administrador
 }
@@ -127,16 +131,9 @@ enum CabeceraArchivo {
 class FuenteEstatica {
     - dataset: Path
     - lector: LectorArchivoStrategy
-    + cargarHechos(): void
-}
-
-class FuenteDinamica {
-    + cargarHechos(): void
-}
-
-interface Fuente {
-    + obtenerHechos(): List<Hecho>
-    + cargarHechos(): void
+    - id: Long
+    + obtenerHechos(): void
+    + setLector(LectorArchivoStrategy): void
 }
 
 class Coleccion {
@@ -144,20 +141,39 @@ class Coleccion {
     - titulo: String
     - descipcion: String
     - criterioDePertenencia: CriterioDePertenencia
+    - criterioBase: CriterioEliminado
     - administrador: Administrador
-    - identificador:
-    + obtenerHechosDeFuente(): List<Hecho>
-    - hechoCumpleTodoCriterio(hecho): Boolean
-    + filtrarHechoPor(filtro): List<Hechos>
-}
-
-class GrupoDeCriterios {
-    - nombreGrupo: String
-    - criterios: List<CriterioDePertenencia>
-    + hechoCumpleCriterios(hecho): Hecho
+    - fuenteKeys: List<FuenteKey>
+    - hechoCumpleCriterio(hecho): Boolean
+    + filtrarHechoPor(filtro, hechos): List<Hechos>
 }
 
 interface CriterioDePertenencia {
+    + cumpleCriterio(hecho): boolean
+    + and(criterio): CriterioAND
+    + or(criterio): CriterioOR
+    + not(criterio): CriterioNOT
+}
+
+class CriterioAND {
+    + criterio1: CriterioDePertenencia
+    + criterio2: CriterioDePertenencia
+    + cumpleCriterio(hecho): boolean
+}
+
+class CriterioOR {
+    + criterio1: CriterioDePertenencia
+    + criterio2: CriterioDePertenencia
+    + cumpleCriterio(hecho): boolean
+}
+
+class CriterioNOT {
+    + criterio1: CriterioDePertenencia
+    + criterio2: CriterioDePertenencia
+    + cumpleCriterio(hecho): boolean
+}
+
+class CriterioEliminado {
     + cumpleCriterio(hecho): boolean
 }
 
@@ -186,35 +202,42 @@ class Categoria {
     - descripcion: String
 }
 
-class Validador {
-    + esNoNulo(clase: Class, objeto: Object): void
-    + esArchivoCsv(archivo: String): void
-}
-
 enum OrigenDeHecho {
     ESTATICA,
     DINAMICA,
-    INTERMEDIARIAS
+    PROXY
 }
 
-enum EstadoSolicitud {
+enum EstadoEliminacion {
     PENDIENTE,
     ACEPTADA,
     RECHAZADA
-}
-
-class FuenteHandler {
-    -fuentes:List<Fuente>
-    +cargarHechos(): void
-    +obtenerHechos(): List<Hecho>
 }
 
 interface DetectorSpam {
     + esSpam(String texto): boolean
 }
 
-class DetectorSpamTDIDF {
+class DetectorSpamTFIDF {
+    - vectorizadorTFIDF: VectortizadorTFIDF
     + esSpam(motivoDeSolicitud): boolean
+}
+
+class CorpusLoader {
+    - leerCorpus(Path): List<MotivosVálidos>
+}
+
+class VectorizadorTFIDF {
+    - corpus
+    - corpusTokenizado
+    + esFundamentoValido(Motivo): boolean
+    + calcularTFIDF: Map<String, Double>
+    + regexPalabrasClave: List<Pattern>
+    + stopwords: Set<Palabra>
+    + esPalabraClaveValida: boolean
+    + tokenizar: List<MotivoTokenizado>
+    + lematizar: MotivoLematizado
+    + normalizar: MotivoNormalizado
 }
 
 @enduml

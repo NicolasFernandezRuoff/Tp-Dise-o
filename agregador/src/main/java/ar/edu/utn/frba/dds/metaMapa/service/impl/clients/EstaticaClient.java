@@ -13,5 +13,4 @@ public class EstaticaClient extends AbstractClient {
         super(agregacionRepository, baseUrl);
         setPATH_API("/api/estaticas");
     }
-
 }

@@ -8,9 +8,9 @@ import java.time.LocalDateTime;
 
 public interface IAPIController {
 
-    Flux<HechoDTO> obtenerTodosLosHechos(String updatedAt);
+    Flux<HechoDTO> obtenerHechos(String updatedAt);
     Flux<HechoDTO> obtenerHechosAPI(Long id, String updatedAt, Integer pagina, Integer pageSize);
+    Mono<HechoDTO> marcarHechoComoEliminar(Long idFuente, Long idHecho);
+    Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho);
     String test();
-    Mono<HechoDTO> patchHecho(Long idFuente, Long idHecho);
-    Mono<HechoDTO> obtenerHecho(Long idFuente, Long idHecho);
 }

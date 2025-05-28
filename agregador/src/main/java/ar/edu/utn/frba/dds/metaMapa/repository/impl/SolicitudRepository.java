@@ -9,22 +9,27 @@ import reactor.core.publisher.Mono;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
+import java.util.List;
 
 @Repository
 public class SolicitudRepository implements ISolicitudRepository {
     private final Map<Long, SolicitudDeEliminacion> solicitudes = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
-    private final IHechoRepository hechoRepository;
 
-    public SolicitudRepository(IHechoRepository hechoRepository) {
-        this.hechoRepository = hechoRepository;
+    public SolicitudRepository() {
+
     }
 
     @Override
     public Mono<SolicitudDeEliminacion> save(SolicitudDeEliminacion solicitud) {
+        if(solicitud.getId() != null) {
+            solicitudes.put(solicitud.getId(), solicitud);
+            return Mono.just(solicitud);
+        }
         Long id = idGenerator.getAndIncrement();
         solicitudes.put(id, solicitud);
-        System.out.println("Se puteo bien la soli en el repo?");
+        solicitud.setId(id);
         return Mono.just(solicitud);
     }
 
@@ -34,8 +39,13 @@ public class SolicitudRepository implements ISolicitudRepository {
         if (solicitud == null) {
             return Mono.empty(); // ToDo: throw new error
         }
-        System.out.println("ID Soli: " + id);
         return Mono.just(solicitud);
+    }
+
+    @Override
+    public Mono<List<SolicitudDeEliminacion>> findAll() {
+        List<SolicitudDeEliminacion> solicitudesEncontradas = solicitudes.values().stream().collect(Collectors.toList());
+        return Mono.just(solicitudesEncontradas);
     }
 
 }

@@ -36,7 +36,7 @@ public class MetaMapaService implements IMetaMapaService {
         List<Long> todosLosIds = this.proxyRepository.obtenerIdFuentes();
         List<Flux<HechoDTO>> todosHechosMetamapa = new ArrayList<>();
         for (Long IdCliente : todosLosIds) { // Si no hay fuentes no deberia entrar al for por lo tanto no es necesario mockear la llamad
-            Flux<HechoDTO> hechos = this.obtenerHechosOtroMetaMapa(IdCliente, null, null, null, null, null, null);
+            Flux<HechoDTO> hechos = this.obtenerHechosPorIdMetaMapa(IdCliente, null, null, null, null, null, null);
             todosHechosMetamapa.add(hechos);
         }
         return Flux.merge(todosHechosMetamapa);
@@ -45,7 +45,7 @@ public class MetaMapaService implements IMetaMapaService {
 
     // Solicito (/GET) todos los hechos
     @Override
-    public Flux<HechoDTO> obtenerHechosOtroMetaMapa(Long idFuente, String categoria,
+    public Flux<HechoDTO> obtenerHechosPorIdMetaMapa(Long idFuente, String categoria,
                                                           String fechaReporteDesde, String fechaReporteHasta,
                                                           String fechaAcontecimientoDesde, String fechaAcontecimientoHasta,
                                                           String ubicacion) {
@@ -68,7 +68,7 @@ public class MetaMapaService implements IMetaMapaService {
 
     // Solicito (/GET) todas las colecciones sin importar las fuentes
     @Override
-    public  Flux<ColeccionesOutputDTO> obtenerColeccionesOtroMetaMapa(Long idFuente){
+    public  Flux<ColeccionesOutputDTO> obtenerColeccionesPorIdMetaMapa(Long idFuente){
         WebClient client = this.buildWebClient(idFuente);
         return client.get()
                 .uri( uriBuilder -> uriBuilder
@@ -80,7 +80,7 @@ public class MetaMapaService implements IMetaMapaService {
     }
 
     @Override
-    public Flux<HechoDTO> obtenerHechosPorIdDeColeccion(Long idFuente, Long idColecion){
+    public Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(Long idFuente, Long idColecion){
         WebClient client = this.buildWebClient(idFuente);
         return client.get()
                 .uri(uriBuilder -> uriBuilder

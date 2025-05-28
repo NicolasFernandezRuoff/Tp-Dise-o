@@ -113,7 +113,6 @@ public class VectorizadorTFIDF {
                 .mapToDouble(Map.Entry::getValue)
                 .sum();
 
-        System.out.println("\nScore calculado: " + score);
         return score > 0.15;
     }
 

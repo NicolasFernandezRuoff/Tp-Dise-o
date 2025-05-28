@@ -34,7 +34,6 @@ public class HechoRepository implements IHechoRepository {
     public Mono<Void> delete(HechoKey hechoKey) {
         Hecho hechoEncontrado = hechosPorClave.get(hechoKey); // Implícitamente, se calcula el hashcode
         hechoEncontrado.setEliminado(true);
-        System.out.println("Está eliminado: " + hechosPorClave.get(hechoKey).isEliminado());
 
         return Mono.empty();
     }

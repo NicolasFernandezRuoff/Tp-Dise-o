@@ -66,5 +66,4 @@ public class ColeccionRepository implements IColeccionRepository {
         Coleccion coleccionBuscada = colecciones.get(id);
         return Mono.just(coleccionBuscada);
     }
-
 }

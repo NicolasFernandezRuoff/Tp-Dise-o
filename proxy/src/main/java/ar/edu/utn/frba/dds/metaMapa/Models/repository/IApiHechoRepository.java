@@ -15,5 +15,5 @@ public interface IApiHechoRepository {
     Mono<HechoDTO> eliminarPor(Long idFuente,Long idHecho);
     Mono<HechoDTO> obtenerHechoPor(Long idFuente, Long idHecho);
     Mono<Void> actualizarHechos(Long idFuente, List<HechoDTO> hechosActuales);
-    Flux<HechoDTO> getTodosLosHechos(LocalDateTime updatedAt);
+    Flux<HechoDTO> obtenerHechos(LocalDateTime updatedAt);
 }
