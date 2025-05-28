@@ -11,6 +11,6 @@ public class ProxyAPIClient extends AbstractClient {
     public ProxyAPIClient(IAgregacionRepository agregacionRepository,
                           @Value("${proxy.api.base-url}") String baseUrl) {
         super(agregacionRepository, baseUrl);
-        setPATH_API("/api/proxies/metamapa");
+        setPATH_API("/api/proxies");
     }
 }

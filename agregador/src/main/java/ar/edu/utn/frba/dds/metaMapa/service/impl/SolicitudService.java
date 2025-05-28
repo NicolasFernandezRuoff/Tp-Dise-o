@@ -1,13 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.SolicitudNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.SpamException;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
+import ar.edu.utn.frba.dds.metaMapa.models.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
@@ -19,15 +21,23 @@ public class SolicitudService implements ISolicitudService {
 
     private final ISolicitudRepository solicitudRepository;
     private final IHechoRepository hechoRepository;
+    private final ISpamDetector spamDetector;
 
     public SolicitudService(ISolicitudRepository solicitudRepository,
-                            IHechoRepository hechoRepository) {
+                            IHechoRepository hechoRepository,
+                            ISpamDetector spamDetector) {
         this.solicitudRepository = solicitudRepository;
         this.hechoRepository = hechoRepository;
+        this.spamDetector = spamDetector;
+        SolicitudDeEliminacion.caracteresMinimos = 20;
     }
 
     @Override
     public Mono<SolicitudDeEliminacionDTO> create(SolicitudDeEliminacionDTO solicitudDTO) {
+        if(spamDetector.esSpam(solicitudDTO.getMotivoDeEliminacion())) {
+            System.out.println("¿Entró como Spam?");
+            throw new SpamException("¡El motivo de eliminación es spam!");
+        }
         return dtoToSolicitud(solicitudDTO)
                 .flatMap(this.solicitudRepository::save)
                 .map(this::solicitudToDTO);
@@ -63,7 +73,7 @@ public class SolicitudService implements ISolicitudService {
                             solicitud.getHecho().getId(),
                             new FuenteKey(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())
                     );
-
+                    System.out.println("HechoKey: " + hechoKey.getIdHecho() + "|" + hechoKey.getFuenteKey().getOrigen() + "|" + hechoKey.getFuenteKey().getIdFuente());
                     return hechoRepository.delete(hechoKey) // Seteamos en true el isEliminado en el hecho solicitado
                             .thenReturn(solicitud);
                 }).map(this::solicitudToDTO);

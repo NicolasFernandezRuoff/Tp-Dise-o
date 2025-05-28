@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
@@ -28,7 +28,7 @@ public class ColeccionRepository implements IColeccionRepository {
             // CriterioDePertenencia criterio = new CriterioTitulo("Caída de aeronave impacta en Olavarría"); // Acepta cualquier hecho
             CriterioDePertenencia criterio = hecho -> true;
             Coleccion coleccionEjemplo = new Coleccion("Colección de Prueba", criterio);
-            coleccionEjemplo.agregarFuente(new FuenteKey(OrigenHecho.ESTATICA, 3L));
+            coleccionEjemplo.agregarFuente(new FuenteKey(OrigenHecho.ESTATICA, 1L));
             coleccionEjemplo.agregarFuente(new FuenteKey(OrigenHecho.DINAMICA, 1L));
 
             this.add(coleccionEjemplo);

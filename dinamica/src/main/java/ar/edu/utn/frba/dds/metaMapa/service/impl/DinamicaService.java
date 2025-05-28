@@ -217,7 +217,6 @@ public class DinamicaService implements IDinamicaService {
                 .fechaAcontecimiento(fechaActualizacion)
                 .multimedia(urls)
                 .eliminado(false)
-                .updateAt(LocalDateTime.now())
                 .idContribuyente(input.getIdContribuyente())
                 .build();
     }

@@ -19,7 +19,7 @@ public class HechoScheduler {
     @Scheduled(fixedRate = TIEMPO_ACTUALIZACION) // Cada 1h
     public void actualizarHechos() {
         agregacionService.actualizarHechosModificados()
-                .doOnSuccess( v -> logger.info("Actualizacion de hechos con exito"))
+                .doOnSuccess( v -> logger.info("¡Refresco de colección terminado!"))
                 .doOnError(e -> logger.error("Error en la actualizacion de hechos: {}", e.getMessage()))
                 .subscribe();
     }

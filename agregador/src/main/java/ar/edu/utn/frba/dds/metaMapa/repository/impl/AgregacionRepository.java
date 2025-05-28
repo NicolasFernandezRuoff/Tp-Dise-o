@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import reactor.core.publisher.Mono;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import java.util.*;
 

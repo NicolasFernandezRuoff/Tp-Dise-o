@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.repository;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import reactor.core.publisher.Mono;

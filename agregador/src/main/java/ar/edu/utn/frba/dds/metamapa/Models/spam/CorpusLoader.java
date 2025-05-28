@@ -1,18 +1,22 @@
 package ar.edu.utn.frba.dds.metaMapa.models.spam;
 
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class CorpusLoader {
 
-    public static List<String> cargarCorpus(String path) {
-        try {
-            String contenido = Files.readString(Paths.get(path));
-            return List.of(contenido.split("---")); // separador entre textos
-        } catch (IOException e) {
-            throw new RuntimeException("Error al leer el corpus: " + e.getMessage(), e);
+    public static List<String> cargarCorpusDesdeArchivo(String nombreArchivo) throws IOException {
+        InputStream is = CorpusLoader.class.getClassLoader().getResourceAsStream(nombreArchivo);
+        if (is == null) {
+            throw new IOException("No se encontró el archivo: " + nombreArchivo);
+        }
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+            return reader.lines().collect(Collectors.toList());
         }
     }
 }

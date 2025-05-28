@@ -25,7 +25,7 @@ public class HechosScheduler {
     public void actualizarHechos() {
         System.out.println("Actualizando Hechos en api/proxy");
         apiService.actualizarHechos(1L,1,100)
-                .doOnSuccess(v -> logger.info("Actualización de hechos en la api completada"))
+                .doOnSuccess(v -> logger.info("Actualización de los hechos de la api CATEDRA completada"))
                 .doOnError(e -> logger.error("Error en la actualización de hechos en la api: {}", e.getMessage()))
                 .subscribe();
     }

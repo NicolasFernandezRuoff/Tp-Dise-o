@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.HechoValidationException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
@@ -83,6 +83,7 @@ public class AgregacionService implements IAgregacionService {
                 .origen(hecho.getOrigen())
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento())
                 .fechaAlta(hecho.getFechaAlta())
+                .eliminado(hecho.isEliminado())
                 .build();
     }
 

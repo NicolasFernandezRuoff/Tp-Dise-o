@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -18,9 +18,6 @@ public class HechoRepository implements IHechoRepository {
     private final AtomicLong idGenerator = new AtomicLong(1);
     private final Map<HechoKey, Hecho> hechosPorClave = new HashMap<>();
 
-    // ToDo: spam detector
-    // ToDo: ver el DAO vs Repository, esperar que respondan los nachos
-
     @Override
     public Mono<Hecho> save(Hecho hecho) {
         HechoKey hechoKey = new HechoKey(
@@ -37,6 +34,8 @@ public class HechoRepository implements IHechoRepository {
     public Mono<Void> delete(HechoKey hechoKey) {
         Hecho hechoEncontrado = hechosPorClave.get(hechoKey); // Implícitamente, se calcula el hashcode
         hechoEncontrado.setEliminado(true);
+        System.out.println("Está eliminado: " + hechosPorClave.get(hechoKey).isEliminado());
+
         return Mono.empty();
     }
 
@@ -49,7 +48,6 @@ public class HechoRepository implements IHechoRepository {
     @Override
     public Mono<List<Hecho>> findAll() {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
-        System.out.println("Cantidad de hechos guardados: "+hechosBuscados.size());
         return Mono.just(hechosBuscados);
     }
 
@@ -63,8 +61,6 @@ public class HechoRepository implements IHechoRepository {
         if(hechoBuscado == null) {
             return Mono.empty();
         }
-//NOOOOOOOOOOOO asi sos
-
         return Mono.just(hechoBuscado);
     }
 

@@ -50,7 +50,7 @@ class Hecho {
     - titulo: String
     - descipcion: String
     - ubicacion: Ubicacion
-    - fechaDeAcontecimiento: LocalDateTime
+    - fechaAcontecimiento: LocalDateTime
     - fechaAlta: LocalDateTime
     - categoria: Categoria
     - origen: OrigenHecho
@@ -80,8 +80,8 @@ class Administrador {
 }
 
 class Ubicacion {
-    - longitud: Double
-    - latitud: Double
+    - longitud: String
+    - latitud: String
 }
 
 class SolicitudDeEliminacion {

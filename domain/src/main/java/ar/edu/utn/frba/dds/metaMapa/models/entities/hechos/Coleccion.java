@@ -3,11 +3,11 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioEliminado;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
 public class Coleccion {
 

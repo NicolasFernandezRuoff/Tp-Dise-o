@@ -17,8 +17,8 @@ public abstract class AbstractClient implements IClient {
     private final WebClient webClient;
     private final IAgregacionRepository agregacionRepository;
     @Setter
-    private String PATH_API ;
-    private LocalDateTime ultimaActualizacion =  LocalDateTime.now();
+    protected String PATH_API ;
+    private LocalDateTime ultimaActualizacion =  null;
 
     public AbstractClient(IAgregacionRepository agregacionRepository,
                           String baseUrl) {
@@ -32,7 +32,6 @@ public abstract class AbstractClient implements IClient {
                     if (hechos.isEmpty()) {
                         return Mono.empty(); // No hacemos nada
                     }
-
                     return Flux.fromIterable(hechos) // Pasa a asíncrono toda operación de cada objeto dentro
                             .concatMap(agregacionRepository::save) // Guarda cada hecho secuencialmente
                             .then(Mono.fromRunnable(this::actualizarUltimaModificacion)); // Solo actualizamos la fecha si hubo hechos

@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.keys;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 import java.util.Objects;
 
@@ -8,9 +11,19 @@ public class HechoKey {
     private final Long idHecho;
     private final FuenteKey fuenteKey;
 
-    public HechoKey(Long idHecho, FuenteKey fuenteKey) {
+    @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+    public HechoKey(@JsonProperty("idHecho") Long idHecho,
+                    @JsonProperty("fuenteKey") FuenteKey fuenteKey) {
         this.idHecho = idHecho;
         this.fuenteKey = fuenteKey;
+    }
+
+    public Long getIdHecho() {
+        return idHecho;
+    }
+
+    public FuenteKey getFuenteKey() {
+        return fuenteKey;
     }
 
     @Override

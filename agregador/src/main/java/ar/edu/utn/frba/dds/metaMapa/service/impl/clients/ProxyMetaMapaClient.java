@@ -10,6 +10,6 @@ public class ProxyMetaMapaClient extends AbstractClient {
     public ProxyMetaMapaClient(IAgregacionRepository agregacionRepository,
                        @Value("${proxy.api.base-url}") String baseUrl) {
         super(agregacionRepository, baseUrl);
-        setPATH_API("/api/proxies/");
+        setPATH_API("/api/proxies/metamapa");
     }
 }

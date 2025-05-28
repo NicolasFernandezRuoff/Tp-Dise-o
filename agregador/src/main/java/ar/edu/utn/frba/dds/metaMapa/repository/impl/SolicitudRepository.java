@@ -24,6 +24,7 @@ public class SolicitudRepository implements ISolicitudRepository {
     public Mono<SolicitudDeEliminacion> save(SolicitudDeEliminacion solicitud) {
         Long id = idGenerator.getAndIncrement();
         solicitudes.put(id, solicitud);
+        System.out.println("Se puteo bien la soli en el repo?");
         return Mono.just(solicitud);
     }
 
@@ -33,6 +34,7 @@ public class SolicitudRepository implements ISolicitudRepository {
         if (solicitud == null) {
             return Mono.empty(); // ToDo: throw new error
         }
+        System.out.println("ID Soli: " + id);
         return Mono.just(solicitud);
     }
 
