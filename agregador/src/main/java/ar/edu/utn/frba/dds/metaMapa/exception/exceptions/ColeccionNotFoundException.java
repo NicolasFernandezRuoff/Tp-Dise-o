@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones;
+package ar.edu.utn.frba.dds.metaMapa.exception.exceptions;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;

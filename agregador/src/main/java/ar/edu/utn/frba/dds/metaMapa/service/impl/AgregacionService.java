@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.ColeccionNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.HechoValidationException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoValidationException;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;

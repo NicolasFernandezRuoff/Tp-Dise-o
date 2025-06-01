@@ -14,7 +14,7 @@ import java.util.List;
 
 
 public abstract class AbstractClient implements IClient {
-    private final WebClient webClient;
+    protected final WebClient webClient;
     private final IAgregacionRepository agregacionRepository;
     @Setter
     protected String PATH_API ;

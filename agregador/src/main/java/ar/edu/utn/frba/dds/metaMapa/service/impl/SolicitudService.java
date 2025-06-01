@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.SolicitudNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.AlreadyCancelled;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.SolicitudNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.AlreadyCancelled;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.EstadoSolicitud;
@@ -13,7 +13,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
-import jakarta.validation.ValidationException;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -92,7 +91,7 @@ public class SolicitudService implements ISolicitudService {
                 .switchIfEmpty(Mono.error(new SolicitudNotFoundException(id)))
                 .flatMap(solicitud -> {
                     if(solicitud.estadoReciente().getEstado() == EstadoSolicitud.CANCELADO) {
-                        throw new AlreadyCancelled("¡La solicitud ya ha sido cancelada!");
+                        return Mono.error(new AlreadyCancelled("¡La solicitud ya ha sido cancelada!"));
                     }
                     solicitud.agregarCambioDeEstado(CambioDeEstado.builder()
                             .estado(state)
@@ -105,7 +104,7 @@ public class SolicitudService implements ISolicitudService {
         String motivo = solicitud.getMotivoDeEliminacion();
         if(spamDetector.esSpam(motivo)) {
             CambioDeEstado rechazado = CambioDeEstado.builder()
-                    .estado(EstadoSolicitud.CANCELADO)
+                    .estado(EstadoSolicitud.RECHAZADO_SPAM)
                     .build();
             solicitud.agregarCambioDeEstado(rechazado);
         }
