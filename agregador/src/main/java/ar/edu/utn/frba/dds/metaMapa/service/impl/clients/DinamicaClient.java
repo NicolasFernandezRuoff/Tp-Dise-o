@@ -3,13 +3,14 @@ package ar.edu.utn.frba.dds.metaMapa.service.impl.clients;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IDinamicaClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 @Service
-public class DinamicaClient extends AbstractClient {
+public class DinamicaClient extends AbstractClient implements IDinamicaClient {
     public DinamicaClient(IAgregacionRepository agregacionRepository,
                            @Value("${dinamica.api.base-url}") String baseUrl) {
         super(agregacionRepository, baseUrl);
