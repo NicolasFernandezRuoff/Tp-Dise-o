@@ -1,7 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
+package ar.edu.utn.frba.dds.metaMapa.dtos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.CambioDeEstado;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud.EstadoSolicitud;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

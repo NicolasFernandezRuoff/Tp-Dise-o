@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
@@ -92,11 +92,11 @@ public class MetaMapaService implements IMetaMapaService {
     }
 
     @Override
-    public  Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudEliminacion solicitudEliminacion) {
+    public  Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudDeEliminacionDTO solicitudEliminacionDTO) {
         WebClient client = this.buildWebClient(idFuente);
         return client.post()
                 .uri("/solicitudes")
-                .bodyValue(solicitudEliminacion)
+                .bodyValue(solicitudEliminacionDTO)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, this.errorHandler :: handleMono)
                 .bodyToMono(Void.class) // No esperamos respuesta

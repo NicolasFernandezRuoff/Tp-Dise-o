@@ -1,6 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+package ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;

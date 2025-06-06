@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -13,6 +13,6 @@ public interface IMetaMapaController {
     Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(Long idFuente, Long idColeccion);
     Mono<Long> agregarPath(String baseUrl);
     Flux<ColeccionesOutputDTO> obtenerColeccionesPorIdMetaMapa(Long idFuente);
-    Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudEliminacion solicitud);
+    Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudDeEliminacionDTO solicitud);
     String test();
 }

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.solicitud;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import lombok.Getter;

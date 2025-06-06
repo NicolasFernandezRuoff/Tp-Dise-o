@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
 import reactor.core.publisher.Mono;
 
 import java.util.List;

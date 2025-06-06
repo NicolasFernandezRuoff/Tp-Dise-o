@@ -6,7 +6,7 @@
 //import ar.edu.utn.frba.dds.MetaMapa.hechos.OrigenHecho;
 //import ar.edu.utn.frba.dds.MetaMapa.hechos.Ubicacion;
 //import ar.edu.utn.frba.dds.MetaMapa.solicitud.SolicitudDeEliminacion;
-//import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeEliminacionDTO;
+//import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
 //import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 //import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
 //import ar.edu.utn.frba.dds.metaMapa.service.impl.SolicitudService;

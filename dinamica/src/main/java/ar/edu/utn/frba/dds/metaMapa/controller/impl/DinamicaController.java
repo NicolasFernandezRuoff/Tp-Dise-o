@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controller.IDinamicaController;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,8 +12,6 @@ import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-
 import java.time.LocalDateTime;
 
 @RestController

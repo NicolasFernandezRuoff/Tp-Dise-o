@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
+package ar.edu.utn.frba.dds.metaMapa.dtos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;

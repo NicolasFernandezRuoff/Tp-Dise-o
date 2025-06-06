@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 
 import java.util.List;
 

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -9,14 +9,14 @@ import java.time.LocalDateTime;
 
 public interface IDinamicaRepository {
 
-    Flux<HechoDTO> BuscarHechos(LocalDateTime lastUpdate);
-    Mono<HechoDTO> buscarHechoPorId(Long id);
-    Mono<HechoDTO> guardar(HechoDTO hecho);
-    Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO Solicitudhecho);
+    Flux<Hecho> BuscarHechos(LocalDateTime lastUpdate);
+    Mono<Hecho> buscarHechoPorId(Long id);
+    Mono<Hecho> guardar(Hecho hecho);
+    Mono<void> generarSolicitud(SolicitudDeModificacion Solicitudhecho);
     Boolean esAdministrador(Long idAdministrador);
-    Mono<SolicitudDeModificacionDTO> buscarSolisitudPorId(Long idSolicitud);
-    Flux<SolicitudDeModificacionDTO> obtenerSolicitudes();
-    void actualizarHecho(HechoDTO hechoActualizado);
+    Mono<SolicitudDeModificacion> buscarSolisitudPorId(Long idSolicitud);
+    Flux<SolicitudDeModificacion> obtenerSolicitudes();
+    void actualizarHecho(Hecho hechoActualizado);
     Boolean esValidaLaSolicitud(Long idSolicitud);
     Boolean existeUnHechoConId(Long idHecho);
 }

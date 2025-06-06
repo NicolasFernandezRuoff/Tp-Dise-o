@@ -1,6 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dtos;
+package ar.edu.utn.frba.dds.metaMapa.dtos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuenteDinamica.EstadoModificacion;
+import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoModificacion;
 import lombok.Builder;
 import lombok.Data;
 

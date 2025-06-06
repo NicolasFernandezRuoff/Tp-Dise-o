@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.lector;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.factoryHecho.FactoryHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error500;
 
@@ -15,8 +15,8 @@ public class LectorCsvStrategy implements LectorArchivoStrategy {
     private final String PATRON_LECTURA = ",(?=(?:[^\\\"]*\\\"[^\\\"]*\\\")*[^\\\"]*$)";
 
     @Override
-    public List<HechoDTO> leerArchivo(String rutaArchivo, Long idFuente) {
-        List<HechoDTO> hechos = new ArrayList<>();
+    public List<Hecho> leerArchivo(String rutaArchivo, Long idFuente) {
+        List<Hecho> hechos = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(new FileReader(rutaArchivo))) {
             reader.readLine(); // Saltear encabezado
@@ -26,7 +26,7 @@ public class LectorCsvStrategy implements LectorArchivoStrategy {
                 String[] columnas = linea.split(PATRON_LECTURA);
 
                 try {
-                    HechoDTO hecho = FactoryHecho.crearHecho(columnas, idFuente);
+                    Hecho hecho = FactoryHecho.crearHecho(columnas, idFuente);
                     hechos.add(hecho);
                 } catch (Exception e) {
                     throw new Error404("Error de formato en una línea del archivo CSV: " + linea);

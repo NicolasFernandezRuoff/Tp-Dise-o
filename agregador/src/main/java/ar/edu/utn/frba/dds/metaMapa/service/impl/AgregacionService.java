@@ -4,7 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.ColeccionNotFoun
 import ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones.HechoValidationException;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IClient;

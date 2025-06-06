@@ -1,16 +1,18 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.SolicitudDeModificacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuenteDinamica.EstadoModificacion;
+import ar.edu.utn.frba.dds.metaMapa.Mapper;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
@@ -45,12 +47,13 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion) {
-        return dinamicaRepository.BuscarHechos(fechaActualizacion);
+        Flux<Hecho> hechos = this.dinamicaRepository.BuscarHechos(fechaActualizacion);
+        return hechos.map(Mapper::hechoToHechoDTO);
     }
 
     @Override
-    public Mono<HechoDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes){
-        this.comprobarDatos(hecho);
+    public Mono<HechoDTO> cargarHecho(HechoInputDTO hechoInputDTO, List<FilePart> imagenes){
+        this.comprobarDatos(hechoInputDTO);
         Mono<List<String>> urlsMono;
         if (imagenes == null || imagenes.isEmpty()) {
             urlsMono = Mono.just(Collections.emptyList());
@@ -58,11 +61,14 @@ public class DinamicaService implements IDinamicaService {
             urlsMono = this.mapearImagenAUrl(imagenes);
         }
 
+
         return urlsMono.flatMap(urls -> {
-            HechoDTO hechoMapeado = this.hechoMapper(hecho, urls);
-            this.notificarAgregacion(hechoMapeado);
-            
-            return this.dinamicaRepository.guardar(hechoMapeado);
+            HechoDTO hechoDTO = Mapper.inputToHechoDTO(hechoInputDTO);
+            hechoDTO.setMultimedia(urls);
+            this.notificarAgregacion(hechoDTO);
+
+            Hecho hecho = Mapper.hechoDTOToHecho(hechoDTO);
+            return this.dinamicaRepository.guardar(hecho).thenReturn(hechoDTO);
         });
     }
 
@@ -71,23 +77,26 @@ public class DinamicaService implements IDinamicaService {
     public Mono<HechoDTO> obtenerHechosPorId(Long idHechos){
 
         return this.dinamicaRepository.buscarHechoPorId(idHechos)
+                .map(Mapper::hechoToHechoDTO)
                 .switchIfEmpty(Mono.error(new Error404("No existe el hecho a buscar con el id " + idHechos)));
     }
 
     @Override
-    public Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitud) {
-        return this.validadModificacion(solicitud)
+    public Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitudDeModificacionDTO) {
+        return this.validadModificacion(solicitudDeModificacionDTO)
                 .then(Mono.defer(() -> {
+                    SolicitudDeModificacion solicitud = Mapper.solicitudDeModificacionDTOToSolicitudDeModificacion(solicitudDeModificacionDTO);
                     solicitud.setEstado(EstadoModificacion.PENDIENTE);
                     solicitud.setIdModificacion(IdHechosGenerador.generarSolicitud());
-                    return this.dinamicaRepository.generarSolicitud(solicitud);
+                    return this.dinamicaRepository.generarSolicitud(solicitud).thenReturn(solicitudDeModificacionDTO);
                 }));
     }
 
     @Override
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador) {
         if (this.esAdministrador(idAdministrador)) {
-            return this.dinamicaRepository.obtenerSolicitudes();
+            SolicitudDeModificacion solicitud = this.dinamicaRepository.obtenerSolicitudes();
+            return Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solicitud)
         } else {
             throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
         }

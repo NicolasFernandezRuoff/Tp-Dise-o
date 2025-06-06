@@ -29,6 +29,7 @@ public class Hecho {
     @Getter
     @Setter
     private Long id;
+    @Setter
     private LocalDateTime updateAt;
 
     private Hecho(Builder builder) {

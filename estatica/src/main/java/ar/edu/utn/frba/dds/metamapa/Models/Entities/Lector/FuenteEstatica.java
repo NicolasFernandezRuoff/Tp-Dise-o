@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.lector;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ArchivoInvalidoException;
 import ar.edu.utn.frba.dds.metaMapa.models.validadores.Validador;
 
@@ -22,7 +22,7 @@ public class FuenteEstatica {
         this.lectorArchivo = lectorArchivo;
     }
 
-    public List<HechoDTO> obtenerHechos() {
+    public List<Hecho> obtenerHechos() {
         return lectorArchivo.leerArchivo(dataset, idFuente);
     }
 

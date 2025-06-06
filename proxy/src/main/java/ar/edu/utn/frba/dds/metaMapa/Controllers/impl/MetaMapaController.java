@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.IMetaMapaController;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dtos.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -89,9 +89,9 @@ public class MetaMapaController implements IMetaMapaController {
     @Override
     public Mono<Void> generarSolicitudDeEliminacion(
             @RequestParam Long idFuente,
-            @RequestBody SolicitudEliminacion solicitud
+            @RequestBody SolicitudDeEliminacionDTO solicitudEliminacionDTO
     ){
-        return  metaMapaService.generarSolicitudDeEliminacion(idFuente, solicitud);
+        return  metaMapaService.generarSolicitudDeEliminacion(idFuente, solicitudEliminacionDTO);
     }
 
     @GetMapping("/test")
