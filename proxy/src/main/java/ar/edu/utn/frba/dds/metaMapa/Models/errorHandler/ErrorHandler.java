@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.Arrays;
 
-@Component("errorHandlerModuloProxy")
+//@Component("errorHandlerModuloProxy")
 @ControllerAdvice
 public class ErrorHandler {
     private static final Logger logger = LoggerFactory.getLogger(ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler.class);

@@ -23,11 +23,9 @@ import java.util.List;
 @Service
 public class MetaMapaService implements IMetaMapaService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
-    private ErrorHandler errorHandler = new ErrorHandler();
     private IProxyRepository proxyRepository;
 
-    public MetaMapaService(ErrorHandler errorHandler, IProxyRepository proxyRepository ) {
-        this.errorHandler = errorHandler;
+    public MetaMapaService(IProxyRepository proxyRepository ) {
         this.proxyRepository = proxyRepository;
     }
 
@@ -98,7 +96,6 @@ public class MetaMapaService implements IMetaMapaService {
                 .uri("/solicitudes")
                 .bodyValue(solicitudEliminacionDTO)
                 .retrieve()
-                .onStatus(HttpStatusCode::isError, this.errorHandler :: handleMono)
                 .bodyToMono(Void.class) // No esperamos respuesta
                 .onErrorResume(ErrorHandler::onErrorResumeMono);
     }

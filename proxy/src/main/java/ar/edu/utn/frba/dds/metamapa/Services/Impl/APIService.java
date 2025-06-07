@@ -27,7 +27,6 @@ public class APIService implements IAPIService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
     private final String apiKey;
     private final WebClient webClient;
-    private final ErrorHandler errorHandler;
 
     private final IApiHechoRepository hechosRepository;
     private final IProxyRepository proxyRepository;
@@ -36,7 +35,6 @@ public class APIService implements IAPIService {
     public APIService(
             IApiHechoRepository ApiRepository,
             IProxyRepository proxyRepository,
-            ErrorHandler errorHandler,
             @Value("${APICatedra.api.key}") String apiKey,
             @Value("${APICatedra.api.base-url}") String baseUrl){
 
@@ -45,7 +43,6 @@ public class APIService implements IAPIService {
         this.apiKey = apiKey;
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.idFuente = IdFuenteGenerador.generarId();
-        this.errorHandler = errorHandler;
     }
 
     @Override

@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.Arrays;
 
-@Component("errorHandlerModuloDinamica")
+//@Component("errorHandlerModuloDinamica")
 @ControllerAdvice
 public class ErrorHandler {
     private static final Logger logger = LoggerFactory.getLogger(ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler.class);
@@ -41,40 +41,4 @@ public class ErrorHandler {
                 .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
     }
 
-    // Errores de tipo clinete
-    public <T> Flux<T> handle(ClientResponse respuesta) {
-        HttpStatusCode estado = respuesta.statusCode(); // A la respuesta le saco el codigo estaod
-        return respuesta.bodyToFlux(String.class)
-                .flatMap(body -> {
-                    logger.error("Error HTTP {}:{}", estado.value(), body);
-                    return Flux.error(new RuntimeException("Error HTTP " + estado.value() + ": " + body));
-                });
-    }
-
-    public <T> Mono<T> handleMono(ClientResponse respuesta) {
-        HttpStatusCode estado = respuesta.statusCode(); // A la respuesta le saco el codigo estaod
-        return respuesta.bodyToMono(String.class)
-                .flatMap(body -> {
-                    logger.error("Error HTTP {}:{}", estado.value(), body);
-                    return Mono.error(new RuntimeException("Error HTTP " + estado.value() + ": " + body));
-                });
-    }
-
-    public static <T> Flux<T> onErrorResume(Throwable ex) {
-        logger.error("Error inesperado en WebClient: {}", ex.getMessage(), ex);
-        if (ex instanceof WebClientResponseException) { // porque no todos los errores son te tipo WebClientResponseException
-            WebClientResponseException we = (WebClientResponseException) ex; // Se castea porque la clase WebClientResponseException tiene los chiches para los erroers
-            return Flux.error(new RuntimeException("HTTP Error " + we.getRawStatusCode() + ": " + we.getResponseBodyAsString()));
-        }
-        return Flux.error(new RuntimeException("Error en la comunicación con el servidor remoto", ex));
-    }
-
-    public static <T> Mono<T> onErrorResumeMono(Throwable ex) {
-        logger.error("Error inesperado en WebClient: {}", ex.getMessage(), ex);
-        if (ex instanceof WebClientResponseException) { // porque no todos los errores son te tipo WebClientResponseException
-            WebClientResponseException we = (WebClientResponseException) ex; // Se castea porque la clase WebClientResponseException tiene los chiches para los erroers
-            return Mono.error(new RuntimeException("HTTP Error " + we.getRawStatusCode() + ": " + we.getResponseBodyAsString()));
-        }
-        return Mono.error(new RuntimeException("Error en la comunicación con el servidor remoto", ex));
-    }
 }

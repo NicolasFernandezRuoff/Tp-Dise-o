@@ -82,10 +82,17 @@ public class ApiHechoRepository implements IApiHechoRepository {
 
     @Override
     public Mono<Hecho> obtenerHechoPor(Long idFuente, Long idHecho) {
-        Hecho hecho = diccionarioDeFuentes.get(idFuente).get((int) (idHecho - 1));
-        if (diccionarioDeFuentes.containsKey(idFuente) && hecho != null) {
-            return Mono.just(hecho);
+        List<Hecho> hechos = diccionarioDeFuentes.get(idFuente);
+
+        if (hechos == null) {
+            return Mono.empty();
         }
-        return Mono.empty();
+
+        return hechos.stream()
+                .filter(h -> h.getId().equals(idHecho))
+                .findFirst()
+                .map(Mono::just)
+                .orElse(Mono.empty()); // o .orElse(Mono.error(new NotFoundException("Hecho no encontrado")));
     }
+
 }

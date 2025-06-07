@@ -17,6 +17,13 @@ public class APIController implements IAPIController {
     @Autowired
     private IAPIService apiService;
 
+
+    @Override
+    @GetMapping("/test")
+    public String test() {
+        return "OK!";
+    }
+
     @Override
     @GetMapping("/hechos")
     public Flux<HechoDTO> obtenerHechos(
@@ -67,11 +74,7 @@ public class APIController implements IAPIController {
         return this.apiService.obtenerHechoPorId(idFuente,idHecho);
     }
 
-    @Override
-    @GetMapping("/test")
-    public String test() {
-        return "OK!";
-    }
+
 }
 
 
