@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;

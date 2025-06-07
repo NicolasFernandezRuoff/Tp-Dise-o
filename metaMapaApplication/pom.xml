@@ -13,13 +13,19 @@
     <artifactId>metaMapaApplication</artifactId>
 
     <dependencies>
-        <!-- Para levantar Spring Boot -->
+        <!-- WebFlux incluye Netty por defecto, pero lo agregamos explícitamente por claridad -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
-        <!-- Dependencias con los demás módulos -->
+        <!-- Este es el servidor embebido necesario -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-reactor-netty</artifactId>
+        </dependency>
+
+        <!-- El resto de tus módulos -->
         <dependency>
             <groupId>ar.edu.utn.frba.dds</groupId>
             <artifactId>domain</artifactId>
@@ -49,8 +55,6 @@
             <artifactId>agregador</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
-
-
     </dependencies>
 
     <build>

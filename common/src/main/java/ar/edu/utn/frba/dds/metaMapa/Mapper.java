@@ -6,7 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.DataHechoAPI;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.CategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
@@ -17,6 +17,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class Mapper {
+
+    public Mapper() {
+
+    }
+
     public static Hecho hechoDTOToHecho(HechoDTO hechoDTO) {
         Categoria categoria = new Categoria(hechoDTO.getCategoria().getDescripcion());
         Ubicacion ubicacion = new Ubicacion(hechoDTO.getUbicacion().getLatitud(), hechoDTO.getUbicacion().getLongitud());
@@ -120,7 +125,7 @@ public class Mapper {
                 .build();
     }
 
-    public static SolicitudDeModificacion solicitudDeModificacionToSolicitudDeModificacionDTO(SolicitudDeModificacion solicitudDeModificacionDTO) {
+    public static SolicitudDeModificacionDTO solicitudDeModificacionToSolicitudDeModificacionDTO(SolicitudDeModificacion solicitudDeModificacionDTO) {
         HechoInputDTO hechoAModificar = Mapper.hechoToHechoinputDTO(solicitudDeModificacionDTO.getSolicitudDehecho());
 
         return SolicitudDeModificacionDTO.builder()
@@ -128,6 +133,28 @@ public class Mapper {
                 .idModificacion(solicitudDeModificacionDTO.getIdModificacion())
                 .solicitudDehecho(hechoAModificar)
                 .estado(solicitudDeModificacionDTO.getEstado())
+                .build();
+    }
+
+        public static Hecho sobreescribirHecho(Hecho original, Hecho modificado) {
+        Categoria categoria = new Categoria(modificado.getCategoria().getDescripcion());
+        Ubicacion ubicacion = new Ubicacion(modificado.getUbicacion().getLatitud(),modificado.getUbicacion().getLongitud());
+
+        return Hecho.builder() //TODO para modificar un hecho hay q que pasarte todo el hecho, en un futuro cuando implementemos base de datos ver si hay un a funcion para que pueda ser parcialmente o si hay que crear otra funcion aparte
+                .id(original.getId())
+                .idFuente(original.getIdFuente())
+                .titulo(modificado.getTitulo())
+                .descripcion(modificado.getDescripcion())
+                .categoria(categoria)
+                .ubicacion(ubicacion)
+                .etiquetas(original.getEtiquetas())
+                .fechaAlta(original.getFechaAlta())
+                .origen(original.getOrigen())
+                .fechaAcontecimiento(original.getFechaAcontecimiento())
+                .updateAt(LocalDateTime.now()) // Se modifica cuadno se acepta
+                .multimedia(original.getMultimedia())
+                .idContribuyente(modificado.getIdContribuyente())
+                .eliminado(original.isEliminado())
                 .build();
     }
 }

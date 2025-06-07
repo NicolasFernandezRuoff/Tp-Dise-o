@@ -3,9 +3,9 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.APIResponse;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error404;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
@@ -122,6 +122,6 @@ public class APIService implements IAPIService {
                         .toList()
                 )
                 .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()) // Se guardan los hechos sin dañar el return
-                .doOnError(ErrorHandler::onErrorResume); // verificacion de error
+                .onErrorResume(ErrorHandler::onErrorResumeMono); // verificacion de error
     }
 }

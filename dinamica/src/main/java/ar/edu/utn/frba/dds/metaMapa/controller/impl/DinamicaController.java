@@ -59,7 +59,7 @@ public class DinamicaController implements IDinamicaController {
     }
 
     @Override
-    @PostMapping( "/solicitudes")                                                   //TODO comvertirlo a patch cuando haya base de datos (poder pasarlke parametro esfecificos)
+    @PostMapping( "/solicitudes") //TODO comvertirlo a patch cuando haya base de datos (poder pasarlke parametro esfecificos)
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<SolicitudDeModificacionDTO> crearSolicitud(
             @RequestBody SolicitudDeModificacionDTO solicitud

@@ -4,11 +4,11 @@ import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorCsvStrategy;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error404;
 import ar.edu.utn.frba.dds.metaMapa.Mapper;
-import ar.edu.utn.frba.dds.metaMapa.models.validadores.Validador;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
+import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IPathRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
@@ -77,7 +77,7 @@ public class EstaticaService implements IEstaticaService {
     @Override
     public String agregarPath(String path) {
         try {
-            Validador.esArchivoCsv(path); //valida si el path es legible
+            validaciones.esArchivoCsv(path); //valida si el path es legible
             Long id = IdGenerador.generarFuenteId();
             this.pathRepository.guardarDiccionarioPath(id, path);
             return "IdFuente: " + id + "\n";

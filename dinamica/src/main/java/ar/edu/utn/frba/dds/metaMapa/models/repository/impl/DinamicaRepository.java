@@ -49,7 +49,7 @@ public class DinamicaRepository implements IDinamicaRepository {
     }
 
     @Override
-    public Mono<void> generarSolicitud(SolicitudDeModificacion solicitudHecho){
+    public Mono<Void> generarSolicitud(SolicitudDeModificacion solicitudHecho) {
         solicitudHechos.add(solicitudHecho);
         return Mono.empty();
     }

@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.lector;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.metaMapa.models.validadores.Validador;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
 
 
 import java.util.List;
@@ -13,7 +13,7 @@ public class FuenteEstatica {
     private Long idFuente;
     
     public FuenteEstatica(String dataset, Long idFuente) throws ArchivoInvalidoException {
-        Validador.esArchivoCsv(dataset);
+        validaciones.esArchivoCsv(dataset);
         this.idFuente = idFuente;
         this.dataset = dataset;
     }

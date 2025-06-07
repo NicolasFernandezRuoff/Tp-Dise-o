@@ -1,0 +1,80 @@
+package ar.edu.utn.frba.dds.metaMapa.models.errorHandler;
+
+
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error404;
+
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDTO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.reactive.function.client.ClientResponse;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.util.Arrays;
+
+@Component("errorHandlerModuloProxy")
+@ControllerAdvice
+public class ErrorHandler {
+    private static final Logger logger = LoggerFactory.getLogger(ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler.class);
+
+    private ErrorDTO buildErrorDTO(Exception e, HttpStatus status) {
+        ErrorDTO error = new ErrorDTO();
+        error.setStatus(status.value());
+        error.setError(status.getReasonPhrase());
+        error.setMessage(e.getMessage());
+        error.setException(e.getClass().getSimpleName());
+        error.setStacktrace(Arrays.toString(e.getStackTrace()));
+        return error;
+    }
+
+
+    @ExceptionHandler(Error404.class)
+    public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(Error404 e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
+    }
+
+    // Errores de tipo clinete
+    public <T> Flux<T> handle(ClientResponse respuesta) {
+        HttpStatusCode estado = respuesta.statusCode(); // A la respuesta le saco el codigo estaod
+        return respuesta.bodyToFlux(String.class)
+                .flatMap(body -> {
+                    logger.error("Error HTTP {}:{}", estado.value(), body);
+                    return Flux.error(new RuntimeException("Error HTTP " + estado.value() + ": " + body));
+                });
+    }
+
+    public <T> Mono<T> handleMono(ClientResponse respuesta) {
+        HttpStatusCode estado = respuesta.statusCode(); // A la respuesta le saco el codigo estaod
+        return respuesta.bodyToMono(String.class)
+                .flatMap(body -> {
+                    logger.error("Error HTTP {}:{}", estado.value(), body);
+                    return Mono.error(new RuntimeException("Error HTTP " + estado.value() + ": " + body));
+                });
+    }
+
+    public static <T> Mono<T> onErrorResume(Throwable ex) {
+        logger.error("Error inesperado en WebClient: {}", ex.getMessage(), ex);
+        if (ex instanceof WebClientResponseException we) {
+            return Mono.error(new RuntimeException("HTTP Error " + we.getRawStatusCode() + ": " + we.getResponseBodyAsString()));
+        }
+        return Mono.error(new RuntimeException("Error en la comunicación con el servidor remoto", ex));
+    }
+
+    public static <T> Mono<T> onErrorResumeMono(Throwable ex) {
+        logger.error("Error inesperado en WebClient: {}", ex.getMessage(), ex);
+        if (ex instanceof WebClientResponseException) {
+            WebClientResponseException we = (WebClientResponseException) ex;
+            return Mono.error(new RuntimeException("HTTP Error " + we.getRawStatusCode() + ": " + we.getResponseBodyAsString()));
+        }
+        return Mono.error(new RuntimeException("Error en la comunicación con el servidor remoto", ex));
+    }
+}

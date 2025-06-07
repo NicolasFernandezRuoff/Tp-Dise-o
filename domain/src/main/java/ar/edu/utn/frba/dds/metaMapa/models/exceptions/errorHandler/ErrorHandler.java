@@ -20,8 +20,8 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 
-@Component
-@ControllerAdvice
+//@Component
+//@ControllerAdvice
 public class ErrorHandler {
     private static final Logger logger = LoggerFactory.getLogger(ErrorHandler.class);
 

@@ -10,7 +10,6 @@ public class IdHechosGenerador {
     public static Long generarId() {
         return contador.incrementAndGet();
     }
-
     public static Long generarImagen() {
         return contadorImagnes.incrementAndGet();
     }
