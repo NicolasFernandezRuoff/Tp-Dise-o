@@ -49,6 +49,7 @@ public class DinamicaController implements IDinamicaController {
             @RequestPart("hecho") HechoInputDTO hecho,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
     ) {
+
         if (imagenes == null) {
             return this.dinamicaService.cargarHecho(hecho, null);
         }

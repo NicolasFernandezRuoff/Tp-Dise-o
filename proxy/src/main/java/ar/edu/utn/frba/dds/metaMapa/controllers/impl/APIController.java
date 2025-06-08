@@ -44,6 +44,7 @@ public class APIController implements IAPIController {
             @RequestParam(name = "pagina", defaultValue = "1") Integer pagina,
             @RequestParam(name = "pageSize", required = false) Integer pageSize) {
 
+
         LocalDateTime fechaActualizacion = null;
         if (updatedAt != null) {
             fechaActualizacion = LocalDateTime.parse(updatedAt);

@@ -84,7 +84,8 @@ public class Mapper {
     }
 
     public static HechoDTO inputToHechoDTO(HechoInputDTO input) {
-        LocalDateTime fechaActualizacion = LocalDateTime.parse(input.getFechaAcontecimiento());
+        System.out.println("Fecha recibida: " + input.getFechaAcontecimiento());
+        LocalDateTime fechaActualizacion = LocalDateTime.now();
         Categoria categoria = new Categoria(input.getCategoria().getDescripcion());
         Ubicacion ubicacion = new Ubicacion(input.getUbicacion().getLatitud(),input.getUbicacion().getLongitud());
         return HechoDTO.builder()

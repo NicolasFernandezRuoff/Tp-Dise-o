@@ -118,7 +118,7 @@ public class APIService implements IAPIService {
                         .map(data -> Mapper.hechoAPItoHecho(data, id))
                         .toList()
                 )
-                .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()) // Se guardan los hechos sin dañar el return
-                .onErrorResume(ErrorHandler::onErrorResumeMono); // verificacion de error
+                .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()); // Se guardan los hechos sin dañar el return
+               // .onErrorResume(ErrorHandler::onErrorResumeMono); // TODO NO ME ANDA CON ESA LINEA NOC PORQUE NO LO ENTIEDO
     }
 }

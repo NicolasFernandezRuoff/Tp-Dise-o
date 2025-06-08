@@ -61,6 +61,8 @@ public class DinamicaService implements IDinamicaService {
             urlsMono = this.mapearImagenAUrl(imagenes);
         }
 
+        System.out.println("Hecho recibida: " + hechoInputDTO);
+        System.out.println("Urls: " + imagenes);
 
         return urlsMono.flatMap(urls -> {
             HechoDTO hechoDTO = Mapper.inputToHechoDTO(hechoInputDTO);
