@@ -5,7 +5,8 @@ import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.APIResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.ErrorHandler;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
@@ -58,13 +59,13 @@ public class APIService implements IAPIService {
             return hechos.map(Mapper::hechoToHechoDTO);
         }
         else
-            return Flux.error(new Error404("No se econtro hechos asociado a la fuente ID: " + idFuente));
+            return Flux.error(new RecursoNoEncontrado("No se econtro hechos asociado a la fuente ID: " + idFuente));
     }
 
     @Override
     public Mono<HechoDTO> marcarHechoComoEliminar(Long idFuente, Long idHecho) {
         return this.hechosRepository.eliminarPor(idFuente, idHecho)
-                .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " en la fuente con ID: " + idFuente)))
+                .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " en la fuente con ID: " + idFuente)))
                 .map(hecho -> {
                     hecho.setEliminado(true);
                     hecho.setUpdateAt(LocalDateTime.now());
@@ -76,7 +77,7 @@ public class APIService implements IAPIService {
     public Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho) {
         return this.hechosRepository.obtenerHechoPor(idFuente, idHecho)
                 .map(Mapper::hechoToHechoDTO)
-                .switchIfEmpty(Mono.error(new Error404("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
+                .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
     }
 
     @Override
@@ -118,7 +119,7 @@ public class APIService implements IAPIService {
                         .map(data -> Mapper.hechoAPItoHecho(data, id))
                         .toList()
                 )
-                .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()); // Se guardan los hechos sin dañar el return
-               // .onErrorResume(ErrorHandler::onErrorResumeMono); // TODO NO ME ANDA CON ESA LINEA NOC PORQUE NO LO ENTIEDO
+                .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()) // Se guardan los hechos sin dañar el return
+                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
     }
 }

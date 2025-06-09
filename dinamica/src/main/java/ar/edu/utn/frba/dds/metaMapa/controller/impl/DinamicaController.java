@@ -97,7 +97,7 @@ public class DinamicaController implements IDinamicaController {
     }
 
     @Override
-    @PostMapping("/solicitudes/rechazo/{idSolicitud}")
+    @PostMapping("/solicitudes/rechazar/{idSolicitud}")
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(
             @PathVariable Long idSolicitud,
@@ -116,4 +116,14 @@ public class DinamicaController implements IDinamicaController {
     ){
         return this.dinamicaService.aceptarSolicitudesConSugerencia(idAdministrador, idSolicitud, solicitudSugerida);
     }
+
+    @Override
+    @PatchMapping("/{idFuetnte}/hechos/{idHecho}/eliminacion")
+    public Mono<HechoDTO> eliminarHecho(
+            @PathVariable Long idFuetnte,
+            @PathVariable Long idHecho
+    ){
+        return this.dinamicaService.eliminarHecho(idHecho);
+    }
+
 }

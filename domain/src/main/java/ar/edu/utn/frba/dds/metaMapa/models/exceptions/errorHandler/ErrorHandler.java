@@ -35,12 +35,7 @@ public class ErrorHandler {
         return error;
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorDTO> manejarFaltaDeArgumentos(IllegalArgumentException e) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(buildErrorDTO(e, HttpStatus.BAD_REQUEST));
-    }
+
 
     @ExceptionHandler(ErrorDeAcceso.class)
     public ResponseEntity<ErrorDTO> manejarErrorDeAcceso(ErrorDeAcceso e) {

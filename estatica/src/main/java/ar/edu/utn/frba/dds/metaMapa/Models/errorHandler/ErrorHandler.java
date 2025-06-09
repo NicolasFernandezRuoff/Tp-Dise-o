@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.errorHandler;
 
 
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ObjetoNoNuloException;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error500;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -28,8 +28,8 @@ public class ErrorHandler {
     }
 
 
-    @ExceptionHandler(Error404.class)
-    public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(Error404 e) {
+    @ExceptionHandler(RecursoNoEnocontrado.class)
+    public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(RecursoNoEnocontrado e) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
@@ -47,5 +47,12 @@ public class ErrorHandler {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
                 .body(buildErrorDTO(e, HttpStatus.FORBIDDEN));
+    }
+
+    @ExceptionHandler(ObjetoNoNuloException.class)
+    public ResponseEntity<ErrorDTO> manejarErrorDeAcceso(ObjetoNoNuloException e) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(buildErrorDTO(e, HttpStatus.BAD_REQUEST));
     }
 }

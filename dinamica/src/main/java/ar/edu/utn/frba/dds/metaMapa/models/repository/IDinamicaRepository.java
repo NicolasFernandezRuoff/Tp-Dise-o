@@ -20,6 +20,7 @@ public interface IDinamicaRepository {
     void actualizarHecho(Hecho hechoActualizado);
     Boolean esValidaLaSolicitud(Long idSolicitud);
     Boolean existeUnHechoConId(Long idHecho);
+    Mono<Hecho> marcarComoEliminado(Long idHecho);
 }
 
 

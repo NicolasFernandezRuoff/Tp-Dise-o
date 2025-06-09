@@ -4,15 +4,12 @@ import ar.edu.utn.frba.dds.metaMapa.Mapper;
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoModificacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArgumentoInvalido;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
@@ -61,9 +58,6 @@ public class DinamicaService implements IDinamicaService {
             urlsMono = this.mapearImagenAUrl(imagenes);
         }
 
-        System.out.println("Hecho recibida: " + hechoInputDTO);
-        System.out.println("Urls: " + imagenes);
-
         return urlsMono.flatMap(urls -> {
             HechoDTO hechoDTO = Mapper.inputToHechoDTO(hechoInputDTO);
             hechoDTO.setMultimedia(urls);
@@ -80,7 +74,7 @@ public class DinamicaService implements IDinamicaService {
 
         return this.dinamicaRepository.buscarHechoPorId(idHechos)
                 .map(Mapper::hechoToHechoDTO)
-                .switchIfEmpty(Mono.error(new Error404("No existe el hecho a buscar con el id " + idHechos)));
+                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el hecho a buscar con el id " + idHechos)));
     }
 
     @Override
@@ -110,7 +104,7 @@ public class DinamicaService implements IDinamicaService {
             Mono<SolicitudDeModificacion> solicitud =  this.dinamicaRepository.buscarSolisitudPorId(idSolicitud);
             return solicitud
                     .map(solitud -> Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud))
-                    .switchIfEmpty(Mono.error(new Error404("No existe el solicitud con id " + idSolicitud)));
+                    .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " + idSolicitud)));
         } else {
             throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
         }
@@ -123,7 +117,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if (!this.dinamicaRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
-            return Mono.error(new Error404("Solicitud no encontrada"));
+            return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
         return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
@@ -152,7 +146,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if (!this.dinamicaRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
-            return Mono.error(new Error404("Solicitud no encontrada"));
+            return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
         return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
@@ -174,7 +168,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if (!this.dinamicaRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
-            return Mono.error(new Error404("Solicitud no encontrada"));
+            return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
         return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
@@ -221,42 +215,20 @@ public class DinamicaService implements IDinamicaService {
                 .collectList(); // devuelve Mono<List<String>>
     }
 
-    private HechoDTO hechoMapper(HechoInputDTO input, List<String> urls) {
-        LocalDateTime fechaActualizacion = LocalDateTime.parse(input.getFechaAcontecimiento());
-        Categoria categoria = new Categoria(input.getCategoria().getDescripcion());
-        Ubicacion ubicacion = new Ubicacion(input.getUbicacion().getLatitud(),input.getUbicacion().getLongitud());
-        return HechoDTO.builder()
-                .idFuente(1L)
-                .idHecho(IdHechosGenerador.generarId())
-                .titulo(input.getTitulo())
-                .descripcion(input.getDescripcion())
-                .categoria(categoria)
-                .ubicacion(ubicacion)
-                .etiquetas(null)
-                .fechaAlta(LocalDateTime.now())
-                .origen(OrigenHecho.DINAMICA)
-                .fechaAcontecimiento(fechaActualizacion)
-                .updateAt(LocalDateTime.now())
-                .multimedia(urls)
-                .eliminado(false)
-                .idContribuyente(input.getIdContribuyente())
-                .build();
-    }
-
 
     private void comprobarDatos(HechoInputDTO hecho){
         if (hecho.getTitulo() == null )
-            throw new IllegalArgumentException("El Titulo no puede ser nulo");
+            throw new ArgumentoInvalido("El Titulo no puede ser nulo");
         if(hecho.getDescripcion() == null)
-            throw new IllegalArgumentException("La Descripcion no puede ser nula");
+            throw new ArgumentoInvalido("La Descripcion no puede ser nula");
         if(hecho.getCategoria() == null)
-            throw new IllegalArgumentException("La Categoria no puede ser nula");
+            throw new ArgumentoInvalido("La Categoria no puede ser nula");
         if(hecho.getUbicacion() == null)
-            throw new IllegalArgumentException("La Ubicacion no puede ser nula");
+            throw new ArgumentoInvalido("La Ubicacion no puede ser nula");
         if(hecho.getUbicacion().getLongitud() == null)
-            throw new IllegalArgumentException("La Longitud de la Ubicacion no puede ser nula");
+            throw new ArgumentoInvalido("La Longitud de la Ubicacion no puede ser nula");
         if(hecho.getUbicacion().getLatitud() == null)
-            throw new IllegalArgumentException("La Latitud de la Ubicacion no puede ser nula");
+            throw new ArgumentoInvalido("La Latitud de la Ubicacion no puede ser nula");
     }
 
 
@@ -268,11 +240,11 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if(this.dinamicaRepository.existeUnHechoConId(idHecho)) {
-            return Mono.error(new Error404("El hecho no existe"));
+            return Mono.error(new RecursoNoEnocontrado("El hecho no existe"));
         }
 
         return this.dinamicaRepository.buscarHechoPorId(idHecho)
-                .switchIfEmpty(Mono.error(new Error404("No se ha encontrado un hecho con id " + idHecho)))
+                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No se ha encontrado un hecho con id " + idHecho)))
                 .flatMap(h -> {
                     if(h.getFechaAlta().isBefore(LocalDateTime.now().minusWeeks(1))) {
                         return Mono.error(new ErrorDeAcceso("Un contribuyente no puede solicitar modificar un hecho pasado una semana de su subida"));
@@ -296,4 +268,11 @@ public class DinamicaService implements IDinamicaService {
                 .bodyToMono(Void.class)
                 .subscribe();
     }
+
+    public Mono<HechoDTO> eliminarHecho(Long idHecho) {
+        return this.dinamicaRepository.marcarComoEliminado(idHecho)
+                .map(h -> Mapper.hechoToHechoDTO(h))
+                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No se encontró un Hecho con esa id")));
+    }
+
 }

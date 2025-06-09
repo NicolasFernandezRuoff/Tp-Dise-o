@@ -2,8 +2,8 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.lector;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.factoryHecho.FactoryHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error404;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error500;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeLectura;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -29,17 +29,17 @@ public class LectorCsvStrategy implements LectorArchivoStrategy {
                     Hecho hecho = FactoryHecho.crearHecho(columnas, idFuente);
                     hechos.add(hecho);
                 } catch (Exception e) {
-                    throw new Error404("Error de formato en una línea del archivo CSV: " + linea);
+                    throw new RecursoNoEnocontrado("Error de formato en una línea del archivo CSV: " + linea);
                 }
             }
         } catch (java.io.FileNotFoundException e) {
-            throw new Error404("No se encontró el archivo: " + rutaArchivo);
+            throw new RecursoNoEnocontrado("No se encontró el archivo: " + rutaArchivo);
         } catch (Error e) {
             throw e;
         } catch (IOException e) {
-            throw new Error500("Error al leer el archivo: " + rutaArchivo);
+            throw new ErrorDeLectura("Error al leer el archivo: " + rutaArchivo);
         } catch (Exception e) {
-            throw new Error500("Error inesperado al procesar el archivo");
+            throw new ErrorDeLectura("Error inesperado al procesar el archivo");
         }
 
         return hechos;

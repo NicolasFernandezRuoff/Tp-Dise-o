@@ -18,4 +18,5 @@ public interface IDinamicaController {
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idSolicitud, Long idAdministrador);
     Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idSolicitud, Long idAdministrador);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);
+    Mono<HechoDTO> eliminarHecho(Long idFuente, Long idHecho);
 }

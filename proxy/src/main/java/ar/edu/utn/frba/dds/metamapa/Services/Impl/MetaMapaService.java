@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.ErrorHandler;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
@@ -61,7 +62,7 @@ public class MetaMapaService implements IMetaMapaService {
                         .build())
                 .retrieve()
                 .bodyToFlux(HechoDTO.class)
-                .doOnError(ErrorHandler::onErrorResume);
+                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al obtener hechos de otro MetaMapa", error)));
     }
 
     // Solicito (/GET) todas las colecciones sin importar las fuentes
@@ -74,7 +75,7 @@ public class MetaMapaService implements IMetaMapaService {
                         .build())
                 .retrieve()
                 .bodyToFlux(ColeccionesOutputDTO.class)
-                .doOnError(ErrorHandler::onErrorResume);
+                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al obtener colecciones de otro MetaMapa", error)));
     }
 
     @Override
@@ -86,7 +87,7 @@ public class MetaMapaService implements IMetaMapaService {
                         .build())
                 .retrieve()
                 .bodyToFlux(HechoDTO.class)
-                .doOnError(ErrorHandler::onErrorResume);
+                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al obtener colecciones por ID de otro MetaMapa", error)));
     }
 
     @Override
@@ -97,7 +98,7 @@ public class MetaMapaService implements IMetaMapaService {
                 .bodyValue(solicitudEliminacionDTO)
                 .retrieve()
                 .bodyToMono(Void.class) // No esperamos respuesta
-                .onErrorResume(ErrorHandler::onErrorResumeMono);
+                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al generar solicitudes al otro MetaMapa", error)));
     }
 
     @Override

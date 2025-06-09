@@ -5,7 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorCsvStrategy;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
 import ar.edu.utn.frba.dds.metaMapa.Mapper;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
@@ -69,7 +69,7 @@ public class EstaticaService implements IEstaticaService {
             List<Hecho> hechos = this.obtenerHechosPorPath(path, id);
             return hechos.stream().map(Mapper::hechoToHechoDTO).toList();
         }else {
-            throw new Error404("Fuente no encontrada al idPorPath: ");
+            throw new RecursoNoEnocontrado("Fuente no encontrada al idPorPath: ");
         }
 
     }

@@ -100,5 +100,16 @@ public class DinamicaRepository implements IDinamicaRepository {
         return false;
     }
 
-
+    @Override
+    public Mono<Hecho> marcarComoEliminado(Long idHecho) {
+        for (int i = 0; i < hechos.size(); i++) {
+            if (hechos.get(i).getId().equals(idHecho)) {
+                Hecho hec = hechos.get(i);
+                hec.setEliminado(true);
+                hechos.set(i, hec); // Sobreescribo el hecho
+                return Mono.just(hec);
+            }
+        }
+        return Mono.empty();
+    }
 }
