@@ -3,9 +3,9 @@ package ar.edu.utn.frba.dds.metaMapa.models.errorHandler;
 
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error500;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeLectura;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -35,8 +35,8 @@ public class ErrorHandler {
                 .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
     }
 
-    @ExceptionHandler(Error500.class)
-    public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(Error500 e) {
+    @ExceptionHandler(ErrorDeLectura.class)
+    public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(ErrorDeLectura e) {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(buildErrorDTO(e, HttpStatus.INTERNAL_SERVER_ERROR));

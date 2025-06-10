@@ -8,7 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoEx
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
 import ar.edu.utn.frba.dds.metaMapa.Mapper;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IPathRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
