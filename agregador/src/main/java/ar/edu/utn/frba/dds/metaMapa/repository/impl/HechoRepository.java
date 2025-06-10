@@ -41,13 +41,13 @@ public class HechoRepository implements IHechoRepository {
     @Override
     public Mono<Hecho> findByHechoKey(HechoKey hechokey) {
         Hecho hechoBuscado = hechosPorClave.get(hechokey);
-        return Mono.just(hechoBuscado);
+        return Mono.justOrEmpty(hechoBuscado);
     }
 
     @Override
     public Mono<List<Hecho>> findAll() {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
-        return Mono.just(hechosBuscados);
+        return Mono.justOrEmpty(hechosBuscados);
     }
 
     @Override
@@ -60,7 +60,7 @@ public class HechoRepository implements IHechoRepository {
         if(hechoBuscado == null) {
             return Mono.empty();
         }
-        return Mono.just(hechoBuscado);
+        return Mono.justOrEmpty(hechoBuscado);
     }
 
 }

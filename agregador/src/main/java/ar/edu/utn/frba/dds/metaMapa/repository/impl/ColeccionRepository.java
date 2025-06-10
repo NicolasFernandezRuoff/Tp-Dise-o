@@ -45,7 +45,7 @@ public class ColeccionRepository implements IColeccionRepository {
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
 
-        return Mono.just(hechosDeFuentes);
+        return Mono.justOrEmpty(hechosDeFuentes);
     }
 
     public void add(Coleccion coleccion) {
@@ -64,6 +64,6 @@ public class ColeccionRepository implements IColeccionRepository {
     @Override
     public Mono<Coleccion> findById(Long id) {
         Coleccion coleccionBuscada = colecciones.get(id);
-        return Mono.just(coleccionBuscada);
+        return Mono.justOrEmpty(coleccionBuscada);
     }
 }
