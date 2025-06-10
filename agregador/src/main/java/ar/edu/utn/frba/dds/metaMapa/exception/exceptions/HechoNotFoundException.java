@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.excepciones;
+package ar.edu.utn.frba.dds.metaMapa.exception.exceptions;
 
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import org.springframework.http.HttpStatus;

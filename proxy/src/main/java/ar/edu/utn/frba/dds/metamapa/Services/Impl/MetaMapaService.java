@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.Error404;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
@@ -11,7 +10,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
@@ -111,7 +109,7 @@ public class MetaMapaService implements IMetaMapaService {
 
     private WebClient buildWebClient(Long idFuente) {
         if (!this.proxyRepository.existeUnPath(idFuente)){
-            Mono.error(new Error404("No se econtro hechos asociado a la fuente ID: " + idFuente));
+            Mono.error(new RecursoNoEncontrado("No se econtro hechos asociado a la fuente ID: " + idFuente));
         }
         String baseUrl = this.proxyRepository.pathdPor(idFuente);
         return WebClient.builder().baseUrl(baseUrl).build();

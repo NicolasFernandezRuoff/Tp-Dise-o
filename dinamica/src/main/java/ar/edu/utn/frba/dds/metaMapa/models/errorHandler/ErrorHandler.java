@@ -2,9 +2,9 @@ package ar.edu.utn.frba.dds.metaMapa.models.errorHandler;
 
 
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArgumentoInvalido;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.Errores.ErrorDeAcceso;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -17,7 +17,7 @@ import java.util.Arrays;
 //@Component("errorHandlerModuloDinamica")
 @ControllerAdvice
 public class ErrorHandler {
-    private static final Logger logger = LoggerFactory.getLogger(ar.edu.utn.frba.dds.metaMapa.models.exceptions.errorHandler.ErrorHandler.class);
+    private static final Logger logger = LoggerFactory.getLogger(ErrorHandler.class);
 
     private ErrorDTO buildErrorDTO(Exception e, HttpStatus status) {
         ErrorDTO error = new ErrorDTO();
@@ -28,8 +28,7 @@ public class ErrorHandler {
         error.setStacktrace(Arrays.toString(e.getStackTrace()));
         return error;
     }
-
-
+    
     @ExceptionHandler(RecursoNoEnocontrado.class)
     public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(RecursoNoEnocontrado e) {
         return ResponseEntity
@@ -50,8 +49,4 @@ public class ErrorHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(buildErrorDTO(e, HttpStatus.BAD_REQUEST));
     }
-
-
 }
-
-
