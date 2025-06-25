@@ -107,7 +107,7 @@ public class APIService implements IAPIService {
                     }
                 });
     }
-    private Mono<List<Hecho>> solicitarApi(Long id,Integer pagina,Integer pageSize) {
+    private Mono<List<Hecho>> solicitarApi2(Long id,Integer pagina,Integer pageSize) {
         // Inicia una peticion HTTP GET usando WebClient.
         return webClient.get()
             // Construye la URI para la solicitud, incluyendo los parametros de paginacion.
@@ -119,14 +119,15 @@ public class APIService implements IAPIService {
             .header("Authorization", "Bearer " + apiKey) // se autentifica
             .retrieve()
             .bodyToMono(APIResponse.class)
-            .map(response -> apiResponseAdapter.adapterGetHechosAPI(response, id)) //<-- Uso del adapter
+            .map(response -> apiResponseAdapter.adapterGetHechosAPI(response, id) //<-- Uso del adapter
+            )
             .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe())
             .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
     }
 
     // La funcion retorna un Mono que contiene una lista de Hechos obtenidos de la API.
     // Recibe el id de la fuente, la pagina actual y el tamaño de la pagina.
-    private Mono<List<Hecho>> solicitarApi2(Long id,Integer pagina,Integer pageSize) {
+    private Mono<List<Hecho>> solicitarApi(Long id,Integer pagina,Integer pageSize) {
         // Inicia una peticion HTTP GET usando WebClient.
         return webClient.get()
             // Construye la URI para la solicitud, incluyendo los parametros de paginacion.
