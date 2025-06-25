@@ -1,7 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.services.impl;
+package ar.edu.utn.frba.dds.metaMapa.Services.Impl;
 
 
-import ar.edu.utn.frba.dds.metaMapa.adapters.APIAdapter;
 import ar.edu.utn.frba.dds.metaMapa.adapters.IAPIAdapter;
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -30,86 +29,89 @@ public class APIService implements IAPIService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
     private final String apiKey;
     private final WebClient webClient;
-
+    
     private final IApiHechoRepository hechosRepository;
     private final IProxyRepository proxyRepository;
-    private final IAPIAdapter apiResponseAdapter; // Inyectar por constructor
     private final Long idFuente;
-
+    private final IAPIAdapter apiResponseAdapter; // Inyectar por constructor
+    
+    
     public APIService(
         IApiHechoRepository ApiRepository,
         IProxyRepository proxyRepository,
         IAPIAdapter apiResponseAdapter,
         @Value("${APICatedra.api.key}") String apiKey,
-        @Value("${APICatedra.api.base-url}") String baseUrl){
-
+        @Value("${APICatedra.api.base-url}") String baseUrl
+    
+    ) {
+        
         this.hechosRepository = ApiRepository;
         this.proxyRepository = proxyRepository;
         this.apiKey = apiKey;
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
-        this.apiResponseAdapter = apiResponseAdapter;
         this.idFuente = IdFuenteGenerador.generarId();
+        this.apiResponseAdapter = apiResponseAdapter;
     }
-
+    
     @Override
-    public Flux<HechoDTO> obtenerHechos(LocalDateTime updatedAt){
+    public Flux<HechoDTO> obtenerHechos(LocalDateTime updatedAt) {
         Flux<Hecho> hechos = this.hechosRepository.obtenerHechos(updatedAt);
         return hechos.map(Mapper::hechoToHechoDTO);
     }
-
+    
     @Override
     public Flux<HechoDTO> obtenerHechosAPI(Long idFuente, LocalDateTime updatedAt, Integer pagina, Integer pageSize) {
         if (this.hechosRepository.existeHechoCargado(idFuente, pageSize)) {  // Verifico que lo buscado exista
             Flux<Hecho> hechos = this.hechosRepository.obtenerHechosDeUnaPagina(idFuente, pagina, pageSize, updatedAt);
             return hechos.map(Mapper::hechoToHechoDTO);
-        }
-        else
+        } else
             return Flux.error(new RecursoNoEncontrado("No se econtro hechos asociado a la fuente ID: " + idFuente));
     }
-
+    
     @Override
     public Mono<HechoDTO> marcarHechoComoEliminar(Long idFuente, Long idHecho) {
         return this.hechosRepository.eliminarPor(idFuente, idHecho)
-                .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " en la fuente con ID: " + idFuente)))
-                .map(hecho -> {
-                    hecho.setEliminado(true);
-                    hecho.setUpdateAt(LocalDateTime.now());
-                    return Mapper.hechoToHechoDTO(hecho);
-                });
+            .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " en la fuente con ID: " + idFuente)))
+            .map(hecho -> {
+                hecho.setEliminado(true);
+                hecho.setUpdateAt(LocalDateTime.now());
+                return Mapper.hechoToHechoDTO(hecho);
+            });
     }
-
+    
     @Override
     public Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho) {
         return this.hechosRepository.obtenerHechoPor(idFuente, idHecho)
-                .map(Mapper::hechoToHechoDTO)
-                .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
+            .map(Mapper::hechoToHechoDTO)
+            .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
     }
-
+    
     @Override
     public Mono<Void> actualizarHechos(Long id, Integer pagina, Integer pageSize) {
         return obtenerTodosLosHechos(id, pagina, pageSize)
-                .collectList()
-                .flatMap(hechos -> {
-                    if (hechos.isEmpty()) {
-                        return Mono.empty();
-                    } else {
-                        return this.hechosRepository.actualizarHechos(id, hechos);
-                    }
-                });
+            .collectList()
+            .flatMap(hechos -> {
+                if (hechos.isEmpty()) {
+                    return Mono.empty();
+                } else {
+                    return this.hechosRepository.actualizarHechos(id, hechos);
+                }
+            });
     }
-
+    
     private Flux<Hecho> obtenerTodosLosHechos(Long id, Integer pagina, Integer pageSize) {
         return this.solicitarApi(id, pagina, pageSize)
-                .flatMapMany(hechos -> {
-                    if (hechos.isEmpty()) {
-                        return Flux.empty();
-                    } else {
-                        return Flux.fromIterable(hechos)
-                                .concatWith(obtenerTodosLosHechos(id, pagina + 1, pageSize));
-                    }
-                });
+            .flatMapMany(hechos -> {
+                if (hechos.isEmpty()) {
+                    return Flux.empty();
+                } else {
+                    return Flux.fromIterable(hechos)
+                        .concatWith(obtenerTodosLosHechos(id, pagina + 1, pageSize));
+                }
+            });
     }
-    private Mono<List<Hecho>> solicitarApi2(Long id,Integer pagina,Integer pageSize) {
+    
+    private Mono<List<Hecho>> solicitarApi(Long id, Integer pagina, Integer pageSize) {
         // Inicia una peticion HTTP GET usando WebClient.
         return webClient.get()
             // Construye la URI para la solicitud, incluyendo los parametros de paginacion.
@@ -126,10 +128,11 @@ public class APIService implements IAPIService {
             .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe())
             .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
     }
-
+}
+    /*
     // La funcion retorna un Mono que contiene una lista de Hechos obtenidos de la API.
     // Recibe el id de la fuente, la pagina actual y el tamaño de la pagina.
-    private Mono<List<Hecho>> solicitarApi(Long id,Integer pagina,Integer pageSize) {
+    private Mono<List<Hecho>> solicitarApi2(Long id,Integer pagina,Integer pageSize) {
         // Inicia una peticion HTTP GET usando WebClient.
         return webClient.get()
             // Construye la URI para la solicitud, incluyendo los parametros de paginacion.
@@ -155,5 +158,4 @@ public class APIService implements IAPIService {
             // Si ocurre un error, lo transforma en una excepción personalizada.
             .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
     }
-    
-}
+    /*

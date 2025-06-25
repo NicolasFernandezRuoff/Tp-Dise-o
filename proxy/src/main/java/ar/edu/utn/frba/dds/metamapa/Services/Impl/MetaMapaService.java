@@ -8,7 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
-import ar.edu.utn.frba.dds.metaMapa.services.impl.APIService;
+import ar.edu.utn.frba.dds.metaMapa.Services.Impl.APIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
