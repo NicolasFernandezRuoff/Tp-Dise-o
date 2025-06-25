@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 
 import ar.edu.utn.frba.dds.metaMapa.adapters.APIAdapter;
+import ar.edu.utn.frba.dds.metaMapa.adapters.IAPIAdapter;
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.APIResponse;
@@ -32,14 +33,15 @@ public class APIService implements IAPIService {
 
     private final IApiHechoRepository hechosRepository;
     private final IProxyRepository proxyRepository;
-    private final APIAdapter apiResponseAdapter; // Inyectar por constructor
+    private final IAPIAdapter apiResponseAdapter; // Inyectar por constructor
     private final Long idFuente;
 
     public APIService(
         IApiHechoRepository ApiRepository,
         IProxyRepository proxyRepository,
+        IAPIAdapter apiResponseAdapter,
         @Value("${APICatedra.api.key}") String apiKey,
-        @Value("${APICatedra.api.base-url}") String baseUrl, APIAdapter apiResponseAdapter){
+        @Value("${APICatedra.api.base-url}") String baseUrl){
 
         this.hechosRepository = ApiRepository;
         this.proxyRepository = proxyRepository;
