@@ -15,7 +15,7 @@ public interface IDinamicaRepository {
     Mono<Hecho> guardar(Hecho hecho);
     Mono<Void> generarSolicitud(SolicitudDeModificacion Solicitudhecho);
     Boolean esAdministrador(Long idAdministrador);
-    Mono<SolicitudDeModificacion> buscarSolisitudPorId(Long idSolicitud);
+    Mono<SolicitudDeModificacion> buscarSolicitudPorId(Long idSolicitud);
     Flux<SolicitudDeModificacion> obtenerSolicitudes();
     void actualizarHecho(Hecho hechoActualizado);
     Boolean esValidaLaSolicitud(Long idSolicitud);

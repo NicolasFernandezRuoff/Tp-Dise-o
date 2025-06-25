@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 
+import ar.edu.utn.frba.dds.metaMapa.adapters.APIAdapter;
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.APIResponse;
@@ -31,18 +32,20 @@ public class APIService implements IAPIService {
 
     private final IApiHechoRepository hechosRepository;
     private final IProxyRepository proxyRepository;
+    private final APIAdapter apiResponseAdapter; // Inyectar por constructor
     private final Long idFuente;
 
     public APIService(
-            IApiHechoRepository ApiRepository,
-            IProxyRepository proxyRepository,
-            @Value("${APICatedra.api.key}") String apiKey,
-            @Value("${APICatedra.api.base-url}") String baseUrl){
+        IApiHechoRepository ApiRepository,
+        IProxyRepository proxyRepository,
+        @Value("${APICatedra.api.key}") String apiKey,
+        @Value("${APICatedra.api.base-url}") String baseUrl, APIAdapter apiResponseAdapter){
 
         this.hechosRepository = ApiRepository;
         this.proxyRepository = proxyRepository;
         this.apiKey = apiKey;
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
+        this.apiResponseAdapter = apiResponseAdapter;
         this.idFuente = IdFuenteGenerador.generarId();
     }
 
@@ -104,22 +107,50 @@ public class APIService implements IAPIService {
                     }
                 });
     }
-
     private Mono<List<Hecho>> solicitarApi(Long id,Integer pagina,Integer pageSize) {
+        // Inicia una peticion HTTP GET usando WebClient.
         return webClient.get()
+            // Construye la URI para la solicitud, incluyendo los parametros de paginacion.
+            .uri(uriBuilder -> uriBuilder
+                .path("")
+                .queryParam("page", pagina)
+                .queryParam("per_page", pageSize)
+                .build())
+            .header("Authorization", "Bearer " + apiKey) // se autentifica
+            .retrieve()
+            .bodyToMono(APIResponse.class)
+            .map(response -> apiResponseAdapter.adapterGetHechosAPI(response, id)) //<-- Uso del adapter
+            .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe())
+            .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
+    }
+
+    // La funcion retorna un Mono que contiene una lista de Hechos obtenidos de la API.
+    // Recibe el id de la fuente, la pagina actual y el tamaño de la pagina.
+    private Mono<List<Hecho>> solicitarApi2(Long id,Integer pagina,Integer pageSize) {
+        // Inicia una peticion HTTP GET usando WebClient.
+        return webClient.get()
+            // Construye la URI para la solicitud, incluyendo los parametros de paginacion.
                 .uri(uriBuilder -> uriBuilder
                         .path("")
                         .queryParam("page", pagina)
                         .queryParam("per_page", pageSize)
                         .build())
                 .header("Authorization", "Bearer " + apiKey) // se autentifica
+                // Ejecuta la solicitud y prepara la respuesta.
                 .retrieve()
+                // Convierte la respuesta HTTP en un objeto APIResponse de forma reactiva.
                 .bodyToMono(APIResponse.class)
+                //Toma el objeto APIResponse y obtiene su lista de datos.
                 .map(response -> response.getData().stream() // Map al DTO necesitado para agregacion
+                        // Mapea cada elemento de los datos a un objeto Hecho usando el mapper.
                         .map(data -> Mapper.hechoAPItoHecho(data, id))
+                        // Convierte el stream a una lista.
                         .toList()
                 )
+                // Cuando se obtienen los hechos, los guarda en el repositorio
                 .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()) // Se guardan los hechos sin dañar el return
-                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
+            // Si ocurre un error, lo transforma en una excepción personalizada.
+            .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
     }
+    
 }

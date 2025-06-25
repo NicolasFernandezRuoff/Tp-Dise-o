@@ -118,9 +118,9 @@ public class DinamicaController implements IDinamicaController {
     }
 
     @Override
-    @PatchMapping("/{idFuetnte}/hechos/{idHecho}/eliminacion")
+    @PatchMapping("/{idFuente}/hechos/{idHecho}/eliminacion")
     public Mono<HechoDTO> eliminarHecho(
-            @PathVariable Long idFuetnte,
+            @PathVariable Long idFuente,
             @PathVariable Long idHecho
     ){
         return this.dinamicaService.eliminarHecho(idHecho);

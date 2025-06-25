@@ -60,7 +60,7 @@ public class DinamicaRepository implements IDinamicaRepository {
     }
 
     @Override
-    public Mono<SolicitudDeModificacion> buscarSolisitudPorId(Long idSolicitud){
+    public Mono<SolicitudDeModificacion> buscarSolicitudPorId(Long idSolicitud){
         return Mono.justOrEmpty(this.solicitudHechos.stream() //implementacion momentanea hasta que haya una base de datos persistente
                 .filter(s -> s.getIdModificacion() == idSolicitud)
                 .findFirst());

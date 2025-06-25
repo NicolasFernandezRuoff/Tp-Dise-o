@@ -11,25 +11,25 @@ import java.util.Map;
 
 @Repository
 public class HechosRepository implements IHechosRepository {
-    private final Map<Long, List<Hecho>> diccionarioHehosPorFuente = new HashMap<>();
+    private final Map<Long, List<Hecho>> diccionarioHechosPorFuente = new HashMap<>();
 
     @Override
     public boolean perteneceLaFuente(Long idFuente){
-        return diccionarioHehosPorFuente.containsKey(idFuente);
+        return diccionarioHechosPorFuente.containsKey(idFuente);
     }
 
     @Override
     public void guardarHechsoPorIdFuente(Long id, List<Hecho> hechos){
-        diccionarioHehosPorFuente.put(id, hechos);
+        diccionarioHechosPorFuente.put(id, hechos);
     }
 
     @Override
     public List<Hecho> hechosPorIdFuente(Long id, LocalDateTime updateAt){
-        List<Hecho> hechos = diccionarioHehosPorFuente.get(id);
+        List<Hecho> hechos = diccionarioHechosPorFuente.get(id);
         if (updateAt != null){
             return this.filtrarPorFecha(hechos, updateAt);
         }
-        return diccionarioHehosPorFuente.get(id);
+        return diccionarioHechosPorFuente.get(id);
     }
 
     private  List<Hecho> filtrarPorFecha(List<Hecho> hechos, LocalDateTime updatedAt) {
