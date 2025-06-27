@@ -1,0 +1,27 @@
+package ar.edu.utn.frba.dds.metaMapa.repository.impl;
+
+import ar.edu.utn.frba.dds.metaMapa.models.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
+import reactor.core.publisher.Mono;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+
+public class FuenteRepository implements IFuenteRepository {
+    private Map<Long, Fuente> fuentes = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
+
+    @Override
+    public Mono<Fuente> save(Fuente fuente) {
+        Long id = idGenerator.getAndIncrement();
+        fuente.setId(id);
+        fuentes.put(id, fuente);
+        return Mono.just(fuente);
+    }
+
+    @Override
+    public Mono<Fuente> findById(Long idFuente) {
+        return Mono.just(fuentes.get(idFuente)); // En el service se evalúa si es nulo o no para lanzar exceptions perso
+    }
+}

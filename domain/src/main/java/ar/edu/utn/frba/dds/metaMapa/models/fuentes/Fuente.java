@@ -9,6 +9,7 @@ public class Fuente {
     private String descripcion;
     private String url; // "api/dinamicas/fuentes/"
     private OrigenHecho tipoFuente;
+    @Setter
     private Long id; // En el repo
     private IFuenteAdapter adapter;
 
