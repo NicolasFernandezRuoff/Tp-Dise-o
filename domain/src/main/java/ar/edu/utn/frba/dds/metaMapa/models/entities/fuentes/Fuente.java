@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.models.fuentes;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.fuentes.adapters.IFuenteAdapter;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IFuenteAdapter;
 import lombok.Setter;
 
 import java.util.regex.Matcher;

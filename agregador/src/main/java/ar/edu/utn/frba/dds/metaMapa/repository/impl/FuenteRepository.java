@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;

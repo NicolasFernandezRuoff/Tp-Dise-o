@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioEliminado;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import lombok.Getter;
@@ -17,23 +18,22 @@ public class Coleccion {
     private CriterioDePertenencia criterioBase = new CriterioEliminado();
     // private final Administrador administrador;
     @Getter
-    private List<FuenteKey> fuentesKeys;
+    private List<Fuente> fuentes;
 
     public Coleccion(String titulo,
                      CriterioDePertenencia criterioDePertenencia) throws ObjetoNoNuloException {
         this.titulo = titulo;
         //this.administrador = administrador;
         this.criterioDePertenencia = criterioDePertenencia.and(criterioBase);
-        this.fuentesKeys = new ArrayList<>();
+        this.fuentes = new ArrayList<>();
     }
-
 
     public Boolean criterioBase(Hecho hecho) {
         return !hecho.isEliminado();
     }
 
-    public void agregarFuente(FuenteKey fuenteKey) {
-        fuentesKeys.add(fuenteKey);
+    public void agregarFuente(Fuente fuente) {
+        fuentes.add(fuente);
     }
 
     public boolean hechoCumpleCriterio(Hecho hecho) {
