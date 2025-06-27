@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class ConsensoAbsoluto implements AlgoritmoConsenso {
+public class ConsensoAbsoluto implements IAlgoritmoConsenso {
     
     @Override
     public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares) {
