@@ -1,0 +1,49 @@
+@startuml
+
+ProxyAdapter ..|> IAdapter
+EstaticaAdapter ..|> IAdapter
+DinamicaAdapter ..|> IAdapter
+
+Fuente --> IAdapter
+FuenteRepository ..|> IFuenteRepository
+FuenteRepository -->"*" Fuente
+
+interface IAdapter {
+    +consumir(): Mono<List<Hecho>>
+}
+
+class Fuente {
+    -tipoFuente: OrigenHecho
+    -apiURL: path
+    -id: Long
+    -descripcion: String
+    -adapter: IAdapter
+    -urlCorrecto(url): boolean
+    +getHechos(): algo
+}
+
+class ProxyAdapter {
+    +consumir(): Mono<List<Hecho>>
+}
+
+class EstaticaAdapter {
+    +consumir(): Mono<List<Hecho>>
+}
+
+class DinamicaAdapter {
+    +consumir(): Mono<List<Hecho>>
+}
+
+interface IFuenteRepository {
+    +save(fuente): Mono<(fuente)>
+    +findById(id): Mono<(fuente)>
+}
+
+
+class FuenteRepository {
+    -fuentes: HashMap<Long, Fuente>
+    +save(fuente): Mono<(fuente)>
+    +findById(id): Mono<(fuente)>
+}
+
+@enduml

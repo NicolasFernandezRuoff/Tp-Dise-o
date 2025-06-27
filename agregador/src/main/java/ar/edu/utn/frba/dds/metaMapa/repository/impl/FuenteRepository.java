@@ -2,12 +2,14 @@ package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
+import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Repository
 public class FuenteRepository implements IFuenteRepository {
     private Map<Long, Fuente> fuentes = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);

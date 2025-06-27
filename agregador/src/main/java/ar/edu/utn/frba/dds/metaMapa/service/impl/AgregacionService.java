@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
+import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IClient;
 import org.slf4j.Logger;
@@ -21,19 +22,13 @@ import java.util.stream.Collectors;
 public class AgregacionService implements IAgregacionService {
     private static final Logger logger = LoggerFactory.getLogger(AgregacionService.class);
 
-    private final IClient dinamicaClient;
-    private final IClient estaticaClient;
-    private final IClient proxyClient;
+    private final IFuenteRepository fuenteRepository;
 
     private final IAgregacionRepository agregacionRepository;
 
-    public AgregacionService( @Qualifier("dinamicaClient") IClient dinamicaClient,
-                              @Qualifier("estaticaClient") IClient estaticaClient,
-                              @Qualifier("proxyAPIClient") IClient proxyClient,
+    public AgregacionService(IFuenteRepository fuenteRepository,
                              IAgregacionRepository agregacionRepository) {
-        this.dinamicaClient = dinamicaClient;
-        this.estaticaClient = estaticaClient;
-        this.proxyClient = proxyClient;
+        this.fuenteRepository = fuenteRepository;
         this.agregacionRepository = agregacionRepository;
     }
 
