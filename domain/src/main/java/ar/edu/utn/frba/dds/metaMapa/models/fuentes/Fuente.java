@@ -4,6 +4,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.fuentes.adapters.IFuenteAdapter;
 import lombok.Setter;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 public class Fuente {
     @Setter
     private String descripcion;
@@ -14,12 +17,22 @@ public class Fuente {
     private IFuenteAdapter adapter;
 
     public Fuente(String url, OrigenHecho tipoFuente) {
+        if(!apiUrlCorrecto(url))
+            throw new InvalidUrlException("El url no es valido");
         this.url = url;
         this.tipoFuente = tipoFuente;
     }
 
-    public String getURI() {
+    public String getURIString() {
+        if(id == null)
+            throw new InvalidUrlException("No se puede generar el URI");
         return url + id;
     }
 
+    public boolean apiUrlCorrecto(String url) {
+        String regex = "\\w+/\\w+/\\w+/";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(url);
+        return matcher.matches();
+    }
 }
