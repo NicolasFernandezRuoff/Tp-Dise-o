@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
+import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IClient;
 import org.slf4j.Logger;
@@ -23,13 +24,15 @@ public class AgregacionService implements IAgregacionService {
     private static final Logger logger = LoggerFactory.getLogger(AgregacionService.class);
 
     private final IFuenteRepository fuenteRepository;
-
+    private final IHechoRepository hechoRepository;
     private final IAgregacionRepository agregacionRepository;
 
     public AgregacionService(IFuenteRepository fuenteRepository,
-                             IAgregacionRepository agregacionRepository) {
+                             IAgregacionRepository agregacionRepository,
+                             IHechoRepository hechoRepository) {
         this.fuenteRepository = fuenteRepository;
         this.agregacionRepository = agregacionRepository;
+        this.hechoRepository = hechoRepository;
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
@@ -39,15 +42,13 @@ public class AgregacionService implements IAgregacionService {
                 .map(this::hechoToDTO);
     }
 
-    @Override // Pull-Based: el servidor (agregacion) le pregunta al cliente (fuentes) si tienen hechos modificados
+    @Override
     public Mono<Void> actualizarHechosModificados() {
-        return Mono.whenDelayError(
-                fuenteRepository.findAll()
-                        .map(fuentes ->
-                                fuentes.stream().forEach(
-                                        f -> f.
-                                ))
-        ); // El whenDelayError espera cada actualizacion y, en caso de excepciones en alguna, no altera a las demás
+        return fuenteRepository.findAll()
+                .flatMapMany(Flux::fromIterable)
+                .flatMap(fuente -> Flux.fromIterable(fuente.getHechos()))
+                .flatMap(hechoRepository::save)
+                .then();
     }
 
     public Hecho dtoToHecho(HechoDTO hechoDTO) {

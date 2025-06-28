@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IFuenteAdapter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -17,6 +18,7 @@ public class Fuente {
     @Setter
     private Long id; // En el repo
     private IFuenteAdapter adapter;
+    private LocalDateTime lastUpdate =  null;
 
     public Fuente(String url, OrigenHecho tipoFuente) {
         if(!apiUrlCorrecto(url))
@@ -39,6 +41,15 @@ public class Fuente {
     }
 
     public List<Hecho> getHechos() {
-        return adapter.getHechos(getURIString());
+        List<Hecho> hechos = adapter.getHechos(getURIString(), lastUpdate);
+        if(!hechos.isEmpty()) {
+            actualizarLastUpdate();
+            return hechos;
+        }
+        return List.of();
+    }
+
+    public void actualizarLastUpdate() {
+        lastUpdate = LocalDateTime.now();
     }
 }
