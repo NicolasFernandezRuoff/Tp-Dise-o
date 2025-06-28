@@ -13,7 +13,7 @@ import java.util.List;
 public class ProxyAdapter implements IFuenteAdapter, IProxyColeccionAdapter {
     private final WebClient webClient;
 
-    public ProxyAdapter(WebClient webClient) {
+    public ProxyAdapter() {
         this.webClient = WebClient.create("http://localhost:8081");
     }
 

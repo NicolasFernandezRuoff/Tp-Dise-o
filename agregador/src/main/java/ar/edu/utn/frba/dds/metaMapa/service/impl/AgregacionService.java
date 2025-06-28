@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoValidationException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
@@ -125,6 +126,7 @@ public class AgregacionService implements IAgregacionService {
     public Fuente dtoToFuente(FuenteDTO fuenteDTO) {
         Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getTipoFuente());
         fuente.setId(fuenteDTO.getId());
+        fuente.setAdapter(FuenteAdapterFactory.getAdapter(fuenteDTO.getTipoFuente()));
         return fuente;
     }
 }

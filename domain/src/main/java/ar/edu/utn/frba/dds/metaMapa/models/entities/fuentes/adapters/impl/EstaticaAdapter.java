@@ -11,7 +11,7 @@ import java.util.List;
 public class EstaticaAdapter implements IFuenteAdapter {
     private final WebClient webClient;
 
-    public EstaticaAdapter(WebClient webClient) {
+    public EstaticaAdapter() {
         this.webClient = WebClient.create("http://localhost:8081");
     }
 

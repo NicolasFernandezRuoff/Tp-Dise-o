@@ -11,7 +11,7 @@ import java.util.List;
 public class DinamicaAdapter implements IFuenteAdapter {
     private final WebClient webClient;
 
-    public DinamicaAdapter(WebClient webClient) {
+    public DinamicaAdapter() {
         this.webClient = WebClient.create("http://localhost:8081");
     }
 
