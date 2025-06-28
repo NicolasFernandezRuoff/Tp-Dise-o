@@ -1,46 +1,25 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.consenso;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
+
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 public class MultiplesMenciones implements IAlgoritmoConsenso {
-    
+
     @Override
-    public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares) {
-        if (hechosSimilares.size() < 2) {
-            return false; // Necesitamos al menos 2 fuentes
-        }
+    public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares, Coleccion coleccion) {
+        // Un hecho está consensuado si aparece en múltiples fuentes
+        long fuentesUnicas = hechosSimilares.stream()
+                .map(Hecho::getFuenteKey)
+                .map(FuenteKey::getFuente)
+                .distinct()
+                .count();
         
-        // Agrupar por fuentes únicas (origen + idFuente)
-        Map<String, List<Hecho>> hechosPorFuente = hechosSimilares.stream()
-                .collect(Collectors.groupingBy(h -> h.getOrigen() + "_" + h.getIdFuente()));
-        
-        // Verificar que al menos 2 fuentes diferentes contengan el hecho
-        if (hechosPorFuente.size() < 2) {
-            return false;
-        }
-        
-        // Verificar que no haya conflictos (hechos con mismo título pero diferentes atributos)
-        return !hayConflictos(hechosSimilares);
+        return fuentesUnicas >= 2; // Al menos 2 fuentes diferentes
     }
-    
-    private boolean hayConflictos(List<Hecho> hechosSimilares) {
-        if (hechosSimilares.isEmpty()) {
-            return false;
-        }
-        
-        Hecho primerHecho = hechosSimilares.get(0);
-        
-        return hechosSimilares.stream().anyMatch(hecho -> 
-            !hecho.getDescripcion().equals(primerHecho.getDescripcion()) ||
-            !hecho.getCategoria().equals(primerHecho.getCategoria()) ||
-            !hecho.getUbicacion().equals(primerHecho.getUbicacion()) ||
-            !hecho.getFechaAcontecimiento().equals(primerHecho.getFechaAcontecimiento())
-        );
-    }
-    
+
     @Override
     public String getNombre() {
         return "MULTIPLES_MENCIONES";

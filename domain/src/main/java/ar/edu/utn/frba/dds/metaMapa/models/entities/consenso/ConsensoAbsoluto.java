@@ -1,37 +1,33 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.consenso;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
+
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 public class ConsensoAbsoluto implements IAlgoritmoConsenso {
-    
+
     @Override
-    public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares) {
-        if (hechosSimilares.isEmpty()) {
-            return false;
+    public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares, Coleccion coleccion) {
+        // Obtener el total de fuentes disponibles en la colección
+        int totalFuentes = coleccion.getFuentesKeys().size();
+        
+        if (totalFuentes == 0) {
+            return false; // No hay fuentes, no puede estar consensuado
         }
         
-        // Para consenso absoluto, todos los hechos similares deben ser idénticos
-        return !hayConflictos(hechosSimilares) && hechosSimilares.size() >= 2;
-    }
-    
-    private boolean hayConflictos(List<Hecho> hechosSimilares) {
-        if (hechosSimilares.isEmpty()) {
-            return false;
-        }
+        // Contar fuentes únicas que tienen este hecho
+        long fuentesConHecho = hechosSimilares.stream()
+                .map(Hecho::getFuenteKey)
+                .map(FuenteKey::getFuente)
+                .distinct()
+                .count();
         
-        Hecho primerHecho = hechosSimilares.get(0);
-        
-        return hechosSimilares.stream().anyMatch(hecho -> 
-            !hecho.getDescripcion().equals(primerHecho.getDescripcion()) ||
-            !hecho.getCategoria().equals(primerHecho.getCategoria()) ||
-            !hecho.getUbicacion().equals(primerHecho.getUbicacion()) ||
-            !hecho.getFechaAcontecimiento().equals(primerHecho.getFechaAcontecimiento())
-        );
+        // Para consenso absoluto, todas las fuentes deben tener este hecho
+        return fuentesConHecho == totalFuentes;
     }
-    
+
     @Override
     public String getNombre() {
         return "CONSENSO_ABSOLUTO";
