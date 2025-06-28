@@ -20,12 +20,12 @@ public class ConsensoScheduler {
     }
     
     /**
-     * Ejecuta el consenso todos los días a las 2:00 AM (horario de baja carga)
-     * Cron: segundo minuto hora día mes día_semana
+     * Ejecuta el algoritmo de consenso para todas las colecciones
+     * Se ejecuta cada día a las 2:00 AM
      */
     @Scheduled(cron = "0 0 2 * * ?")
     public void ejecutarConsensoDiario() {
-        logger.info("Iniciando ejecución programada de consenso diario");
+        logger.info("Iniciando ejecución programada de consenso para todas las colecciones");
         
         consensoService.ejecutarConsensoParaTodasLasColecciones()
                 .subscribe(
