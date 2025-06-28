@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.Mapper;
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;

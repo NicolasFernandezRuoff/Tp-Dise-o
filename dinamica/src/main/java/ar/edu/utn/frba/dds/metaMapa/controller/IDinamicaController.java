@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controller;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
 import org.springframework.http.codec.multipart.FilePart;

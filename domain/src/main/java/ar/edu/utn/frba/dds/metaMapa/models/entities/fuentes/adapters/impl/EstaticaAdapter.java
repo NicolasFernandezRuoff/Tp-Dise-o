@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IFuenteAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
 import java.util.List;

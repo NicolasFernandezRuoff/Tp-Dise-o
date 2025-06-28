@@ -1,9 +1,5 @@
-package ar.edu.utn.frba.dds.metaMapa.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
 import lombok.Builder;
 import lombok.Data;
 import jakarta.validation.constraints.NotNull;

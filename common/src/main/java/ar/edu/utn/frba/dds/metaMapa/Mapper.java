@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa;
 
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.DataHechoAPI;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.CategoriaDTO;
@@ -14,7 +14,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 public class Mapper {
 

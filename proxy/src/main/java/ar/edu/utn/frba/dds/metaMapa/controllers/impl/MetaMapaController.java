@@ -2,8 +2,8 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.IMetaMapaController;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

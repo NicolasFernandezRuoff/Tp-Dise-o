@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import ar.edu.utn.frba.dds.metaMapa.controller.IAgregacionController;
 import jakarta.validation.Valid;

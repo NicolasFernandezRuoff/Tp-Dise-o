@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.APIResponse;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
