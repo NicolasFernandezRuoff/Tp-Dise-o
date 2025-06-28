@@ -4,11 +4,13 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 
 public interface IColeccionRepository {
     Mono<List<Hecho>> findHechosByFuenteKeys(List<FuenteKey> fuenteKeys);
     Mono<Hecho> save(Hecho hecho);
-    Mono<Coleccion> findById(Long id);
+    Mono<Coleccion> findById(String id);
+    
 }

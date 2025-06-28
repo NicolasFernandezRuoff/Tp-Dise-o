@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @ResponseStatus(HttpStatus.NOT_FOUND) // Tira 404 en caso de error
 public class ColeccionNotFoundException extends RuntimeException {
 
-    public ColeccionNotFoundException(Long id) {
+    public ColeccionNotFoundException(String id) {
         super("¡Coleccion con ID: " + id + " no encontrada!");
     }
 }

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import reactor.core.publisher.Mono;
 
 public interface IConsensoService {
@@ -26,5 +27,5 @@ public interface IConsensoService {
      * @param coleccion La colección donde evaluar
      * @return true si está consensuado, false en caso contrario
      */
-    Mono<Boolean> estaHechoConsensuado(ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho hecho, Coleccion coleccion);
+    Mono<Boolean> estaHechoConsensuado(Hecho hecho, Coleccion coleccion);
 } 
