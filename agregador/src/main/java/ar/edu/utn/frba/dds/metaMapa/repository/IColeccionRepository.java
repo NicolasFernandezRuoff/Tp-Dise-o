@@ -13,4 +13,7 @@ public interface IColeccionRepository {
     Mono<Hecho> save(Hecho hecho);
     Mono<Coleccion> findById(String id);
     Flux<Coleccion> findAll();
+    Mono<Coleccion> save(Coleccion coleccion);
+    Mono<Coleccion> update(Coleccion coleccion);
+    Mono<Void> delete(String id);
 }

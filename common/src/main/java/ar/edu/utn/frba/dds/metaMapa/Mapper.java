@@ -82,7 +82,7 @@ public class Mapper {
                 .multimedia(null)
                 .updateAt(apiResponse.getUpdated_at())
                 .eliminado(false)
-                .consensuado(false)
+                .consensuado(true)
                 .build();
     }
 
@@ -103,7 +103,7 @@ public class Mapper {
                 .fechaAcontecimiento(fechaActualizacion)
                 .updateAt(LocalDateTime.now())
                 .eliminado(false)
-                .consensuado(false)
+                .consensuado(true)
                 .idContribuyente(input.getIdContribuyente())
                 .build();
     }
