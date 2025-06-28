@@ -14,4 +14,5 @@ public interface IAgregacionRepository {
     Mono<List<Hecho>> findHechosPerCollection(Long idColeccion);
     Mono<Coleccion> findColeccionById(Long id);
     Mono<List<Hecho>> findAllHechos();
+    Mono<Fuente> saveFuente(Fuente fuente);
 }

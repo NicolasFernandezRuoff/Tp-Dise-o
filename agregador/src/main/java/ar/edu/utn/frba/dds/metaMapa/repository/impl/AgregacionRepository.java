@@ -21,7 +21,6 @@ public class AgregacionRepository implements IAgregacionRepository {
     private final IColeccionRepository coleccionRepository;
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
-    private final AtomicLong idGenerator = new AtomicLong(1); // Generador de ID para las colecciones
 
     public AgregacionRepository(IColeccionRepository coleccionRepository,
                                 IHechoRepository hechoRepository,
@@ -32,13 +31,18 @@ public class AgregacionRepository implements IAgregacionRepository {
     }
 
     @Override
-    public Mono<List<Fuente>> findAllFuentes() {
-        return this.fuenteRepository.findAll();
+    public Mono<Hecho> saveHecho(Hecho hecho) {
+        return this.hechoRepository.save(hecho); // Retornamos el hecho monificado
     }
 
     @Override
-    public Mono<Hecho> saveHecho(Hecho hecho) {
-        return this.hechoRepository.save(hecho); // Retornamos el hecho monificado
+    public Mono<Fuente> saveFuente(Fuente fuente) {
+        return this.fuenteRepository.save(fuente);
+    }
+
+    @Override
+    public Mono<List<Fuente>> findAllFuentes() {
+        return this.fuenteRepository.findAll();
     }
 
     @Override

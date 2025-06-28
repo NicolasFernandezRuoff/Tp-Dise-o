@@ -19,7 +19,6 @@ public class FuenteRepository implements IFuenteRepository {
     @Override
     public Mono<Fuente> save(Fuente fuente) {
         Long id = idGenerator.getAndIncrement();
-        fuente.setId(id);
         fuentes.put(id, fuente);
         return Mono.just(fuente);
     }

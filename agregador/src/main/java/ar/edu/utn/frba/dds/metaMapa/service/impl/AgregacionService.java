@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoValidationException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
@@ -26,10 +28,17 @@ public class AgregacionService implements IAgregacionService {
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
-    public Mono<HechoDTO> create(HechoDTO hechoDTO) {
+    public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
         Hecho hechoNuevo = dtoToHecho(hechoDTO);
         return agregacionRepository.saveHecho(hechoNuevo)
                 .map(this::hechoToDTO);
+    }
+
+    @Override
+    public Mono<FuenteDTO> saveFuente(FuenteDTO fuenteDTO) {
+        Fuente nuevaFuente = dtoToFuente(fuenteDTO);
+        return this.agregacionRepository.saveFuente(nuevaFuente)
+                .map(this::fuenteToDTO);
     }
 
     @Override
@@ -39,6 +48,36 @@ public class AgregacionService implements IAgregacionService {
                 .flatMap(fuente -> Flux.fromIterable(fuente.getHechos()))
                 .flatMap(agregacionRepository::saveHecho)
                 .then();
+    }
+
+    @Override
+    public Mono<List<HechoDTO>> findById(Long id) {
+        return Mono.empty();
+    }
+
+    private void validarHecho(Hecho hecho) {
+        if (hecho.getId() == null ||
+            hecho.getDescripcion() == null ||
+            hecho.getOrigen() == null ||
+            hecho.getFechaAcontecimiento() == null ||
+            hecho.getFechaAlta() == null ||
+            hecho.getUbicacion() == null ||
+            hecho.getCategoria() == null ||
+            hecho.getTitulo() == null ||
+            hecho.getIdFuente() == null) {
+            throw new HechoValidationException("¡Faltan parámetros para crear un Hecho!");
+        }
+    }
+
+    @Override
+    public Mono<List<HechoDTO>> findAll() {
+        return this.agregacionRepository.findAllHechos()
+                .flatMapMany(Flux::fromIterable)
+                .map(this::hechoToDTO)
+                .collectList()
+                .doOnError(e -> {
+                    logger.error("Error al convertir hechos a DTOs", e);
+                });
     }
 
     public Hecho dtoToHecho(HechoDTO hechoDTO) {
@@ -75,33 +114,19 @@ public class AgregacionService implements IAgregacionService {
                 .build();
     }
 
-    @Override
-    public Mono<List<HechoDTO>> findById(Long id) {
-        return Mono.empty();
+    public FuenteDTO fuenteToDTO(Fuente fuente) {
+        return FuenteDTO.builder()
+                .id(fuente.getId())
+                .path(fuente.getUrl())
+                .tipoFuente(fuente.getTipoFuente())
+                .build();
     }
 
-    private void validarHecho(Hecho hecho) {
-        if (hecho.getId() == null ||
-            hecho.getDescripcion() == null ||
-            hecho.getOrigen() == null ||
-            hecho.getFechaAcontecimiento() == null ||
-            hecho.getFechaAlta() == null ||
-            hecho.getUbicacion() == null ||
-            hecho.getCategoria() == null ||
-            hecho.getTitulo() == null ||
-            hecho.getIdFuente() == null) {
-            throw new HechoValidationException("¡Faltan parámetros para crear un Hecho!");
-        }
-    }
-
-    @Override
-    public Mono<List<HechoDTO>> findAll() {
-        return this.agregacionRepository.findAllHechos()
-                .flatMapMany(Flux::fromIterable)
-                .map(this::hechoToDTO)
-                .collectList()
-                .doOnError(e -> {
-                    logger.error("Error al convertir hechos a DTOs", e);
-                });
+    public Fuente dtoToFuente(FuenteDTO fuenteDTO) {
+        return Fuente.builder()
+                .url(fuenteDTO.getPath())
+                .tipoFuente(fuenteDTO.getTipoFuente())
+                .id(fuenteDTO.getId())
+                .build();
     }
 }

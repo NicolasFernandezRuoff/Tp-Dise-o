@@ -20,11 +20,8 @@ import java.util.stream.Collectors;
 public class ColeccionRepository implements IColeccionRepository {
     private Map<Long, Coleccion> colecciones = new HashMap<>(); // Diccionario de colecciones
     private final AtomicLong idGenerator = new AtomicLong(1);
-    private final IHechoRepository hechoRepository;
 
-    public ColeccionRepository(IHechoRepository hechoRepository) {
-        this.hechoRepository = hechoRepository;
-    }
+    public ColeccionRepository() { }
 
     public Mono<Coleccion> save(Coleccion coleccion) {
         Long id = idGenerator.getAndIncrement();

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import ar.edu.utn.frba.dds.metaMapa.controller.IAgregacionController;
@@ -20,8 +22,8 @@ public class AgregacionController implements IAgregacionController {
     }
 
     @PostMapping("/hechos")
-    public Mono<HechoDTO> save(@Valid @RequestBody HechoDTO hechoDTO) {
-        return agregacionService.create(hechoDTO);
+    public Mono<HechoDTO> saveHecho(@Valid @RequestBody HechoDTO hechoDTO) {
+        return agregacionService.saveHecho(hechoDTO);
     }
 
     @GetMapping("/colecciones/{id}")
@@ -32,6 +34,11 @@ public class AgregacionController implements IAgregacionController {
     @GetMapping("/hechos")
     public Mono<List<HechoDTO>> findAll() {
         return agregacionService.findAll();
+    }
+
+    @PostMapping("/fuentes")
+    public Mono<FuenteDTO> saveFuente(@Valid @RequestBody FuenteDTO fuenteDTO) {
+        return this.agregacionService.saveFuente(fuenteDTO);
     }
 
 }
