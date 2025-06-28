@@ -123,10 +123,8 @@ public class AgregacionService implements IAgregacionService {
     }
 
     public Fuente dtoToFuente(FuenteDTO fuenteDTO) {
-        return Fuente.builder()
-                .url(fuenteDTO.getPath())
-                .tipoFuente(fuenteDTO.getTipoFuente())
-                .id(fuenteDTO.getId())
-                .build();
+        Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getTipoFuente());
+        fuente.setId(fuenteDTO.getId());
+        return fuente;
     }
 }

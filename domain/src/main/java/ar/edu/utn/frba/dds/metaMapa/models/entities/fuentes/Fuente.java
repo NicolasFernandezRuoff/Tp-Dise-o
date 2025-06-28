@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-@Builder
 @Getter
 public class Fuente {
     @Setter
@@ -29,6 +28,7 @@ public class Fuente {
             throw new InvalidUrlException("El url no es valido");
         this.url = url;
         this.tipoFuente = tipoFuente;
+        this.id = id;
     }
 
     public String getURIString() {
