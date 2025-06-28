@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IFuenteAdapter;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@Getter
 public class Fuente {
     @Setter
     private String descripcion;

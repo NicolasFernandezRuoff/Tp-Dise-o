@@ -22,32 +22,27 @@ import java.util.stream.Collectors;
 @Service
 public class AgregacionService implements IAgregacionService {
     private static final Logger logger = LoggerFactory.getLogger(AgregacionService.class);
-
-    private final IFuenteRepository fuenteRepository;
-    private final IHechoRepository hechoRepository;
     private final IAgregacionRepository agregacionRepository;
 
     public AgregacionService(IFuenteRepository fuenteRepository,
                              IAgregacionRepository agregacionRepository,
                              IHechoRepository hechoRepository) {
-        this.fuenteRepository = fuenteRepository;
         this.agregacionRepository = agregacionRepository;
-        this.hechoRepository = hechoRepository;
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoDTO> create(HechoDTO hechoDTO) {
         Hecho hechoNuevo = dtoToHecho(hechoDTO);
-        return agregacionRepository.save(hechoNuevo)
+        return agregacionRepository.saveHecho(hechoNuevo)
                 .map(this::hechoToDTO);
     }
 
     @Override
     public Mono<Void> actualizarHechosModificados() {
-        return fuenteRepository.findAll()
+        return agregacionRepository.findAllFuentes()
                 .flatMapMany(Flux::fromIterable)
                 .flatMap(fuente -> Flux.fromIterable(fuente.getHechos()))
-                .flatMap(hechoRepository::save)
+                .flatMap(agregacionRepository::saveHecho)
                 .then();
     }
 
@@ -87,17 +82,7 @@ public class AgregacionService implements IAgregacionService {
 
     @Override
     public Mono<List<HechoDTO>> findById(Long id) {
-        return this.agregacionRepository.findColeccionById(id)
-                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-                .flatMap(coleccion -> {
-                    List<FuenteKey> fuenteKeys = coleccion.getFuentesKeys();
-                    return agregacionRepository.findByFuenteKeys(fuenteKeys)
-                            .map(hechos -> hechos.stream()
-                                    .filter(coleccion::hechoCumpleCriterio)
-                                    .map(this::hechoToDTO)
-                                    .collect(Collectors.toList())
-                            );
-                });
+        return Mono.empty();
     }
 
     private void validarHecho(Hecho hecho) {
@@ -116,7 +101,7 @@ public class AgregacionService implements IAgregacionService {
 
     @Override
     public Mono<List<HechoDTO>> findAll() {
-        return this.agregacionRepository.findAll()
+        return this.agregacionRepository.findAllHechos()
                 .flatMapMany(Flux::fromIterable)
                 .map(this::hechoToDTO)
                 .collectList()

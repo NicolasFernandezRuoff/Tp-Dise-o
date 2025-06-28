@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
@@ -25,33 +26,21 @@ public class ColeccionRepository implements IColeccionRepository {
         this.hechoRepository = hechoRepository;
     }
 
-    @Override
-    public Mono<List<Hecho>> findHechosByFuenteKeys(List<FuenteKey> fuenteKeys) {
-        List<Hecho> hechosDeFuentes = fuenteKeys.stream()
-                .map(hechosPorFuente::get)
-                .filter(Objects::nonNull)
-                .flatMap(List::stream)
-                .collect(Collectors.toList());
-
-        return Mono.justOrEmpty(hechosDeFuentes);
-    }
-
-    public void add(Coleccion coleccion) {
+    public Mono<Coleccion> save(Coleccion coleccion) {
         Long id = idGenerator.getAndIncrement();
         colecciones.put(id, coleccion);
-    }
-
-    @Override
-    public Mono<Hecho> save(Hecho hecho) {
-        FuenteKey fuenteKey = new FuenteKey(hecho.getOrigen(), hecho.getIdFuente());
-        List<Hecho> hechos = hechosPorFuente.computeIfAbsent(fuenteKey, k -> new ArrayList<>());
-        hechos.add(hecho);
-        return this.hechoRepository.save(hecho); // Guardamos paralelamente en hechoRepository
+        return Mono.just(coleccion);
     }
 
     @Override
     public Mono<Coleccion> findById(Long id) {
         Coleccion coleccionBuscada = colecciones.get(id);
         return Mono.justOrEmpty(coleccionBuscada);
+    }
+
+    @Override
+    public Mono<List<Fuente>> getFuentesById(Long id) {
+        Coleccion colec = colecciones.get(id);
+        return Mono.just(colec.getFuentes());
     }
 }

@@ -12,8 +12,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.models.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
-import ar.edu.utn.frba.dds.metaMapa.service.impl.clients.DinamicaClient;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IClient;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IDinamicaClient;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
 import org.springframework.stereotype.Service;
