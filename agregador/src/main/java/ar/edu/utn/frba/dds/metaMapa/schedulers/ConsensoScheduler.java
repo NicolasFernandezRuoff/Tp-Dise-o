@@ -28,8 +28,7 @@ public class ConsensoScheduler {
         logger.info("Iniciando ejecución programada de consenso para todas las colecciones");
         
         consensoService.ejecutarConsensoParaTodasLasColecciones()
-                .subscribe(
-                        () -> logger.info("Consenso diario ejecutado exitosamente"),
-                        error -> logger.error("Error en consenso diario: {}", error.getMessage())
-                );
-    }
+                .doOnSuccess(v -> logger.info("Consenso diario ejecutado exitosamente"))
+                .doOnError(e -> logger.error("Error al ejecutar consenso diario"))
+                .subscribe();
+}

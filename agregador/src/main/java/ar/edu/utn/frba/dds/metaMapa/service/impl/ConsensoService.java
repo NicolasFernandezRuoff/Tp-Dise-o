@@ -43,6 +43,7 @@ public class ConsensoService implements IConsensoService {
                     }
                     
                     return obtenerHechosDeColeccion(coleccion)
+                            .collectList()
                             .flatMap(hechos -> {
                                 // Agrupar hechos por título para evaluar consenso
                                 //TODO: deberia ser el ID de hecho?
@@ -90,15 +91,17 @@ public class ConsensoService implements IConsensoService {
     
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
         return hechoRepository.findHechosByColeccionId(coleccion.getId())
-                .filter(hecho -> coleccion.hechoCumpleCriterio(hecho));
+                .filter(hecho -> coleccion.hechoCumpleCriterio(hecho))
+                .collect(Collectors.toList());
     }
     
     @Override
     public Mono<Boolean> estaHechoConsensuado(Hecho hecho, Coleccion coleccion) {
         return obtenerHechosDeColeccion(coleccion)
-                .map(hechos -> {
+                .collectList()
+                .map(hechosList -> {
                     // Buscar hechos similares (mismo título)
-                    List<Hecho> hechosSimilares = hechos.stream()
+                    List<Hecho> hechosSimilares = hechosList.stream()
                             .filter(h -> h.getTitulo().equals(hecho.getTitulo()))
                             .collect(Collectors.toList());
                     
@@ -106,12 +109,12 @@ public class ConsensoService implements IConsensoService {
                 });
     }
     
-    private Mono<List<Hecho>> obtenerHechosDeColeccion(Coleccion coleccion) {
-        List<FuenteKey> fuenteKeys = coleccion.getFuentesKeys();
-        return coleccionRepository.findHechosByFuenteKeys(fuenteKeys)
-                .map(hechos -> hechos.stream()
-                        .filter(coleccion::hechoCumpleCriterio)
-                        .collect(Collectors.toList())
-                );
-    }
+//     private Mono<List<Hecho>> obtenerHechosDeColeccion(Coleccion coleccion) {
+//         List<FuenteKey> fuenteKeys = coleccion.getFuentesKeys();
+//         return coleccionRepository.findHechosByFuenteKeys(fuenteKeys)
+//                 .map(hechos -> hechos.stream()
+//                         .filter(coleccion::hechoCumpleCriterio)
+//                         .collect(Collectors.toList())
+//                 );
+//     }
 } 

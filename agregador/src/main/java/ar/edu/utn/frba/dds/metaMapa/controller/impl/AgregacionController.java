@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.controller.IAgregacionController;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,9 @@ import java.util.List;
 @RequestMapping("api/agregacion")
 public class AgregacionController implements IAgregacionController {
     private final IAgregacionService agregacionService;
+
+    //TODO: No estoy seguro si debería estar en el agregacion controller, supongo que no, pero se puede reciclar asi que que más da
+    private final INavegacionService  navegacionService;
 
     public AgregacionController(IAgregacionService agregacionService) {
         this.agregacionService = agregacionService;
@@ -32,6 +36,13 @@ public class AgregacionController implements IAgregacionController {
     @GetMapping("/hechos")
     public Mono<List<HechoDTO>> findAll() {
         return agregacionService.findAll();
+    }
+
+    // La idea es que aca se active la busqueda curada 
+    //TODO
+    @GetMapping("/coleccion/{id}/curada")
+    public Mono<List<HechoDTO>> activarCurado(@PathVariable String handle) {
+        return navegacionService.buscarHechos(handle);
     }
 
 }

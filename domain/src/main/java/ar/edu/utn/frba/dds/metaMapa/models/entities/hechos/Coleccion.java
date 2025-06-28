@@ -21,7 +21,8 @@ public class Coleccion {
     private CriterioDePertenencia criterioDePertenencia;
     private CriterioDePertenencia criterioBase = new CriterioEliminado();
     // private final Administrador administrador;
-    private List<FuenteKey> fuentesKeys;
+    //private List<FuenteKey> fuentesKeys;
+    private List<Fuente> fuentes;
     private IAlgoritmoConsenso algoritmoConsenso;
     private String id;
 
