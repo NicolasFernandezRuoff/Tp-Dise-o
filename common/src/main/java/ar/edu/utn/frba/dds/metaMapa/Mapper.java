@@ -38,6 +38,7 @@ public class Mapper {
                 .id(hechoDTO.getIdHecho())
                 .etiquetas(hechoDTO.getEtiquetas())
                 .eliminado(hechoDTO.isEliminado())
+                .consensuado(hechoDTO.isConsensuado())
                 .multimedia(hechoDTO.getMultimedia())
                 .idContribuyente(hechoDTO.getIdContribuyente())
                 .updateAt(LocalDateTime.now()) // Se modifica cuadno se acepta
@@ -57,6 +58,7 @@ public class Mapper {
                 .idHecho(hecho.getId())
                 .etiquetas(hecho.getEtiquetas())
                 .eliminado(hecho.isEliminado())
+                .consensuado(hecho.isConsensuado())
                 .multimedia(hecho.getMultimedia())
                 .idContribuyente(hecho.getIdContribuyente())
                 .updateAt(hecho.getUpdateAt())
@@ -80,6 +82,7 @@ public class Mapper {
                 .multimedia(null)
                 .updateAt(apiResponse.getUpdated_at())
                 .eliminado(false)
+                .consensuado(false)
                 .build();
     }
 
@@ -100,6 +103,7 @@ public class Mapper {
                 .fechaAcontecimiento(fechaActualizacion)
                 .updateAt(LocalDateTime.now())
                 .eliminado(false)
+                .consensuado(false)
                 .idContribuyente(input.getIdContribuyente())
                 .build();
     }
@@ -155,6 +159,7 @@ public class Mapper {
                 .multimedia(original.getMultimedia())
                 .idContribuyente(modificado.getIdContribuyente())
                 .eliminado(original.isEliminado())
+                .consensuado(original.isConsensuado())
                 .build();
     }
 }

@@ -12,5 +12,5 @@ public interface IColeccionRepository {
     Mono<List<Hecho>> findHechosByFuenteKeys(List<FuenteKey> fuenteKeys);
     Mono<Hecho> save(Hecho hecho);
     Mono<Coleccion> findById(String id);
-    
+    Flux<Coleccion> findAll();
 }
