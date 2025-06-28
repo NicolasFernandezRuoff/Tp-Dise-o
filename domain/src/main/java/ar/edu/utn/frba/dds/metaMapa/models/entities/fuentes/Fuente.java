@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IFuenteAdapter;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,5 +36,9 @@ public class Fuente {
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(url);
         return matcher.matches();
+    }
+
+    public List<Hecho> getHechos() {
+        return adapter.getHechos(getURIString());
     }
 }

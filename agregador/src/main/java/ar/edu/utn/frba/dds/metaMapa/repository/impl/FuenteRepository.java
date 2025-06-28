@@ -6,8 +6,10 @@ import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 @Repository
 public class FuenteRepository implements IFuenteRepository {
@@ -25,5 +27,10 @@ public class FuenteRepository implements IFuenteRepository {
     @Override
     public Mono<Fuente> findById(Long idFuente) {
         return Mono.just(fuentes.get(idFuente)); // En el service se evalúa si es nulo o no para lanzar exceptions perso
+    }
+
+    @Override
+    public Mono<List<Fuente>> findAll() {
+        return Mono.just(fuentes.values().stream().collect(Collectors.toList()));
     }
 }

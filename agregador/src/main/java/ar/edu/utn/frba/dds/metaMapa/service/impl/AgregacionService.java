@@ -42,9 +42,11 @@ public class AgregacionService implements IAgregacionService {
     @Override // Pull-Based: el servidor (agregacion) le pregunta al cliente (fuentes) si tienen hechos modificados
     public Mono<Void> actualizarHechosModificados() {
         return Mono.whenDelayError(
-                dinamicaClient.actualizarHechos(),
-                estaticaClient.actualizarHechos(),
-                proxyClient.actualizarHechos()
+                fuenteRepository.findAll()
+                        .map(fuentes ->
+                                fuentes.stream().forEach(
+                                        f -> f.
+                                ))
         ); // El whenDelayError espera cada actualizacion y, en caso de excepciones en alguna, no altera a las demás
     }
 
