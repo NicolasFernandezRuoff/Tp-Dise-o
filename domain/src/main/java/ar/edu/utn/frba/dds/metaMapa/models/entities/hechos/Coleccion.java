@@ -54,6 +54,10 @@ public class Coleccion {
         }
     }
 
+    public void quitarFuente(FuenteKey fuenteKey) {
+        fuentesKeys.remove(fuenteKey);
+    }
+
     public boolean hechoCumpleCriterio(Hecho hecho) {
         return criterioDePertenencia.cumpleCriterio(hecho);
     }
