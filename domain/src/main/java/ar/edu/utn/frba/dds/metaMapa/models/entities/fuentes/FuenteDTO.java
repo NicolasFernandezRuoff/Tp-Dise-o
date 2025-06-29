@@ -6,12 +6,12 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Builder;
 import lombok.Data;
 
-@Builder
 @Data
+@Builder
 public class FuenteDTO {
     @NotNull
     private Long id;
-    @Pattern(regexp = "\\w+/\\w+/\\w+/", message = "¡La URI es inválida!")
+    //@Pattern(regexp = "\\w+/\\w+/\\w+/", message = "¡La URI es inválida!")
     private String path;
     @NotNull
     private OrigenHecho tipoFuente;

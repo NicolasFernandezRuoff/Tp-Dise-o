@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.services.impl;
+package ar.edu.utn.frba.dds.metaMapa.Services.Impl;
 
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
