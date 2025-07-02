@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.ConsensoAbsoluto;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.MayoriaSimple;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.MultiplesMenciones;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.SinConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
@@ -51,8 +52,8 @@ public class ColeccionService implements IColeccionService {
         }
         
         // Agregar fuentes si existen
-        if (coleccionInput.getFuentesKeys() != null) {
-            coleccionInput.getFuentesKeys().forEach(coleccion::agregarFuente);
+        if (coleccionInput.getFuentes() != null) {
+            coleccionInput.getFuentes().forEach(coleccion::agregarFuente);
         }
         
         return coleccionRepository.save(coleccion)
@@ -96,13 +97,13 @@ public class ColeccionService implements IColeccionService {
     }
     
     @Override
-    public Mono<ColeccionOutputDTO> agregarFuente(String id, FuenteKey fuenteKey) {
-        logger.info("Agregando fuente {} a colección: {}", fuenteKey, id);
+    public Mono<ColeccionOutputDTO> agregarFuente(String id, Fuente fuente) {
+        logger.info("Agregando fuente {} a colección: {}", fuente, id);
         
         return coleccionRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
                 .flatMap(coleccion -> {
-                    coleccion.agregarFuente(fuenteKey);
+                    coleccion.agregarFuente(fuente);
                     return coleccionRepository.update(coleccion);
                 })
                 .map(ColeccionOutputDTO::fromColeccion)
@@ -110,13 +111,13 @@ public class ColeccionService implements IColeccionService {
     }
     
     @Override
-    public Mono<ColeccionOutputDTO> quitarFuente(String id, FuenteKey fuenteKey) {
-        logger.info("Quitando fuente {} de colección: {}", fuenteKey, id);
+    public Mono<ColeccionOutputDTO> quitarFuente(String id, Fuente fuente) {
+        logger.info("Quitando fuente {} de colección: {}", fuente, id);
         
         return coleccionRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
                 .flatMap(coleccion -> {
-                    coleccion.quitarFuente(fuenteKey);
+                    coleccion.deleteFuente(fuente);
                     return coleccionRepository.update(coleccion);
                 })
                 .map(ColeccionOutputDTO::fromColeccion)

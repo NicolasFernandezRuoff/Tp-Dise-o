@@ -4,8 +4,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.repository.impl.AgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IConsensoService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,10 +26,12 @@ public class ConsensoService implements IConsensoService {
     
     private final IColeccionRepository coleccionRepository;
     private final IHechoRepository hechoRepository;
+    private final IAgregacionRepository agregacionRepository;
     
-    public ConsensoService(IColeccionRepository coleccionRepository, IHechoRepository hechoRepository) {
+    public ConsensoService(IColeccionRepository coleccionRepository, IHechoRepository hechoRepository, IAgregacionRepository agregacionRepository) {
         this.coleccionRepository = coleccionRepository;
         this.hechoRepository = hechoRepository;
+        this.agregacionRepository = agregacionRepository;
     }
     
     @Override
@@ -90,9 +94,11 @@ public class ConsensoService implements IConsensoService {
     }
     
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
-        return hechoRepository.findHechosByColeccionId(coleccion.getId())
-                .filter(hecho -> coleccion.hechoCumpleCriterio(hecho))
-                .collect(Collectors.toList());
+        return agregacionRepository
+                .findHechosPerCollection(coleccion.getId()) // Mono<List<Hecho>>
+                .flatMapMany(hechos -> Flux.fromIterable(hechos)
+                        .filter(coleccion::hechoCumpleCriterio)
+                );
     }
     
     @Override

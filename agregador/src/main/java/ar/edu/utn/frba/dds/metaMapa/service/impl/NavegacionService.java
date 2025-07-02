@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
+import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
@@ -16,16 +19,17 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
 
 @Service
 public class NavegacionService implements INavegacionService {
 
     private final IColeccionRepository coleccionRepository;
+    private final IAgregacionRepository agregacionRepository;
     private final List<CriterioDePertenencia> criteriosActivos = new ArrayList<>();
 
-    public NavegacionService(IColeccionRepository coleccionRepository) {
+    public NavegacionService(IColeccionRepository coleccionRepository, IAgregacionRepository agregacionRepository) {
         this.coleccionRepository = coleccionRepository;
+        this.agregacionRepository = agregacionRepository;
     }
 
     @Override
@@ -47,17 +51,19 @@ public class NavegacionService implements INavegacionService {
             .reduce(new CriterioSmoke(), CriterioDePertenencia::and); 
 
         //TODO: Falta agregar a dominio las fuentes de la colección
-        return Mono.just(
-            coleccionRepository.findById(handle)
-                .flatMap(coleccion -> coleccion.getFuentes())
-                .flatMapMany(fuente -> fuente.getHechos())
-                .filter(hecho -> criterioFinal.and(coleccion.getCriterioDePertenencia()).cumpleCriterio(hecho))
-                .map(this::hechoToDTO)
-                .collect(Collectors.toList())        
-        );
+        return coleccionRepository.findById(handle)
+                .map(coleccion -> criterioFinal.and(coleccion.getCriterioDePertenencia()))
+                .flatMap(criterio ->
+                        agregacionRepository.findHechosPerCollection(handle)
+                                .map(listaHechos ->
+                                        listaHechos.stream()
+                                                .filter(criterio::cumpleCriterio)
+                                                .map(this::hechoToDTO)
+                                                .collect(Collectors.toList())
+                                )
+                );
     }
 
-    @Override
     private HechoDTO hechoToDTO(Hecho hecho) {
         return HechoDTO.builder()
             .idHecho(hecho.getId())

@@ -1,15 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoValidationException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,11 +26,8 @@ public class AgregacionService implements IAgregacionService {
     //TODO
     // private final IColeccionRepository coleccionRepository;
 
-    public AgregacionService(IFuenteRepository fuenteRepository,
-                             IAgregacionRepository agregacionRepository,
-                             IHechoRepository hechoRepository) {
+    public AgregacionService(IAgregacionRepository agregacionRepository) {
         this.agregacionRepository = agregacionRepository;
-        //todo
         // this.coleccionRepository = coleccionRepository;
     }
 
@@ -60,12 +57,13 @@ public class AgregacionService implements IAgregacionService {
                 .then();
     }
 
-    @Override
-    public Mono<List<HechoDTO>> findById(Long id) {
-        return Mono.empty();
-    }
+//    @Override
+//    public Mono<HechoDTO> findHechoById(Long id) {
+//        HechoKey hechoKey = new HechoKey(id, new FuenteKey(hech));
+//        return this.agregacionRepository.findHechoByID()
+//    }
 
-    private void validarHecho(Hecho hecho) {
+    private Mono<Void> validarHecho(Hecho hecho) {
         if (hecho.getId() == null ||
             hecho.getDescripcion() == null ||
             hecho.getOrigen() == null ||
@@ -75,8 +73,9 @@ public class AgregacionService implements IAgregacionService {
             hecho.getCategoria() == null ||
             hecho.getTitulo() == null ||
             hecho.getIdFuente() == null) {
-            throw new HechoValidationException("¡Faltan parámetros para crear un Hecho!");
+            Mono.error(new HechoValidationException("¡Faltan parámetros para crear un Hecho!"));
         }
+        return Mono.empty();
     }
 
     @Override
@@ -140,45 +139,21 @@ public class AgregacionService implements IAgregacionService {
         return fuente;
     }
 
-    @Override
-    public Mono<List<HechoDTO>> findById(Long id) {
-        return this.agregacionRepository.findColeccionById(id)
-                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-                .flatMap(coleccion -> {
-                    List<FuenteKey> fuenteKeys = coleccion.getFuentesKeys();
-                    return agregacionRepository.findByFuenteKeys(fuenteKeys)
-                            .map(hechos -> hechos.stream()
-                                    .filter(coleccion::hechoCumpleCriterio)
-                                    .map(this::hechoToDTO)
-                                    .collect(Collectors.toList())
-                            );
-                });
-    }
-
-    private void validarHecho(Hecho hecho) {
-        if (hecho.getId() == null ||
-            hecho.getDescripcion() == null ||
-            hecho.getOrigen() == null ||
-            hecho.getFechaAcontecimiento() == null ||
-            hecho.getFechaAlta() == null ||
-            hecho.getUbicacion() == null ||
-            hecho.getCategoria() == null ||
-            hecho.getTitulo() == null ||
-            hecho.getIdFuente() == null) {
-            throw new HechoValidationException("¡Faltan parámetros para crear un Hecho!");
-        }
-    }
-
-    @Override
-    public Mono<List<HechoDTO>> findAll() {
-        return this.agregacionRepository.findAll()
-                .flatMapMany(Flux::fromIterable)
-                .map(this::hechoToDTO)
-                .collectList()
-                .doOnError(e -> {
-                    logger.error("Error al convertir hechos a DTOs", e);
-                });
-    }
+//    @Override
+//    public Mono<List<HechoDTO>> findById(String id) {
+//        return this.agregacionRepository.findColeccionById(id)
+//                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id.toString())))
+//                .flatMap(coleccion -> {
+//                    List<Fuente> fuentes = coleccion.getFuentes();
+//                    return agregacionRepository
+//                            .findHechosPerCollection(id.toString())
+//                            .map(hechos -> hechos.stream()
+//                                    .filter(coleccion::hechoCumpleCriterio)
+//                                    .map(this::hechoToDTO)
+//                                    .collect(Collectors.toList())
+//                            );
+//                });
+//    }
 
     // Métodos nuevos para API administrativa - Gestión de hechos por colección
 
@@ -204,11 +179,12 @@ public class AgregacionService implements IAgregacionService {
     public Mono<List<HechoDTO>> getHechosByColeccionConFiltro(String coleccionId, Boolean consensuado) {
         logger.debug("Obteniendo hechos de colección {} con filtro consensuado: {}", coleccionId, consensuado);
 
-        return coleccionRepository.findById(coleccionId)
+        return this.agregacionRepository.findColeccionById(coleccionId)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(coleccionId)))
                 .flatMap(coleccion -> {
-                    List<FuenteKey> fuenteKeys = coleccion.getFuentesKeys();
-                    return agregacionRepository.findByFuenteKeys(fuenteKeys)
+                    List<Fuente> fuentes= coleccion.getFuentes();
+                    return agregacionRepository.
+                            findHechosPerCollection(coleccionId)
                             .map(hechos -> hechos.stream()
                                     .filter(coleccion::hechoCumpleCriterio)
                                     .filter(hecho -> consensuado == null || hecho.isConsensuado() == consensuado)

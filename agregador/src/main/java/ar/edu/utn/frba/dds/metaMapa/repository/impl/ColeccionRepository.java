@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
@@ -19,17 +19,9 @@ import java.util.stream.Collectors;
 
 @Repository
 public class ColeccionRepository implements IColeccionRepository {
-    private Map<Long, Coleccion> colecciones = new HashMap<>(); // Diccionario de colecciones
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private Map<String, Coleccion> colecciones = new HashMap<>(); // Diccionario de colecciones
 
     public ColeccionRepository() { }
-
-//    public Mono<Coleccion> save(Coleccion coleccion) {
-//        String id = UUID.randomUUID().toString();
-//        coleccion.setId(id);
-//        colecciones.put(id, coleccion);
-//        return Mono.just(coleccion);
-//    }
 
     @Override
     public Mono<Coleccion> findById(String id) {
@@ -38,7 +30,7 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<List<Fuente>> getFuentesById(Long id) {
+    public Mono<List<Fuente>> getFuentesById(String id) {
         Coleccion colec = colecciones.get(id);
         return Mono.just(colec.getFuentes());
     }
@@ -72,4 +64,7 @@ public class ColeccionRepository implements IColeccionRepository {
     public Flux<Coleccion> findAll() {
         return Flux.fromIterable(colecciones.values());
     }
+
+
+
 }

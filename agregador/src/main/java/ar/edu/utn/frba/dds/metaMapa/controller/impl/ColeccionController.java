@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 import ar.edu.utn.frba.dds.metaMapa.dtos.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import jakarta.validation.Valid;
@@ -53,18 +54,18 @@ public class ColeccionController {
     // Modificar el algoritmo de consenso de una colección
     @PutMapping("/{id}/algoritmo")
     public Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(@PathVariable String id, @RequestBody AlgoritmoConsensoInputDTO algoritmoInput) {
-        return coleccionService.updateAlgoritmoConsenso(id, algoritmoInput);
+        return coleccionService.modificarAlgoritmoConsenso(id, algoritmoInput);
     }
 
     // Agregar una fuente a una colección
     @PostMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable String id, @RequestBody FuenteKey fuenteKey) {
-        return coleccionService.agregarFuente(id, fuenteKey);
+    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable String id, @RequestBody Fuente fuente) {
+        return coleccionService.agregarFuente(id, fuente);
     }
 
     // Quitar una fuente de una colección
     @DeleteMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable String id, @RequestBody FuenteKey fuenteKey) {
-        return coleccionService.quitarFuente(id, fuenteKey);
+    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable String id, @RequestBody Fuente fuente) {
+        return coleccionService.quitarFuente(id, fuente);
     }
 } 

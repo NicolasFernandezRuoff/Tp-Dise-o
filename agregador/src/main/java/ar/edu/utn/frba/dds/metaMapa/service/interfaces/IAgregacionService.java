@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import reactor.core.publisher.Mono;
 
@@ -9,11 +10,12 @@ import java.util.List;
 // Agrupa el Service de todos las otras 3 Service y tiene la lógica propia del Service de su propia REST
 public interface IAgregacionService {
 
-    Mono<HechoDTO> create(HechoDTO hechoDTO);
-    // Mono<Void> delete(Long idHecho);
+    Mono<HechoDTO> saveHecho(HechoDTO hechoDTO);
+    Mono<FuenteDTO> saveFuente(FuenteDTO fuenteDTO);
     Mono<Void> actualizarHechosModificados();
-    Mono<List<HechoDTO>> findById(Long id);
+    // Mono<HechoDTO> findHechoById(Long id);
     Mono<List<HechoDTO>> findAll();
+    // Mono<List<HechoDTO>> findById(String id);
 
     // Métodos nuevos para API administrativa - Gestión de hechos por colección
     /**

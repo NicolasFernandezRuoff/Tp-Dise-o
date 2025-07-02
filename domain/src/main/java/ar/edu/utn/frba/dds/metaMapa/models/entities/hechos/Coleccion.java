@@ -3,11 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioEliminado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.IAlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.SinConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -50,8 +46,8 @@ public class Coleccion {
         return criterioDePertenencia.cumpleCriterio(hecho);
     }
 
-//    public List<Hecho> filtrarHechosPor(List<Hecho> hechos, CriterioDePertenencia filtro){
-//        return hechos().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
-//    }
+    public void deleteFuente(Fuente fuente) {
+        fuentes.remove(fuente);
+    }
 
 }

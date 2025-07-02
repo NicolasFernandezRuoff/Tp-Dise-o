@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
@@ -46,7 +47,7 @@ public class AgregacionRepository implements IAgregacionRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findHechosPerCollection(Long idColeccion) {
+    public Mono<List<Hecho>> findHechosPerCollection(String idColeccion) {
         return coleccionRepository.getFuentesById(idColeccion)
                 .flatMapMany(Flux::fromIterable)
                 .flatMap(fuente ->
@@ -56,7 +57,8 @@ public class AgregacionRepository implements IAgregacionRepository {
                 .collectList(); // Mono<List<Hecho>>
     }
 
-    public Mono<Coleccion> findColeccionById(Long id) {
+    @Override
+    public Mono<Coleccion> findColeccionById(String id) {
         return this.coleccionRepository.findById(id);
     }
 
@@ -65,4 +67,8 @@ public class AgregacionRepository implements IAgregacionRepository {
         return this.hechoRepository.findAll();
     }
 
+    @Override
+    public Mono<Hecho> findHechoByID(HechoKey claveHecho) {
+        return Mono.empty();
+    }
 }
