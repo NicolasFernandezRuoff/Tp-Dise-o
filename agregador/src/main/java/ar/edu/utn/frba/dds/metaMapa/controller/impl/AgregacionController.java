@@ -15,12 +15,12 @@ import java.util.List;
 @RequestMapping("api/agregacion")
 public class AgregacionController implements IAgregacionController {
     private final IAgregacionService agregacionService;
+    private final INavegacionService navegacionService;
 
     //TODO: No estoy seguro si debería estar en el agregacion controller, supongo que no, pero se puede reciclar asi que que más da
-    private final INavegacionService  navegacionService;
-
-    public AgregacionController(IAgregacionService agregacionService) {
+    public AgregacionController(IAgregacionService agregacionService, INavegacionService navegacionService) {
         this.agregacionService = agregacionService;
+        this.navegacionService = navegacionService;
     }
 
     @PostMapping("/hechos")

@@ -1,0 +1,70 @@
+package ar.edu.utn.frba.dds.metaMapa.controller.impl;
+
+import ar.edu.utn.frba.dds.metaMapa.dtos.AlgoritmoConsensoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+@RestController
+@RequestMapping("/api/colecciones")
+public class ColeccionController {
+
+    private final IColeccionService coleccionService;
+
+    public ColeccionController(IColeccionService coleccionService) {
+        this.coleccionService = coleccionService;
+    }
+
+    // Crear una colección
+    @PostMapping
+    public Mono<ColeccionOutputDTO> crearColeccion(@Valid @RequestBody ColeccionInputDTO coleccionInput) {
+        return coleccionService.createColeccion(coleccionInput);
+    }
+
+    // Obtener una colección por ID
+    @GetMapping("/{id}")
+    public Mono<ColeccionOutputDTO> obtenerColeccion(@PathVariable String id) {
+        return coleccionService.getColeccion(id);
+    }
+
+    // Listar todas las colecciones
+    @GetMapping
+    public Flux<ColeccionOutputDTO> listarColecciones() {
+        return coleccionService.getAllColecciones();
+    }
+
+    // Modificar una colección (datos generales)
+    @PutMapping("/{id}")
+    public Mono<ColeccionOutputDTO> modificarColeccion(@PathVariable String id, @Valid @RequestBody ColeccionInputDTO coleccionInput) {
+        return coleccionService.updateColeccion(id, coleccionInput);
+    }
+
+    // Eliminar una colección
+    @DeleteMapping("/{id}")
+    public Mono<Void> eliminarColeccion(@PathVariable String id) {
+        return coleccionService.deleteColeccion(id);
+    }
+
+    // Modificar el algoritmo de consenso de una colección
+    @PutMapping("/{id}/algoritmo")
+    public Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(@PathVariable String id, @RequestBody AlgoritmoConsensoInputDTO algoritmoInput) {
+        return coleccionService.updateAlgoritmoConsenso(id, algoritmoInput);
+    }
+
+    // Agregar una fuente a una colección
+    @PostMapping("/{id}/fuentes")
+    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable String id, @RequestBody FuenteKey fuenteKey) {
+        return coleccionService.agregarFuente(id, fuenteKey);
+    }
+
+    // Quitar una fuente de una colección
+    @DeleteMapping("/{id}/fuentes")
+    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable String id, @RequestBody FuenteKey fuenteKey) {
+        return coleccionService.quitarFuente(id, fuenteKey);
+    }
+} 
