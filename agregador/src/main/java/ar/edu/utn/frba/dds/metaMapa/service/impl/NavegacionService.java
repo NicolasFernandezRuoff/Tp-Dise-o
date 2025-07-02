@@ -50,7 +50,6 @@ public class NavegacionService implements INavegacionService {
             .stream()
             .reduce(new CriterioSmoke(), CriterioDePertenencia::and); 
 
-        //TODO: Falta agregar a dominio las fuentes de la colección
         return coleccionRepository.findById(handle)
                 .map(coleccion -> criterioFinal.and(coleccion.getCriterioDePertenencia()))
                 .flatMap(criterio ->

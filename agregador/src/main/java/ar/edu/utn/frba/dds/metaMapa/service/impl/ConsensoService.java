@@ -46,11 +46,10 @@ public class ConsensoService implements IConsensoService {
                         return Mono.empty();
                     }
                     
-                    return obtenerHechosDeColeccion(coleccion)
+                    return this.obtenerHechosDeColeccion(coleccion)
                             .collectList()
                             .flatMap(hechos -> {
                                 // Agrupar hechos por título para evaluar consenso
-                                //TODO: deberia ser el ID de hecho?
                                 Map<String, List<Hecho>> hechosPorTitulo = hechos.stream()
                                         .collect(Collectors.groupingBy(Hecho::getTitulo));
                                 

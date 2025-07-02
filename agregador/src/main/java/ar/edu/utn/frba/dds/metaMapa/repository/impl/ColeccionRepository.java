@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
@@ -20,8 +21,12 @@ import java.util.stream.Collectors;
 @Repository
 public class ColeccionRepository implements IColeccionRepository {
     private Map<String, Coleccion> colecciones = new HashMap<>(); // Diccionario de colecciones
+    // ToDo: ARREGLAR ESTO!
+    //private IHechoRepository hechoRepository;
 
-    public ColeccionRepository() { }
+//    public ColeccionRepository(IHechoRepository hechoRepository) {
+  //      this.hechoRepository = hechoRepository;
+    //}
 
     @Override
     public Mono<Coleccion> findById(String id) {
@@ -66,5 +71,16 @@ public class ColeccionRepository implements IColeccionRepository {
     }
 
 
+//    public Mono<List<HechoDTO>> getAllHechosByCollection(String id){
+//        return this.getFuentesById(id)
+//                .flatMapMany(Flux::fromIterable)
+//                .flatMap(fuente ->
+//                        hechoRepository.findHechosByFuente(fuente.getId(), fuente.getTipoFuente())
+//                                .stream()
+//                                .filter(h -> h.isConsesuado())
+//                                .flatMapMany(Flux::fromIterable) // convierte a Flux<Hecho>
+//                )
+//                .collectList();
+//    }
 
 }
