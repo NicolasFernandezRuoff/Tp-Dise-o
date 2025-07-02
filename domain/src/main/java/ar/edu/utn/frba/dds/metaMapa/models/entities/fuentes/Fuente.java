@@ -27,7 +27,6 @@ public class Fuente {
     public Fuente(String url, OrigenHecho tipoFuente) {
         this.url = url;
         this.tipoFuente = tipoFuente;
-        this.id = id;
     }
 
     public String getURIString() {

@@ -22,7 +22,6 @@ public class HechoRepository implements IHechoRepository {
 
     @Override
     public Mono<Hecho> save(Hecho hecho) {
-        System.out.println(hecho.getId());
         HechoKey hechoKey = new HechoKey(
                 hecho.getId(),
                 new FuenteKey(

@@ -11,7 +11,7 @@ public class MayoriaSimple implements IAlgoritmoConsenso {
     @Override
     public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares, Coleccion coleccion) {
         // Obtener el total de fuentes disponibles en la colección
-        int totalFuentes = coleccion.getFuentesKeys().size();
+        int totalFuentes = coleccion.getFuentes().size();
         
         if (totalFuentes == 0) {
             return false; // No hay fuentes, no puede estar consensuado
@@ -19,8 +19,7 @@ public class MayoriaSimple implements IAlgoritmoConsenso {
         
         // Contar fuentes únicas que tienen este hecho
         long fuentesConHecho = hechosSimilares.stream()
-                .map(Hecho::getFuenteKey)
-                .map(FuenteKey::getFuente)
+                .map(Hecho::getIdFuente)
                 .distinct()
                 .count();
         

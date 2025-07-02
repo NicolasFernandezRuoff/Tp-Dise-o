@@ -7,7 +7,7 @@ import java.util.List;
 public class SinConsenso implements IAlgoritmoConsenso {
     
     @Override
-    public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares) {
+    public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares, Coleccion coleccion) {
         // Sin algoritmo de consenso, todos los hechos se consideran consensuados
         return true;
     }

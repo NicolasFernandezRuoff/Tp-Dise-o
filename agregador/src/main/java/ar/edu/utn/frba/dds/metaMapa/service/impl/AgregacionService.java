@@ -47,12 +47,9 @@ public class AgregacionService implements IAgregacionService {
 
     @Override
     public Mono<Void> actualizarHechosModificados() {
-        System.out.println("Actualizando Hechos");
         return agregacionRepository.findAllFuentes()
                 .flatMapMany(Flux::fromIterable)
-                .flatMap(fuente -> {
-                    System.out.println("Url que llega: " + fuente.getURIString());
-                    return Flux.fromIterable(fuente.getHechos());})
+                .flatMap(fuente -> Flux.fromIterable(fuente.getHechos()))
                 .flatMap(agregacionRepository::saveHecho)
                 .then();
     }

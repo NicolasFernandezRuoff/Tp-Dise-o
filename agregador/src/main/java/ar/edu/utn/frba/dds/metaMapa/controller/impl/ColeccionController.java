@@ -12,7 +12,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("/api/colecciones")
+@RequestMapping("/api/agregacion/colecciones")
 public class ColeccionController {
 
     private final IColeccionService coleccionService;
@@ -22,7 +22,7 @@ public class ColeccionController {
     }
 
     // Crear una colección
-    @PostMapping
+    @PostMapping()
     public Mono<ColeccionOutputDTO> crearColeccion(@Valid @RequestBody ColeccionInputDTO coleccionInput) {
         return coleccionService.createColeccion(coleccionInput);
     }

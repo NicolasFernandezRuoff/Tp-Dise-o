@@ -31,9 +31,9 @@ public class AgregacionController implements IAgregacionController {
         return agregacionService.saveHecho(hechoDTO);
     }
 
-    @GetMapping("/colecciones/{id}")
-    public Mono<List<HechoDTO>> findById(@PathVariable Long id) {
-        return agregacionService.findById(id);
+    @GetMapping("/coleccion/{id}")
+    public Mono<List<HechoDTO>> findById(@PathVariable String id) {
+        return agregacionService.getHechosByColeccion(id);
     }
 
     @GetMapping("/hechos")

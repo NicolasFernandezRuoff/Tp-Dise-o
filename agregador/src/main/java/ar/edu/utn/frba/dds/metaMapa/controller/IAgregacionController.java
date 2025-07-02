@@ -12,7 +12,7 @@ import java.util.List;
 
 public interface IAgregacionController {
     Mono<HechoDTO> saveHecho(@Valid @RequestBody HechoDTO hechoDTO);
-    Mono<List<HechoDTO>> findById(@PathVariable Long id);
+    Mono<List<HechoDTO>> findById(@PathVariable String id);
     Mono<List<HechoDTO>> findAll();
     Mono<FuenteDTO> saveFuente(@Valid @RequestBody FuenteDTO fuenteDTO);
 
