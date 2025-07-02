@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IFuenteAdapter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -41,7 +42,7 @@ public class Fuente {
 //        //Matcher matcher = pattern.matcher(url);
 //        //return matcher.matches();
 //    }
-
+    @JsonIgnore
     public List<Hecho> getHechos() {
         List<Hecho> hechos = adapter.getHechos(getURIString(), lastUpdate);
         if(!hechos.isEmpty()) {
@@ -49,6 +50,10 @@ public class Fuente {
             return hechos;
         }
         return List.of();
+    }
+
+    public void actualizarid(Long id){
+        this.id = id;
     }
 
     public void actualizarLastUpdate() {

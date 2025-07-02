@@ -53,7 +53,11 @@ public class ColeccionService implements IColeccionService {
         
         // Agregar fuentes si existen
         if (coleccionInput.getFuentes() != null) {
-            coleccionInput.getFuentes().forEach(coleccion::agregarFuente);
+            coleccionInput.getFuentes().forEach(fDTO -> {
+                Fuente fuente = new Fuente(fDTO.getPath(), fDTO.getTipoFuente());
+                fuente.setId(fDTO.getId()); // Asignamos el ID del DTO
+                coleccion.agregarFuente(fuente);
+            });
         }
         
         return coleccionRepository.save(coleccion)

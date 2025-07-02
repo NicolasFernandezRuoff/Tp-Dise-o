@@ -52,7 +52,7 @@ public class ColeccionController {
     }
 
     // Modificar el algoritmo de consenso de una colección
-    @PutMapping("/{id}/algoritmo")
+    @PatchMapping("/{id}/algoritmo")
     public Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(@PathVariable String id, @RequestBody AlgoritmoConsensoInputDTO algoritmoInput) {
         return coleccionService.modificarAlgoritmoConsenso(id, algoritmoInput);
     }
