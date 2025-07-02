@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.services.impl;
+package ar.edu.utn.frba.dds.metaMapa.Services.Impl;
 
 import ar.edu.utn.frba.dds.metaMapa.services.Impl.APIService;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeElimina
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdFuenteGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IMetaMapaService;
+import ar.edu.utn.frba.dds.metaMapa.Services.Impl.APIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

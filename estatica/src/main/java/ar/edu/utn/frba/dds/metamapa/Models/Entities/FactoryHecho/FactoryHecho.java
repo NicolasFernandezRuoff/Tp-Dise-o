@@ -39,6 +39,7 @@ public class FactoryHecho {
                     .fechaAcontecimiento(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
                     .origen(OrigenHecho.ESTATICA)
                     .updateAt(LocalDateTime.now())
+                    .consensuado(true) // Por defecto Esta consensuado ???????
                     .build();
         } catch (Exception e) {
             e.printStackTrace();

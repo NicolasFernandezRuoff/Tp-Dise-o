@@ -1,15 +1,21 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioEliminado;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.IAlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.SinConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
+@Setter
 public class Coleccion {
 
     private final String titulo;
@@ -19,13 +25,17 @@ public class Coleccion {
     // private final Administrador administrador;
     @Getter
     private List<Fuente> fuentes;
+    private IAlgoritmoConsenso algoritmoConsenso;
+    private String id;
 
     public Coleccion(String titulo,
-                     CriterioDePertenencia criterioDePertenencia) throws ObjetoNoNuloException {
+                     CriterioDePertenencia criterioDePertenencia,
+                     IAlgoritmoConsenso algoritmoConsenso){
         this.titulo = titulo;
         //this.administrador = administrador;
         this.criterioDePertenencia = criterioDePertenencia.and(criterioBase);
         this.fuentes = new ArrayList<>();
+        this.algoritmoConsenso = algoritmoConsenso;
     }
 
     public Boolean criterioBase(Hecho hecho) {

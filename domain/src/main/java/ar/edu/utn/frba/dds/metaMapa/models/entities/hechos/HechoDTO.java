@@ -29,6 +29,7 @@ public class HechoDTO {
     private Long idHecho;
     private List<Etiqueta> etiquetas;
     private boolean eliminado;
+    private boolean consensuado;
     private List<String> multimedia;
     private Long idContribuyente;
     private LocalDateTime updateAt;

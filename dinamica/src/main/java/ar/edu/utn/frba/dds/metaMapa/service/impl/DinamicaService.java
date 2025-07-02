@@ -105,7 +105,7 @@ public class DinamicaService implements IDinamicaService {
     @Override
     public Mono<SolicitudDeModificacionDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idSolicitud){
         if (this.esAdministrador(idAdministrador)) {
-            Mono<SolicitudDeModificacion> solicitud =  this.dinamicaRepository.buscarSolisitudPorId(idSolicitud);
+            Mono<SolicitudDeModificacion> solicitud =  this.dinamicaRepository.buscarSolicitudPorId(idSolicitud);
             return solicitud
                     .map(solitud -> Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud))
                     .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " + idSolicitud)));
@@ -124,7 +124,7 @@ public class DinamicaService implements IDinamicaService {
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
-        return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
+        return this.dinamicaRepository.buscarSolicitudPorId(idSolicitud)
                 .flatMap(solicitud -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitud.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
@@ -153,7 +153,7 @@ public class DinamicaService implements IDinamicaService {
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
-        return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
+        return this.dinamicaRepository.buscarSolicitudPorId(idSolicitud)
                 .flatMap(solicitud -> {
                     if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
                         return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
@@ -175,7 +175,7 @@ public class DinamicaService implements IDinamicaService {
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
-        return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
+        return this.dinamicaRepository.buscarSolicitudPorId(idSolicitud)
                 .flatMap(solicitud -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitud.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
