@@ -22,13 +22,13 @@ public class HechoRepository implements IHechoRepository {
 
     @Override
     public Mono<Hecho> save(Hecho hecho) {
+        System.out.println(hecho.getId());
         HechoKey hechoKey = new HechoKey(
                 hecho.getId(),
                 new FuenteKey(
                         hecho.getOrigen(),
                         hecho.getIdFuente()));
         hechosPorClave.put(hechoKey, hecho); // Implícitamente, se crea el hashcode y se inserta);
-        //System.out.println("\nID:" + hecho.getId() + "/ " + hecho.getTitulo() + "/ " + hecho.getDescripcion() + "/ " + hecho.getFechaAlta() + "/ " + hecho.getCategoria() + "/ " + hecho.getIdFuente() + "/" + hecho.getOrigen() + "/ " + hecho.getFechaAcontecimiento());
         return Mono.just(hecho);
     }
 

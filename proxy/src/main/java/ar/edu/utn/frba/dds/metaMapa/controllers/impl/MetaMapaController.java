@@ -14,7 +14,7 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/proxies/metamapa") // Exponemos nosotros a las agregador
+@RequestMapping("/api/proxies/metamapa/fuentes") // Exponemos nosotros a las agregador
 public class MetaMapaController implements IMetaMapaController {
 
     @Autowired
@@ -45,6 +45,8 @@ public class MetaMapaController implements IMetaMapaController {
             @RequestParam(required = false, name = "fecha_acontecimiento_hasta") String fechaAcontecimientoHasta,
             @RequestParam(required = false) String ubicacion
     ){
+        System.out.println("Entre a Obtener hechos por id de meteamapata");
+
         return metaMapaService.obtenerHechosPorIdMetaMapa(
                 idFuente, categoria,
                 fechaReporteDesde, fechaReporteHasta,
@@ -52,13 +54,14 @@ public class MetaMapaController implements IMetaMapaController {
                 ubicacion);
     }
 
-    @PostMapping("/{id}")
+    @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     @Override
     public Mono<Long> agregarPath(
             @RequestParam String baseUrl
-    ){
+    ) {
         return this.metaMapaService.agregarPath(baseUrl);
+
     }
 
     // GET /colecciones

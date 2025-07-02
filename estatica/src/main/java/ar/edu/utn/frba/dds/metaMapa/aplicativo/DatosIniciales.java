@@ -14,8 +14,8 @@ public class DatosIniciales implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/desastres_tecnologicos_argentina.csv");
-        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/Escenario1.csv");
+        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/desastres_tecnologicos_argentina.csv").subscribe();
+        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/Escenario1.csv").subscribe();
     }
 
 }

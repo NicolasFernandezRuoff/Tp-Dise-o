@@ -11,7 +11,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/estaticas")
+@RequestMapping("/api/estaticas/fuentes")
 public class EstaticaController implements IEstaticaController {
 
     @Autowired

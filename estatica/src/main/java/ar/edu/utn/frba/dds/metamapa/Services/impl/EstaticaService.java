@@ -103,8 +103,7 @@ public class EstaticaService implements IEstaticaService {
     @Override
     public Mono<Void> pushBaseFuente(Long idFuente, String path){
         this.pathRepository.guardarDiccionarioPath(idFuente, path);
-        FuenteDTO fuente = Mapper.fuenteToFuenteDTO(idFuente, "/api/estaticas", OrigenHecho.ESTATICA);
-        System.out.println("Mandando la fuente a agregacion " + fuente.toString() + fuente.getPath().toString());
+        FuenteDTO fuente = Mapper.fuenteToFuenteDTO(idFuente, "api/estaticas/fuentes/", OrigenHecho.ESTATICA);
         return webClient.post()
                 .bodyValue(fuente)
                 .retrieve()

@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 
 @Component
 public class HechoScheduler {
-    private final long TIEMPO_ACTUALIZACION = 1000 * 60 * 2;
+    private final long TIEMPO_ACTUALIZACION = 1000 * 30 * 1;
     private static final Logger logger = LoggerFactory.getLogger(HechoScheduler.class);
     private final IAgregacionService agregacionService;
 

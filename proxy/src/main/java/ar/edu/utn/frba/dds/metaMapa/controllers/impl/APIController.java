@@ -11,12 +11,11 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/proxies") // Exponemos nosotros a las agregador
+@RequestMapping("/api/proxies/fuentes") // Exponemos nosotros a las agregador
 public class APIController implements IAPIController {
 
     @Autowired
     private IAPIService apiService;
-
 
     @Override
     @GetMapping("/test")

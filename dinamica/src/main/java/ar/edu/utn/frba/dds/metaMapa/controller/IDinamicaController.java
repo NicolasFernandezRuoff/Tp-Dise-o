@@ -9,14 +9,14 @@ import reactor.core.publisher.Mono;
 
 
 public interface IDinamicaController {
-    Flux<HechoDTO> obtenerHechos(String updateAt);
-    Mono<HechoDTO> obtenerHechosPorId(Long idHechos);
-    Mono<HechoDTO> crearHecho(HechoInputDTO hecho, Flux<FilePart> imagenes);
-    Mono<SolicitudDeModificacionDTO> crearSolicitud(SolicitudDeModificacionDTO solicitud);
-    Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador);
-    Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorId(Long idSolicitud, Long idAdministrador);
-    Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idSolicitud, Long idAdministrador);
-    Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idSolicitud, Long idAdministrador);
-    Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);
+    Flux<HechoDTO> obtenerHechos(Long idFuente, String updateAt);
+    Mono<HechoDTO> obtenerHechosPorId(Long idFuente,Long idHechos);
+    Mono<HechoDTO> crearHecho(Long idFuente,HechoInputDTO hecho, Flux<FilePart> imagenes);
+    Mono<SolicitudDeModificacionDTO> crearSolicitud(Long idFuente,SolicitudDeModificacionDTO solicitud);
+    Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idFuente,Long idAdministrador);
+    Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorId(Long idFuente,Long idSolicitud, Long idAdministrador);
+    Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idFuente,Long idSolicitud, Long idAdministrador);
+    Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idFuente,Long idSolicitud, Long idAdministrador);
+    Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idFuente,Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);
     Mono<HechoDTO> eliminarHecho(Long idFuente, Long idHecho);
 }

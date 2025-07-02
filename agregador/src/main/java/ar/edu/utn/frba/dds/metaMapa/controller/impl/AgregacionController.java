@@ -23,6 +23,7 @@ public class AgregacionController implements IAgregacionController {
 
     @PostMapping("/hechos")
     public Mono<HechoDTO> saveHecho(@Valid @RequestBody HechoDTO hechoDTO) {
+        System.out.println("Se guardó el hecho:" + hechoDTO);
         return agregacionService.saveHecho(hechoDTO);
     }
 
@@ -38,7 +39,6 @@ public class AgregacionController implements IAgregacionController {
 
     @PostMapping("/fuentes")
     public Mono<FuenteDTO> saveFuente(@Valid @RequestBody FuenteDTO fuenteDTO) {
-        System.out.println("Entre a /Fuentes" + fuenteDTO.toString() + fuenteDTO.getPath().toString());
         return this.agregacionService.saveFuente(fuenteDTO);
     }
 

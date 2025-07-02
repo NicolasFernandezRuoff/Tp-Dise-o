@@ -13,4 +13,5 @@ public interface IAPIService {
     Mono<HechoDTO> marcarHechoComoEliminar(Long idFuente,Long idHecho);
     Mono<HechoDTO> obtenerHechoPorId(Long idFuente,Long idHecho);
     Mono<Void> actualizarHechos(Long id,Integer pagina,Integer pageSize);
+    Mono<Void> pushBaseFuente();
 }

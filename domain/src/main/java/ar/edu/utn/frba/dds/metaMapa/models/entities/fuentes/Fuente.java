@@ -25,25 +25,23 @@ public class Fuente {
     private LocalDateTime lastUpdate =  null;
 
     public Fuente(String url, OrigenHecho tipoFuente) {
-        if(!apiUrlCorrecto(url))
-            throw new InvalidUrlException("El url no es valido");
         this.url = url;
         this.tipoFuente = tipoFuente;
         this.id = id;
     }
 
     public String getURIString() {
-        if(id == null)
-            throw new InvalidUrlException("No se puede generar el URI");
+        //if(id == null)
+          //  throw new InvalidUrlException("No se puede generar el URI");
         return url + id;
     }
 
-    public boolean apiUrlCorrecto(String url) {
-        String regex = "\\w+/\\w+/\\w+/";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(url);
-        return matcher.matches();
-    }
+//    public boolean apiUrlCorrecto(String url) {
+//        //String regex = "\\w+/\\w+/\\w+/";
+//        //Pattern pattern = Pattern.compile(regex);
+//        //Matcher matcher = pattern.matcher(url);
+//        //return matcher.matches();
+//    }
 
     public List<Hecho> getHechos() {
         List<Hecho> hechos = adapter.getHechos(getURIString(), lastUpdate);

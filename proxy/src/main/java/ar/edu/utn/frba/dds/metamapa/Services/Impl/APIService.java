@@ -1,9 +1,11 @@
-package ar.edu.utn.frba.dds.metaMapa.Services.Impl;
+package ar.edu.utn.frba.dds.metaMapa.services.Impl;
 
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.APIResponse;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
@@ -27,6 +29,8 @@ public class APIService implements IAPIService {
     private static final Logger logger = LoggerFactory.getLogger(APIService.class);
     private final String apiKey;
     private final WebClient webClient;
+    private final WebClient webClientAgregacion;
+    private String pushBase = "/api/agregacion/fuentes";
 
     private final IApiHechoRepository hechosRepository;
     private final IProxyRepository proxyRepository;
@@ -36,14 +40,17 @@ public class APIService implements IAPIService {
             IApiHechoRepository ApiRepository,
             IProxyRepository proxyRepository,
             @Value("${APICatedra.api.key}") String apiKey,
-            @Value("${APICatedra.api.base-url}") String baseUrl){
+            @Value("${APICatedra.api.base-url}") String baseUrl,
+            @Value("${APIAgregacion.api.base-url}") String baseUrlAgregacion){
 
         this.hechosRepository = ApiRepository;
         this.proxyRepository = proxyRepository;
         this.apiKey = apiKey;
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.idFuente = IdFuenteGenerador.generarId();
+        this.webClientAgregacion = WebClient.builder().baseUrl(baseUrlAgregacion).build();
     }
+
 
     @Override
     public Flux<HechoDTO> obtenerHechos(LocalDateTime updatedAt){
@@ -120,5 +127,16 @@ public class APIService implements IAPIService {
                 )
                 .doOnNext(hechos -> this.hechosRepository.guardarHechos(id, hechos).subscribe()) // Se guardan los hechos sin dañar el return
                 .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada de la API", error)));
+    }
+
+    @Override
+    public Mono<Void> pushBaseFuente() {
+        FuenteDTO fuente = Mapper.fuenteToFuenteDTO(idFuente, "api/proxies/fuentes/", OrigenHecho.PROXY);
+        return webClientAgregacion.post().uri(uriBuilder -> uriBuilder.path(pushBase).build())
+                .bodyValue(fuente)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .doOnError(error -> System.err.println("Error al hacer POST: " + error.getMessage()));
+
     }
 }
