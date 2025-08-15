@@ -1,0 +1,16 @@
+package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
+
+import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
+
+// Agrupa el Service de todos las otras 3 Service y tiene la lógica propia del Service de su propia REST
+public interface IAgregacionService {
+
+    Mono<HechoDTO> create(HechoDTO hechoDTO);
+    // Mono<Void> delete(Long idHecho);
+    Mono<Void> actualizarHechosModificados();
+    Mono<List<HechoDTO>> findById(Long id);
+    Mono<List<HechoDTO>> findAll();
+}

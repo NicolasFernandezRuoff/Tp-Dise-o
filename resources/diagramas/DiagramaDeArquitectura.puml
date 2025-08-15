@@ -1,0 +1,145 @@
+@startuml
+left to right direction
+
+' === Estilos personalizados ===
+skinparam component {
+  BackgroundColor<<UI>> LightYellow
+  BackgroundColor<<Spam>> #FFA07A
+  BackgroundColor<<Externa>> #D5E8D4
+  BackgroundColor<<DB>> LightGreen
+  BackgroundColor<<Clientes>> #F0F0F0
+  BorderColor<<Clientes>> Black
+  BorderColor DarkGreen
+}
+skinparam databaseBackgroundColor LightGreen
+
+' === Actores y disparadores ===
+actor Visitante
+actor Administrador
+interface "⏰ Cada una hora" as Reloj
+interface "⏰ Cada media hora" as Reloj2
+
+' === Servicios externos ===
+cloud "Otro MetaMapa" {
+  [Otro Metamapa] <<Externa>>
+}
+
+cloud "Servicio Externo" {
+  [Servicio Externo API] <<Externa>>
+}
+
+cloud "Servicio Externo MetaMapa" {
+  [Servicio Externo Metamapa] <<Externa>>
+}
+
+component "UI Solicitudes" as UIAgregador <<UI>>
+component "Spam Detector" as SpamDetector <<Spam>>
+' === Agregador con módulo Clientes ===
+node "Agregador" {
+  [API Agregador]
+
+  [Agregación]
+
+
+  Reloj --> [Agregación]
+  [API Agregador] --> [Agregación]
+
+  [Otro Metamapa] ..> [API Agregador] : consume
+  [Agregación] -right- [Solicitudes]
+
+
+
+  ' Submódulo Clientes
+  component "Clientes" <<Clientes>> {
+    [Agregación] --> [API Estatica Client]
+    [Agregación] --> [API Proxy Client]
+    [Agregación] --> [API Dinámica Client]
+  }
+}
+
+  SpamDetector -right-> [Solicitudes]
+  UIAgregador -right-> SpamDetector
+  Visitante2 -right-> UIAgregador
+
+  database "Hechos y Solicitudes" {
+    component "Solicitudes de Eliminación" <<DB>>
+    component "Hechos" <<DB>>
+  }
+  '[Solicitudes] --> "Solicitudes de Eliminación"
+  [Agregación] --> "Hechos"
+
+' === Fuente de Datos Estática ===
+node "Fuente de Datos Estática" {
+  [API Estatica Client]
+  [API Estática]
+  [Fuentes Estática]
+  [Dataset (CSV)]
+   [API Estatica Client] ..> [API Estática] : consume
+  [API Estática] --> [Fuentes Estática]
+  [Fuentes Estática] --> [Dataset (CSV)]
+  [Dataset (CSV)] --> "Repositorio CSV"
+
+  folder "Repositorio CSV" {
+    file "Escenario1.csv"
+    file "desastres_tecnologicos_argentinos.csv"
+  }
+}
+
+' === Fuente de Datos Proxy ===
+node "Fuente de Datos Proxy" {
+  [API Proxy]
+  [API Proxy Client]
+  [Fuentes Proxy]
+  [Fuente API Proxy]
+  [Fuente MetaMapa Proxy]
+
+  Reloj2 --> [API Proxy]
+  [API Proxy Client] ..> [API Proxy]: consume
+  [API Proxy] --> [Fuentes Proxy]
+  [Fuentes Proxy] --> [Fuente API Proxy]
+  [Fuentes Proxy] --> [Fuente MetaMapa Proxy]
+
+  [Fuente MetaMapa Proxy] ..> [Servicio Externo Metamapa] : consume
+  [Fuente API Proxy] ..> [Servicio Externo API] : consume
+}
+
+' === Fuente de Datos Dinámica ===
+node "Fuente de Datos Dinámica" {
+  [API Dinámica Client]
+  [API Dinámica]
+  [Modelo Dinámica]
+  component "UI Hechos" as UIEditor <<UI>>
+  component "UI Solicitudes 2" as UISolicitudes2 <<UI>>
+  [Fuentes Dinámica]
+  [Solicitudes Dinámica]
+   [API Dinámica Client] ..> [API Dinámica]: consume
+  [API Dinámica] --> [Modelo Dinámica]
+  [Modelo Dinámica] --> [Fuentes Dinámica]
+  [Modelo Dinámica] --> [Solicitudes Dinámica]
+  [Modelo Dinámica] --> "Repositorio Imagenes"
+
+  UIEditor --> [Fuentes Dinámica]
+  UISolicitudes2 --> [Solicitudes Dinámica]
+
+  folder "Repositorio Imagenes" {
+    file "Imagenen.jpg"
+    file "Imagenen.jpeg"
+    file "Imagenen.mp4"
+    file "Imagenen.webp"
+  }
+}
+Visitante --> UIEditor
+Visitante --> UISolicitudes2
+Administrador --> UISolicitudes2
+
+' === Base de Datos Dinámica ===
+database "Hechos y Solicitudes 2" {
+  component "Solicitudes de Modificación" <<DB>>
+  component "Hechos 2" <<DB>>
+}
+[Solicitudes Dinámica] --> "Solicitudes de Modificación"
+[Fuentes Dinámica] --> "Hechos 2"
+
+' === Push Base desde Dinámica al Agregador ===
+[API Dinámica] .left.> [API Agregador] : PushBase
+@enduml

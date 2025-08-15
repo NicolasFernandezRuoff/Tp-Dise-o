@@ -1,0 +1,17 @@
+package ar.edu.utn.frba.dds.metaMapa.repository;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
+
+public interface IHechoRepository {
+
+    Mono<Hecho> save(Hecho hecho);
+    Mono<Void> delete(HechoKey hechoKey);
+    Mono<Hecho> findByHechoKey(HechoKey hechoKey);
+    Mono<List<Hecho>> findAll();
+    Mono<Hecho> findByTitle(String titulo);
+
+}
