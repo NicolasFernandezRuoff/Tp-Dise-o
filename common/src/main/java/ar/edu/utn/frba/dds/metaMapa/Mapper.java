@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa;
 
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.externos.DataHechoAPI;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.CategoriaDTO;
@@ -12,9 +14,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 public class Mapper {
 
@@ -38,6 +41,7 @@ public class Mapper {
                 .id(hechoDTO.getIdHecho())
                 .etiquetas(hechoDTO.getEtiquetas())
                 .eliminado(hechoDTO.isEliminado())
+                .consensuado(hechoDTO.isConsensuado())
                 .multimedia(hechoDTO.getMultimedia())
                 .idContribuyente(hechoDTO.getIdContribuyente())
                 .updateAt(LocalDateTime.now()) // Se modifica cuadno se acepta
@@ -57,6 +61,7 @@ public class Mapper {
                 .idHecho(hecho.getId())
                 .etiquetas(hecho.getEtiquetas())
                 .eliminado(hecho.isEliminado())
+                .consensuado(hecho.isConsensuado())
                 .multimedia(hecho.getMultimedia())
                 .idContribuyente(hecho.getIdContribuyente())
                 .updateAt(hecho.getUpdateAt())
@@ -80,6 +85,7 @@ public class Mapper {
                 .multimedia(null)
                 .updateAt(apiResponse.getUpdated_at())
                 .eliminado(false)
+                .consensuado(true)
                 .build();
     }
 
@@ -100,6 +106,7 @@ public class Mapper {
                 .fechaAcontecimiento(fechaActualizacion)
                 .updateAt(LocalDateTime.now())
                 .eliminado(false)
+                .consensuado(true)
                 .idContribuyente(input.getIdContribuyente())
                 .build();
     }
@@ -155,6 +162,17 @@ public class Mapper {
                 .multimedia(original.getMultimedia())
                 .idContribuyente(modificado.getIdContribuyente())
                 .eliminado(original.isEliminado())
+                .consensuado(original.isConsensuado())
+                .build();
+    }
+
+    public static FuenteDTO fuenteToFuenteDTO(Long idFuente, String path, OrigenHecho origenFuente) {
+        return FuenteDTO.builder()
+                .id(idFuente)
+                .path(path)
+                .tipoFuente(origenFuente)
                 .build();
     }
 }
+
+

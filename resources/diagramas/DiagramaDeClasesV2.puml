@@ -1,0 +1,99 @@
+@startuml
+
+ProxyAdapter ..|> IAdapter
+EstaticaAdapter ..|> IAdapter
+DinamicaAdapter ..|> IAdapter
+IAdapter ..> HechoDTO
+IAdapter ..> Hecho
+
+
+Fuente --> IAdapter
+
+Coleccion -->"*" Fuente
+
+interface IAdapter {
+    +consumir(): Mono<List<Hecho>>
+}
+
+class Fuente {
+    -tipoFuente: OrigenHecho
+    -apiURL: path
+    -id: Long
+    -descripcion: String
+    -adapter: IAdapter
+    -urlCorrecto(url): boolean
+    +getHechos(): algo
+}
+
+class ProxyAdapter {
+    +consumir(): Mono<List<Hecho>>
+    +todosLosDemasMetodos()
+}
+
+class EstaticaAdapter {
+    +consumir(): Mono<List<Hecho>>
+    +todosLosDemasMetodos()
+}
+
+class DinamicaAdapter {
+    +consumir(): Mono<List<Hecho>>
+    +todosLosDemasMetodos()
+}
+
+class Coleccion {
+    -fuentes: List<Fuente>
+}
+
+class Hecho {
+    -id: Long
+    -idFuente: Long
+    -origen: OrigenHecho
+}
+
+class HechoDTO {
+    -titulo: String
+    -descripcion: String
+    -categoria: Categoria
+    -ubicacion: Ubicacion
+    -fechaAcontecimiento: LocalDateTime
+    -fechaAlta: LocalDateTime
+    -origen: OrigenHecho
+    -idFuente: Long
+    -idHecho: Long
+    -etiquetas: List<Etiqueta>
+    -eliminado: boolean
+    -consensuado: boolean
+    -multimedia: List<Path>
+    -idContribuyente: Long
+    -updateAt: LocalDateTime
+}
+
+class IAlgoritmoConsenso {
+    -estaConsensuado(hecho, hechosSimilares, coleccion): boolean
+}
+
+class MayoriaSimple {
+    -estaConsensuado(hecho, hechosSimilares, coleccion): boolean
+}
+
+class MultiplesMenciones {
+    -estaConsensuado(hecho, hechosSimilares, coleccion): boolean
+}
+
+class SinConsenso {
+    -estaConsensuado(hecho, hechosSimilares, coleccion): boolean
+}
+
+class ConsensoAbsoluto {
+    -estaConsensuado(hecho, hechosSimilares, coleccion): boolean
+}
+
+IAlgoritmoConsenso ..> Coleccion
+IAlgoritmoConsenso ..>"*" Hecho
+ConsensoAbsoluto ..|> IAlgoritmoConsenso
+SinConsenso ..|> IAlgoritmoConsenso
+MultiplesMenciones ..|> IAlgoritmoConsenso
+MayoriaSimple ..|> IAlgoritmoConsenso
+
+
+@enduml

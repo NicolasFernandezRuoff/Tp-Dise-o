@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.Mapper;
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
@@ -13,6 +15,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
@@ -33,10 +36,11 @@ public class DinamicaService implements IDinamicaService {
 
     private final WebClient webClient;
     private DinamicaRepository dinamicaRepository;
+    private String pushBase = "/api/agregacion/fuentes";
 
     public DinamicaService(
             DinamicaRepository dinamicaRepository,
-            @Value("${APIAgregacion.api.base-url}") String baseUrl ) {
+            @Value("${APIAgregacion.api.base-url}") String baseUrl) {
         this.dinamicaRepository = dinamicaRepository;
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
     }
@@ -101,7 +105,7 @@ public class DinamicaService implements IDinamicaService {
     @Override
     public Mono<SolicitudDeModificacionDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idSolicitud){
         if (this.esAdministrador(idAdministrador)) {
-            Mono<SolicitudDeModificacion> solicitud =  this.dinamicaRepository.buscarSolisitudPorId(idSolicitud);
+            Mono<SolicitudDeModificacion> solicitud =  this.dinamicaRepository.buscarSolicitudPorId(idSolicitud);
             return solicitud
                     .map(solitud -> Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud))
                     .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " + idSolicitud)));
@@ -120,7 +124,7 @@ public class DinamicaService implements IDinamicaService {
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
-        return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
+        return this.dinamicaRepository.buscarSolicitudPorId(idSolicitud)
                 .flatMap(solicitud -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitud.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
@@ -149,7 +153,7 @@ public class DinamicaService implements IDinamicaService {
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
-        return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
+        return this.dinamicaRepository.buscarSolicitudPorId(idSolicitud)
                 .flatMap(solicitud -> {
                     if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
                         return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
@@ -171,7 +175,7 @@ public class DinamicaService implements IDinamicaService {
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
         }
 
-        return this.dinamicaRepository.buscarSolisitudPorId(idSolicitud)
+        return this.dinamicaRepository.buscarSolicitudPorId(idSolicitud)
                 .flatMap(solicitud -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitud.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
@@ -275,4 +279,14 @@ public class DinamicaService implements IDinamicaService {
                 .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No se encontró un Hecho con esa id")));
     }
 
+    @Override
+    public Mono<Void> pushBaseFuente(Long idFuente) {
+        FuenteDTO fuente = Mapper.fuenteToFuenteDTO(idFuente, "api/dinamicas/fuentes/", OrigenHecho.DINAMICA);
+        return webClient.post().uri(uriBuilder -> uriBuilder.path(pushBase).build())
+                .bodyValue(fuente)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .doOnError(error -> System.err.println("Error al hacer POST en pushBased: " + error.getMessage()));
+
+    }
 }

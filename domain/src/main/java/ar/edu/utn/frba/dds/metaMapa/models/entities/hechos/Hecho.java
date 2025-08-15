@@ -23,6 +23,8 @@ public class Hecho {
     private Long idContribuyente;
     @Setter
     private boolean eliminado;
+    @Setter
+    private boolean consensuado;
     private List<String> multimedia;
     @Getter
     private Long idFuente;
@@ -46,6 +48,7 @@ public class Hecho {
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
         this.idContribuyente = builder.idContribuyente;
         this.eliminado = builder.eliminado;
+        this.consensuado = builder.consensuado;
         this.updateAt = builder.updateAt;
     }
 
@@ -68,6 +71,7 @@ public class Hecho {
         private LocalDateTime updateAt;
         private Long idContribuyente;
         private boolean eliminado;
+        private boolean consensuado = false;
 
         public Builder id(Long id) {
             this.id = id;
@@ -123,6 +127,11 @@ public class Hecho {
             return this;
         }
 
+        public Builder consensuado(boolean consensuado) {
+            this.consensuado = consensuado;
+            return this;
+        }
+
         public Builder fechaAlta(LocalDateTime fechaAlta) {
             this.fechaAlta = fechaAlta;
             return this;
@@ -141,7 +150,8 @@ public class Hecho {
                         "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
                         "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
                         "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
-                        "Etiquetas: " + this.getEtiquetas() + "\n");
+                        "Etiquetas: " + this.getEtiquetas() + "\n" +
+                        "Consensuado: " + this.isConsensuado() + "\n");
     }
 
     public void agregarMultimedia(String multimedia) {

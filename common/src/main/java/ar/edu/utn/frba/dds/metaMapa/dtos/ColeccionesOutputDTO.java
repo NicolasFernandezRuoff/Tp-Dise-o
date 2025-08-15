@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.dtos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+
 import java.util.List;
 
 public class ColeccionesOutputDTO {

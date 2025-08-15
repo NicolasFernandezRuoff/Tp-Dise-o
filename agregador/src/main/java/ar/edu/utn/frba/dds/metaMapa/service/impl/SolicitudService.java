@@ -6,15 +6,12 @@ import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosExce
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.models.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
-import ar.edu.utn.frba.dds.metaMapa.service.impl.clients.DinamicaClient;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IClient;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IDinamicaClient;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -28,16 +25,13 @@ public class SolicitudService implements ISolicitudService {
     private final ISolicitudRepository solicitudRepository;
     private final IHechoRepository hechoRepository;
     private final ISpamDetector spamDetector;
-    private final IDinamicaClient dinamicaClient;
 
     public SolicitudService(ISolicitudRepository solicitudRepository,
                             IHechoRepository hechoRepository,
-                            ISpamDetector spamDetector,
-                            IDinamicaClient dinamicaClient) {
+                            ISpamDetector spamDetector) {
         this.solicitudRepository = solicitudRepository;
         this.hechoRepository = hechoRepository;
         this.spamDetector = spamDetector;
-        this.dinamicaClient = dinamicaClient;
         SolicitudDeEliminacion.caracteresMinimos = 20; // Solo de chequeo en pruebas
     }
 
@@ -56,9 +50,9 @@ public class SolicitudService implements ISolicitudService {
                             hecho,
                             solicitudDTO.getMotivoDeEliminacion()
                     );
-                    return checkIfSpam(solicitud)
-                            .then(dinamicaClient.sendDeletedHecho(solicitudDTO.getHechoKey()))
-                            .thenReturn(solicitud);
+                    return  //checkIfSpam(solicitud) ToDo
+                            //.then(dinamicaClient.sendDeletedHecho(solicitudDTO.getHechoKey()))
+                            Mono.just(solicitud);
                 } catch (CaracteresObligatoriosException e) {
                     return Mono.error(e);
                 }

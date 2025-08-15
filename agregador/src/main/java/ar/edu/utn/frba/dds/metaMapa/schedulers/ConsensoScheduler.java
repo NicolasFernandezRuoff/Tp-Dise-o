@@ -1,0 +1,35 @@
+package ar.edu.utn.frba.dds.metaMapa.schedulers;
+
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IConsensoService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ConsensoScheduler {
+
+    private static final Logger logger = LoggerFactory.getLogger(ConsensoScheduler.class);
+
+    private final IConsensoService consensoService;
+
+
+    public ConsensoScheduler(IConsensoService consensoService) {
+        this.consensoService = consensoService;
+    }
+
+    /**
+     * Ejecuta el algoritmo de consenso para todas las colecciones
+     * Se ejecuta cada día a las 2:00 AM
+     */
+    @Scheduled(cron = "0 0 2 * * ?")
+    public void ejecutarConsensoDiario() {
+        logger.info("Iniciando ejecución programada de consenso para todas las colecciones");
+
+        consensoService.ejecutarConsensoParaTodasLasColecciones()
+                .doOnSuccess(v -> logger.info("Consenso diario ejecutado exitosamente"))
+                .doOnError(e -> logger.error("Error al ejecutar consenso diario"))
+                .subscribe();
+    }
+}

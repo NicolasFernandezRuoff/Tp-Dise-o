@@ -29,7 +29,7 @@
     <module>estatica</module>
     <module>proxy</module>
     <module>metaMapaApplication</module>
-      <module>common</module>
+    <module>common</module>
   </modules>
 
 
@@ -67,11 +67,11 @@
         <version>0.0.1-SNAPSHOT</version>
       </dependency>
 
-        <dependency>
-            <groupId>ar.edu.utn.frba.dds</groupId>
-            <artifactId>domain</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
-        </dependency>
+      <dependency>
+          <groupId>ar.edu.utn.frba.dds</groupId>
+          <artifactId>domain</artifactId>
+          <version>0.0.1-SNAPSHOT</version>
+      </dependency>
 
       <dependency>
         <groupId>ar.edu.utn.frba.dds</groupId>

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.repository.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
@@ -10,6 +11,7 @@ import reactor.core.publisher.Mono;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -26,7 +28,6 @@ public class HechoRepository implements IHechoRepository {
                         hecho.getOrigen(),
                         hecho.getIdFuente()));
         hechosPorClave.put(hechoKey, hecho); // Implícitamente, se crea el hashcode y se inserta);
-        //System.out.println("\nID:" + hecho.getId() + "/ " + hecho.getTitulo() + "/ " + hecho.getDescripcion() + "/ " + hecho.getFechaAlta() + "/ " + hecho.getCategoria() + "/ " + hecho.getIdFuente() + "/" + hecho.getOrigen() + "/ " + hecho.getFechaAcontecimiento());
         return Mono.just(hecho);
     }
 
@@ -61,6 +62,14 @@ public class HechoRepository implements IHechoRepository {
             return Mono.empty();
         }
         return Mono.justOrEmpty(hechoBuscado);
+    }
+
+    public Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho tipoFuente) {
+        List<Hecho> hechos = hechosPorClave.values()
+                .stream()
+                .filter(h -> Objects.equals(h.getIdFuente(), idFuente) && Objects.equals(h.getOrigen(), tipoFuente))
+                .collect(Collectors.toList());
+        return Mono.just(hechos);
     }
 
 }

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

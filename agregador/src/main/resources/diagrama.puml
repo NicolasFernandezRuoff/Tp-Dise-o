@@ -1,0 +1,87 @@
+@startuml
+
+ProxyAdapter ..|> IAdapter
+EstaticaAdapter ..|> IAdapter
+DinamicaAdapter ..|> IAdapter
+
+Fuente --> IAdapter
+FuenteRepository ..|> IFuenteRepository
+FuenteRepository -->"*" Fuente
+
+Coleccion -->"*" Fuente
+ColeccionRepository -->"*"Coleccion
+
+HechoRepository -->"*"Hecho
+
+ColeccionScheduler --> AgregacionService
+AgregacionService ..> HechoRepository
+AgregacionService ..> FuenteRepository
+
+class AgregacionService {
+    -hechoRepository: IHechoRepository
+    +actualizarHechosModificados(): Mono<Void>
+    +getFuentes(): Mono<List<Fuente>>
+    +getHechosPorFuente(): Mono<List<Hecho>>
+}
+
+class ColeccionScheduler {
+    -agregaciónService: IAgregacionService
+    +refrescarColecciones(): Mono<Void>
+}
+
+interface IAdapter {
+    +consumir(): Mono<List<Hecho>>
+}
+
+class Fuente {
+    -tipoFuente: OrigenHecho
+    -apiURL: path
+    -id: Long
+    -descripcion: String
+    -adapter: IAdapter
+    -urlCorrecto(url): boolean
+    +getHechos(): algo
+}
+
+class ProxyAdapter {
+    +consumir(): Mono<List<Hecho>>
+    +todosLosDemasMetodos()
+}
+
+class EstaticaAdapter {
+    +consumir(): Mono<List<Hecho>>
+    +todosLosDemasMetodos()
+}
+
+class DinamicaAdapter {
+    +consumir(): Mono<List<Hecho>>
+    +todosLosDemasMetodos()
+}
+
+class FuenteRepository {
+    -fuentes: HashMap<Long, Fuente>
+    +save(fuente): Mono<(fuente)>
+    +findById(id): Mono<(fuente)>
+}
+
+class HechoRepository {
+    -hechos: HashMap<Long, List<Hecho>>
+}
+
+class ColeccionRepository {
+    -colecciones: hashMap<Alfanumérico, Coleccion>
+    +save(coleccion)
+    +delete(coleccion)
+}
+
+class Coleccion {
+    -fuentes: List<Fuente>
+}
+
+class Hecho {
+    id: Long
+    idFuente: Long
+    origen: OrigenHecho
+}
+
+@enduml

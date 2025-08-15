@@ -2,13 +2,16 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioEliminado;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.IAlgoritmoConsenso;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
+@Setter
 public class Coleccion {
 
     private final String titulo;
@@ -17,31 +20,34 @@ public class Coleccion {
     private CriterioDePertenencia criterioBase = new CriterioEliminado();
     // private final Administrador administrador;
     @Getter
-    private List<FuenteKey> fuentesKeys;
+    private List<Fuente> fuentes;
+    private IAlgoritmoConsenso algoritmoConsenso;
+    private String id;
 
     public Coleccion(String titulo,
-                     CriterioDePertenencia criterioDePertenencia) throws ObjetoNoNuloException {
+                     CriterioDePertenencia criterioDePertenencia,
+                     IAlgoritmoConsenso algoritmoConsenso){
         this.titulo = titulo;
         //this.administrador = administrador;
         this.criterioDePertenencia = criterioDePertenencia.and(criterioBase);
-        this.fuentesKeys = new ArrayList<>();
+        this.fuentes = new ArrayList<>();
+        this.algoritmoConsenso = algoritmoConsenso;
     }
-
 
     public Boolean criterioBase(Hecho hecho) {
         return !hecho.isEliminado();
     }
 
-    public void agregarFuente(FuenteKey fuenteKey) {
-        fuentesKeys.add(fuenteKey);
+    public void agregarFuente(Fuente fuente) {
+        fuentes.add(fuente);
     }
 
     public boolean hechoCumpleCriterio(Hecho hecho) {
         return criterioDePertenencia.cumpleCriterio(hecho);
     }
 
-//    public List<Hecho> filtrarHechosPor(List<Hecho> hechos, CriterioDePertenencia filtro){
-//        return hechos().stream().filter(hecho -> filtro.cumpleCriterio(hecho)).toList();
-//    }
+    public void deleteFuente(Fuente fuente) {
+        fuentes.remove(fuente);
+    }
 
 }

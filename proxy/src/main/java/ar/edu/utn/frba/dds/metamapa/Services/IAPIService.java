@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -13,4 +13,5 @@ public interface IAPIService {
     Mono<HechoDTO> marcarHechoComoEliminar(Long idFuente,Long idHecho);
     Mono<HechoDTO> obtenerHechoPorId(Long idFuente,Long idHecho);
     Mono<Void> actualizarHechos(Long id,Integer pagina,Integer pageSize);
+    Mono<Void> pushBaseFuente();
 }

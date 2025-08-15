@@ -21,7 +21,4 @@ public class Ubicacion {
         return longitud;
     }
 
-    //public String getUbicacion() {
-        //return "Latitud: " + latitud + ", Longitud: " + longitud;
-    //}
 }

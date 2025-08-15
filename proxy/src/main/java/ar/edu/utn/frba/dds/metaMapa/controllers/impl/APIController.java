@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.IAPIController;
-import ar.edu.utn.frba.dds.metaMapa.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -11,12 +11,11 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/proxies") // Exponemos nosotros a las agregador
+@RequestMapping("/api/proxies/fuentes") // Exponemos nosotros a las agregador
 public class APIController implements IAPIController {
 
     @Autowired
     private IAPIService apiService;
-
 
     @Override
     @GetMapping("/test")

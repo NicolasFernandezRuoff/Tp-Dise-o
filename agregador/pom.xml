@@ -11,6 +11,16 @@
     <relativePath>../pom.xml</relativePath>
   </parent>
 
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <includes>
+                    <include>**/*.txt</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
 
     <artifactId>agregador</artifactId>
 
@@ -82,7 +92,6 @@
             <version>0.0.1-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
-
     </dependencies>
 
 
