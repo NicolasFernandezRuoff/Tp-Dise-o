@@ -8,7 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
 import java.util.List;
 
 public class FuenteEstatica {
-    private final String dataset;
+    private final String dataset; // ToDo
     private LectorArchivoStrategy lectorArchivo;
     private Long idFuente;
     

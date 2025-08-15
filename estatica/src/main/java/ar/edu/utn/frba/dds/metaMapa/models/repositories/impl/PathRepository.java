@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IPathRepository;
 import org.springframework.stereotype.Repository;
