@@ -17,5 +17,4 @@ public class DatosIniciales implements CommandLineRunner {
         estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/desastres_tecnologicos_argentina.csv").subscribe();
         estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/Escenario1.csv").subscribe();
     }
-
 }
