@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.spam;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.spam;
 
 import java.text.Normalizer;
 import java.util.*;

@@ -9,7 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeElimina
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
-import ar.edu.utn.frba.dds.metaMapa.models.spam.interfaz.ISpamDetector;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;

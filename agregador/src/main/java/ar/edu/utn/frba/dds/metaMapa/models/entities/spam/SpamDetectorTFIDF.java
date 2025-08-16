@@ -1,11 +1,11 @@
-package ar.edu.utn.frba.dds.metaMapa.models.spam;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.spam;
 
-import ar.edu.utn.frba.dds.metaMapa.models.spam.interfaz.ISpamDetector;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-import static ar.edu.utn.frba.dds.metaMapa.models.spam.CorpusLoader.leerCorpus;
+import static ar.edu.utn.frba.dds.metaMapa.models.entities.spam.CorpusLoader.leerCorpus;
 
 @Component
 public class SpamDetectorTFIDF implements ISpamDetector {
