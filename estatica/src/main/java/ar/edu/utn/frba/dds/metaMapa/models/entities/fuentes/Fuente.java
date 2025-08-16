@@ -12,19 +12,11 @@ import java.util.List;
 
 @Getter
 public class Fuente {
-    @Setter
-    private String descripcion;
-    @Getter
-    private String url; // "api/dinamicas/fuentes/"
+    private String path;
     private OrigenHecho tipoFuente;
-    @Setter
-    private Long id;
-    @Setter
-    private IFuenteAdapter adapter;
-    private LocalDateTime lastUpdate =  null;
 
-    public Fuente(String url, OrigenHecho tipoFuente) {
-        this.url = url;
+    public Fuente(String path, OrigenHecho tipoFuente) {
+        this.path = path;
         this.tipoFuente = tipoFuente;
     }
 

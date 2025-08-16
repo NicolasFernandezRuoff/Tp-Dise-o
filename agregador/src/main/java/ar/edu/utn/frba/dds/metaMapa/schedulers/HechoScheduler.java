@@ -8,7 +8,8 @@ import org.slf4j.LoggerFactory;
 
 @Component
 public class HechoScheduler {
-    private final long TIEMPO_ACTUALIZACION = 1000 * 10;
+    private final long MILISEGUNDOS_ACTUALIZACION = 1000;
+    private final long SEGUNDOS_ACTUALIZACION = 10;
     private static final Logger logger = LoggerFactory.getLogger(HechoScheduler.class);
     private final IAgregacionService agregacionService;
 
@@ -16,7 +17,7 @@ public class HechoScheduler {
         this.agregacionService = agregacionService;
     }
 
-    @Scheduled(fixedRate = TIEMPO_ACTUALIZACION) // Cada 1h
+    @Scheduled(fixedRate = MILISEGUNDOS_ACTUALIZACION * SEGUNDOS_ACTUALIZACION) // Cada 1h
     public void actualizarHechos() {
         agregacionService.actualizarHechosModificados()
                 .doOnSuccess( v -> logger.info("¡Refresco de colección terminado!"))
