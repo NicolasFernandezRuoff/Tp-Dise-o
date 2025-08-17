@@ -44,7 +44,6 @@ public class EstaticaController implements IEstaticaController {
     }
 
 
-    //TODO poder pasarle un file
     @Override
     @PostMapping("/path")
     @ResponseStatus(HttpStatus.CREATED)

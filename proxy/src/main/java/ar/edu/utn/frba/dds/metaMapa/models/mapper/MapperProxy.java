@@ -1,0 +1,74 @@
+package ar.edu.utn.frba.dds.metaMapa.models.mapper;
+
+import ar.edu.utn.frba.dds.metaMapa.dtos.externos.DataHechoAPI;
+import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.*;
+
+
+public class MapperProxy {
+
+    public static Hecho hechoAPItoHecho(DataHechoAPI apiResponse, Long idFuente){
+        Categoria categoria = new Categoria(apiResponse.getCategoria());
+        Ubicacion ubicacion = new Ubicacion(apiResponse.getLatitud(), apiResponse.getLongitud());
+        return Hecho.builder()
+                .idFuente(idFuente)
+                .id(apiResponse.getId())
+                .titulo(apiResponse.getTitulo())
+                .descripcion(apiResponse.getDescripcion())
+                .categoria(categoria)
+                .ubicacion(ubicacion)
+                .etiquetas(null)
+                .fechaAcontecimiento(apiResponse.getFecha_hecho())
+                .fechaAlta(apiResponse.getCreated_at())
+                .origen(OrigenHecho.PROXY)
+                .multimedia(null)
+                .updateAt(apiResponse.getUpdated_at())
+                .eliminado(false)
+                .consensuado(true)
+                .build();
+    }
+
+    public static HechoDTO hechoToHechoDTO(Hecho hecho) {
+        return HechoDTO.builder()
+                .titulo(hecho.getTitulo())
+                .descripcion(hecho.getDescripcion())
+                .categoria(hecho.getCategoria())
+                .ubicacion(hecho.getUbicacion())
+                .fechaAcontecimiento(hecho.getFechaAcontecimiento())
+                .fechaAlta(hecho.getFechaAlta())
+                .origen(hecho.getOrigen())
+                .idFuente(hecho.getIdFuente())
+                .idHecho(hecho.getId())
+                .etiquetas(hecho.getEtiquetas())
+                .eliminado(hecho.isEliminado())
+                .consensuado(hecho.isConsensuado())
+                .multimedia(hecho.getMultimedia())
+                .idContribuyente(hecho.getIdContribuyente())
+                .updateAt(hecho.getUpdateAt())
+                .build();
+    }
+
+    public static HechoFiltroDTO actualizarFiltro(HechoFiltroDTO filtro) {
+        HechoFiltroDTO nuevo = new HechoFiltroDTO();
+        nuevo.setId(filtro.getId());
+        nuevo.setLastUpdate(filtro.getLastUpdate());
+        nuevo.setPagina(filtro.getPagina() + 1);
+        nuevo.setPageSize(filtro.getPageSize());
+        nuevo.setCategoria(filtro.getCategoria());
+        nuevo.setFechaReporteDesde(filtro.getFechaReporteDesde());
+        nuevo.setFechaReporteHasta(filtro.getFechaReporteHasta());
+        nuevo.setFechaAcontecimientoDesde(filtro.getFechaAcontecimientoDesde());
+        nuevo.setFechaAcontecimientoHasta(filtro.getFechaAcontecimientoHasta());
+        nuevo.setUbicacion(filtro.getUbicacion());
+        return nuevo;
+    }
+
+    public static FuenteDTO fuenteToFuenteDTO(Long idFuente, String path, OrigenHecho origenFuente) {
+        return FuenteDTO.builder()
+                .id(idFuente)
+                .path(path)
+                .tipoFuente(origenFuente)
+                .build();
+    }
+}
