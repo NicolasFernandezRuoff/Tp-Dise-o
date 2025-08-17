@@ -201,44 +201,54 @@ class VectorizadorTFIDF {
     + normalizar: MotivoNormalizado
 }
 
+FuenteAdapter ..> HechoDTO
+FuenteAdapter ..>"*" Hecho
 
-ProxyAdapter ..|> IAdapter
-EstaticaAdapter ..|> IAdapter
-DinamicaAdapter ..|> IAdapter
-IAdapter ..> HechoDTO
-IAdapter ..>"*" Hecho
-
-Fuente --> IAdapter
+Fuente --> FuenteAdapter
 
 Coleccion -->"*" Fuente
 
-interface IAdapter {
+abstract FuenteAdapter {
+    -webClient: WebClient
+    -baseUrl: path
+    -resourcePath: path
     +consumir(): Mono<List<Hecho>>
+    +toDomain(): Fuente
 }
+
+class FuenteDTO {
+    -id: Long
+    -tipo: OrigenHecho
+    -resourcePath: path
+}
+
+class FuenteAdapterFactory {
+    {static} crearAdapterSegunTipo(Origen): FuenteAdapter
+}
+
+FuenteAdapterFactory ..> OrigenHecho
+FuenteAdapterFactory ..> FuenteAdapter
 
 class Fuente {
     -tipoFuente: OrigenHecho
     -apiURL: path
     -id: Long
     -descripcion: String
-    -adapter: IAdapter
+    -adapter: FuenteAdapter
     -urlCorrecto(url): boolean
     +getHechos(): algo
 }
 
-class ProxyAdapter {
-    +consumir(): Mono<List<Hecho>>
-    +todosLosDemasMetodos()
+class ProxyAdapter extends FuenteAdapter {
+    +getHechos(): List<Hecho>
 }
 
-class EstaticaAdapter {
-    +consumir(): Mono<List<Hecho>>
-    +todosLosDemasMetodos()
+class EstaticaAdapter extends FuenteAdapter {
+    +getHechos(): List<Hecho>
 }
 
-class DinamicaAdapter {
-    +consumir(): Mono<List<Hecho>>
-    +todosLosDemasMetodos()
+class DinamicaAdapter extends FuenteAdapter {
+    +getHechos(): List<Hecho>
 }
 
 class HechoDTO {

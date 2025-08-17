@@ -128,7 +128,7 @@ public class AgregacionService implements IAgregacionService {
     public Fuente dtoToFuente(FuenteDTO fuenteDTO) {
         Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getTipoFuente());
         fuente.setId(fuenteDTO.getId());
-        fuente.setAdapter(FuenteAdapterFactory.getAdapter(fuenteDTO.getTipoFuente()));
+        fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
         return fuente;
     }
 

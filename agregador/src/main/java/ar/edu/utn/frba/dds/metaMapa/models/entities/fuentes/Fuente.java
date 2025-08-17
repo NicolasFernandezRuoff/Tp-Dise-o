@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IFuenteAdapter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +19,7 @@ public class Fuente {
     @Setter
     private Long id;
     @Setter
-    private IFuenteAdapter adapter;
+    private FuenteAdapter adapter;
     private LocalDateTime lastUpdate =  null;
 
     public Fuente(String url, OrigenHecho tipoFuente) {
@@ -33,24 +33,14 @@ public class Fuente {
         return url + id;
     }
 
-//    public boolean apiUrlCorrecto(String url) {
-//        //String regex = "\\w+/\\w+/\\w+/";
-//        //Pattern pattern = Pattern.compile(regex);
-//        //Matcher matcher = pattern.matcher(url);
-//        //return matcher.matches();
-//    }
     @JsonIgnore
     public List<Hecho> getHechos() {
-        List<Hecho> hechos = adapter.getHechos(getURIString(), lastUpdate);
+        List<Hecho> hechos = adapter.getHechos();
         if(!hechos.isEmpty()) {
             actualizarLastUpdate();
             return hechos;
         }
         return List.of();
-    }
-
-    public void actualizarid(Long id){
-        this.id = id;
     }
 
     public void actualizarLastUpdate() {
