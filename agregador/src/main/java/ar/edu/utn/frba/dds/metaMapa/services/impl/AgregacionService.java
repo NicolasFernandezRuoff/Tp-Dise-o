@@ -24,7 +24,6 @@ public class AgregacionService implements IAgregacionService {
 
     public AgregacionService(IAgregacionRepository agregacionRepository) {
         this.agregacionRepository = agregacionRepository;
-        // this.coleccionRepository = coleccionRepository;
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
@@ -56,21 +55,6 @@ public class AgregacionService implements IAgregacionService {
 //        return this.agregacionRepository.findHechoByID()
 //    }
 
-    private Mono<Void> validarHecho(Hecho hecho) {
-        if (hecho.getId() == null ||
-            hecho.getDescripcion() == null ||
-            hecho.getOrigen() == null ||
-            hecho.getFechaAcontecimiento() == null ||
-            hecho.getFechaAlta() == null ||
-            hecho.getUbicacion() == null ||
-            hecho.getCategoria() == null ||
-            hecho.getTitulo() == null ||
-            hecho.getIdFuente() == null) {
-            Mono.error(new HechoValidationException("¡Faltan parámetros para crear un Hecho!"));
-        }
-        return Mono.empty();
-    }
-
     @Override
     public Mono<List<HechoDTO>> findAll() {
         return this.agregacionRepository.findAllHechos()
@@ -80,56 +64,6 @@ public class AgregacionService implements IAgregacionService {
                 .doOnError(e -> {
                     logger.error("Error al convertir hechos a DTOs", e);
                 });
-    }
-
-    public Hecho dtoToHecho(HechoDTO hechoDTO) {
-        return Hecho.builder()
-                .id(hechoDTO.getIdHecho())
-                .idFuente(hechoDTO.getIdFuente())
-                .descripcion(hechoDTO.getDescripcion())
-                .titulo(hechoDTO.getTitulo())
-                .categoria(hechoDTO.getCategoria())
-                .etiquetas(hechoDTO.getEtiquetas())
-                .multimedia(hechoDTO.getMultimedia())
-                .ubicacion(hechoDTO.getUbicacion())
-                .origen(hechoDTO.getOrigen())
-                .fechaAcontecimiento(hechoDTO.getFechaAcontecimiento())
-                .fechaAlta(hechoDTO.getFechaAlta())
-                .consensuado(hechoDTO.isConsensuado())
-                .build();
-    }
-
-    public HechoDTO hechoToDTO(Hecho hecho) {
-        validarHecho(hecho);
-        return HechoDTO.builder()
-                .idHecho(hecho.getId())
-                .idFuente(hecho.getIdFuente())
-                .descripcion(hecho.getDescripcion())
-                .titulo(hecho.getTitulo())
-                .categoria(hecho.getCategoria())
-                .etiquetas(hecho.getEtiquetas())
-                .multimedia(hecho.getMultimedia())
-                .ubicacion(hecho.getUbicacion())
-                .origen(hecho.getOrigen())
-                .fechaAcontecimiento(hecho.getFechaAcontecimiento())
-                .fechaAlta(hecho.getFechaAlta())
-                .eliminado(hecho.isEliminado())
-                .consensuado(hecho.isConsensuado())
-                .build();
-    }
-    public FuenteDTO fuenteToDTO(Fuente fuente) {
-        return FuenteDTO.builder()
-                .id(fuente.getId())
-                .path(fuente.getUrl())
-                .tipoFuente(fuente.getTipoFuente())
-                .build();
-    }
-
-    public Fuente dtoToFuente(FuenteDTO fuenteDTO) {
-        Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getTipoFuente());
-        fuente.setId(fuenteDTO.getId());
-        fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
-        return fuente;
     }
 
 //    @Override

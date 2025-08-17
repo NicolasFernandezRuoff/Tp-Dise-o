@@ -59,23 +59,6 @@ public class NavegacionService implements INavegacionService {
                 );
     }
 
-    private HechoDTO hechoToDTO(Hecho hecho) {
-        return HechoDTO.builder()
-            .idHecho(hecho.getId())
-            .idFuente(hecho.getIdFuente())
-            .descripcion(hecho.getDescripcion())
-            .titulo(hecho.getTitulo())
-            .categoria(hecho.getCategoria())
-            .etiquetas(hecho.getEtiquetas())
-            .multimedia(hecho.getMultimedia())
-            .ubicacion(hecho.getUbicacion())
-            .origen(hecho.getOrigen())
-            .fechaAcontecimiento(hecho.getFechaAcontecimiento())
-            .fechaAlta(hecho.getFechaAlta())
-            .eliminado(hecho.isEliminado())
-            .consensuado(hecho.isConsensuado())
-            .build();
-    }
 }
 
 
