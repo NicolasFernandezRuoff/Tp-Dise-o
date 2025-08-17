@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controller;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import jakarta.validation.Valid;

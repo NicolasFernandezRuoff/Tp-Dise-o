@@ -7,8 +7,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import org.slf4j.Logger;
@@ -23,8 +21,6 @@ import java.util.stream.Collectors;
 public class AgregacionService implements IAgregacionService {
     private static final Logger logger = LoggerFactory.getLogger(AgregacionService.class);
     private final IAgregacionRepository agregacionRepository;
-    //TODO
-    // private final IColeccionRepository coleccionRepository;
 
     public AgregacionService(IAgregacionRepository agregacionRepository) {
         this.agregacionRepository = agregacionRepository;

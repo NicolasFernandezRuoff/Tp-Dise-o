@@ -15,7 +15,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;

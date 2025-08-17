@@ -4,15 +4,11 @@ import ar.edu.utn.frba.dds.metaMapa.dtos.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/agregacion/colecciones")

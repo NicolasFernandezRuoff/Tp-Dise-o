@@ -279,6 +279,8 @@ class ConsensoAbsoluto {
     -estaConsensuado(hecho, hechosSimilares, coleccion): boolean
 }
 
+class FuenteAdapterFactory {}
+
 Coleccion --> IAlgoritmoConsenso
 IAlgoritmoConsenso ..>"*" Hecho
 ConsensoAbsoluto ..|> IAlgoritmoConsenso

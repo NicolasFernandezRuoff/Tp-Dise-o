@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import lombok.Getter;
 import lombok.Setter;
 

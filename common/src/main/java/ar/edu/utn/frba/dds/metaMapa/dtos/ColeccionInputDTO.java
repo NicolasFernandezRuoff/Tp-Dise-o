@@ -8,7 +8,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.MultiplesMenciones;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.SinConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
 import lombok.Data;

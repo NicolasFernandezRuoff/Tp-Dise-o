@@ -41,7 +41,7 @@ public class ProxyAdapter implements IFuenteAdapter, IProxyColeccionAdapter {
                             .id(hechoDTO.getIdHecho())
                             .build())
                     .collectList()
-                    .block(); // ToDo: preguntar
+                    .block(); // ToDo: preguntar --> el problema es que el adapter está en dominio, por ende, hacerlo Mono hace que se contagien todas las entidades, pero si está en block, no es reactivo
         } catch (Exception e) {
             throw new RuntimeException("Error al obtener los hechos de la API", e);
         }

@@ -1,8 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
-
 public class Ubicacion {
     private final String latitud;
     private final String longitud;
