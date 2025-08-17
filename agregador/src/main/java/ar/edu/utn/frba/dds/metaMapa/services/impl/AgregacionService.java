@@ -9,6 +9,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -28,16 +30,16 @@ public class AgregacionService implements IAgregacionService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
-        Hecho hechoNuevo = dtoToHecho(hechoDTO);
+        Hecho hechoNuevo = HechoMapper.toDomain(hechoDTO);
         return agregacionRepository.saveHecho(hechoNuevo)
-                .map(this::hechoToDTO);
+                .map(HechoMapper::toDTO);
     }
 
     @Override
     public Mono<FuenteDTO> saveFuente(FuenteDTO fuenteDTO) {
-        Fuente nuevaFuente = dtoToFuente(fuenteDTO);
+        Fuente nuevaFuente = FuenteMapper.toDomain(fuenteDTO);
         return this.agregacionRepository.saveFuente(nuevaFuente)
-                .map(this::fuenteToDTO);
+                .map(FuenteMapper::toDTO);
     }
 
     @Override
@@ -59,7 +61,7 @@ public class AgregacionService implements IAgregacionService {
     public Mono<List<HechoDTO>> findAll() {
         return this.agregacionRepository.findAllHechos()
                 .flatMapMany(Flux::fromIterable)
-                .map(this::hechoToDTO)
+                .map(HechoMapper::toDTO)
                 .collectList()
                 .doOnError(e -> {
                     logger.error("Error al convertir hechos a DTOs", e);
@@ -115,7 +117,7 @@ public class AgregacionService implements IAgregacionService {
                             .map(hechos -> hechos.stream()
                                     .filter(coleccion::hechoCumpleCriterio)
                                     .filter(hecho -> consensuado == null || hecho.isConsensuado() == consensuado)
-                                    .map(this::hechoToDTO)
+                                    .map(HechoMapper::toDTO)
                                     .collect(Collectors.toList())
                             );
                 })
