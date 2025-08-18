@@ -8,12 +8,12 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public abstract class FuenteAdapter {
+public abstract class FuenteHechosAdapter {
     protected WebClient webClient;
     protected String resourcePath;
     protected LocalDateTime lastUpdate;
 
-    protected FuenteAdapter(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
+    protected FuenteHechosAdapter(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.resourcePath = resourcePath;
         this.lastUpdate = lastUpdate;
@@ -35,5 +35,5 @@ public abstract class FuenteAdapter {
             throw new RuntimeException("Error al obtener los hechos de la API", e);
         }
     }
-    
+
 }

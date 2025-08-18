@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteAdapter;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 
 import java.time.LocalDateTime;
 
-public class DinamicaAdapter extends FuenteAdapter {
+public class DinamicaAdapter extends FuenteHechosAdapter {
 
     public DinamicaAdapter(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
         super(baseUrl, resourcePath, lastUpdate);
