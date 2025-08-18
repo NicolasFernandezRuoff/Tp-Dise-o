@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
@@ -27,27 +28,12 @@ public abstract class FuenteAdapter {
                             .build())
                     .retrieve()
                     .bodyToFlux(HechoDTO.class)
-                    .map(this::toDomain)
+                    .map(HechoMapper::toDomain)
                     .collectList()
                     .block();
         } catch (Exception e) {
             throw new RuntimeException("Error al obtener los hechos de la API", e);
         }
     }
-
-    public Hecho toDomain(HechoDTO hechoDTO) {
-        return Hecho.builder()
-                .idFuente(hechoDTO.getIdFuente())
-                .titulo(hechoDTO.getTitulo())
-                .descripcion(hechoDTO.getDescripcion())
-                .categoria(hechoDTO.getCategoria())
-                .ubicacion(hechoDTO.getUbicacion())
-                .fechaAcontecimiento(hechoDTO.getFechaAcontecimiento())
-                .fechaAlta(hechoDTO.getFechaAlta())
-                .etiquetas(hechoDTO.getEtiquetas())
-                .origen(hechoDTO.getOrigen())
-                .multimedia(hechoDTO.getMultimedia())
-                .id(hechoDTO.getIdHecho())
-                .build();
-    }
+    
 }
