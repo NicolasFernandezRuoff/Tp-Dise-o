@@ -1,5 +1,9 @@
 @startuml
-ColeccionScheduler --> ColeccionService
+RefrescoScheduler --> FuenteService
+RefrescoScheduler --> RefrescoService
+
+RefrescoService --> FuenteService
+RefrescoService --> HechoService
 
 ColeccionService --> ColeccionRepository
 
@@ -41,8 +45,8 @@ SolicitudHechoFacade --> HechoService
 
 '---------------------------------------------'
 
-class ColeccionScheduler {
-    -coleccionService: ColeccionService
+class RefrescoScheduler {
+    -refrescoService: RefrescoService
     +refrescarColecciones(): Mono<Void>
 }
 

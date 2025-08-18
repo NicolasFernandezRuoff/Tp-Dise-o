@@ -42,13 +42,12 @@ public class Hecho {
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
         this.categoria = builder.categoria;
         this.origen = builder.origen;
-        this.fechaAlta = builder.fechaAlta;
+        this.fechaAlta = builder.fechaAlta; // Fecha en la que se creó el hecho
         this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        this.idContribuyente = builder.idContribuyente;
+        this.idContribuyente = builder.idContribuyente != null ? builder.idContribuyente : null;
         this.eliminado = builder.eliminado;
-        this.consensuado = builder.consensuado;
-        this.updateAt = builder.updateAt;
+        this.updateAt = builder.updateAt; // Ultima modificación del hecho
     }
 
     public static Builder builder() {
@@ -70,7 +69,6 @@ public class Hecho {
         private LocalDateTime updateAt;
         private Long idContribuyente;
         private boolean eliminado;
-        private boolean consensuado = false;
 
         public Builder id(Long id) {
             this.id = id;
@@ -126,11 +124,6 @@ public class Hecho {
             return this;
         }
 
-        public Builder consensuado(boolean consensuado) {
-            this.consensuado = consensuado;
-            return this;
-        }
-
         public Builder fechaAlta(LocalDateTime fechaAlta) {
             this.fechaAlta = fechaAlta;
             return this;
@@ -149,8 +142,7 @@ public class Hecho {
                         "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
                         "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
                         "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
-                        "Etiquetas: " + this.getEtiquetas() + "\n" +
-                        "Consensuado: " + this.isConsensuado() + "\n");
+                        "Etiquetas: " + this.getEtiquetas();
     }
 
     public void agregarMultimedia(String multimedia) {

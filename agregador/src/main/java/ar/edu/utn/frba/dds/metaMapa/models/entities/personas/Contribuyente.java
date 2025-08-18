@@ -8,7 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CampoObligatorioException;
 
 
 
-public class Contribuyente {
+public class Contribuyente implements Visitante {
     private String nombre;
     private String apellido;
     private LocalDate fechaNacimiento;

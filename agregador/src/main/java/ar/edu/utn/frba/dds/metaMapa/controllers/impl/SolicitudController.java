@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.controller.impl;
+package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
@@ -22,13 +22,10 @@ public class SolicitudController implements ISolicitudController {
         this.solicitudService = solicitudService;
     }
 
-    //TODO al momento que se cree una nueva solicitud habría que considerar que un mismo usuario no pueda solicitar
-    // la eliminacion de un mismo hecho
     @Override
     @PostMapping(PATH_SOLICITUDES)
     public Mono<SolicitudDeEliminacionDTO> create(@Valid @RequestBody SolicitudDeEliminacionDTO solicitud) {
-        return solicitudService.create(solicitud);
-    }
+        return solicitudService.create(solicitud); }
 
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/aceptacion")
@@ -52,5 +49,4 @@ public class SolicitudController implements ISolicitudController {
     public Mono<List<SolicitudDeEliminacionDTO>> findAll() {
         return solicitudService.findAll();
     }
-
 }

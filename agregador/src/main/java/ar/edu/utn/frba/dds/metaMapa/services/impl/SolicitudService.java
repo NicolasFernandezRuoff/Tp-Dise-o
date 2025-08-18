@@ -1,11 +1,11 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.SolicitudNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.AlreadyCancelled;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.*;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
 import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -36,45 +37,45 @@ public class SolicitudService implements ISolicitudService {
     }
 
     @Override
-    public Mono<SolicitudDeEliminacionDTO> create(SolicitudDeEliminacionDTO solicitudDTO) {
+    public Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO) {
         return dtoToSolicitud(solicitudDTO)
                 .flatMap(this.solicitudRepository::save)
-                .map(this::solicitudToDTO);
+                .map(this::solicitudToOutputDTO);
     }
 
-    public Mono<SolicitudDeEliminacion> dtoToSolicitud(SolicitudDeEliminacionDTO solicitudDTO) {
-        return hechoRepository.findByHechoKey(solicitudDTO.getHechoKey())
+    public Mono<SolicitudDeEliminacion> dtoToSolicitud(SolicitudDeEliminacionInputDTO solicitudDTO) {
+        return hechoRepository.findByHechoKey(solicitudDTO.getHechoHashCode())
             .flatMap(hecho -> {
+                Mono<SolicitudDeEliminacion> solicitud = null;
                 try {
-                    SolicitudDeEliminacion solicitud = new SolicitudDeEliminacion(
-                            hecho,
-                            solicitudDTO.getMotivoDeEliminacion()
-                    );
-                    return  //checkIfSpam(solicitud) ToDo
-                            //.then(dinamicaClient.sendDeletedHecho(solicitudDTO.getHechoKey()))
-                            Mono.just(solicitud);
+                    solicitud = SolicitudMapper.toDomain(solicitudDTO);
                 } catch (CaracteresObligatoriosException e) {
-                    return Mono.error(e);
+                    throw new RuntimeException(e);
                 }
+
+                return  //checkIfSpam(solicitud) ToDo
+                        //.then(dinamicaClient.sendDeletedHecho(solicitudDTO.getHechoKey()))
+                        Mono.just(solicitud);
+
             });
     }
 
-    public SolicitudDeEliminacionDTO solicitudToDTO(SolicitudDeEliminacion solicitud) {
-        return SolicitudDeEliminacionDTO.builder()
-                .hechoKey(new HechoKey(solicitud.getHecho().getId(), new FuenteKey(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())))
+    public SolicitudDeEliminacionOutputDTO solicitudToOutputDTO(SolicitudDeEliminacion solicitud) {
+        return SolicitudDeEliminacionOutputDTO.builder()
+                .hechoHashCode(new HechoHashCode(solicitud.getHecho().getId(), new FuenteHashCode(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())))
                 .motivoDeEliminacion(solicitud.getMotivoDeEliminacion())
                 .estadoReciente(solicitud.estadoReciente())
                 .idSolicitud(solicitud.getId())
                 .build();
     }
 
-    public Mono<SolicitudDeEliminacionDTO> accept(Long id) {
+    public Mono<SolicitudDeEliminacionOutputDTO> accept(Long id) {
         return addState(id, EstadoSolicitud.ACEPTADO)
                 .flatMap(solicitud -> {
 
-                    HechoKey hechoKey = new HechoKey(
+                    HechoHashCode hechoKey = new HechoHashCode(
                             solicitud.getHecho().getId(),
-                            new FuenteKey(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())
+                            new FuenteHashCode(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())
                     );
 
                     return hechoRepository.delete(hechoKey) // Seteamos en true el isEliminado en el hecho solicitado

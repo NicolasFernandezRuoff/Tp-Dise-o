@@ -1,8 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.stereotype.Repository;
@@ -18,13 +18,13 @@ import java.util.stream.Collectors;
 @Repository
 public class HechoRepository implements IHechoRepository {
     private final AtomicLong idGenerator = new AtomicLong(1);
-    private final Map<HechoKey, Hecho> hechosPorClave = new HashMap<>();
+    private final Map<HechoHashCode, Hecho> hechosPorClave = new HashMap<>();
 
     @Override
     public Mono<Hecho> save(Hecho hecho) {
-        HechoKey hechoKey = new HechoKey(
+        HechoHashCode hechoKey = new HechoHashCode(
                 hecho.getId(),
-                new FuenteKey(
+                new FuenteHashCode(
                         hecho.getOrigen(),
                         hecho.getIdFuente()));
         hechosPorClave.put(hechoKey, hecho); // Implícitamente, se crea el hashcode y se inserta);
@@ -32,7 +32,7 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<Void> delete(HechoKey hechoKey) {
+    public Mono<Void> delete(HechoHashCode hechoKey) {
         Hecho hechoEncontrado = hechosPorClave.get(hechoKey); // Implícitamente, se calcula el hashcode
         hechoEncontrado.setEliminado(true);
 
@@ -40,7 +40,7 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<Hecho> findByHechoKey(HechoKey hechokey) {
+    public Mono<Hecho> findByHechoKey(HechoHashCode hechokey) {
         Hecho hechoBuscado = hechosPorClave.get(hechokey);
         return Mono.justOrEmpty(hechoBuscado);
     }

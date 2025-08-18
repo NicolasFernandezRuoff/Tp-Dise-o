@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;

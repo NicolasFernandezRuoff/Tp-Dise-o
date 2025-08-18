@@ -1,4 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Visitante;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import lombok.Getter;
@@ -9,20 +11,23 @@ import java.util.List;
 @Setter
 @Getter
 public class SolicitudDeEliminacion {
-    private Hecho hecho;
+    private HechoHashCode hechoHashCode;
     private String motivoDeEliminacion;
     public static int caracteresMinimos = 500; // Static para test
     private List<CambioDeEstado> cambiosDeEstado;
-    // private final Contribuyente contribuyente; ToDo: ver contribuyente
+    private final Long idContribuyente; // Si es nulo es anonimo
     private Long id;
 
-    public SolicitudDeEliminacion(Hecho hecho, String motivoDeEliminacion) throws CaracteresObligatoriosException {
-        if(motivoDeEliminacion.length() < caracteresMinimos) // ToDo: delegar a validador
+    public SolicitudDeEliminacion(HechoHashCode hechoHashCode,
+                                  String motivoDeEliminacion,
+                                  Long idContribuyente) throws CaracteresObligatoriosException {
+        if(motivoDeEliminacion.length() < caracteresMinimos)
             throw new CaracteresObligatoriosException(motivoDeEliminacion, caracteresMinimos);
         this.cambiosDeEstado = new ArrayList<>();
         cambiosDeEstado.add(CambioDeEstado.builder().estado(EstadoSolicitud.PENDIENTE).build());
-        this.hecho = hecho;
+        this.hechoHashCode = hechoHashCode;
         this.motivoDeEliminacion = motivoDeEliminacion;
+        this.idContribuyente = idContribuyente;
     }
 
     public void agregarCambioDeEstado(CambioDeEstado estado) {
@@ -31,7 +36,5 @@ public class SolicitudDeEliminacion {
 
     public CambioDeEstado estadoReciente(){
         return cambiosDeEstado.get(cambiosDeEstado.size() - 1);
-        //Todo: resolver que hace este medoto. actualmente devuelve un objeto "CambioDeEstado", si la intencion
-        // es querer mostrar el estado deberiamos agregarle ".getEstado()" por el momento en el test lo puese a mano
     }
 }

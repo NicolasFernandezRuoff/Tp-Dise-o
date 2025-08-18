@@ -2,10 +2,11 @@ package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import reactor.core.publisher.Mono;
 
 public class HechoMapper {
-    public static Hecho toDomain(HechoDTO hechoDTO) {
-        return Hecho.builder()
+    public static Mono<Hecho> toDomain(HechoDTO hechoDTO) {
+        return Mono.just(Hecho.builder()
                 .id(hechoDTO.getIdHecho())
                 .idFuente(hechoDTO.getIdFuente())
                 .descripcion(hechoDTO.getDescripcion())
@@ -17,12 +18,11 @@ public class HechoMapper {
                 .origen(hechoDTO.getOrigen())
                 .fechaAcontecimiento(hechoDTO.getFechaAcontecimiento())
                 .fechaAlta(hechoDTO.getFechaAlta())
-                .consensuado(hechoDTO.isConsensuado())
-                .build();
+                .build());
     }
 
-    public static HechoDTO toDTO(Hecho hecho) {
-        return HechoDTO.builder()
+    public static Mono<HechoDTO> toDTO(Hecho hecho) {
+        return Mono.just(HechoDTO.builder()
                 .idHecho(hecho.getId())
                 .idFuente(hecho.getIdFuente())
                 .descripcion(hecho.getDescripcion())
@@ -35,7 +35,6 @@ public class HechoMapper {
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento())
                 .fechaAlta(hecho.getFechaAlta())
                 .eliminado(hecho.isEliminado())
-                .consensuado(hecho.isConsensuado())
-                .build();
+                .build());
     }
 }
