@@ -25,6 +25,7 @@ FuenteService -->"*" FuenteRepository
 
 HechoRepository -->"*" Hecho
 HechoService --> HechoRepository
+HechoController --> HechoService
 
 '---------------------------------------------'
 
@@ -37,12 +38,6 @@ SolicitudEliminacionRepository -->"*" SolicitudEliminacion
 
 SolicitudHechoFacade --> SolicitudEliminacionService
 SolicitudHechoFacade --> HechoService
-
-'---------------------------------------------'
-
-HechoController --> HechoService
-
-HechoService --> HechoRepository
 
 '---------------------------------------------'
 
