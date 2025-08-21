@@ -46,7 +46,7 @@ public class ProxyService implements IProxyService {
 
     @Override
     public Mono<Void> actualizarHechos(HechoFiltroDTO filtro) {
-        return obtenerTodosLosHechos(filtro)
+        return this.obtenerTodosLosHechos(filtro)
                 .collectList()
                 .flatMap(hechos -> {
                     if (hechos.isEmpty()) {

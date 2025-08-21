@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes;
 
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoModificacion;

@@ -1,21 +1,21 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.Mapper;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoModificacion;
+
+
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
-import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.EstadoModificacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArgumentoInvalido;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.MapperDinamica;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
@@ -49,7 +49,7 @@ public class DinamicaService implements IDinamicaService {
     @Override
     public Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion) {
         Flux<Hecho> hechos = this.dinamicaRepository.BuscarHechos(fechaActualizacion);
-        return hechos.map(Mapper::hechoToHechoDTO);
+        return hechos.map(MapperDinamica::hechoToHechoDTO);
     }
 
     @Override
@@ -63,11 +63,11 @@ public class DinamicaService implements IDinamicaService {
         }
 
         return urlsMono.flatMap(urls -> {
-            HechoDTO hechoDTO = Mapper.inputToHechoDTO(hechoInputDTO);
+            HechoDTO hechoDTO = MapperDinamica.inputToHechoDTO(hechoInputDTO);
             hechoDTO.setMultimedia(urls);
             this.notificarAgregacion(hechoDTO);
 
-            Hecho hecho = Mapper.hechoDTOToHecho(hechoDTO);
+            Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO);
             return this.dinamicaRepository.guardar(hecho).thenReturn(hechoDTO);
         });
     }
@@ -77,7 +77,7 @@ public class DinamicaService implements IDinamicaService {
     public Mono<HechoDTO> obtenerHechosPorId(Long idHechos){
 
         return this.dinamicaRepository.buscarHechoPorId(idHechos)
-                .map(Mapper::hechoToHechoDTO)
+                .map(MapperDinamica::hechoToHechoDTO)
                 .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el hecho a buscar con el id " + idHechos)));
     }
 
@@ -85,7 +85,7 @@ public class DinamicaService implements IDinamicaService {
     public Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitudDeModificacionDTO) {
         return this.validadModificacion(solicitudDeModificacionDTO)
                 .then(Mono.defer(() -> {
-                    SolicitudDeModificacion solicitud = Mapper.solicitudDeModificacionDTOToSolicitudDeModificacion(solicitudDeModificacionDTO);
+                    SolicitudDeModificacion solicitud = MapperDinamica.solicitudDeModificacionDTOToSolicitudDeModificacion(solicitudDeModificacionDTO);
                     solicitud.setEstado(EstadoModificacion.PENDIENTE);
                     solicitud.setIdModificacion(IdHechosGenerador.generarSolicitud());
                     return this.dinamicaRepository.generarSolicitud(solicitud).thenReturn(solicitudDeModificacionDTO);
@@ -96,7 +96,7 @@ public class DinamicaService implements IDinamicaService {
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador) {
         if (this.esAdministrador(idAdministrador)) {
             Flux<SolicitudDeModificacion> solicitud = this.dinamicaRepository.obtenerSolicitudes();
-            return solicitud.map(solitud -> Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud));
+            return solicitud.map(solitud -> MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud));
         } else {
             throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
         }
@@ -107,7 +107,7 @@ public class DinamicaService implements IDinamicaService {
         if (this.esAdministrador(idAdministrador)) {
             Mono<SolicitudDeModificacion> solicitud =  this.dinamicaRepository.buscarSolicitudPorId(idSolicitud);
             return solicitud
-                    .map(solitud -> Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud))
+                    .map(solitud -> MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud))
                     .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " + idSolicitud)));
         } else {
             throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
@@ -128,7 +128,7 @@ public class DinamicaService implements IDinamicaService {
                 .flatMap(solicitud -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitud.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
-                                    Hecho hechoModificado = Mapper.sobreescribirHecho(hechoOriginal, solicitud.getSolicitudDehecho());
+                                    Hecho hechoModificado = MapperDinamica.sobreescribirHecho(hechoOriginal, solicitud.getSolicitudDehecho());
                                     this.dinamicaRepository.actualizarHecho(hechoModificado);
 
                                     if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
@@ -137,7 +137,7 @@ public class DinamicaService implements IDinamicaService {
                                     // Marcar la solicitud como aceptada
                                     solicitud.setEstado(EstadoModificacion.ACEPTADO);
 
-                                    SolicitudDeModificacionDTO solicitudDTO = Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solicitud);
+                                    SolicitudDeModificacionDTO solicitudDTO = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solicitud);
                                     return Mono.just(solicitudDTO);
                                 })
                 );
@@ -160,7 +160,7 @@ public class DinamicaService implements IDinamicaService {
                     }
                     solicitud.setEstado(EstadoModificacion.RECHAZADO);
 
-                    SolicitudDeModificacionDTO solicitudDTO = Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solicitud);
+                    SolicitudDeModificacionDTO solicitudDTO = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solicitud);
                     return Mono.just(solicitudDTO);
                 });
     }
@@ -179,7 +179,7 @@ public class DinamicaService implements IDinamicaService {
                 .flatMap(solicitud -> // Solicitud DTO
                         this.dinamicaRepository.buscarHechoPorId(solicitud.getIdHecho())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
-                                    Hecho hechoModificado = Mapper.sobreescribirHecho(hechoOriginal, solicitud.getSolicitudDehecho());
+                                    Hecho hechoModificado = MapperDinamica.sobreescribirHecho(hechoOriginal, solicitud.getSolicitudDehecho());
                                     this.dinamicaRepository.actualizarHecho(hechoModificado);
 
                                     if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
@@ -188,10 +188,10 @@ public class DinamicaService implements IDinamicaService {
                                     // Marcar la solicitud como aceptada
                                     solicitud.setEstado(EstadoModificacion.ACEPTADO_CON_SUGERENCIA);
 
-                                    SolicitudDeModificacion soli = Mapper.solicitudDeModificacionDTOToSolicitudDeModificacion(solicitudSugerida);
+                                    SolicitudDeModificacion soli = MapperDinamica.solicitudDeModificacionDTOToSolicitudDeModificacion(solicitudSugerida);
                                     solicitud.setSolicitudDehecho(soli.getSolicitudDehecho());
 
-                                    SolicitudDeModificacionDTO solicitudDTO = Mapper.solicitudDeModificacionToSolicitudDeModificacionDTO(solicitud);
+                                    SolicitudDeModificacionDTO solicitudDTO = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solicitud);
                                     return Mono.just(solicitudDTO);
                                 })
                 );
@@ -275,13 +275,13 @@ public class DinamicaService implements IDinamicaService {
 
     public Mono<HechoDTO> eliminarHecho(Long idHecho) {
         return this.dinamicaRepository.marcarComoEliminado(idHecho)
-                .map(h -> Mapper.hechoToHechoDTO(h))
+                .map(h -> MapperDinamica.hechoToHechoDTO(h))
                 .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No se encontró un Hecho con esa id")));
     }
 
     @Override
     public Mono<Void> pushBaseFuente(Long idFuente) {
-        FuenteDTO fuente = Mapper.fuenteToFuenteDTO(idFuente, "api/dinamicas/fuentes/", OrigenHecho.DINAMICA);
+        FuenteDTO fuente = MapperDinamica.fuenteToFuenteDTO(idFuente, "api/dinamicas/fuentes/", OrigenHecho.DINAMICA);
         return webClient.post().uri(uriBuilder -> uriBuilder.path(pushBase).build())
                 .bodyValue(fuente)
                 .retrieve()
