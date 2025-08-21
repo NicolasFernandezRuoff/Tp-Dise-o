@@ -5,8 +5,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import reactor.core.publisher.Mono;
 
 public class HechoMapper {
-    public static Mono<Hecho> toDomain(HechoDTO hechoDTO) {
-        return Mono.just(Hecho.builder()
+    // Cambio de Mono<Hecho> a Hecho, no tiene sentido que sea reactivo aca (?!)
+    public static Hecho toDomain(HechoDTO hechoDTO) {
+        return Hecho.builder()
                 .id(hechoDTO.getIdHecho())
                 .idFuente(hechoDTO.getIdFuente())
                 .descripcion(hechoDTO.getDescripcion())
@@ -18,11 +19,12 @@ public class HechoMapper {
                 .origen(hechoDTO.getOrigen())
                 .fechaAcontecimiento(hechoDTO.getFechaAcontecimiento())
                 .fechaAlta(hechoDTO.getFechaAlta())
-                .build());
+                .build();
     }
 
-    public static Mono<HechoDTO> toDTO(Hecho hecho) {
-        return Mono.just(HechoDTO.builder()
+    public static HechoDTO toDTO(Hecho hecho) {
+        // Cambio de Mono<HechoDTO> a HechoDTO, no tiene sentido que sea reactivo aca (?!)
+        return HechoDTO.builder()
                 .idHecho(hecho.getId())
                 .idFuente(hecho.getIdFuente())
                 .descripcion(hecho.getDescripcion())
@@ -35,6 +37,6 @@ public class HechoMapper {
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento())
                 .fechaAlta(hecho.getFechaAlta())
                 .eliminado(hecho.isEliminado())
-                .build());
+                .build();
     }
 }

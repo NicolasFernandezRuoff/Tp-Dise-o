@@ -13,7 +13,7 @@ public interface IAgregacionService {
     Mono<FuenteDTO> saveFuente(FuenteDTO fuenteDTO);
     Mono<Void> actualizarHechosModificados();
     // Mono<HechoDTO> findHechoById(Long id);
-    Mono<List<HechoDTO>> findAll();
+    // Mono<List<HechoDTO>> findAll();
     // Mono<List<HechoDTO>> findById(String id);
 
     // Métodos nuevos para API administrativa - Gestión de hechos por colección

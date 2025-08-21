@@ -7,17 +7,22 @@ import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosExce
 import reactor.core.publisher.Mono;
 
 public class SolicitudMapper {
-    public static Mono<SolicitudDeEliminacion> toDomain(SolicitudDeEliminacionInputDTO solicitudInput)
+    public static SolicitudDeEliminacion toDomain(SolicitudDeEliminacionInputDTO solicitudInput)
         throws CaracteresObligatoriosException {
 
-        return Mono.just(new SolicitudDeEliminacion(
+        return new SolicitudDeEliminacion(
                 solicitudInput.getHechoHashCode(),
                 solicitudInput.getMotivoDeEliminacion(),
                 solicitudInput.getIdContribuyente()
-        ));
+        );
     }
 
-    public static Mono<SolicitudDeEliminacionOutputDTO> toDTO(SolicitudDeEliminacion solicitud) {
-
+    public static SolicitudDeEliminacionOutputDTO toDTO(SolicitudDeEliminacion solicitud) {
+        return new SolicitudDeEliminacionOutputDTO(
+                solicitud.getHechoHashCode(),
+                solicitud.getMotivoDeEliminacion(),
+                solicitud.getCambiosDeEstado(),
+                solicitud.getId()
+        );
     }
 }

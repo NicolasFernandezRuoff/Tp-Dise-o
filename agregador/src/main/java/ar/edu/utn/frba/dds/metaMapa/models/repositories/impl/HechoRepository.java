@@ -21,7 +21,7 @@ public class HechoRepository implements IHechoRepository {
     private final Map<HechoHashCode, Hecho> hechosPorClave = new HashMap<>();
 
     @Override
-    public Mono<Hecho> save(Hecho hecho) {
+    public Mono<Hecho> saveHecho(Hecho hecho) {
         HechoHashCode hechoKey = new HechoHashCode(
                 hecho.getId(),
                 new FuenteHashCode(

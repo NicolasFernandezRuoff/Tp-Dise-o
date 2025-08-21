@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
+package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
@@ -16,5 +16,5 @@ public interface ISolicitudService {
     Mono<SolicitudDeEliminacionOutputDTO> decline(Long id);
     Mono<List<SolicitudDeEliminacionOutputDTO>> findAll();
 
-    SolicitudDeEliminacionOutputDTO solicitudToOutputDTO(SolicitudDeEliminacion solicitud);
+    // SolicitudDeEliminacionOutputDTO solicitudToOutputDTO(SolicitudDeEliminacion solicitud);
 }

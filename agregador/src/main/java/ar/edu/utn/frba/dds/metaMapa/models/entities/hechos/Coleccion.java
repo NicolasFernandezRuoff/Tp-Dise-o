@@ -34,9 +34,6 @@ public class Coleccion {
         this.algoritmoConsenso = algoritmoConsenso;
     }
 
-    public Boolean criterioBase(Hecho hecho) {
-        return !hecho.isEliminado();
-    }
 
     public void agregarFuente(Fuente fuente) {
         fuentes.add(fuente);

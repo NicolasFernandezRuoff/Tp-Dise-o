@@ -24,21 +24,21 @@ public class AgregacionController implements IAgregacionController {
         this.navegacionService = navegacionService;
     }
 
-    @PostMapping("/hechos")
-    public Mono<HechoDTO> saveHecho(@Valid @RequestBody HechoDTO hechoDTO) {
-        System.out.println("Se guardó el hecho:" + hechoDTO);
-        return agregacionService.saveHecho(hechoDTO);
-    }
+//    @PostMapping("/hechos")
+//    public Mono<HechoDTO> saveHecho(@Valid @RequestBody HechoDTO hechoDTO) {
+//        System.out.println("Se guardó el hecho:" + hechoDTO);
+//        return agregacionService.saveHecho(hechoDTO);
+//    }
 
     @GetMapping("/coleccion/{id}")
     public Mono<List<HechoDTO>> findById(@PathVariable String id) {
         return agregacionService.getHechosByColeccion(id);
     }
 
-    @GetMapping("/hechos")
-    public Mono<List<HechoDTO>> findAll() {
-        return agregacionService.findAll();
-    }
+//    @GetMapping("/hechos")
+//    public Mono<List<HechoDTO>> findAll() {
+//        return agregacionService.findAll();
+//    }
 
     // La idea es que aca se active la busqueda curada
     //TODO

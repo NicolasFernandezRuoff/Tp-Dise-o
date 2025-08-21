@@ -26,12 +26,12 @@ public class AgregacionService implements IAgregacionService {
         this.agregacionRepository = agregacionRepository;
     }
 
-    @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
-    public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
-        Hecho hechoNuevo = HechoMapper.toDomain(hechoDTO);
-        return agregacionRepository.saveHecho(hechoNuevo)
-                .map(HechoMapper::toDTO);
-    }
+//    @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
+//    public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
+//        Hecho hechoNuevo = HechoMapper.toDomain(hechoDTO);
+//        return agregacionRepository.saveHecho(hechoNuevo)
+//                .map(HechoMapper::toDTO);
+//    }
 
     @Override
     public Mono<FuenteDTO> saveFuente(FuenteDTO fuenteDTO) {
@@ -55,16 +55,16 @@ public class AgregacionService implements IAgregacionService {
 //        return this.agregacionRepository.findHechoByID()
 //    }
 
-    @Override
-    public Mono<List<HechoDTO>> findAll() {
-        return this.agregacionRepository.findAllHechos()
-                .flatMapMany(Flux::fromIterable)
-                .map(HechoMapper::toDTO)
-                .collectList()
-                .doOnError(e -> {
-                    logger.error("Error al convertir hechos a DTOs", e);
-                });
-    }
+//    @Override
+//    public Mono<List<HechoDTO>> findAll() {
+//        return this.agregacionRepository.findAllHechos()
+//                .flatMapMany(Flux::fromIterable)
+//                .map(HechoMapper::toDTO)
+//                .collectList()
+//                .doOnError(e -> {
+//                    logger.error("Error al convertir hechos a DTOs", e);
+//                });
+//    }
 
 //    @Override
 //    public Mono<List<HechoDTO>> findById(String id) {

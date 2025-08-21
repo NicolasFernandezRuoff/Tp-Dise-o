@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,29 +25,29 @@ public class SolicitudController implements ISolicitudController {
 
     @Override
     @PostMapping(PATH_SOLICITUDES)
-    public Mono<SolicitudDeEliminacionDTO> create(@Valid @RequestBody SolicitudDeEliminacionDTO solicitud) {
+    public Mono<SolicitudDeEliminacionOutputDTO> create(@Valid @RequestBody SolicitudDeEliminacionInputDTO solicitud) {
         return solicitudService.create(solicitud); }
 
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/aceptacion")
-    public Mono<SolicitudDeEliminacionDTO> accept(@PathVariable Long id) {
+    public Mono<SolicitudDeEliminacionOutputDTO> accept(@PathVariable Long id) {
         return solicitudService.accept(id);
     }
 
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/cancelacion")
-        public Mono<SolicitudDeEliminacionDTO> decline(@PathVariable Long id){
+        public Mono<SolicitudDeEliminacionOutputDTO> decline(@PathVariable Long id){
         return solicitudService.decline(id);
     }
 
     @Override
-    public Mono<SolicitudDeEliminacionDTO> findById(@PathVariable Long id) {
+    public Mono<SolicitudDeEliminacionOutputDTO> findById(@PathVariable Long id) {
         return null;
     }
 
     @Override
     @GetMapping(PATH_SOLICITUDES)
-    public Mono<List<SolicitudDeEliminacionDTO>> findAll() {
+    public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {
         return solicitudService.findAll();
     }
 }

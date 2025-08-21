@@ -7,12 +7,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.*;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -38,54 +36,58 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO) {
-        return dtoToSolicitud(solicitudDTO)
-                .flatMap(this.solicitudRepository::save)
-                .map(this::solicitudToOutputDTO);
-    }
-
-    public Mono<SolicitudDeEliminacion> dtoToSolicitud(SolicitudDeEliminacionInputDTO solicitudDTO) {
-        return hechoRepository.findByHechoKey(solicitudDTO.getHechoHashCode())
-            .flatMap(hecho -> {
-                Mono<SolicitudDeEliminacion> solicitud = null;
                 try {
-                    solicitud = SolicitudMapper.toDomain(solicitudDTO);
-                } catch (CaracteresObligatoriosException e) {
+                    return solicitudRepository.save(SolicitudMapper.toDomain(solicitudDTO))
+                            .map(SolicitudMapper::toDTO);
+                } catch (CaracteresObligatoriosException e){
                     throw new RuntimeException(e);
                 }
-
-                return  //checkIfSpam(solicitud) ToDo
-                        //.then(dinamicaClient.sendDeletedHecho(solicitudDTO.getHechoKey()))
-                        Mono.just(solicitud);
-
-            });
     }
 
-    public SolicitudDeEliminacionOutputDTO solicitudToOutputDTO(SolicitudDeEliminacion solicitud) {
-        return SolicitudDeEliminacionOutputDTO.builder()
-                .hechoHashCode(new HechoHashCode(solicitud.getHecho().getId(), new FuenteHashCode(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())))
-                .motivoDeEliminacion(solicitud.getMotivoDeEliminacion())
-                .estadoReciente(solicitud.estadoReciente())
-                .idSolicitud(solicitud.getId())
-                .build();
-    }
+//    public Mono<SolicitudDeEliminacion> dtoToSolicitud(SolicitudDeEliminacionInputDTO solicitudDTO) {
+//        return hechoRepository.findByHechoKey(solicitudDTO.getHechoHashCode())
+//            .flatMap(hecho -> {
+//                Mono<SolicitudDeEliminacion> solicitud = null;
+//                try {
+//                    solicitud = SolicitudMapper.toDomain(solicitudDTO);
+//                } catch (CaracteresObligatoriosException e) {
+//                    throw new RuntimeException(e);
+//                }
+//
+//                return  //checkIfSpam(solicitud) ToDo
+//                        //.then(dinamicaClient.sendDeletedHecho(solicitudDTO.getHechoKey()))
+//                        Mono.just(solicitud);
+//
+//            });
+//    }
+
+//    public SolicitudDeEliminacionOutputDTO solicitudToOutputDTO(SolicitudDeEliminacion solicitud) {
+//        return SolicitudDeEliminacionOutputDTO.builder()
+//                .hechoHashCode(new HechoHashCode(solicitud.getHecho().getId(), new FuenteHashCode(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())))
+//                .motivoDeEliminacion(solicitud.getMotivoDeEliminacion())
+//                .estadoReciente(solicitud.estadoReciente())
+//                .idSolicitud(solicitud.getId())
+//                .build();
+//    }
 
     public Mono<SolicitudDeEliminacionOutputDTO> accept(Long id) {
         return addState(id, EstadoSolicitud.ACEPTADO)
                 .flatMap(solicitud -> {
 
-                    HechoHashCode hechoKey = new HechoHashCode(
-                            solicitud.getHecho().getId(),
-                            new FuenteHashCode(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())
-                    );
+                    // TODO: CHECKEAR
+//                    HechoHashCode hechoKey = new HechoHashCode(
+//                            solicitud.getHecho().getId(),
+//                            new FuenteHashCode(solicitud.getHecho().getOrigen(), solicitud.getHecho().getIdFuente())
+//                    );
 
-                    return hechoRepository.delete(hechoKey) // Seteamos en true el isEliminado en el hecho solicitado
+                    return hechoRepository.delete(solicitud.getHechoHashCode()) // Seteamos en true el isEliminado en el hecho solicitado
                             .thenReturn(solicitud);
-                }).map(this::solicitudToDTO);
+                }).map(SolicitudMapper::toDTO);
     }
 
-    public Mono<SolicitudDeEliminacionDTO> decline(Long id) {
+    public Mono<SolicitudDeEliminacionOutputDTO> decline(Long id) {
         return addState(id, EstadoSolicitud.CANCELADO)
-                .map(this::solicitudToDTO);
+                .map(SolicitudMapper::toDTO);
     }
 
     private Mono<SolicitudDeEliminacion> addState(Long id, EstadoSolicitud state) {
@@ -113,11 +115,11 @@ public class SolicitudService implements ISolicitudService {
         return Mono.empty();
     }
 
-    public Mono<List<SolicitudDeEliminacionDTO>> findAll(){
+    public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll(){
         return solicitudRepository.findAll()
-                .map(s -> s.stream()
-                        .map(this::solicitudToDTO)
-                        .collect(Collectors.toList())
+                .map(lista -> lista.stream()
+                        .map(SolicitudMapper::toDTO)
+                        .toList()
                 );
     }
 

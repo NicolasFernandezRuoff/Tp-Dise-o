@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IHechoRepository {
 
-    Mono<Hecho> save(Hecho hecho);
+    Mono<Hecho> saveHecho(Hecho hecho);
     Mono<Void> delete(HechoHashCode hechoKey);
     Mono<Hecho> findByHechoKey(HechoHashCode hechoKey);
     Mono<List<Hecho>> findAll();
