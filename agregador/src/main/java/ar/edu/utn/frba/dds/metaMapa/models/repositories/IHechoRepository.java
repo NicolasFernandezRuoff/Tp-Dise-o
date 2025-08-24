@@ -16,4 +16,5 @@ public interface IHechoRepository {
     Mono<List<Hecho>> findAll();
     Mono<Hecho> findByTitle(String titulo);
     Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho origen);
+
 }
