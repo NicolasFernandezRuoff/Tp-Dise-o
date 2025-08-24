@@ -1,15 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.models.utils;
 
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.externos.DataHechoAPI;
-import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.*;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.*;
+
 
 import java.time.LocalDateTime;
 
@@ -62,26 +61,6 @@ public class MapperDinamica {
                 .build();
     }
 
-    public static Hecho hechoAPItoHecho(DataHechoAPI apiResponse, long idFuente){
-        Categoria categoria = new Categoria(apiResponse.getCategoria());
-        Ubicacion ubicacion = new Ubicacion(apiResponse.getLatitud(), apiResponse.getLongitud());
-        return Hecho.builder()
-                .idFuente(idFuente)
-                .id(apiResponse.getId())
-                .titulo(apiResponse.getTitulo())
-                .descripcion(apiResponse.getDescripcion())
-                .categoria(categoria)
-                .ubicacion(ubicacion)
-                .etiquetas(null)
-                .fechaAcontecimiento(apiResponse.getFecha_hecho())
-                .fechaAlta(apiResponse.getCreated_at())
-                .origen(OrigenHecho.PROXY)
-                .multimedia(null)
-                .updateAt(apiResponse.getUpdated_at())
-                .eliminado(false)
-                .consensuado(true)
-                .build();
-    }
 
     public static HechoDTO inputToHechoDTO(HechoInputDTO input) {
         LocalDateTime fechaActualizacion = LocalDateTime.now();

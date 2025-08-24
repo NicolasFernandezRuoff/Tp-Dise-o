@@ -3,8 +3,9 @@ package ar.edu.utn.frba.dds.metaMapa.service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
+
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import org.springframework.http.codec.multipart.FilePart;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;

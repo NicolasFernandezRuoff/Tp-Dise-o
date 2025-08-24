@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 
 
@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModif
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArgumentoInvalido;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
@@ -54,7 +55,7 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<HechoDTO> cargarHecho(HechoInputDTO hechoInputDTO, List<FilePart> imagenes){
-        this.comprobarDatos(hechoInputDTO);
+
         Mono<List<String>> urlsMono;
         if (imagenes == null || imagenes.isEmpty()) {
             urlsMono = Mono.just(Collections.emptyList());
@@ -200,7 +201,6 @@ public class DinamicaService implements IDinamicaService {
     private Mono<List<String>> mapearImagenAUrl(List<FilePart> imagenes){
         Path pathProyecto = Paths.get("").toAbsolutePath();
         Path directorioImagenes = pathProyecto.resolve("dinamica/src/main/resources/imagenes");
-
         return Flux.fromIterable(imagenes)
                 .flatMap(imagen -> {
                     Long idImagen = IdHechosGenerador.generarImagen(); // Generador de id
@@ -217,22 +217,6 @@ public class DinamicaService implements IDinamicaService {
                             .thenReturn("/2025-tpa-mi-no-grupo-20/dinamica/src/main/resources/imagenes/" + nuevoNombre);
                 })
                 .collectList(); // devuelve Mono<List<String>>
-    }
-
-
-    private void comprobarDatos(HechoInputDTO hecho){
-        if (hecho.getTitulo() == null )
-            throw new ArgumentoInvalido("El Titulo no puede ser nulo");
-        if(hecho.getDescripcion() == null)
-            throw new ArgumentoInvalido("La Descripcion no puede ser nula");
-        if(hecho.getCategoria() == null)
-            throw new ArgumentoInvalido("La Categoria no puede ser nula");
-        if(hecho.getUbicacion() == null)
-            throw new ArgumentoInvalido("La Ubicacion no puede ser nula");
-        if(hecho.getUbicacion().getLongitud() == null)
-            throw new ArgumentoInvalido("La Longitud de la Ubicacion no puede ser nula");
-        if(hecho.getUbicacion().getLatitud() == null)
-            throw new ArgumentoInvalido("La Latitud de la Ubicacion no puede ser nula");
     }
 
 
