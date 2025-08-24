@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import jakarta.validation.Valid;
@@ -51,12 +52,12 @@ public class ColeccionController {
     }
 
     @PostMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable String id, @RequestBody Fuente fuente) {
+    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable String id, @RequestBody FuenteDTO fuente) {
         return coleccionService.agregarFuente(id, fuente);
     }
 
     @DeleteMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable String id, @RequestBody Fuente fuente) {
+    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable String id, @RequestBody FuenteDTO fuente) {
         return coleccionService.quitarFuente(id, fuente);
     }
 

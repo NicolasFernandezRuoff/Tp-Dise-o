@@ -1,5 +1,5 @@
 @startuml
-RefrescoScheduler --> FuenteService
+
 RefrescoScheduler --> RefrescoService
 
 RefrescoService --> FuenteService
