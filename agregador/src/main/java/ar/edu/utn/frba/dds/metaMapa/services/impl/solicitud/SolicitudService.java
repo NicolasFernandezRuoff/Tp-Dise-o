@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.services.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoAlreadyRequested;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
@@ -10,10 +10,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.*;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
 import org.springframework.stereotype.Service;
@@ -48,35 +47,12 @@ public class SolicitudService implements ISolicitudService {
                 .map(SolicitudMapper::toDTO);         // mapear a DTO
     }
 
-    public Mono<SolicitudDeEliminacionOutputDTO> accept(Long id) {
-    }
-
-    public Mono<SolicitudDeEliminacionOutputDTO> decline(Long id) {
-        return addState(id, EstadoSolicitud.CANCELADO)
-                .map(SolicitudMapper::toDTO);
-    }
-
-
     public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll(){
         return solicitudRepository.findAll()
                 .map(lista -> lista.stream()
                         .map(SolicitudMapper::toDTO)
                         .toList()
                 );
-    }
-
-    private Mono<SolicitudDeEliminacion> addState(Long id, EstadoSolicitud state) {
-        return solicitudRepository.findById(id)
-                .switchIfEmpty(Mono.error(new SolicitudNotFoundException(id)))
-                .flatMap(solicitud -> {
-                    if(solicitud.estadoReciente().getEstado() == EstadoSolicitud.CANCELADO) {
-                        return Mono.error(new AlreadyCancelled("¡La solicitud ya ha sido cancelada!"));
-                    }
-                    solicitud.agregarCambioDeEstado(CambioDeEstado.builder()
-                            .estado(state)
-                            .build());
-                    return this.solicitudRepository.save(solicitud);
-                });
     }
 
     private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {

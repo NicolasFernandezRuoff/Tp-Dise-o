@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ICambioDeEstadoService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,9 +19,11 @@ import java.util.List;
 public class SolicitudController implements ISolicitudController {
     private final String PATH_SOLICITUDES = "/solicitudes";
     private final ISolicitudService solicitudService;
+    private final ICambioDeEstadoService cambioEstadoService;
 
-    public SolicitudController(ISolicitudService solicitudService) {
+    public SolicitudController(ISolicitudService solicitudService, ICambioDeEstadoService cambioEstadoService) {
         this.solicitudService = solicitudService;
+        this.cambioEstadoService = cambioEstadoService;
     }
 
     @Override
@@ -31,13 +34,13 @@ public class SolicitudController implements ISolicitudController {
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/aceptacion")
     public Mono<SolicitudDeEliminacionOutputDTO> accept(@PathVariable Long id) {
-        return solicitudService.accept(id);
+        return cambioEstadoService.accept(id);
     }
 
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/cancelacion")
         public Mono<SolicitudDeEliminacionOutputDTO> decline(@PathVariable Long id){
-        return solicitudService.decline(id);
+        return cambioEstadoService.decline(id);
     }
 
     @Override

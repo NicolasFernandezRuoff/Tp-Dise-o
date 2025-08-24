@@ -10,10 +10,5 @@ import java.util.List;
 public interface ISolicitudService {
 
     Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO);
-
-    Mono<SolicitudDeEliminacionOutputDTO> accept(Long id);
-    Mono<SolicitudDeEliminacionOutputDTO> decline(Long id);
     Mono<List<SolicitudDeEliminacionOutputDTO>> findAll();
-
-    // SolicitudDeEliminacionOutputDTO solicitudToOutputDTO(SolicitudDeEliminacion solicitud);
 }

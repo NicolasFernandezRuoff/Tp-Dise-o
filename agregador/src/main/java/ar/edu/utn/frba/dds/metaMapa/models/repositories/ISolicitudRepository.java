@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.repository;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;

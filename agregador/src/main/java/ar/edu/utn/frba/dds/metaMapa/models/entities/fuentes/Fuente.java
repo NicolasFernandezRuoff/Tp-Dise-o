@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteAdapter;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -19,7 +19,7 @@ public class Fuente {
     @Setter
     private Long id;
     @Setter
-    private FuenteAdapter adapter;
+    private FuenteHechosAdapter adapter;
     private LocalDateTime lastUpdate =  null;
 
     public Fuente(String url, OrigenHecho tipoFuente) {
@@ -46,4 +46,5 @@ public class Fuente {
     public void actualizarLastUpdate() {
         lastUpdate = LocalDateTime.now();
     }
+
 }

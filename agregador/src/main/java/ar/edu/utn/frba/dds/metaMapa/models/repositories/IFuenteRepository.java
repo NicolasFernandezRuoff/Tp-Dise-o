@@ -1,12 +1,13 @@
-package ar.edu.utn.frba.dds.metaMapa.repository;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 public interface IFuenteRepository {
     Mono<Fuente> save(Fuente fuente);
-    Mono<Fuente> findById(Long idFuente);
+    Mono<Fuente> findByFuenteHashCode(FuenteHashCode f);
     Mono<List<Fuente>> findAll();
 }

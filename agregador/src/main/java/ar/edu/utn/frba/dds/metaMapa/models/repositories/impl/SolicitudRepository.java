@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
