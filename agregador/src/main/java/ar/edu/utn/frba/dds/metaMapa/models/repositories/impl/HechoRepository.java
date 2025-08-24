@@ -18,31 +18,42 @@ import java.util.stream.Collectors;
 @Repository
 public class HechoRepository implements IHechoRepository {
     private final AtomicLong idGenerator = new AtomicLong(1);
-    private final Map<HechoHashCode, Hecho> hechosPorClave = new HashMap<>();
+    private final Map<Long, Hecho> hechosPorClave = new HashMap<>();
 
     @Override
     public Mono<Hecho> saveHecho(Hecho hecho) {
-        HechoHashCode hechoKey = new HechoHashCode(
-                hecho.getId(),
-                new FuenteHashCode(
-                        hecho.getOrigen(),
-                        hecho.getIdFuente()));
-        hechosPorClave.put(hechoKey, hecho); // Implícitamente, se crea el hashcode y se inserta);
+        if (hecho.getId() != null && hechosPorClave.containsKey(hecho.getId())) {
+            hechosPorClave.put(hecho.getId(), hecho); // Actualiza existente
+            return Mono.just(hecho);
+        }
+
+        Long id = idGenerator.getAndIncrement();
+        hecho.setId(id);
+        hechosPorClave.put(id, hecho);
         return Mono.just(hecho);
     }
 
     @Override
-    public Mono<Void> delete(HechoHashCode hechoKey) {
-        Hecho hechoEncontrado = hechosPorClave.get(hechoKey); // Implícitamente, se calcula el hashcode
+    public Mono<Void> delete(Long id) {
+        Hecho hechoEncontrado = hechosPorClave.get(id); // Implícitamente, se calcula el hashcode
         hechoEncontrado.setEliminado(true);
-
         return Mono.empty();
     }
 
     @Override
+    public Mono<Hecho> findById(Long id) {
+        return Mono.justOrEmpty(hechosPorClave.get(id));
+    }
+
+    @Override
     public Mono<Hecho> findByHechoKey(HechoHashCode hechokey) {
-        Hecho hechoBuscado = hechosPorClave.get(hechokey);
-        return Mono.justOrEmpty(hechoBuscado);
+        return Mono.justOrEmpty(
+                this.hechosPorClave.values().stream().filter(
+                        h -> h.getIdFuente().equals(hechokey.getFuenteKey().getIdFuente())
+                        && h.getOrigen().equals(hechokey.getFuenteKey().getOrigen())
+                        && h.getId().equals(hechokey.getIdHecho()))
+                        .findFirst()
+                );
     }
 
     @Override

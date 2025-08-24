@@ -14,18 +14,27 @@ import java.util.stream.Collectors;
 
 @Repository
 public class FuenteRepository implements IFuenteRepository {
-    private Map<FuenteHashCode, Fuente> fuentes = new HashMap<>();
+    private Map<Long, Fuente> fuentes = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
     @Override
     public Mono<Fuente> save(Fuente fuente) {
-        FuenteHashCode id = new FuenteHashCode(fuente.getTipoFuente(), fuente.getId());
+        Long id = idGenerator.getAndIncrement();
         fuentes.put(id, fuente);
         return Mono.just(fuente);
     }
 
     @Override
     public Mono<Fuente> findByFuenteHashCode(FuenteHashCode fuenteHashCode) {
-        return Mono.just(fuentes.get(fuenteHashCode)); // En el service se evalúa si es nulo o no para lanzar exceptions perso
+        return Mono.justOrEmpty(fuentes.values().stream().filter(
+                f -> f.getTipoFuente().equals(fuenteHashCode.getOrigen())
+                && f.getId().equals(fuenteHashCode.getIdFuente())
+        ).findFirst());
+    }
+
+    @Override
+    public Mono<Fuente> findById(Long id) {
+        return Mono.justOrEmpty(fuentes.get(id));
     }
 
     @Override
