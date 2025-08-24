@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -19,4 +20,6 @@ public interface IHechoService {
      * @return todos los hechos
      */
     Mono<List<HechoDTO>> findAll();
+
+    Mono<List<HechoDTO>> findHechosByFuente(Long idFuente, OrigenHecho origen);
 }
