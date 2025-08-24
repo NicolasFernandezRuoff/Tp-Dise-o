@@ -1,8 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import lombok.Builder;
 import lombok.Data;
 

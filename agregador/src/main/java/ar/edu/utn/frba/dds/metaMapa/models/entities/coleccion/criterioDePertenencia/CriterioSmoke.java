@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
 

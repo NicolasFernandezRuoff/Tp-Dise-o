@@ -4,14 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import org.springframework.stereotype.Service;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioCurado;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioSmoke;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioCurado;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioSmoke;
 import reactor.core.publisher.Mono;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controller;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;

@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.ProxyColeccionAdapter;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
 import java.time.LocalDateTime;

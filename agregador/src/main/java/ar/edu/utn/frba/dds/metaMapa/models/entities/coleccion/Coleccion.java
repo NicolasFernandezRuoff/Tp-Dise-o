@@ -1,9 +1,10 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioEliminado;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioEliminado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.IAlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,8 +19,7 @@ public class Coleccion {
     private String descripcion;
     private CriterioDePertenencia criterioDePertenencia;
     private CriterioDePertenencia criterioBase = new CriterioEliminado();
-    // private final Administrador administrador;
-    @Getter
+    private Long idAdmin;
     private List<Fuente> fuentes;
     private IAlgoritmoConsenso algoritmoConsenso;
     private String id;
@@ -28,12 +28,10 @@ public class Coleccion {
                      CriterioDePertenencia criterioDePertenencia,
                      IAlgoritmoConsenso algoritmoConsenso){
         this.titulo = titulo;
-        //this.administrador = administrador;
         this.criterioDePertenencia = criterioDePertenencia.and(criterioBase);
         this.fuentes = new ArrayList<>();
         this.algoritmoConsenso = algoritmoConsenso;
     }
-
 
     public void agregarFuente(Fuente fuente) {
         fuentes.add(fuente);

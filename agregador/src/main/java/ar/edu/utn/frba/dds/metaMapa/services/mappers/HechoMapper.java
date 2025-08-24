@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import reactor.core.publisher.Mono;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 
 public class HechoMapper {
     // Cambio de Mono<Hecho> a Hecho, no tiene sentido que sea reactivo aca (?!)

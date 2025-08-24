@@ -1,11 +1,11 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.consenso;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
 import java.util.List;
 
-public class ConsensoAbsoluto implements IAlgoritmoConsenso {
+public class MayoriaSimple implements IAlgoritmoConsenso {
 
     @Override
     public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares, Coleccion coleccion) {
@@ -22,12 +22,12 @@ public class ConsensoAbsoluto implements IAlgoritmoConsenso {
                 .distinct()
                 .count();
         
-        // Para consenso absoluto, todas las fuentes deben tener este hecho
-        return fuentesConHecho == totalFuentes;
+        // Para mayoría simple, necesitamos que más de la mitad de las fuentes tengan este hecho
+        return fuentesConHecho > (totalFuentes / 2.0);
     }
 
     @Override
     public String getNombre() {
-        return "CONSENSO_ABSOLUTO";
+        return "MAYORIA_SIMPLE";
     }
 } 

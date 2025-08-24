@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
+package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import reactor.core.publisher.Mono;
 

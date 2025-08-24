@@ -1,10 +1,10 @@
-package ar.edu.utn.frba.dds.metaMapa.controller.impl;
+package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.AlgoritmoConsensoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.AlgoritmoConsensoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;

@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
@@ -64,10 +64,14 @@ public class HechoRepository implements IHechoRepository {
         return Mono.justOrEmpty(hechoBuscado);
     }
 
-    public Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho tipoFuente) {
+    @Override
+    public Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho origen) {
         List<Hecho> hechos = hechosPorClave.values()
                 .stream()
-                .filter(h -> Objects.equals(h.getIdFuente(), idFuente) && Objects.equals(h.getOrigen(), tipoFuente))
+                .filter(h ->
+                        h.getIdFuente().equals(idFuente) &&
+                        h.getOrigen().equals(origen)
+                        )
                 .collect(Collectors.toList());
         return Mono.just(hechos);
     }

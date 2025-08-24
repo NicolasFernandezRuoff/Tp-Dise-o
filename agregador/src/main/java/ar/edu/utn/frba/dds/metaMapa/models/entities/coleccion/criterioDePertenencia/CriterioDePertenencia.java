@@ -1,9 +1,9 @@
 
-package ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.patronCriteria.CriterioAND;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.patronCriteria.CriterioNOT;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.patronCriteria.CriterioOR;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioAND;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioNOT;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioOR;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
 public interface CriterioDePertenencia {

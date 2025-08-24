@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.schedulers;
 
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IConsensoService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IConsensoService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
-import reactor.core.publisher.Mono;
 
 public class SolicitudMapper {
     public static SolicitudDeEliminacion toDomain(SolicitudDeEliminacionInputDTO solicitudInput)
@@ -18,11 +17,12 @@ public class SolicitudMapper {
     }
 
     public static SolicitudDeEliminacionOutputDTO toDTO(SolicitudDeEliminacion solicitud) {
-        return new SolicitudDeEliminacionOutputDTO(
-                solicitud.getHechoHashCode(),
-                solicitud.getMotivoDeEliminacion(),
-                solicitud.getCambiosDeEstado(),
-                solicitud.getId()
-        );
+        return SolicitudDeEliminacionOutputDTO.builder()
+                .idContribuyente(solicitud.getIdContribuyente())
+                .idSolicitud(solicitud.getId())
+                .hechoHashCode(solicitud.getHechoHashCode())
+                .estadoReciente(solicitud.estadoReciente())
+                .motivoDeEliminacion(solicitud.getMotivoDeEliminacion())
+                .build();
     }
 }

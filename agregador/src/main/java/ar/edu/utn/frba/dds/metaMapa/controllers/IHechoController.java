@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import reactor.core.publisher.Mono;

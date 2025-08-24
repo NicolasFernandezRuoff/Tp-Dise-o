@@ -1,8 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
+package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
 import java.util.List;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import reactor.core.publisher.Mono;
 
 public interface INavegacionService {

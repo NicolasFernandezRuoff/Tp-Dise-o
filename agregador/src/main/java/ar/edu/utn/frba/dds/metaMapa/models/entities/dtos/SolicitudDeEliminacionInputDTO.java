@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import jakarta.validation.constraints.NotNull;
@@ -8,7 +8,7 @@ import lombok.Data;
 
 @Builder
 @Data
-public class SolicitudDeEliminacionOutputDTO {
+public class SolicitudDeEliminacionInputDTO {
 
     private Long idContribuyente;
 
@@ -18,7 +18,5 @@ public class SolicitudDeEliminacionOutputDTO {
     @Size(min = 20, message = "El motivo de eliminación debe tener al menos 500 caracteres")
     private String motivoDeEliminacion;
 
-    private CambioDeEstado estadoReciente;
 
-    private Long idSolicitud;
 }

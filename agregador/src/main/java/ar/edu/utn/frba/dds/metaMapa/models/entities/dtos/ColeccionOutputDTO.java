@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
 import lombok.Builder;
 import lombok.Data;
 
