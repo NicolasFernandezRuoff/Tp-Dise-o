@@ -1,21 +1,17 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.ConsensoAbsoluto;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.MayoriaSimple;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.MultiplesMenciones;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.SinConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -34,7 +30,7 @@ public class ColeccionService implements IColeccionService {
     public ColeccionService(IColeccionRepository coleccionRepository) {
         this.coleccionRepository = coleccionRepository;
     }
-    
+    // ToDo: arreglar esto, ya hay mapper
     @Override
     public Mono<ColeccionOutputDTO> createColeccion(ColeccionInputDTO coleccionInput) {
         logger.info("Creando nueva colección: {}", coleccionInput.getTitulo());
@@ -43,7 +39,7 @@ public class ColeccionService implements IColeccionService {
         CriterioDePertenencia criterio = hecho -> true;
         
         // Obtener algoritmo de consenso
-        IAlgoritmoConsenso algoritmoConsenso = coleccionInput.getAlgoritmoConsensoEnum();
+        IAlgoritmoConsenso algoritmoConsenso = f.getAlgoritmoConsensoEnum();
         
         // Crear la colección
         Coleccion coleccion = new Coleccion(coleccionInput.getTitulo(), criterio, algoritmoConsenso);
@@ -63,7 +59,7 @@ public class ColeccionService implements IColeccionService {
         }
         
         return coleccionRepository.save(coleccion)
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Colección creada exitosamente: {}", dto.getId()));
     }
     
@@ -73,7 +69,7 @@ public class ColeccionService implements IColeccionService {
         
         return coleccionRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.debug("Colección encontrada: {}", dto.getTitulo()));
     }
     
@@ -82,7 +78,7 @@ public class ColeccionService implements IColeccionService {
         logger.debug("Obteniendo todas las colecciones");
         
         return coleccionRepository.findAll()
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnComplete(() -> logger.debug("Todas las colecciones obtenidas"));
     }
     
@@ -112,7 +108,7 @@ public class ColeccionService implements IColeccionService {
                     coleccion.agregarFuente(fuente);
                     return coleccionRepository.update(coleccion);
                 })
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Fuente agregada exitosamente a colección: {}", dto.getId()));
     }
     
@@ -126,7 +122,7 @@ public class ColeccionService implements IColeccionService {
                     coleccion.deleteFuente(fuente);
                     return coleccionRepository.update(coleccion);
                 })
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Fuente quitada exitosamente de colección: {}", dto.getId()));
     }
     
@@ -138,26 +134,17 @@ public class ColeccionService implements IColeccionService {
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
                 .flatMap(coleccion -> {
                     // Convertir enum a objeto de algoritmo
-                    IAlgoritmoConsenso nuevoAlgoritmo = getAlgoritmoFromEnum(algoritmoInput.getAlgoritmoConsenso());
+                    IAlgoritmoConsenso nuevoAlgoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoInput.getAlgoritmoConsenso());
                     
                     // Actualizar el algoritmo
                     coleccion.setAlgoritmoConsenso(nuevoAlgoritmo);
                     
                     return coleccionRepository.update(coleccion);
                 })
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Algoritmo de consenso modificado exitosamente para colección: {}", dto.getId()))
                 .doOnError(error -> logger.error("Error modificando algoritmo de consenso para colección {}: {}", 
                         id, error.getMessage()));
-    }
-    
-    private IAlgoritmoConsenso getAlgoritmoFromEnum(AlgoritmoConsenso algoritmoConsenso) {
-        return switch (algoritmoConsenso) {
-            case MULTIPLES_MENCIONES -> new MultiplesMenciones();
-            case MAYORIA_SIMPLE -> new MayoriaSimple();
-            case CONSENSO_ABSOLUTO -> new ConsensoAbsoluto();
-            case SIN_CONSENSO -> new SinConsenso();
-        };
     }
 
     public Mono<List<HechoDTO>> getAllHechosByCollection(String id){

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenen
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioCurado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioSmoke;
 import reactor.core.publisher.Mono;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.INavegacionService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 
 @Service
