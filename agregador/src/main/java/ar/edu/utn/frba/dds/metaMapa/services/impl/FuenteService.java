@@ -8,26 +8,32 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @Service
 public class FuenteService implements IFuenteService {
-    private IFuenteRepository fuenteRepository;
+    private final IFuenteRepository fuenteRepository;
 
     public FuenteService(IFuenteRepository fuenteRepository) {
         this.fuenteRepository = fuenteRepository;
     }
 
     @Override
-    public Mono<Fuente> findByFuenteHashCode(FuenteHashCode f) {
-        return this.fuenteRepository.findByFuenteHashCode(f);
+    public Mono<FuenteDTO> findByFuenteHashCode(FuenteHashCode f) {
+        return this.fuenteRepository.findByFuenteHashCode(f)
+                .map(FuenteMapper::toDTO);
     }
 
     @Override
     public Mono<Void> sendDeletedHechoToDinamica(FuenteHashCode fHash) {
         return this.findByFuenteHashCode(fHash)
-                .flatMap(fuente -> {
+                .flatMap(f -> {
+                    Fuente fuente = FuenteMapper.toDomain(f);
                     if (fuente.getTipoFuente() == OrigenHecho.DINAMICA) {
                         DinamicaAdapter adapter = (DinamicaAdapter) fuente.getAdapter();
                         return Mono.just(adapter.sendDeletedHecho(fHash.getIdFuente()));
@@ -37,14 +43,22 @@ public class FuenteService implements IFuenteService {
                 });
     }
 
+    @Override
+    public Mono<FuenteDTO> saveFuente(FuenteDTO f) {
+        return this.fuenteRepository.save(FuenteMapper.toDomain(f))
+                .map(FuenteMapper::toDTO);
+    }
 
     @Override
-    public Mono<Fuente> saveFuente(FuenteDTO f) {
+    public Mono<Void> deleteFuente(FuenteDTO f) {
         return null;
     }
 
     @Override
-    public Mono<Fuente> deleteFuente(FuenteDTO f) {
-        return null;
+    public Mono<List<FuenteDTO>> findAllFuentes() {
+        return this.fuenteRepository.findAll()       // Mono<List<Fuente>>
+                .flatMapMany(Flux::fromIterable)     // Flux<Fuente>
+                .map(FuenteMapper::toDTO)            // Flux<FuenteDTO>
+                .collectList();                      // Mono<List<FuenteDTO>>
     }
 }

@@ -25,64 +25,6 @@ public class AgregacionService implements IAgregacionService {
         this.agregacionRepository = agregacionRepository;
     }
 
-//    @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
-//    public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
-//        Hecho hechoNuevo = HechoMapper.toDomain(hechoDTO);
-//        return agregacionRepository.saveHecho(hechoNuevo)
-//                .map(HechoMapper::toDTO);
-//    }
-
-    @Override
-    public Mono<FuenteDTO> saveFuente(FuenteDTO fuenteDTO) {
-        Fuente nuevaFuente = FuenteMapper.toDomain(fuenteDTO);
-        return this.agregacionRepository.saveFuente(nuevaFuente)
-                .map(FuenteMapper::toDTO);
-    }
-
-    @Override
-    public Mono<Void> actualizarHechosModificados() {
-        return agregacionRepository.findAllFuentes()
-                .flatMapMany(Flux::fromIterable)
-                .flatMap(fuente -> Flux.fromIterable(fuente.getHechos()))
-                .flatMap(agregacionRepository::saveHecho)
-                .then();
-    }
-
-//    @Override
-//    public Mono<HechoDTO> findHechoById(Long id) {
-//        HechoKey hechoKey = new HechoKey(id, new FuenteKey(hech));
-//        return this.agregacionRepository.findHechoByID()
-//    }
-
-//    @Override
-//    public Mono<List<HechoDTO>> findAll() {
-//        return this.agregacionRepository.findAllHechos()
-//                .flatMapMany(Flux::fromIterable)
-//                .map(HechoMapper::toDTO)
-//                .collectList()
-//                .doOnError(e -> {
-//                    logger.error("Error al convertir hechos a DTOs", e);
-//                });
-//    }
-
-//    @Override
-//    public Mono<List<HechoDTO>> findById(String id) {
-//        return this.agregacionRepository.findColeccionById(id)
-//                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id.toString())))
-//                .flatMap(coleccion -> {
-//                    List<Fuente> fuentes = coleccion.getFuentes();
-//                    return agregacionRepository
-//                            .findHechosPerCollection(id.toString())
-//                            .map(hechos -> hechos.stream()
-//                                    .filter(coleccion::hechoCumpleCriterio)
-//                                    .map(this::hechoToDTO)
-//                                    .collect(Collectors.toList())
-//                            );
-//                });
-//    }
-
-    // Métodos nuevos para API administrativa - Gestión de hechos por colección
-
     @Override
     public Mono<List<HechoDTO>> getHechosByColeccion(String coleccionId) {
         logger.debug("Obteniendo todos los hechos de la colección: {}", coleccionId);

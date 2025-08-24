@@ -1,19 +1,13 @@
-package ar.edu.utn.frba.dds.metaMapa.services.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
-import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.ArrayList;
 import java.util.List;
 
 // Facade para simplificar el uso de obtener hechos por coleccion en una sola interfaz
