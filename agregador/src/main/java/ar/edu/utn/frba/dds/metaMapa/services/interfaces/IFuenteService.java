@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IFuenteService {
     Mono<FuenteDTO> findByFuenteHashCode(FuenteHashCode f);
-    Mono<Void> sendDeletedHechoToDinamica(FuenteHashCode f);
+    Mono<Void> sendDeletedHechoToDinamica(Long idHecho);
     Mono<FuenteDTO> saveFuente(FuenteDTO f);
     Mono<Void> deleteFuente(FuenteDTO f);
     Mono<List<FuenteDTO>> findAllFuentes();

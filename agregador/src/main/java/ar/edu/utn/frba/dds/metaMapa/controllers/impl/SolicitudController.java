@@ -29,7 +29,8 @@ public class SolicitudController implements ISolicitudController {
     @Override
     @PostMapping(PATH_SOLICITUDES)
     public Mono<SolicitudDeEliminacionOutputDTO> create(@Valid @RequestBody SolicitudDeEliminacionInputDTO solicitud) {
-        return solicitudService.create(solicitud); }
+        return solicitudService.create(solicitud);
+    }
 
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/aceptacion")

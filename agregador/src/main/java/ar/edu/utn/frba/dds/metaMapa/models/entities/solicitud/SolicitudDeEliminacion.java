@@ -11,21 +11,21 @@ import java.util.List;
 @Setter
 @Getter
 public class SolicitudDeEliminacion {
-    private HechoHashCode hechoHashCode;
+    private Long idHecho;
     private String motivoDeEliminacion;
     public static int caracteresMinimos = 500; // Static para test
     private List<CambioDeEstado> cambiosDeEstado;
     private final Long idContribuyente; // Si es nulo es anonimo
     private Long id;
 
-    public SolicitudDeEliminacion(HechoHashCode hechoHashCode,
+    public SolicitudDeEliminacion(Long idHecho,
                                   String motivoDeEliminacion,
                                   Long idContribuyente) throws CaracteresObligatoriosException {
         if(motivoDeEliminacion.length() < caracteresMinimos)
             throw new CaracteresObligatoriosException(motivoDeEliminacion, caracteresMinimos);
         this.cambiosDeEstado = new ArrayList<>();
         cambiosDeEstado.add(CambioDeEstado.builder().estado(EstadoSolicitud.PENDIENTE).build());
-        this.hechoHashCode = hechoHashCode;
+        this.idHecho = idHecho;
         this.motivoDeEliminacion = motivoDeEliminacion;
         this.idContribuyente = idContribuyente;
     }

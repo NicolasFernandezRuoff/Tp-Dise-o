@@ -38,8 +38,8 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO) {
-        return this.hechoRepository.findByHechoKey(solicitudDTO.getHechoHashCode())
-                .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getHechoHashCode())))
+        return this.hechoRepository.findById(solicitudDTO.getIdHecho())
+                .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
                 .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
                 .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO))) // paso a dominio
                 .flatMap(this::checkIfSpam)           // delego chequeo de spam
@@ -60,7 +60,7 @@ public class SolicitudService implements ISolicitudService {
                 new FuenteHashCode(hecho.getOrigen(), hecho.getIdFuente()));
 
         return this.solicitudRepository.findByHecho(hechoHS)
-                .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getHechoHashCode())))
+                .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getIdHecho())))
                 .switchIfEmpty(Mono.just(hecho));
     }
 

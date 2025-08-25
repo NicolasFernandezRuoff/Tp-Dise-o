@@ -28,7 +28,7 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
     public Mono<SolicitudDeEliminacionOutputDTO> accept(Long idSolicitud) {
         return this.addState(idSolicitud, EstadoSolicitud.ACEPTADO)
                 .flatMap(s ->
-                        this.fuenteService.sendDeletedHechoToDinamica(s.getHechoHashCode().getFuenteKey())
+                        this.fuenteService.sendDeletedHechoToDinamica(s.getIdHecho())
                                 .thenReturn(SolicitudMapper.toDTO(s))
                 );
     }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
@@ -7,6 +8,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.Dinami
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.HechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import org.springframework.stereotype.Service;
@@ -18,9 +21,11 @@ import java.util.List;
 @Service
 public class FuenteService implements IFuenteService {
     private final IFuenteRepository fuenteRepository;
+    private final IHechoRepository hechoRepository;
 
     public FuenteService(IFuenteRepository fuenteRepository) {
         this.fuenteRepository = fuenteRepository;
+        this.hechoRepository = new HechoRepository();
     }
 
     @Override
@@ -30,13 +35,14 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Mono<Void> sendDeletedHechoToDinamica(FuenteHashCode fHash) {
-        return this.findByFuenteHashCode(fHash)
+    public Mono<Void> sendDeletedHechoToDinamica(Long idHecho) {
+        return this.hechoRepository.findById(idHecho)
+                .flatMap(h -> this.findByFuenteHashCode(new FuenteHashCode(h.getOrigen(), h.getIdFuente())))
                 .flatMap(f -> {
                     Fuente fuente = FuenteMapper.toDomain(f);
                     if (fuente.getTipoFuente() == OrigenHecho.DINAMICA) {
                         DinamicaAdapter adapter = (DinamicaAdapter) fuente.getAdapter();
-                        return Mono.just(adapter.sendDeletedHecho(fHash.getIdFuente()));
+                        return Mono.just(adapter.sendDeletedHecho(idHecho));
                     } else {
                         return Mono.empty(); // no hacemos nada, devolvemos Mono<Void>
                     }

@@ -10,7 +10,7 @@ public class SolicitudMapper {
         throws CaracteresObligatoriosException {
 
         return new SolicitudDeEliminacion(
-                solicitudInput.getHechoHashCode(),
+                solicitudInput.getIdHecho(),
                 solicitudInput.getMotivoDeEliminacion(),
                 solicitudInput.getIdContribuyente()
         );
@@ -20,7 +20,7 @@ public class SolicitudMapper {
         return SolicitudDeEliminacionOutputDTO.builder()
                 .idContribuyente(solicitud.getIdContribuyente())
                 .idSolicitud(solicitud.getId())
-                .hechoHashCode(solicitud.getHechoHashCode())
+                .idHecho(solicitud.getIdHecho())
                 .estadoReciente(solicitud.estadoReciente())
                 .motivoDeEliminacion(solicitud.getMotivoDeEliminacion())
                 .build();
