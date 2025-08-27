@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.repository;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
@@ -14,5 +14,4 @@ public interface IColeccionRepository {
     Mono<Coleccion> update(Coleccion coleccion);
     Mono<Void> delete(String id);
     Flux<Coleccion> findAll();
-    //Mono<List<HechoDTO>> getAllHechosByCollection(String id);
 }

@@ -2,8 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Flux;

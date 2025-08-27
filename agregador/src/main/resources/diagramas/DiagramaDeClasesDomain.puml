@@ -175,32 +175,6 @@ enum EstadoEliminacion {
     RECHAZADA
 }
 
-interface DetectorSpam {
-    + esSpam(String texto): boolean
-}
-
-class DetectorSpamTFIDF {
-    - vectorizadorTFIDF: VectortizadorTFIDF
-    + esSpam(motivoDeSolicitud): boolean
-}
-
-class CorpusLoader {
-    - leerCorpus(Path): List<MotivosVálidos>
-}
-
-class VectorizadorTFIDF {
-    - corpus
-    - corpusTokenizado
-    + esFundamentoValido(Motivo): boolean
-    + calcularTFIDF: Map<String, Double>
-    + regexPalabrasClave: List<Pattern>
-    + stopwords: Set<Palabra>
-    + esPalabraClaveValida: boolean
-    + tokenizar: List<MotivoTokenizado>
-    + lematizar: MotivoLematizado
-    + normalizar: MotivoNormalizado
-}
-
 FuenteAdapter ..> HechoDTO
 FuenteAdapter ..>"*" Hecho
 

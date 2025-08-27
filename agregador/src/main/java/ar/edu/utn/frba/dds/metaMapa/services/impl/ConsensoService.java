@@ -5,10 +5,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IConsensoService;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -27,19 +27,21 @@ public class ConsensoService implements IConsensoService {
     
     private final IColeccionRepository coleccionRepository;
     private final IHechoConsensuadoRepository hechoConsensuadoRepository;
-    private final IAgregacionRepository agregacionRepository;
-    
-    public ConsensoService(IColeccionRepository coleccionRepository, IHechoConsensuadoRepository hechoConsensuadoRepository, IAgregacionRepository agregacionRepository) {
+    private final HechosProvider hechosProvider;
+
+    public ConsensoService(IColeccionRepository coleccionRepository,
+                           IHechoConsensuadoRepository hechoConsensuadoRepository,
+                           HechosProvider hechosProvider) {
         this.coleccionRepository = coleccionRepository;
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
-        this.agregacionRepository = agregacionRepository;
+        this.hechosProvider = hechosProvider;
     }
     
     @Override
     public Mono<Void> ejecutarConsensoParaColeccion(String coleccionId) {
         logger.info("Ejecutando consenso para colección: {}", coleccionId);
         
-        return coleccionRepository.findById(coleccionId)
+        return this.coleccionRepository.findById(coleccionId)
                 .flatMap(coleccion -> {
                     IAlgoritmoConsenso algoritmo = coleccion.getAlgoritmoConsenso();
                     if (algoritmo == null) {
@@ -91,24 +93,26 @@ public class ConsensoService implements IConsensoService {
     public Mono<Void> ejecutarConsensoParaTodasLasColecciones() {
         logger.info("Ejecutando consenso para todas las colecciones");
         
-        return coleccionRepository.findAll()
+        return this.coleccionRepository.findAll()
                 .flatMap(coleccion -> ejecutarConsensoParaColeccion(coleccion.getId()))
                 .then()
                 .doOnSuccess(v -> logger.info("Consenso ejecutado para todas las colecciones"))
                 .doOnError(error -> logger.error("Error ejecutando consenso general: {}", error.getMessage()));
     }
-    
+
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
-        return agregacionRepository
-                .findHechosPerCollection(coleccion.getId()) // Mono<List<Hecho>>
+        return this.hechosProvider
+                .findHechosPerCollection(coleccion.getId())      
                 .flatMapMany(hechos -> Flux.fromIterable(hechos)
-                        .filter(coleccion::hechoCumpleCriterio)
+                        .map(HechoMapper::toDomain)
+                        .filter(coleccion::hechoCumpleCriterio)   // aplica el criterio de la colección
                 );
     }
+
     
     @Override
     public Mono<Boolean> estaHechoConsensuado(Hecho hecho, Coleccion coleccion) {
-        return obtenerHechosDeColeccion(coleccion)
+        return this.obtenerHechosDeColeccion(coleccion)
                 .collectList()
                 .map(hechosList -> {
                     // Buscar hechos similares (mismo título)
@@ -119,13 +123,4 @@ public class ConsensoService implements IConsensoService {
                     return coleccion.getAlgoritmoConsenso().estaConsensuado(hecho, hechosSimilares, coleccion);
                 });
     }
-    
-//     private Mono<List<Hecho>> obtenerHechosDeColeccion(Coleccion coleccion) {
-//         List<FuenteKey> fuenteKeys = coleccion.getFuentesKeys();
-//         return coleccionRepository.findHechosByFuenteKeys(fuenteKeys)
-//                 .map(hechos -> hechos.stream()
-//                         .filter(coleccion::hechoCumpleCriterio)
-//                         .collect(Collectors.toList())
-//                 );
-//     }
 } 
