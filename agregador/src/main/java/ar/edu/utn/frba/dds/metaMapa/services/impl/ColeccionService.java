@@ -8,7 +8,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
-import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
@@ -28,10 +29,14 @@ public class ColeccionService implements IColeccionService {
     
     private final IColeccionRepository coleccionRepository;
     private final IFuenteService fuenteService;
+    private final HechosProvider hechosProvider;
     
-    public ColeccionService(IColeccionRepository coleccionRepository, IFuenteService fuenteService) {
+    public ColeccionService(IColeccionRepository coleccionRepository,
+                            IFuenteService fuenteService,
+                            HechosProvider hechosProvider) {
         this.coleccionRepository = coleccionRepository;
         this.fuenteService = fuenteService;
+        this.hechosProvider = hechosProvider;
     }
 
     @Override
@@ -153,5 +158,11 @@ public class ColeccionService implements IColeccionService {
                 .doOnError(error -> logger.error("Error modificando algoritmo de consenso para colección {}: {}", 
                         id, error.getMessage()));
     }
+
+    @Override
+    public Mono<List<HechoDTO>> getAllHechosByID(String idColeccion) {
+        return this.hechosProvider.findHechosPerCollection(idColeccion);
+    }
+
 
 } 

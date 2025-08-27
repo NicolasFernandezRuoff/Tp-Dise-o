@@ -27,6 +27,14 @@ public class ColeccionMapper {
         );
     }
 
+    public static Coleccion toDomain(ColeccionOutputDTO coleccionDTO) {
+        return new Coleccion(
+                coleccionDTO.getTitulo(),
+                coleccionDTO.getCriterioDePertenencia(),
+                getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso())
+        );
+    }
+
     private static IAlgoritmoConsenso getAlgoritmoConsenso(AlgoritmoConsenso algoritmoConsensoEnum) {
         if (algoritmoConsensoEnum == null) {
             return new SinConsenso();

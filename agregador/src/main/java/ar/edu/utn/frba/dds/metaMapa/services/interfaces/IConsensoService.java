@@ -18,12 +18,14 @@ public interface IConsensoService {
      * @return Mono<Void> que se completa cuando termina el proceso
      */
     Mono<Void> ejecutarConsensoParaTodasLasColecciones();
-    
+    /*
     /**
      * Determina si un hecho específico está consensuado en una colección
      * @param hecho El hecho a evaluar
      * @param coleccion La colección donde evaluar
      * @return true si está consensuado, false en caso contrario
      */
+    /*
     Mono<Boolean> estaHechoConsensuado(Hecho hecho, Coleccion coleccion);
-} 
+    */
+}

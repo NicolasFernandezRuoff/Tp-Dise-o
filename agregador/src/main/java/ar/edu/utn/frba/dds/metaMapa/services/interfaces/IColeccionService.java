@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.AlgoritmoConsensoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+
+import java.util.List;
 
 public interface IColeccionService {
     
@@ -68,4 +67,6 @@ public interface IColeccionService {
      * @return Colección actualizada
      */
     Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(String id, AlgoritmoConsensoInputDTO algoritmoInput);
+
+    Mono<List<HechoDTO>> getAllHechosByID(String idColeccion);
 } 
