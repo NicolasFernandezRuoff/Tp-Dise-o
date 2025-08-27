@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IHechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import org.slf4j.Logger;
@@ -29,11 +30,11 @@ public class ColeccionService implements IColeccionService {
     
     private final IColeccionRepository coleccionRepository;
     private final IFuenteService fuenteService;
-    private final HechosProvider hechosProvider;
+    private final IHechosProvider hechosProvider;
     
     public ColeccionService(IColeccionRepository coleccionRepository,
                             IFuenteService fuenteService,
-                            HechosProvider hechosProvider) {
+                            IHechosProvider hechosProvider) {
         this.coleccionRepository = coleccionRepository;
         this.fuenteService = fuenteService;
         this.hechosProvider = hechosProvider;
