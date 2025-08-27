@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
+package ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
