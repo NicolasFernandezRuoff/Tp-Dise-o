@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controller.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.INavegacionService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.controller.IAgregacionController;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -41,9 +41,10 @@ public class AgregacionController implements IAgregacionController {
 //    }
 
     // La idea es que aca se active la busqueda curada
-    //TODO
+    //TODO No sé si con solo activar el curado se resuelve, ya que se haría un re-render y buscaria de nuevo los hechos
     @GetMapping("/coleccion/{id}/curada")
     public Mono<List<HechoDTO>> activarCurado(@PathVariable String handle) {
+        navegacionService.activarCurado();
         return navegacionService.buscarHechos(handle);
     }
 

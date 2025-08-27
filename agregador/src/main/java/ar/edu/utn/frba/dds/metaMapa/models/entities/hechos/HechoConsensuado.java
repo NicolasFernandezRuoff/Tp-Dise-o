@@ -6,6 +6,7 @@ import lombok.Getter;
 import java.util.Date;
 
 public class HechoConsensuado {
+    @Getter
     private final Long idHecho;
     @Getter
     private final String idColeccion;

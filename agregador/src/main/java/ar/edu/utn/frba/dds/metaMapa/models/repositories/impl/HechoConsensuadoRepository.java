@@ -11,6 +11,8 @@ import reactor.core.publisher.Mono;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -33,6 +35,14 @@ public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {
     public Mono<List<HechoConsensuado>> findByColeccion(String coleccion){
         List <HechoConsensuado> hechosConsensuados = hechosConsensuadosPorColeccion.get(coleccion).stream().collect(toList());
         return Mono.just(hechosConsensuados);
+    }
+
+    public Mono<Set<Long>> findIdsByColeccion(String handle){
+        return Mono.just(hechosConsensuadosPorColeccion
+                .get(handle)
+                .stream()
+                .map(h -> h.getIdHecho())
+                .collect(Collectors.toSet()));
     }
 
 }
