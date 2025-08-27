@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -23,12 +26,12 @@ public class ConsensoService implements IConsensoService {
     private static final Logger logger = LoggerFactory.getLogger(ConsensoService.class);
     
     private final IColeccionRepository coleccionRepository;
-    private final IHechoRepository hechoRepository;
+    private final IHechoConsensuadoRepository hechoConsensuadoRepository;
     private final IAgregacionRepository agregacionRepository;
     
-    public ConsensoService(IColeccionRepository coleccionRepository, IHechoRepository hechoRepository, IAgregacionRepository agregacionRepository) {
+    public ConsensoService(IColeccionRepository coleccionRepository, IHechoConsensuadoRepository hechoConsensuadoRepository, IAgregacionRepository agregacionRepository) {
         this.coleccionRepository = coleccionRepository;
-        this.hechoRepository = hechoRepository;
+        this.hechoConsensuadoRepository = hechoConsensuadoRepository;
         this.agregacionRepository = agregacionRepository;
     }
     
@@ -62,13 +65,18 @@ public class ConsensoService implements IConsensoService {
                                                         boolean consensuado = algoritmo.estaConsensuado(hecho, hechosSimilares, coleccion);
                                                         
                                                         // Marcar el hecho como consensuado o no
-                                                        hecho.setConsensuado(consensuado);
-                                                        
+                                                        HechoConsensuado hechoConsensuado =
+                                                                new HechoConsensuado(
+                                                                        hecho.getId(),
+                                                                        coleccion.getId(),
+                                                                        hecho.getIdFuente(),
+                                                                        hecho.getOrigen(),
+                                                                        new Date());
+
                                                         // Guardar el hecho actualizado
-                                                        return hechoRepository.save(hecho)
+                                                        return hechoConsensuadoRepository.save(hechoConsensuado)
                                                                 .doOnSuccess(savedHecho -> 
-                                                                    logger.debug("Hecho '{}' marcado como consensuado: {}", 
-                                                                        titulo, consensuado)
+                                                                    logger.debug("Hecho '{}' fue consensuado en: {}", hecho.getTitulo() ,hechoConsensuado.getIdColeccion())
                                                                 );
                                                     });
                                         })

@@ -1,0 +1,13 @@
+package ar.edu.utn.frba.dds.metaMapa.models.repositories;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
+
+public interface IHechoConsensuadoRepository {
+
+    Mono<HechoConsensuado> save(HechoConsensuado hechoConsensuado);
+    Mono<List<HechoConsensuado>> findByColeccion(String coleccion);
+
+}

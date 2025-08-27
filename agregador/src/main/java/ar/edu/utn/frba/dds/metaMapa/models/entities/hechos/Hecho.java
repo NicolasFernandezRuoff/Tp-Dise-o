@@ -22,8 +22,6 @@ public class Hecho {
     private Long idContribuyente;
     @Setter
     private boolean eliminado;
-    @Setter
-    private boolean consensuado;
     private List<String> multimedia;
     @Getter
     private Long idFuente;
