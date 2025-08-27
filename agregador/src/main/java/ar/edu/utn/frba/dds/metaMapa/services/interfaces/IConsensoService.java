@@ -8,10 +8,10 @@ public interface IConsensoService {
     
     /**
      * Ejecuta el algoritmo de consenso para una colección específica
-     * @param coleccionId ID de la colección
+     * @param coleccion ID de la colección
      * @return Mono<Void> que se completa cuando termina el proceso
      */
-    Mono<Void> ejecutarConsensoParaColeccion(String coleccionId);
+    Mono<Void> procesarConsensoDe(Coleccion coleccion);
     
     /**
      * Ejecuta el algoritmo de consenso para todas las colecciones

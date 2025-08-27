@@ -36,7 +36,76 @@ public class ConsensoService implements IConsensoService {
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
         this.hechosProvider = hechosProvider;
     }
-    
+
+    @Override
+    public Mono<Void> ejecutarConsensoParaTodasLasColecciones() {
+        logger.info("Ejecutando consenso para todas las colecciones");
+
+        return this.coleccionRepository.findAll()
+                .flatMap(this::procesarConsensoDe)
+                .then()
+                .doOnSuccess(v -> logger.info("Consenso ejecutado para todas las colecciones"))
+                .doOnError(error -> logger.error("Error ejecutando consenso general: {}", error.getMessage()));
+    }
+
+    @Override
+    public Mono<Void> procesarConsensoDe(Coleccion coleccion) {
+        logger.info("Ejecutando consenso para colección: {}", coleccion.getId());
+
+        IAlgoritmoConsenso algoritmo = coleccion.getAlgoritmoConsenso();
+        if (algoritmo == null) {
+            logger.warn("No se encontró algoritmo de consenso para colección: {}", coleccion.getId());
+            return Mono.empty();
+        }
+
+        return this.obtenerHechosDeColeccion(coleccion)
+                .collectList()
+                .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo))
+                .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
+                .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
+    }
+
+    private Mono<Void> procesarGruposDeHechos(List<Hecho> hechos,
+                                              Coleccion coleccion,
+                                              IAlgoritmoConsenso algoritmo) {
+        Map<String, List<Hecho>> hechosPorTitulo = hechos.stream()
+                .collect(Collectors.groupingBy(Hecho::getTitulo));
+
+        return Flux.fromIterable(hechosPorTitulo.entrySet())
+                .flatMap(entry -> evaluarConsensoPorGrupo(entry.getKey(), entry.getValue(), coleccion, algoritmo))
+                .then();
+    }
+
+    private Flux<HechoConsensuado> evaluarConsensoPorGrupo(String titulo,
+                                                           List<Hecho> hechosSimilares,
+                                                           Coleccion coleccion,
+                                                           IAlgoritmoConsenso algoritmo) {
+        return Flux.fromIterable(hechosSimilares)
+                .flatMap(hecho -> {
+                    boolean consensuado = algoritmo.estaConsensuado(hecho, hechosSimilares, coleccion);
+                    if (!consensuado) {
+                        logger.debug("Hecho '{}' NO alcanzó consenso en colección: {}", titulo, coleccion.getId());
+                        return Mono.empty();
+                    }
+                    HechoConsensuado hechoConsensuado = crearHechoConsensuado(hecho, coleccion);
+                    return hechoConsensuadoRepository.save(hechoConsensuado)
+                            .doOnSuccess(saved ->
+                                    logger.debug("Hecho '{}' fue CONSENSUADO en colección: {}", titulo, coleccion.getId()));
+                });
+    }
+
+    private HechoConsensuado crearHechoConsensuado(Hecho hecho, Coleccion coleccion) {
+        return new HechoConsensuado(
+                hecho.getId(),
+                coleccion.getId(),
+                hecho.getIdFuente(),
+                hecho.getOrigen(),
+                new Date()
+        );
+    }
+
+
+    /*
     @Override
     public Mono<Void> ejecutarConsensoParaColeccion(String coleccionId) {
         logger.info("Ejecutando consenso para colección: {}", coleccionId);
@@ -88,17 +157,7 @@ public class ConsensoService implements IConsensoService {
                 .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccionId))
                 .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccionId, error.getMessage()));
     }
-    
-    @Override
-    public Mono<Void> ejecutarConsensoParaTodasLasColecciones() {
-        logger.info("Ejecutando consenso para todas las colecciones");
-        
-        return this.coleccionRepository.findAll()
-                .flatMap(coleccion -> ejecutarConsensoParaColeccion(coleccion.getId()))
-                .then()
-                .doOnSuccess(v -> logger.info("Consenso ejecutado para todas las colecciones"))
-                .doOnError(error -> logger.error("Error ejecutando consenso general: {}", error.getMessage()));
-    }
+    */
 
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
         return this.hechosProvider
