@@ -30,7 +30,6 @@ public class ProxyService implements IProxyService {
     private final IFuenteRepository fuenteRepository;
     private final IApiHechoRepository hechosRepository;
     private final String baseAgregacion;
-    private final IPushBaseAdapter pushBaseAdapter;
 
     public ProxyService(IFuenteRepository fuenteRepository,
                         IApiHechoRepository apiHechoRepository,
@@ -38,7 +37,6 @@ public class ProxyService implements IProxyService {
         this.fuenteRepository = fuenteRepository;
         this.hechosRepository = apiHechoRepository;
         this.baseAgregacion = baseUrlAgregacion;
-        this.pushBaseAdapter = new PushBaseAgregacion(baseUrlAgregacion);
     }
 
 
@@ -62,7 +60,6 @@ public class ProxyService implements IProxyService {
         return this.obtenerFuentePorId(id)
                 .flatMapMany(fuente -> {
                     if ((fuente.getTipoFuente() == TipoFuente.CATEDRA) && this.fuenteRepository.existeFuenteCon(id)) {
-                        System.out.println("Busco en el respository");
                         Flux<Hecho> hechos = this.hechosRepository.obtenerHechosDeUnaPagina(id,filtros.getPagina(), filtros.getPageSize(), filtros.getLastUpdateAsDateTime());
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     } else {
@@ -76,9 +73,8 @@ public class ProxyService implements IProxyService {
     @Override
     public Mono<Long> agregarFuente(FuenteDTOInput fuenteDTOInput){
         Long id = this.generarId();
-        Fuente fuente = new Fuente(id,fuenteDTOInput.getTipoFuente(), fuenteDTOInput.getUrl(), fuenteDTOInput.getApiKey());
+        Fuente fuente = new Fuente(id,fuenteDTOInput.getTipoFuente(), fuenteDTOInput.getUrl(), fuenteDTOInput.getApiKey(), new PushBaseAgregacion(baseAgregacion));
         this.fuenteRepository.agregarFuente(id,fuente);
-        System.out.println("Notificando a agregador");
         this.notificarAAgregador(id,fuente);
         return Mono.just(id);
     }
@@ -143,7 +139,6 @@ public class ProxyService implements IProxyService {
         return this.obtenerFuentePorId(filtro.getId())
                 .flatMapMany(fuente -> {
                     if (fuente.getAdapter() == null) {
-                        System.out.println("Adapter nulo para fuente id " + filtro.getId());
                         return Flux.empty();
                     }
                     Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtro);
@@ -153,7 +148,6 @@ public class ProxyService implements IProxyService {
                             );
                 })
                 .switchIfEmpty(Flux.defer(() -> {
-                    System.out.println("No se encontró fuente para id " + filtro.getId());
                     return Flux.empty();
                 }));
     }
@@ -166,7 +160,7 @@ public class ProxyService implements IProxyService {
     }
 
     private Mono<Void> notificarAAgregador(Long id, Fuente fuente) {
-        this.pushBaseAdapter.notificarPushBase(id, "api/proxies/fuentes/");
+        fuente.getPushBaseAdapter().notificarPushBase(id, "api/proxies/fuentes/");
         return Mono.empty();
     }
 

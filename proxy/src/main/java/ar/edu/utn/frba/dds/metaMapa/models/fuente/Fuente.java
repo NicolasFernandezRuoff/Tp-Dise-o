@@ -16,12 +16,13 @@ public class Fuente {
     private Long fuenteId;
 
 
-    public Fuente(Long fuenteId, TipoFuente tipoFuente, String url, String apiKey) {
+    public Fuente(Long fuenteId, TipoFuente tipoFuente, String url, String apiKey, IPushBaseAdapter pushBaseAdapter) {
         this.fuenteId = fuenteId;
         this.tipoFuente = tipoFuente;
         this.url = url;
         this.apiKey = apiKey;
         this.adapter = this.generarAdapter();
+        this.pushBaseAdapter = pushBaseAdapter;
     }
 
     private Adapter generarAdapter() {

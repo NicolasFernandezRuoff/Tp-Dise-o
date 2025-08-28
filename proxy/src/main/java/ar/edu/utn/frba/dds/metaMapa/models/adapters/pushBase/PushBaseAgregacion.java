@@ -12,19 +12,24 @@ public class PushBaseAgregacion implements IPushBaseAdapter {
     private String pushBase = "/api/agregacion/fuentes";
 
     public PushBaseAgregacion(String url) {
-        this.webClient = WebClient.builder().baseUrl(url).build();
+        this.webClient = WebClient.builder().baseUrl(url + pushBase).build();
     }
 
     @Override
     public Mono<Void> notificarPushBase(Long idFuente, String urlFuente) {
-        System.out.println("Notificando a agregador");
-        FuenteDTO fuente = MapperProxy.fuenteToFuenteDTO(idFuente, "api/proxies/fuentes/", OrigenHecho.PROXY);
-        return webClient.post().uri(uriBuilder -> uriBuilder.path(pushBase).build())
+
+        FuenteDTO fuente = MapperProxy.fuenteToFuenteDTO(idFuente,  "api/proxies/fuentes/",  OrigenHecho.PROXY);
+
+        return webClient.post()
                 .bodyValue(fuente)
                 .retrieve()
                 .bodyToMono(Void.class)
-                .doOnError(error -> System.err.println("Error al hacer POST: " + error.getMessage()));
-
+                .doOnError(error -> {
+                    System.err.println("Error al hacer POST: " + error.getMessage());
+                })
+                .onErrorResume(error -> {
+                    return Mono.error(new RuntimeException("Falló la notificación a PushBase", error));
+                });
     }
 
 
