@@ -10,7 +10,7 @@ import reactor.core.publisher.Mono;
 
 public interface IControllerProxy {
     Flux<HechoDTO> obtenerHechosAPI(Long id, HechoFiltroDTO filtros);
-    Mono<Void> agregarFuente(FuenteDTOInput fuenteDTOInput);
+    Mono<Long> agregarFuente(FuenteDTOInput fuenteDTOInput);
     Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho);
     String test();
     Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(Long id);

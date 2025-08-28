@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.MapperEstatica;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorCsvStrategy;
@@ -35,7 +35,6 @@ public class EstaticaService implements IEstaticaService {
             IPathRepository pathRepository,
             IHechosRepository hechosRepository,
             @Value("${APIAgregacion.api.base-url}") String baseUrl) {
-        System.out.println(baseUrl);
         this.pathRepository = pathRepository;
         this.hechosRepository = hechosRepository;
         this.webClient = WebClient.builder().baseUrl(baseUrl + pushBase).build();

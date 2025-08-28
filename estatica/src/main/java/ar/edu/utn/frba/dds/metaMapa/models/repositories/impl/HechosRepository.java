@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
+
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import org.springframework.stereotype.Repository;

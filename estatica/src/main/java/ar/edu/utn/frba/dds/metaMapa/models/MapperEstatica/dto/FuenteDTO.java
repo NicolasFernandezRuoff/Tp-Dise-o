@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
+package ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import jakarta.validation.constraints.NotNull;
@@ -10,7 +10,6 @@ import lombok.Data;
 public class FuenteDTO {
     @NotNull
     private Long id;
-    //@Pattern(regexp = "\\w+/\\w+/\\w+/", message = "¡La URI es inválida!")
     private String path;
     @NotNull
     private OrigenHecho tipoFuente;

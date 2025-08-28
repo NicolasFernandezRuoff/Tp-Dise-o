@@ -27,4 +27,8 @@ public class FuenteRepository implements IFuenteRepository {
         // Devuelve Mono.empty() si no hay fuente
         return Mono.justOrEmpty(fuente);
     }
+    @Override
+    public Boolean existeFuenteCon(Long id) {
+        return this.diccionarioFuentes.containsKey(id);
+    }
 }

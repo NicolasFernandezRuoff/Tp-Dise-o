@@ -41,7 +41,7 @@ public class ControllerProxy implements IControllerProxy {
 
     @Override
     @PostMapping("")
-    public Mono<Void> agregarFuente(@RequestBody FuenteDTOInput fuenteDTOInput) {
+    public Mono<Long> agregarFuente(@RequestBody FuenteDTOInput fuenteDTOInput) {
         return this.proxyService.agregarFuente(fuenteDTOInput);
     }
 

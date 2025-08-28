@@ -6,4 +6,5 @@ import reactor.core.publisher.Mono;
 public interface IFuenteRepository {
     void agregarFuente(Long id , Fuente fuente);
     Mono<Fuente> obtenerFuentePorId(Long id);
+    Boolean existeFuenteCon(Long id);
 }

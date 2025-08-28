@@ -58,12 +58,15 @@ public class ProxyService implements IProxyService {
 
     @Override
     public Flux<HechoDTO> obtenerHechos(Long id, HechoFiltroDTO filtros) {
+
         return this.obtenerFuentePorId(id)
                 .flatMapMany(fuente -> {
-                    if (fuente.getTipoFuente() == TipoFuente.CATEDRA) {
+                    if ((fuente.getTipoFuente() == TipoFuente.CATEDRA) && this.fuenteRepository.existeFuenteCon(id)) {
+                        System.out.println("Busco en el respository");
                         Flux<Hecho> hechos = this.hechosRepository.obtenerHechosDeUnaPagina(id,filtros.getPagina(), filtros.getPageSize(), filtros.getLastUpdateAsDateTime());
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     } else {
+                        System.out.println(id);
                         Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtros);
                         hechos = hechos.filter(h -> h.getUpdateAt().isAfter(filtros.getLastUpdateAsDateTime()));
                         return hechos.map(MapperProxy::hechoToHechoDTO);
@@ -71,12 +74,13 @@ public class ProxyService implements IProxyService {
                 });
     }
     @Override
-    public Mono<Void> agregarFuente(FuenteDTOInput fuenteDTOInput){
+    public Mono<Long> agregarFuente(FuenteDTOInput fuenteDTOInput){
         Long id = this.generarId();
         Fuente fuente = new Fuente(id,fuenteDTOInput.getTipoFuente(), fuenteDTOInput.getUrl(), fuenteDTOInput.getApiKey());
         this.fuenteRepository.agregarFuente(id,fuente);
+        System.out.println("Notificando a agregador");
         this.notificarAAgregador(id,fuente);
-        return Mono.empty();
+        return Mono.just(id);
     }
 
     @Override

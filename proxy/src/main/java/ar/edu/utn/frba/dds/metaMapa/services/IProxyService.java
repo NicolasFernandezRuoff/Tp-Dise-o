@@ -12,7 +12,7 @@ import reactor.core.publisher.Mono;
 public interface IProxyService {
     Flux<HechoDTO> obtenerHechos(Long id, HechoFiltroDTO filtros);
     Mono<Void> actualizarHechos(HechoFiltroDTO filtro);
-    Mono<Void> agregarFuente(FuenteDTOInput fuenteDTOInput);
+    Mono<Long> agregarFuente(FuenteDTOInput fuenteDTOInput);
     Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho);
     Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(Long idFuente);
     Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(Long idFuente, Long idColecion);

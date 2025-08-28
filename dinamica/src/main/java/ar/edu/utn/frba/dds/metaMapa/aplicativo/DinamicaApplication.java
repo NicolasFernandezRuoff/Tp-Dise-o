@@ -12,6 +12,4 @@ public class DinamicaApplication {
     public static void main(String[] args) {
         SpringApplication.run(DinamicaApplication.class, args);
     }
-
-
 }

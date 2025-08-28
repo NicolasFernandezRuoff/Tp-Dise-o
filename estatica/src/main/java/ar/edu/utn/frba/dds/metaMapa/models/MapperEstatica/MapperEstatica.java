@@ -1,9 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica;
 
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
+
 
 public class MapperEstatica {
         public static HechoDTO hechoToHechoDTO(Hecho hecho) {

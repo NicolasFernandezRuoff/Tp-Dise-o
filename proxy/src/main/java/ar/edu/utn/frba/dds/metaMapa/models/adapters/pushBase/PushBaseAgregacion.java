@@ -17,6 +17,7 @@ public class PushBaseAgregacion implements IPushBaseAdapter {
 
     @Override
     public Mono<Void> notificarPushBase(Long idFuente, String urlFuente) {
+        System.out.println("Notificando a agregador");
         FuenteDTO fuente = MapperProxy.fuenteToFuenteDTO(idFuente, "api/proxies/fuentes/", OrigenHecho.PROXY);
         return webClient.post().uri(uriBuilder -> uriBuilder.path(pushBase).build())
                 .bodyValue(fuente)
