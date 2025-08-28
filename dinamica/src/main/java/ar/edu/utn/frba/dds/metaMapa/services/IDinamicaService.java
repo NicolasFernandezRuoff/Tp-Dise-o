@@ -28,6 +28,5 @@ public interface IDinamicaService {
     Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idAdministrador, Long idSolicitud);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idAdministrador, Long idSolicitud, SolicitudDeModificacionDTO solicitudSugerida);
     Mono<HechoDTO> eliminarHecho(Long idHecho);
-    Mono<Void> pushBaseFuente(Long baseUrl);
 }
 

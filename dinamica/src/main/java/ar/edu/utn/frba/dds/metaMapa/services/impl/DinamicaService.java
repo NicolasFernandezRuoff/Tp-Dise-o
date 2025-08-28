@@ -17,6 +17,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.MapperDinamica;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
+import ar.edu.utn.frba.dds.metaMapa.services.port.AgregacionPort;
+import ar.edu.utn.frba.dds.metaMapa.services.port.impl.WebClientAgregacionAdapter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
@@ -35,15 +37,14 @@ import java.util.List;
 public class DinamicaService implements IDinamicaService {
 
 
-    private final WebClient webClient;
     private DinamicaRepository dinamicaRepository;
-    private String pushBase = "/api/agregacion/fuentes";
+    private AgregacionPort webClientAgregacionAdapter;
+
 
     public DinamicaService(
-            DinamicaRepository dinamicaRepository,
-            @Value("${APIAgregacion.api.base-url}") String baseUrl) {
+            DinamicaRepository dinamicaRepository, AgregacionPort webClientAgregacionAdapter) {
         this.dinamicaRepository = dinamicaRepository;
-        this.webClient = WebClient.builder().baseUrl(baseUrl).build();
+        this.webClientAgregacionAdapter = webClientAgregacionAdapter;
     }
 
 
@@ -66,7 +67,7 @@ public class DinamicaService implements IDinamicaService {
         return urlsMono.flatMap(urls -> {
             HechoDTO hechoDTO = MapperDinamica.inputToHechoDTO(hechoInputDTO);
             hechoDTO.setMultimedia(urls);
-            this.notificarAgregacion(hechoDTO);
+            webClientAgregacionAdapter.enviarHecho(hechoDTO);
 
             Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO);
             return this.dinamicaRepository.guardar(hecho).thenReturn(hechoDTO);
@@ -248,29 +249,9 @@ public class DinamicaService implements IDinamicaService {
         return this.dinamicaRepository.esAdministrador(idAdministrador);
     }
 
-    private void notificarAgregacion(HechoDTO hecho) {
-        this.webClient.post()
-                .uri(uriBuilder -> uriBuilder.path("/api/agregacion/hechos").build())
-                .bodyValue(hecho)
-                .retrieve()
-                .bodyToMono(Void.class)
-                .subscribe();
-    }
-
     public Mono<HechoDTO> eliminarHecho(Long idHecho) {
         return this.dinamicaRepository.marcarComoEliminado(idHecho)
                 .map(h -> MapperDinamica.hechoToHechoDTO(h))
                 .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No se encontró un Hecho con esa id")));
-    }
-
-    @Override
-    public Mono<Void> pushBaseFuente(Long idFuente) {
-        FuenteDTO fuente = MapperDinamica.fuenteToFuenteDTO(idFuente, "api/dinamicas/fuentes/", OrigenHecho.DINAMICA);
-        return webClient.post().uri(uriBuilder -> uriBuilder.path(pushBase).build())
-                .bodyValue(fuente)
-                .retrieve()
-                .bodyToMono(Void.class)
-                .doOnError(error -> System.err.println("Error al hacer POST en pushBased: " + error.getMessage()));
-
     }
 }

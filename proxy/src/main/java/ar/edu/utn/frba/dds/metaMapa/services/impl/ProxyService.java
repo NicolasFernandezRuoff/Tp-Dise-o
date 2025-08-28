@@ -88,7 +88,7 @@ public class ProxyService implements IProxyService {
     }
 
     @Override
-    public Flux<ColeccionesOutputDTO> obtenerColeccionesPorIdMetaMapa(Long idFuente) {
+    public Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(Long idFuente) {
         return this.obtenerFuentePorId(idFuente)
                 .flatMapMany(fuente -> {
                     if (fuente.getTipoFuente() == TipoFuente.METAMAPA) {
