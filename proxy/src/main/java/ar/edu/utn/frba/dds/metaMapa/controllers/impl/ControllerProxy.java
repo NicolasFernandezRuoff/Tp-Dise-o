@@ -2,11 +2,11 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.IControllerProxy;
-import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.fuente.FuenteDTOInput;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.IProxyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -57,7 +57,7 @@ public class ControllerProxy implements IControllerProxy {
 
     @Override
     @GetMapping("/{idFuente}/colecciones")
-    public Flux<ColeccionesOutputDTO> obtenerColeccionesPorIdMetaMapa(
+    public Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(
             @RequestParam Long idFuente
     ) {
         return proxyService.obtenerColeccionesPorIdMetaMapa(idFuente);

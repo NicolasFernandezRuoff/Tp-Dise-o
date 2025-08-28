@@ -13,11 +13,6 @@
     <artifactId>estatica</artifactId>
 
     <dependencies>
-        <!-- Domain -->
-        <dependency>
-            <groupId>ar.edu.utn.frba.dds</groupId>
-            <artifactId>domain</artifactId>
-        </dependency>
 
         <!-- Reactor para trabajar con Mono/Flux -->
         <dependency>

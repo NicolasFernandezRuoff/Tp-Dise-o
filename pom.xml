@@ -24,12 +24,10 @@
   <modules>
     <module>agregador</module>
     <module>dinamica</module>
-    <module>domain</module>
     <module>estadisticas</module>
     <module>estatica</module>
     <module>proxy</module>
     <module>metaMapaApplication</module>
-    <module>common</module>
   </modules>
 
 

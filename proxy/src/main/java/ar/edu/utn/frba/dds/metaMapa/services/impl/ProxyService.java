@@ -1,18 +1,17 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.Mapper;
-import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.pushBase.IPushBaseAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.pushBase.PushBaseAgregacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.fuente.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.fuente.FuenteDTOInput;
 import ar.edu.utn.frba.dds.metaMapa.models.fuente.TipoFuente;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.MapperProxy;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.IProxyService;
@@ -83,7 +82,7 @@ public class ProxyService implements IProxyService {
     @Override
     public Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho) {
         return this.hechosRepository.obtenerHechoPor(idFuente, idHecho)
-                .map(Mapper::hechoToHechoDTO)
+                .map(MapperProxy::hechoToHechoDTO)
                 .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
     }
 

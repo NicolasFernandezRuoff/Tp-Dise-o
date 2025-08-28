@@ -1,9 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.mapper;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.externos.DataHechoAPI;
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.*;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.DataHechoAPI;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 
 
 public class MapperProxy {

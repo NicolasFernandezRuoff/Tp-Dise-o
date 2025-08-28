@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.adapters.apis;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionesOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.externos.APIResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
-import ar.edu.utn.frba.dds.metaMapa.models.mapper.MapperProxy;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.*;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.APIResponse;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -41,7 +41,7 @@ public class CatedraAdapter implements Adapter {
     }
 
     @Override
-    public Flux<ColeccionesOutputDTO> obtenerColecciones() {
+    public Flux<ColeccionOutputDTO> obtenerColecciones() {
         return null;
     }
 

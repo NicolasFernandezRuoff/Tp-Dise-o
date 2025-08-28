@@ -9,9 +9,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModif
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArgumentoInvalido;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.impl.DinamicaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;

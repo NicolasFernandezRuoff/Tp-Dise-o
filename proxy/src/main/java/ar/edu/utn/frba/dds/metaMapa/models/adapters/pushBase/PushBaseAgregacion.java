@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.adapters.pushBase;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.MapperProxy;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
