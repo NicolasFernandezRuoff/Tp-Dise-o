@@ -66,4 +66,6 @@ El módulo de **Estática** debe manejar **hechos** y **fuentes** sin persistenc
 - Mayor complejidad inicial en la implementación.
 - Requiere contratos e interfaces bien definidos para mantener cohesión.
 
+
+
 ---
