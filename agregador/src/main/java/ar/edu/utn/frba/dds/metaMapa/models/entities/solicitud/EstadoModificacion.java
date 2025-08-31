@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes;
 
 public enum EstadoModificacion {
     PENDIENTE,

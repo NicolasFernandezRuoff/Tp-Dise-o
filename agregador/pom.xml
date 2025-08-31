@@ -25,10 +25,6 @@
     <artifactId>agregador</artifactId>
 
     <dependencies>
-        <dependency>
-            <groupId>ar.edu.utn.frba.dds</groupId>
-            <artifactId>domain</artifactId>
-        </dependency>
 
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -86,19 +82,8 @@
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
         </dependency>
-        <dependency>
-            <groupId>ar.edu.utn.frba.dds</groupId>
-            <artifactId>common</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.projectreactor</groupId>
-            <artifactId>reactor-core</artifactId>
-        </dependency>
+
     </dependencies>
-
-
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>

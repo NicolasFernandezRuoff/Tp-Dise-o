@@ -12,6 +12,4 @@ public class EstaticaApplication {
     public static void main(String[] args) {
         SpringApplication.run(EstaticaApplication.class, args);
     }
-
-
 }

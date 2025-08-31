@@ -1,0 +1,49 @@
+@startuml
+
+interface Adapter{
+    Flux<Hecho> obteneHecho (HechoFiltroDTO filtros);
+    Flux<ColeccionesOutputDTO> obtenerColecciones();
+    Flux<HechoDTO> obtenerColeccionesPorId(Long idColeccion);
+    Mono<Void> generarSolicitud(SolicitudDeEliminacionDTO solicitudEliminacionDTO);
+}
+class CatedraAdapter implements Adapter{
+    Flux<Hecho> obteneHecho (HechoFiltroDTO filtros);
+    Flux<ColeccionesOutputDTO> obtenerColecciones();
+    Flux<HechoDTO> obtenerColeccionesPorId(Long idColeccion);
+    Mono<Void> generarSolicitud(SolicitudDeEliminacionDTO solicitudEliminacionDTO);
+
+}
+class MetaMapaAdapter implements Adapter{
+    Flux<Hecho> obteneHecho (HechoFiltroDTO filtros);
+    Flux<ColeccionesOutputDTO> obtenerColecciones();
+    Flux<HechoDTO> obtenerColeccionesPorId(Long idColeccion);
+    Mono<Void> generarSolicitud(SolicitudDeEliminacionDTO solicitudEliminacionDTO);
+
+}
+
+interface IPushBaseAdapter{
+    Mono<Void> notificarPushBase(Long idFuente, String urlFuente);
+}
+class PushBaseAdapter implements IPushBaseAdapter{
+Mono<Void> notificarPushBase(Long idFuente, String urlFuente);
+}
+
+class Fuente {
+
+}
+enum TipoFuente{
+   CATEDRA,
+   METAMAPA
+}
+class Coleccion{
+}
+
+class HechosFiltroDTO{}
+class ErrorHandler{}
+class MapperProxy{}
+Fuente --> Adapter
+Fuente --> IPushBaseAdapter
+Coleccion --> Fuente
+Fuente --> TipoFuente
+
+@enduml

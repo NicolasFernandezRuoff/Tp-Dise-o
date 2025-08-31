@@ -3,8 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.factoryHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.validadores.Validador;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
 

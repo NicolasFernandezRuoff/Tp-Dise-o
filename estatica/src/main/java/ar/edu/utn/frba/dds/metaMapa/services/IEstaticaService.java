@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
 import reactor.core.publisher.Mono;
 

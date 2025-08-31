@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repository;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 

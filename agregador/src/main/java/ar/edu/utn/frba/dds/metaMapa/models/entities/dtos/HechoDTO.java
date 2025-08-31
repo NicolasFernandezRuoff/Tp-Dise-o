@@ -1,12 +1,22 @@
+<<<<<<<< HEAD:agregador/src/main/java/ar/edu/utn/frba/dds/metaMapa/models/entities/dtos/HechoDTO.java
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+========
+package ar.edu.utn.frba.dds.metaMapa.models.mapper.dto;
+
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Etiqueta;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Ubicacion;
+import jakarta.validation.constraints.NotNull;
+>>>>>>>> E4-Fixes-RefactorProxy:proxy/src/main/java/ar/edu/utn/frba/dds/metaMapa/models/mapper/dto/HechoDTO.java
 import lombok.Builder;
 import lombok.Data;
-import jakarta.validation.constraints.NotNull;
+
 import java.time.LocalDateTime;
 import java.util.List;
 

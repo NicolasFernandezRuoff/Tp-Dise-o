@@ -25,13 +25,6 @@
             <artifactId>spring-boot-starter-reactor-netty</artifactId>
         </dependency>
 
-        <!-- El resto de tus módulos -->
-        <dependency>
-            <groupId>ar.edu.utn.frba.dds</groupId>
-            <artifactId>domain</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
-        </dependency>
-
         <dependency>
             <groupId>ar.edu.utn.frba.dds</groupId>
             <artifactId>estatica</artifactId>

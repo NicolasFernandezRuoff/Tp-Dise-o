@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.consenso;
 
 public enum AlgoritmoConsenso {
     MULTIPLES_MENCIONES,

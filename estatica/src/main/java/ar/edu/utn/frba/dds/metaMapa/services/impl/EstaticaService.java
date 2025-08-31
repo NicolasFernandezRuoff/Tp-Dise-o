@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.Mapper;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.MapperEstatica;
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorCsvStrategy;
@@ -35,7 +35,6 @@ public class EstaticaService implements IEstaticaService {
             IPathRepository pathRepository,
             IHechosRepository hechosRepository,
             @Value("${APIAgregacion.api.base-url}") String baseUrl) {
-        System.out.println(baseUrl);
         this.pathRepository = pathRepository;
         this.hechosRepository = hechosRepository;
         this.webClient = WebClient.builder().baseUrl(baseUrl + pushBase).build();
@@ -53,7 +52,7 @@ public class EstaticaService implements IEstaticaService {
                 hechos.addAll(this.hechosRepository.hechosPorIdFuente(idFuente, updateAt));
             }
         }
-        return hechos.stream().map(Mapper::hechoToHechoDTO).toList();
+        return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList();
     }
 
     private List<Hecho> obtenerHechosPorPath(String path, Long idFuente) {
@@ -74,12 +73,12 @@ public class EstaticaService implements IEstaticaService {
     public List<HechoDTO> obtenerHechosPorFuente(Long id, LocalDateTime updateAt){
        if (this.hechosRepository.perteneceLaFuente(id)) {
            List<Hecho> hechos = this.hechosRepository.hechosPorIdFuente(id, updateAt);
-           return hechos.stream().map(Mapper::hechoToHechoDTO).toList(); // Retorno si lo tengo en el diccionario
+           return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList(); // Retorno si lo tengo en el diccionario
        }
         if (this.pathRepository.tienePathLaFuente(id)){
             String path = this.pathRepository.idPorPath(id);
             List<Hecho> hechos = this.obtenerHechosPorPath(path, id);
-            return hechos.stream().map(Mapper::hechoToHechoDTO).toList();
+            return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList();
         }else {
             throw new RecursoNoEnocontrado("Fuente no encontrada al idPorPath: ");
         }
@@ -103,7 +102,7 @@ public class EstaticaService implements IEstaticaService {
     @Override
     public Mono<Void> pushBaseFuente(Long idFuente, String path) throws ArchivoInvalidoException {
         this.crearFuenteEstatica(idFuente, path);
-        FuenteDTO fuente = Mapper.fuenteToFuenteDTO(idFuente, "api/estaticas/fuentes/", OrigenHecho.ESTATICA);
+        FuenteDTO fuente = MapperEstatica.fuenteToFuenteDTO(idFuente, "api/estaticas/fuentes/", OrigenHecho.ESTATICA);
         return webClient.post()
                 .bodyValue(fuente)
                 .retrieve()
