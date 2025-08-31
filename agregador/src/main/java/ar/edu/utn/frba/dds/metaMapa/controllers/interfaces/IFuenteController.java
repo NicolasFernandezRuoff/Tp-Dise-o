@@ -1,7 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.controllers;
+package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import org.springframework.web.bind.annotation.PathVariable;
 import reactor.core.publisher.Mono;
 

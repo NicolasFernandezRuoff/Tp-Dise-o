@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.controllers;
+package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import jakarta.validation.Valid;

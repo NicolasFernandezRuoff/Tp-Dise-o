@@ -4,14 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryCriterio;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.ModoNavegacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.HechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
-import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosConsensuadosService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
-import lombok.Getter;
-import lombok.Setter;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
@@ -25,28 +24,23 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 public class NavegacionService implements INavegacionService {
 
     private final IColeccionRepository coleccionRepository;
-    private final IAgregacionRepository agregacionRepository;
 
-    private final List<CriterioDePertenencia> criteriosActivos = new ArrayList<>();
     private final HechoConsensuadoRepository hechoConsensuadoRepository;
-    private ModoNavegacion modo = ModoNavegacion.IRRESTRICTO;
 
-    public NavegacionService(IColeccionRepository coleccionRepository, IAgregacionRepository agregacionRepository, HechoConsensuadoRepository hechoConsensuadoRepository) {
+    public NavegacionService(IColeccionRepository coleccionRepository,
+                             HechoConsensuadoRepository hechoConsensuadoRepository) {
         this.coleccionRepository = coleccionRepository;
-        this.agregacionRepository = agregacionRepository;
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
     }
 
     @Override
-    public Mono<Void> activarCurado() {
-        modo = ModoNavegacion.CURADO;
-        return Mono.empty();
+    public Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion, FiltrosDTO filtros) {
+        CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
     }
+
     @Override
-    public Mono<Void> desactivarCurado() {
-        modo = ModoNavegacion.IRRESTRICTO;
-        criteriosActivos.removeIf(c -> c.getClass().equals(CriterioCurado.class));
-        return Mono.empty();
+    public Mono<List<HechoDTO>> findHechosIrrestrictos(String idColeccion, FiltrosDTO filtros) {
+        CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
     }
 
     @Override

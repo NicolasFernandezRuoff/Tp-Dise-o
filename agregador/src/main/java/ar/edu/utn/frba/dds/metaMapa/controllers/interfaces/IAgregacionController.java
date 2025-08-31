@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.controller;
+package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;

@@ -7,7 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import ar.edu.utn.frba.dds.metaMapa.controller.ISolicitudController;
+import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.ISolicitudController;
 import reactor.core.publisher.Mono;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;

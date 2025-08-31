@@ -4,7 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAgregacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
-import ar.edu.utn.frba.dds.metaMapa.controller.IAgregacionController;
+import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IAgregacionController;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;

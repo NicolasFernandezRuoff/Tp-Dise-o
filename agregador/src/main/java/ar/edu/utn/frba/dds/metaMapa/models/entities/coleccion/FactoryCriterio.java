@@ -1,47 +1,41 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.*;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
 
 public class FactoryCriterio {
 
-    // La query sería un clave-valor, clave con el criterio y valor con el valor del mismo
-    // p. ej. clave=cateogira, valor=incendio
-    static CriterioDePertenencia crear(Map<String, String> query){
+
+    public static CriterioDePertenencia crear(FiltrosDTO filtros) {
         CriterioDePertenencia c = new CriterioSmoke();
 
-        // Para cada entrada del map me devuelve el set de clave-valor
-        for(var entry : query.entrySet()){
-            String clave = entry.getKey();
-            String valor = entry.getValue();
-
-            // Si queremos podemos implementar más filtros combinados con NOT y OR
-            // habría que agregar más queries o algo para distinguir entre esos casos
-            // por default es AND
-            switch (clave){
-                case "categoria" -> c.and(new CriterioCategoria(new Categoria(valor)));
-                case "titulo" -> c.and(new CriterioTitulo(valor));
-                default -> throw new IllegalArgumentException("Ese filtro no existe");
-            }
-
-            if(query.containsKey("longitud") && query.containsKey("latitud")){
-                String lon = query.get("longitud");
-                String lat = query.get("latitud");
-                Ubicacion ubi = new Ubicacion(lon, lat);
-                c.and(new CriterioUbicacion(ubi));
-            }
-
-            if(query.containsKey("fechaInicial") && query.containsKey("fechaFinal")){
-                LocalDateTime fechaInicial = LocalDateTime.parse(query.get("fechaInicial"));
-                LocalDateTime fechaFinal = LocalDateTime.parse(query.get("fechaFinal"));
-                c.and(new CriterioFechaAcontecimiento(fechaInicial, fechaFinal));
-            }
-
+        // Usamos isBlank porque puede ser que el usuario ya sea de malo o de tosco, pueda meter strings vacios, lo que
+        // provocaría que se filtren cosas igual por cosas vacias sin sentido y siendo carga en el programa
+        if (filtros.getCategoria() != null && !filtros.getCategoria().isBlank()) {
+            c = c.and(new CriterioCategoria(new Categoria(filtros.getCategoria())));
         }
+
+        if (filtros.getTitulo() != null && !filtros.getTitulo().isBlank()) {
+            c = c.and(new CriterioTitulo(filtros.getTitulo()));
+        }
+
+        if (filtros.getFechaInicio() != null && filtros.getFechaFin() != null) {
+            LocalDateTime inicio = LocalDateTime.parse(filtros.getFechaInicio());
+            LocalDateTime fin = LocalDateTime.parse(filtros.getFechaFin());
+            c = c.and(new CriterioFechaAcontecimiento(inicio, fin));
+        }
+
+        if (filtros.getLatitud() != null && filtros.getLongitud() != null) {
+            Ubicacion ubi = new Ubicacion(filtros.getLongitud(), filtros.getLatitud());
+            c = c.and(new CriterioUbicacion(ubi));
+        }
+
         return c;
     }
 }

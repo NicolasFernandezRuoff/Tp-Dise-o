@@ -2,22 +2,18 @@ package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
 import java.util.List;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import reactor.core.publisher.Mono;
 
 public interface INavegacionService {
 
     /**
-     * Activa el criterio de curado para filtrar hechos consensuados.
-     * @return Mono<Void> que se completa cuando se activa el criterio.
-     */
-    Mono<Void> activarCurado();
-
-    /**
      * Desactiva el criterio de curado, permitiendo ver todos los hechos.
      * @return Mono<Void> que se completa cuando se desactiva el criterio.
      */
-    Mono<Void> desactivarCurado();
+    Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion, FiltrosDTO filtros);
+    Mono<List<HechoDTO>> findHechosIrrestrictos(String idColeccion, FiltrosDTO filtros);
 
     /**
      * Busca los hechos de una colección aplicando los criterios activos.

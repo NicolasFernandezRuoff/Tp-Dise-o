@@ -105,61 +105,6 @@ public class ConsensoService implements IConsensoService {
         );
     }
 
-
-    /*
-    @Override
-    public Mono<Void> ejecutarConsensoParaColeccion(String coleccionId) {
-        logger.info("Ejecutando consenso para colección: {}", coleccionId);
-        
-        return this.coleccionRepository.findById(coleccionId)
-                .flatMap(coleccion -> {
-                    IAlgoritmoConsenso algoritmo = coleccion.getAlgoritmoConsenso();
-                    if (algoritmo == null) {
-                        logger.warn("No se encontró algoritmo de consenso para colección: {}", coleccionId);
-                        return Mono.empty();
-                    }
-                    
-                    return this.obtenerHechosDeColeccion(coleccion)
-                            .collectList()
-                            .flatMap(hechos -> {
-                                // Agrupar hechos por título para evaluar consenso
-                                Map<String, List<Hecho>> hechosPorTitulo = hechos.stream()
-                                        .collect(Collectors.groupingBy(Hecho::getTitulo));
-                                
-                                // Evaluar consenso para cada grupo de hechos similares
-                                return Flux.fromIterable(hechosPorTitulo.entrySet())
-                                        .flatMap(entry -> {
-                                            String titulo = entry.getKey();
-                                            List<Hecho> hechosSimilares = entry.getValue();
-                                            
-                                            return Flux.fromIterable(hechosSimilares)
-                                                    .flatMap(hecho -> {
-                                                        boolean consensuado = algoritmo.estaConsensuado(hecho, hechosSimilares, coleccion);
-                                                        
-                                                        // Marcar el hecho como consensuado o no
-                                                        HechoConsensuado hechoConsensuado =
-                                                                new HechoConsensuado(
-                                                                        hecho.getId(),
-                                                                        coleccion.getId(),
-                                                                        hecho.getIdFuente(),
-                                                                        hecho.getOrigen(),
-                                                                        new Date());
-
-                                                        // Guardar el hecho actualizado
-                                                        return hechoConsensuadoRepository.save(hechoConsensuado)
-                                                                .doOnSuccess(savedHecho -> 
-                                                                    logger.debug("Hecho '{}' fue consensuado en: {}", hecho.getTitulo() ,hechoConsensuado.getIdColeccion())
-                                                                );
-                                                    });
-                                        })
-                                        .then();
-                            });
-                })
-                .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccionId))
-                .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccionId, error.getMessage()));
-    }
-    */
-
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
         return this.coleccionService
                 .getAllHechosByID(coleccion.getId())

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.controllers.IHechoController;
+import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IHechoController;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import jakarta.validation.Valid;
