@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import reactor.core.publisher.Mono;
 
@@ -22,4 +24,5 @@ public interface IHechoService {
     Mono<List<HechoDTO>> findAll();
 
     Mono<List<HechoDTO>> findHechosByFuente(Long idFuente, OrigenHecho origen);
+    Mono<Hecho> findHechoByHechoKey(HechoHashCode hechoKey);
 }
