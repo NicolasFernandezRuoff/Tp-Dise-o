@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.ModoNavegacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;

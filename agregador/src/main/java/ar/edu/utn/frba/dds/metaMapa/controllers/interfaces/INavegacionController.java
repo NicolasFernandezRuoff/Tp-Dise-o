@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.ModoNavegacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import org.springframework.web.bind.annotation.PathVariable;
