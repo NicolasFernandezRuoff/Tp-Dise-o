@@ -1,12 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.INavegacionController;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.ModoNavegacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechosProvider;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 

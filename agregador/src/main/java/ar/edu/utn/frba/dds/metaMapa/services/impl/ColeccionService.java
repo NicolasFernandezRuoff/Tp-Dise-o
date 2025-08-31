@@ -10,7 +10,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import org.slf4j.Logger;

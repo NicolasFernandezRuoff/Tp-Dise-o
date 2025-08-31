@@ -12,18 +12,34 @@ import java.util.List;
 public interface IHechoService {
 
     /**
-     * Guarda un nuevo hecho
-     * @param hechoDTO hecho pasado por body
-     * @return Mono<HechoDTO>
+     * Guarda un nuevo hecho.
+     *
+     * @param hechoDTO DTO con los datos del hecho a guardar.
+     * @return Mono<HechoDTO> con el hecho guardado.
      */
     Mono<HechoDTO> saveHecho(HechoDTO hechoDTO);
 
     /**
+     * Obtiene todos los hechos existentes.
      *
-     * @return todos los hechos
+     * @return Mono<List<HechoDTO>> con todos los hechos.
      */
     Mono<List<HechoDTO>> findAll();
 
+    /**
+     * Obtiene todos los hechos de una fuente específica.
+     *
+     * @param idFuente ID de la fuente.
+     * @param origen Origen del hecho.
+     * @return Flux<HechoDTO> con los hechos encontrados.
+     */
     Flux<HechoDTO> findHechosByFuente(Long idFuente, OrigenHecho origen);
+
+    /**
+     * Busca un hecho por su clave única.
+     *
+     * @param hechoKey Clave del hecho.
+     * @return Mono<Hecho> con el hecho encontrado.
+     */
     Mono<Hecho> findHechoByHechoKey(HechoHashCode hechoKey);
 }

@@ -9,8 +9,21 @@ import reactor.core.publisher.Mono;
 
 public interface INavegacionService {
 
+    /**
+     * Obtiene los hechos consensuados de una colección según filtros.
+     *
+     * @param idColeccion ID de la colección.
+     * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
+     * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
+     */
     Flux<HechoDTO> findHechosConsensuados(String idColeccion, FiltrosDTO filtros);
 
+    /**
+     * Obtiene los hechos irrestrictos de una colección según filtros.
+     *
+     * @param idColeccion ID de la colección.
+     * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
+     * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
+     */
     Flux<HechoDTO> findHechosIrrestrictos(String idColeccion, FiltrosDTO filtros);
-
 }

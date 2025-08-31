@@ -10,9 +10,24 @@ import java.util.List;
 
 public interface INavegacionController {
 
+    /**
+     * Obtiene los hechos irrestrictos de una colección según los filtros proporcionados.
+     *
+     * @param coleccionId ID de la colección.
+     * @param filtrosDTO Objeto FiltrosDTO con los criterios de filtrado.
+     * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
+     */
     Mono<List<HechoDTO>> findHechosIrrestrictos(@PathVariable String coleccionId,
                                                 FiltrosDTO filtrosDTO);
 
+    /**
+     * Obtiene los hechos consensuados de una colección según los filtros proporcionados.
+     *
+     * @param coleccionId ID de la colección.
+     * @param filtrosDTO Objeto FiltrosDTO con los criterios de filtrado.
+     * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
+     */
     Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable String coleccionId,
                                                 FiltrosDTO filtrosDTO);
 }
+

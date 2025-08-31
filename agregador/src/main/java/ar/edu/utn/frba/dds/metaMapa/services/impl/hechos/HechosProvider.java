@@ -8,7 +8,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
@@ -19,7 +18,7 @@ import java.util.List;
 
 // Facade para simplificar el uso de obtener hechos por coleccion en una sola interfaz
 @Service
-public class HechosProvider implements IHechosProvider {
+public class HechosProvider {
     private final IColeccionService coleccionService;
     private final IHechoService hechoService;
     private final IHechoConsensuadoRepository hechoConsensuadoRepository;
@@ -32,7 +31,6 @@ public class HechosProvider implements IHechosProvider {
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
     }
 
-    @Override
     public Mono<List<HechoDTO>> findAllHechos(String idColeccion) {
         return this.coleccionService.getColeccion(idColeccion)
                 .map(ColeccionMapper::toDomain)
