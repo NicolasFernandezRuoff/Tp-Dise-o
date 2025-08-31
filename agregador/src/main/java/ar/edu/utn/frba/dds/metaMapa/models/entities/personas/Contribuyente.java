@@ -1,12 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.personas;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CampoObligatorioException;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.Objects;
-
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CampoObligatorioException;
-
-
 
 public class Contribuyente implements Visitante {
     private String nombre;

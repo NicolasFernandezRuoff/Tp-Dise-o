@@ -54,9 +54,7 @@ public class SolicitudRepository implements ISolicitudRepository {
         return Mono.justOrEmpty(
                 solicitudes.values().stream()
                         .filter(s ->
-                                Objects.equals(s.getHechoHashCode().getIdHecho(), hs.getIdHecho()) &&
-                                        Objects.equals(s.getHechoHashCode().getFuenteKey().getIdFuente(), hs.getFuenteKey().getIdFuente()) &&
-                                        Objects.equals(s.getHechoHashCode().getFuenteKey().getOrigen(), hs.getFuenteKey().getOrigen())
+                                Objects.equals(s.getIdHecho(), hs.getIdHecho())
                         )
                         .findFirst()
         );

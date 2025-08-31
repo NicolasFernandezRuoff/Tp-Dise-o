@@ -5,7 +5,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IConsensoService;
@@ -96,13 +95,13 @@ public class ConsensoService implements IConsensoService {
     }
 
     private HechoConsensuado crearHechoConsensuado(Hecho hecho, Coleccion coleccion) {
-        return new HechoConsensuado(
-                hecho.getId(),
-                coleccion.getId(),
-                hecho.getIdFuente(),
-                hecho.getOrigen(),
-                new Date()
-        );
+        return HechoConsensuado.builder()
+                .idHecho(hecho.getId())
+                .idColeccion(coleccion.getId())
+                .idFuente(hecho.getIdFuente())
+                .origenHecho(hecho.getOrigen())
+                .lastUpdate(new Date())
+                .build();
     }
 
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
@@ -114,19 +113,4 @@ public class ConsensoService implements IConsensoService {
                 );
     }
 
-    /*
-    @Override
-    public Mono<Boolean> estaHechoConsensuado(Hecho hecho, Coleccion coleccion) {
-        return this.obtenerHechosDeColeccion(coleccion)
-                .collectList()
-                .map(hechosList -> {
-                    // Buscar hechos similares (mismo título)
-                    List<Hecho> hechosSimilares = hechosList.stream()
-                            .filter(h -> h.getTitulo().equals(hecho.getTitulo()))
-                            .collect(Collectors.toList());
-                    
-                    return coleccion.getAlgoritmoConsenso().estaConsensuado(hecho, hechosSimilares, coleccion);
-                });
-    }
-    */
 } 

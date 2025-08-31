@@ -3,10 +3,12 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
 
 import java.util.Objects;
 
 public class HechoHashCode {
+    @Getter
     private final Long idHecho;
     private final FuenteHashCode fuenteHashCode;
 
@@ -17,9 +19,7 @@ public class HechoHashCode {
         this.fuenteHashCode = fuenteHashCode;
     }
 
-    public Long getIdHecho() {
-        return idHecho;
-    }
+
 
     public FuenteHashCode getFuenteKey() {
         return fuenteHashCode;

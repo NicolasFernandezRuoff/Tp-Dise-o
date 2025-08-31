@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.AlgoritmoConsensoInputD
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

@@ -5,8 +5,6 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
 
 public class Categoria {
-
-    @Getter
     private final String descripcion;
 
     @JsonCreator

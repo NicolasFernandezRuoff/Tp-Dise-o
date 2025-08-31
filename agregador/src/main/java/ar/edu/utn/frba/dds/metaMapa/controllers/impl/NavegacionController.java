@@ -6,6 +6,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
+
 
 import java.util.List;
 
@@ -20,14 +22,14 @@ public class NavegacionController implements INavegacionController {
 
     @GetMapping("/{idColeccion}/hechos/irrestrictos")
     @Override
-    public Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable String coleccionId,
+    public Flux<HechoDTO> findHechosConsensuados(@PathVariable String coleccionId,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosConsensuados(coleccionId, filtrosDTO);
     }
 
     @GetMapping("/{idColeccion}/hechos/consensuados")
     @Override
-    public Mono<List<HechoDTO>> findHechosIrrestrictos(String coleccionId,
+    public Flux<HechoDTO> findHechosIrrestrictos(String coleccionId,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosIrrestrictos(coleccionId, filtrosDTO);
     }

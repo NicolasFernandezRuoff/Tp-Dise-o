@@ -51,5 +51,4 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
                     return this.solicitudRepository.save(solicitud);
                 });
     }
-
 }

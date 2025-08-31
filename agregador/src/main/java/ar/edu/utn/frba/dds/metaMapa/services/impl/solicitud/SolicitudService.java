@@ -2,8 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoAlreadyRequested;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.SolicitudNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.AlreadyCancelled;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
@@ -38,13 +36,13 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO) {
-        return this.hechoRepository.findById(solicitudDTO.getIdHecho())
-                .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
-                .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
-                .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO))) // paso a dominio
-                .flatMap(this::checkIfSpam)           // delego chequeo de spam
-                .flatMap(solicitudRepository::save)   // guardar
-                .map(SolicitudMapper::toDTO);         // mapear a DTO
+            return this.hechoRepository.findById(solicitudDTO.getIdHecho())
+                    .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
+                    .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
+                    .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO))) // paso a dominio
+                    .flatMap(this::checkIfSpam)           // delego chequeo de spam
+                    .flatMap(solicitudRepository::save)   // guardar
+                    .map(SolicitudMapper::toDTO);         // mapear a DTO
     }
 
     public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll(){

@@ -34,7 +34,6 @@ public class MapperDinamica {
                 .id(hechoDTO.getIdHecho())
                 .etiquetas(hechoDTO.getEtiquetas())
                 .eliminado(hechoDTO.isEliminado())
-                .consensuado(hechoDTO.isConsensuado())
                 .multimedia(hechoDTO.getMultimedia())
                 .idContribuyente(hechoDTO.getIdContribuyente())
                 .updateAt(LocalDateTime.now()) // Se modifica cuadno se acepta
@@ -54,7 +53,6 @@ public class MapperDinamica {
                 .idHecho(hecho.getId())
                 .etiquetas(hecho.getEtiquetas())
                 .eliminado(hecho.isEliminado())
-                .consensuado(hecho.isConsensuado())
                 .multimedia(hecho.getMultimedia())
                 .idContribuyente(hecho.getIdContribuyente())
                 .updateAt(hecho.getUpdateAt())
@@ -79,7 +77,6 @@ public class MapperDinamica {
                 .fechaAcontecimiento(fechaActualizacion)
                 .updateAt(LocalDateTime.now())
                 .eliminado(false)
-                .consensuado(true)
                 .idContribuyente(input.getIdContribuyente())
                 .build();
     }
@@ -135,7 +132,6 @@ public class MapperDinamica {
                 .multimedia(original.getMultimedia())
                 .idContribuyente(modificado.getIdContribuyente())
                 .eliminado(original.isEliminado())
-                .consensuado(original.isConsensuado())
                 .build();
     }
 

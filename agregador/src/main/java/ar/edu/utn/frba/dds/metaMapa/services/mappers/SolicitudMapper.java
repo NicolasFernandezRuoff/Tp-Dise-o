@@ -3,11 +3,11 @@ package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.CaracteresObligatoriosException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CampoObligatorioException;
 
 public class SolicitudMapper {
     public static SolicitudDeEliminacion toDomain(SolicitudDeEliminacionInputDTO solicitudInput)
-        throws CaracteresObligatoriosException {
+        throws CampoObligatorioException {
 
         return new SolicitudDeEliminacion(
                 solicitudInput.getIdHecho(),

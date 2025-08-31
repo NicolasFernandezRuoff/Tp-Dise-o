@@ -46,7 +46,6 @@ public class MapperProxy {
                 .idHecho(hecho.getId())
                 .etiquetas(hecho.getEtiquetas())
                 .eliminado(hecho.isEliminado())
-                .consensuado(hecho.isConsensuado())
                 .multimedia(hecho.getMultimedia())
                 .idContribuyente(hecho.getIdContribuyente())
                 .updateAt(hecho.getUpdateAt())

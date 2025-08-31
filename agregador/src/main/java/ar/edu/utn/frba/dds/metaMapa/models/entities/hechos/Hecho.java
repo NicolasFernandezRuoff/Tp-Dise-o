@@ -10,26 +10,26 @@ import java.util.List;
 
 @Getter
 public class Hecho {
-    private final String titulo;
-    private String descripcion;
-    private Categoria categoria;
-    private Ubicacion ubicacion;
-    private LocalDateTime fechaAcontecimiento;
-    private List<Etiqueta> etiquetas;
-    private LocalDateTime fechaAlta;
-    private OrigenHecho origen;
+    private final String titulo; // Column
+    private String descripcion; // Column ver que tan largo puede ser
+    private Categoria categoria; // manyToOne
+    private Ubicacion ubicacion; // manyToOne
+    private LocalDateTime fechaAcontecimiento; // Column
+    private List<Etiqueta> etiquetas; // Column
+    private LocalDateTime fechaAlta; // Column
+    private OrigenHecho origen; // Column
     @Setter
-    private Long idContribuyente;
+    private Long idContribuyente; // Column
     @Setter
-    private boolean eliminado;
-    private List<String> multimedia;
+    private boolean eliminado; // Column
+    private List<String> multimedia; // Column
     @Getter
-    private Long idFuente;
+    private Long idFuente; // Column
     @Getter
     @Setter
-    private Long id;
+    private Long id; // Incremental (1,1)
     @Setter
-    private LocalDateTime updateAt;
+    private LocalDateTime updateAt; // Column
 
     private Hecho(Builder builder) {
         this.idFuente = builder.idFuente;

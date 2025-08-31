@@ -12,15 +12,14 @@ import java.util.List;
 
 @Getter
 public class Fuente {
+
+    private String url; // "api/dinamicas/fuentes/" // Column (postman)
+    private OrigenHecho tipoFuente; // Column
     @Setter
-    private String descripcion;
-    private String url; // "api/dinamicas/fuentes/"
-    private OrigenHecho tipoFuente;
-    @Setter
-    private Long id;
+    private Long id; // Incremental (1,1)
     @Setter
     private FuenteHechosAdapter adapter;
-    private LocalDateTime lastUpdate =  null;
+    private LocalDateTime lastUpdate =  null; // Column
 
     public Fuente(String url, OrigenHecho tipoFuente) {
         this.url = url;

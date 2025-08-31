@@ -7,7 +7,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritm
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,14 +14,15 @@ import java.util.List;
 @Setter
 public class Coleccion {
 
-    private final String titulo;
-    private String descripcion;
-    private CriterioDePertenencia criterioDePertenencia;
-    private CriterioDePertenencia criterioBase = new CriterioEliminado();
-    private Long idAdmin;
-    private List<Fuente> fuentes;
-    private IAlgoritmoConsenso algoritmoConsenso;
-    private String id;
+    private String id; // INCREMENTAL (1,1)
+    private final String titulo; //column
+    private String descripcion;  // column, ver que tan largo puede ser
+    private CriterioDePertenencia criterioDePertenencia; // Converter
+    private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
+    private Long idAdmin; // Ya populado? Tabla Admin
+    private List<Fuente> fuentes; // OneToMany
+    private IAlgoritmoConsenso algoritmoConsenso; // Converter
+
 
     public Coleccion(String titulo,
                      CriterioDePertenencia criterioDePertenencia,

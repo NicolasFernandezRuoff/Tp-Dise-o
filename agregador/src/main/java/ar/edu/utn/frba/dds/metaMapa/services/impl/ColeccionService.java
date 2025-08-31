@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
@@ -27,11 +28,11 @@ public class ColeccionService implements IColeccionService {
     
     private final IColeccionRepository coleccionRepository;
     private final IFuenteService fuenteService;
-    private final IHechosProvider hechosProvider;
+    private final IHechoProvider hechosProvider;
     
     public ColeccionService(IColeccionRepository coleccionRepository,
                             IFuenteService fuenteService,
-                            IHechosProvider hechosProvider) {
+                            IHechoProvider hechosProvider) {
         this.coleccionRepository = coleccionRepository;
         this.fuenteService = fuenteService;
         this.hechosProvider = hechosProvider;

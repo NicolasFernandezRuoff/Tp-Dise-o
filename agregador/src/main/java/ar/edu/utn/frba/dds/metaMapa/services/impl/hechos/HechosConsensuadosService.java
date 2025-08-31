@@ -15,14 +15,17 @@ public class HechosConsensuadosService implements IHechosConsensuadosService {
     public HechosConsensuadosService(IHechoConsensuadoRepository hechoConsensuadoRepository) {
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
     }
-
-    public Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion,
-                                                       ModoNavegacion modo,
-                                                       List<String> criteriosString) {
-        // ToDo: crear un Factory de criterio que filtre según los parametros que llegan por la query con switch y cases
-        List<CriterioDePertenencia> criteriosPertenencia = CriterioFactory.crearCriterios(criteriosString); //
-        return this.hechoConsensuadoRepository.findByColeccion(idColeccion)
-                .flatMapMany(Flux::fromIterable)
-                .flatMap(h -> h); // ToDo
+    public Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion, List<String> criteriosPertenencia) {
+            return Mono.empty();
     }
+
+//    public Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion,
+//                                                       ModoNavegacion modo,
+//                                                       List<String> criteriosString) {
+//        // ToDo: crear un Factory de criterio que filtre según los parametros que llegan por la query con switch y cases
+//        List<CriterioDePertenencia> criteriosPertenencia = CriterioFactory.crearCriterios(criteriosString); //
+//        return this.hechoConsensuadoRepository.findByColeccion(idColeccion)
+//                .flatMapMany(Flux::fromIterable)
+//                .flatMap(h -> h); // ToDo
+//    }
 }
