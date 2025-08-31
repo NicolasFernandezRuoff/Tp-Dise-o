@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
@@ -47,18 +48,17 @@ public class HechosProvider implements IHechosProvider {
     private Mono<List<HechoDTO>> findHechosPerFuente(List<Fuente> fuentes) {
         return Flux.fromIterable(fuentes)
                 .flatMap(f -> this.hechoService.findHechosByFuente(f.getId(), f.getTipoFuente()))
-                .flatMapIterable(list -> list) // Aplana cada List<HechoDTO> en elementos individuales
                 .collectList();
     }
 
-    public Flux<HechoDTO> findHechosConsensuados(String idColeccion) {
+    // ToDo: chequear la union de hechos
+    public Flux<Hecho> findHechosConsensuados(String idColeccion) {
         return this.hechoConsensuadoRepository.findByColeccion(idColeccion)
                 .flatMapMany(Flux::fromIterable)
                 .flatMap(h ->
                         this.hechoService.findHechoByHechoKey(
                                 new HechoHashCode(h.getIdHecho(),
-                                new FuenteHashCode(h.getOrigenHecho(), h.getIdFuente()))))
-                .map(HechoMapper::toDTO);
+                                new FuenteHashCode(h.getOrigenHecho(), h.getIdFuente()))));
     }
 
 }

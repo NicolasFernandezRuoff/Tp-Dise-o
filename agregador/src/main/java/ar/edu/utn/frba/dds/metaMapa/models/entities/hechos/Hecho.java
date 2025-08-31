@@ -140,7 +140,7 @@ public class Hecho {
                         "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
                         "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
                         "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
-                        "Etiquetas: " + this.getEtiquetas();
+                        "Etiquetas: " + this.getEtiquetas());
     }
 
     public void agregarMultimedia(String multimedia) {

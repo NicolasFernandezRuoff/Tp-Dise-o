@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -39,16 +40,18 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Mono<List<HechoDTO>> findHechosByFuente(Long idFuente, OrigenHecho origen) {
+    public Flux<HechoDTO> findHechosByFuente(Long idFuente, OrigenHecho origen) {
         return this.hechoRepository.findHechosByFuente(idFuente, origen)
-                .map(hechos -> hechos
-                                .stream().
-                                map(HechoMapper::toDTO).toList());
+                .flatMapMany(Flux::fromIterable)
+                .filter(h -> !h.isEliminado())
+                .map(HechoMapper::toDTO);
+
     }
 
     @Override
     public Mono<Hecho> findHechoByHechoKey(HechoHashCode hechoKey) {
-        return this.hechoRepository.findByHechoKey(hechoKey);
+        return this.hechoRepository.findByHechoKey(hechoKey)
+                .filter(hecho -> !hecho.isEliminado());
     }
 
 
