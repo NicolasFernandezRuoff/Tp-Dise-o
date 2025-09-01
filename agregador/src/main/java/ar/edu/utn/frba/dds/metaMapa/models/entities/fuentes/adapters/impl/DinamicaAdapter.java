@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 public class DinamicaAdapter extends FuenteHechosAdapter implements DinamicaSenderAdapter {
     private final String deletedPath = "/eliminacion";
 
-    public DinamicaAdapter(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
-        super(baseUrl, resourcePath, lastUpdate);
+    public DinamicaAdapter(String baseUrl, String resourcePath) {
+        super(baseUrl, resourcePath);
     }
 
     public Void sendDeletedHecho(Long idHecho) {

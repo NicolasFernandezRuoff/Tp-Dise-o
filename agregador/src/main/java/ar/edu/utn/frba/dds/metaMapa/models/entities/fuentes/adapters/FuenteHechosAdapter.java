@@ -11,15 +11,13 @@ import java.util.List;
 public abstract class FuenteHechosAdapter {
     protected WebClient webClient;
     protected String resourcePath;
-    protected LocalDateTime lastUpdate;
 
-    protected FuenteHechosAdapter(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
+    protected FuenteHechosAdapter(String baseUrl, String resourcePath) {
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.resourcePath = resourcePath;
-        this.lastUpdate = lastUpdate;
     }
 
-    public List<Hecho> getHechos() {
+    public List<Hecho> getHechos(LocalDateTime lastUpdate) {
         try {
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder

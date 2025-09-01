@@ -10,8 +10,8 @@ import java.util.List;
 
 public class ProxyAdapter extends FuenteHechosAdapter implements ProxyColeccionAdapter {
 
-    public ProxyAdapter(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
-        super(baseUrl, resourcePath, lastUpdate);
+    public ProxyAdapter(String baseUrl, String resourcePath) {
+        super(baseUrl, resourcePath);
     }
 
     @Override

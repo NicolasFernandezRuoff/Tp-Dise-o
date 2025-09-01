@@ -27,14 +27,18 @@ public class Hecho {
     private Long idFuente; // Column
     @Getter
     @Setter
+    private Long idHechoPorFuente;
+    @Getter
+    @Setter
     private Long id; // Incremental (1,1)
     @Setter
     private LocalDateTime updateAt; // Column
 
     private Hecho(Builder builder) {
+        this.id = builder.id;
         this.idFuente = builder.idFuente;
         this.titulo = builder.titulo;
-        this.id = builder.id;
+        this.idHechoPorFuente = builder.idHechoPorFuente;
         this.descripcion = builder.descripcion;
         this.ubicacion = builder.ubicacion;
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
@@ -54,6 +58,7 @@ public class Hecho {
 
     public static class Builder {
         private Long id;
+        private Long idHechoPorFuente;
         private Long idFuente;
         private String titulo;
         private String descripcion;
@@ -70,6 +75,10 @@ public class Hecho {
 
         public Builder id(Long id) {
             this.id = id;
+            return this;
+        }
+        public Builder idHechoPorFuente(Long idHechoPorFuente) {
+            this.idHechoPorFuente = idHechoPorFuente;
             return this;
         }
         public Builder idFuente(Long idFuente) {

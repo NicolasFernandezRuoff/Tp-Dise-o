@@ -127,9 +127,7 @@ public class ColeccionService implements IColeccionService {
         return this.verificarFuente(fuenteDTO)
                 .flatMap(fuente -> {
                     if(coleccion.getFuentes() != null) {
-                        System.out.println("Entra al if de verificar agregacion fuentes");
                         if (coleccion.getFuentes().stream().anyMatch(f -> f.getId().equals(fuenteDTO.getId()) && f.getTipoFuente().equals(fuenteDTO.getTipoFuente()))) {
-                            System.out.println("La fuente agregada: " + fuenteDTO.getId() + " ya existe en el coleccion: " + coleccion.getId());
                             return Mono.error(new FuenteConflictError(fuenteDTO.getId(), fuenteDTO.getTipoFuente()));
                         }
                     }

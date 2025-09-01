@@ -12,6 +12,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.HechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -23,6 +25,7 @@ public class FuenteService implements IFuenteService {
     private final IFuenteRepository fuenteRepository;
     private final IHechoRepository hechoRepository;
     private final AgregacionURIsConfig agregacionURIsConfig;
+    private static final Logger logger = LoggerFactory.getLogger(FuenteService.class);
 
     public FuenteService(IFuenteRepository fuenteRepository,
                          IHechoRepository hechoRepository,
@@ -46,6 +49,7 @@ public class FuenteService implements IFuenteService {
                     Fuente fuente = FuenteMapper.toDomain(f);
                     if (fuente.getTipoFuente() == OrigenHecho.DINAMICA) {
                         DinamicaAdapter adapter = (DinamicaAdapter) fuente.getAdapter();
+                        logger.info("Enviandole a Dinámica el Hecho eliminado...");
                         return Mono.just(adapter.sendDeletedHecho(idHecho));
                     } else {
                         return Mono.empty(); // no hacemos nada, devolvemos Mono<Void>
@@ -58,6 +62,7 @@ public class FuenteService implements IFuenteService {
         Fuente fuente = FuenteMapper.toDomain(f);
         this.setBaseUrl(fuente);
         fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
+        logger.info("Guardando la Fuente: {} - {}", fuente.getId(), fuente.getTipoFuente());
         return this.fuenteRepository.save(fuente)
                 .map(FuenteMapper::toDTO);
     }

@@ -34,7 +34,7 @@ public class Fuente {
 
     @JsonIgnore
     public List<Hecho> getHechos() {
-        List<Hecho> hechos = this.adapter.getHechos();
+        List<Hecho> hechos = this.adapter.getHechos(lastUpdate);
         if(!hechos.isEmpty()) {
             actualizarLastUpdate();
             return hechos;
