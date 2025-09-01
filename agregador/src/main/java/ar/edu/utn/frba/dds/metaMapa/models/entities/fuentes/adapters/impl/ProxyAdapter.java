@@ -17,7 +17,6 @@ public class ProxyAdapter extends FuenteHechosAdapter implements ProxyColeccionA
         super(baseUrl, resourcePath);
     }
 
-    // resourcePath: blablabla/api/proxies/fuentes/{id}/colecciones
     @Override
     public Mono<List<Coleccion>> getColecciones() {
         return webClient.get()
