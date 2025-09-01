@@ -1,11 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionURIsConfig;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.DinamicaAdapter;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
@@ -17,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.function.Tuples;
 
 import java.util.List;
 
@@ -31,7 +35,7 @@ public class FuenteService implements IFuenteService {
                          IHechoRepository hechoRepository,
                          AgregacionURIsConfig agregacionURIsConfig) {
         this.fuenteRepository = fuenteRepository;
-        this.hechoRepository = new HechoRepository();
+        this.hechoRepository = hechoRepository;
         this.agregacionURIsConfig = agregacionURIsConfig;
     }
 
@@ -44,13 +48,18 @@ public class FuenteService implements IFuenteService {
     @Override
     public Mono<Void> sendDeletedHechoToDinamica(Long idHecho) {
         return this.hechoRepository.findById(idHecho)
-                .flatMap(h -> this.findByFuenteHashCode(new FuenteHashCode(h.getOrigen(), h.getIdFuente())))
-                .flatMap(f -> {
-                    Fuente fuente = FuenteMapper.toDomain(f);
+                .switchIfEmpty(Mono.error(new HechoNotFoundException(idHecho)))
+                .flatMap(h -> this.findByFuenteHashCode(new FuenteHashCode(h.getOrigen(), h.getIdFuente()))
+                        .map(f -> Tuples.of(h, f)))
+                .flatMap(tuple -> {
+                    Hecho h = tuple.getT1();
+                    Fuente fuente = FuenteMapper.toDomain(tuple.getT2());
+                    this.setBaseUrl(fuente);
+                    fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
                     if (fuente.getTipoFuente() == OrigenHecho.DINAMICA) {
                         DinamicaAdapter adapter = (DinamicaAdapter) fuente.getAdapter();
-                        logger.info("Enviandole a Dinámica el Hecho eliminado...");
-                        return Mono.just(adapter.sendDeletedHecho(idHecho));
+                        logger.info("Enviándole a Dinámica el Hecho eliminado...");
+                        return adapter.sendDeletedHecho(h.getIdHechoPorFuente());
                     } else {
                         return Mono.empty(); // no hacemos nada, devolvemos Mono<Void>
                     }

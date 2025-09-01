@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 
+import reactor.core.publisher.Mono;
+
 public interface DinamicaSenderAdapter {
-    Void sendDeletedHecho(Long idHecho);
+    Mono<Void> sendDeletedHecho(Long idHecho);
 }
