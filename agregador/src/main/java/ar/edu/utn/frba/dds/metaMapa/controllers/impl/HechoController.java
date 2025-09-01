@@ -10,7 +10,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 @RestController
-@RequestMapping
+@RequestMapping("/api/agregacion/hechos")
 public class HechoController implements IHechoController {
 
     private final IHechoService hechoService;
@@ -19,13 +19,13 @@ public class HechoController implements IHechoController {
         this.hechoService = hechoService;
     }
 
-    @PostMapping("/hechos")
+    @PostMapping
     public Mono<HechoDTO> saveHecho(@Valid @RequestBody HechoDTO hechoDTO) {
         System.out.println("Se guardó el hecho:" + hechoDTO);
         return hechoService.saveHecho(hechoDTO);
     }
 
-    @GetMapping("/hechos")
+    @GetMapping
     public Mono<List<HechoDTO>> findAll() {
         return hechoService.findAll();
     }

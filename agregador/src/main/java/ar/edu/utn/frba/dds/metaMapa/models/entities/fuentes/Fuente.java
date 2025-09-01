@@ -27,14 +27,12 @@ public class Fuente {
     }
 
     public String getURIString() {
-        //if(id == null)
-          //  throw new InvalidUrlException("No se puede generar el URI");
-        return url + id;
+        return url + "/" + id;
     }
 
     @JsonIgnore
     public List<Hecho> getHechos() {
-        List<Hecho> hechos = adapter.getHechos();
+        List<Hecho> hechos = this.adapter.getHechos();
         if(!hechos.isEmpty()) {
             actualizarLastUpdate();
             return hechos;

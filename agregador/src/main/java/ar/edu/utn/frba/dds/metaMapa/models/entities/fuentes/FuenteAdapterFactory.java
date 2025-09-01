@@ -5,9 +5,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHecho
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.DinamicaAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.EstaticaAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.ProxyAdapter;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 
 public class FuenteAdapterFactory {
+
     public static FuenteHechosAdapter createAdapter(Fuente fuente) {
         return switch (fuente.getTipoFuente()) {
             case PROXY -> new ProxyAdapter(AgregacionConfig.getProxyUrl(), fuente.getURIString(), fuente.getLastUpdate());

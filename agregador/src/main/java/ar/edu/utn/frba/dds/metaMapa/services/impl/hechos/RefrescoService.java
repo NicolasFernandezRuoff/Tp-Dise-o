@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRefrescoService;
@@ -21,9 +22,10 @@ public class RefrescoService implements IRefrescoService {
 
     @Override
     public Mono<Void> refreshAllHechos() {
+
         return this.fuenteService.findAllFuentes()
                 .flatMapMany(Flux::fromIterable)
-                .map(FuenteMapper::toDomain)
+                .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
                 .flatMap(f -> Flux.fromIterable(f.getHechos()))
                 .flatMap(this.hechoRepository::saveHecho)
                 .then();

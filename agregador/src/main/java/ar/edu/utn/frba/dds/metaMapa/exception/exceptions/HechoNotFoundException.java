@@ -7,6 +7,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @ResponseStatus(HttpStatus.NOT_FOUND) // Tira 404 en caso de error
 public class HechoNotFoundException extends RuntimeException {
     public HechoNotFoundException(Long idHecho) {
-        super("¡Hecho con ID:" + idHecho + "no encontrado!");
+        super("¡Hecho con ID: " + idHecho + " no encontrado!");
     }
 }

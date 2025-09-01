@@ -45,8 +45,8 @@ public interface IFuenteService {
     /**
      * Obtiene todas las fuentes existentes.
      *
-     * @return Mono<List<FuenteDTO>> con la lista de todas las fuentes.
+     * @return Mono<List<Fuente>> con la lista de todas las fuentes.
      */
-    Mono<List<FuenteDTO>> findAllFuentes();
+    Mono<List<Fuente>> findAllFuentes();
 }
 

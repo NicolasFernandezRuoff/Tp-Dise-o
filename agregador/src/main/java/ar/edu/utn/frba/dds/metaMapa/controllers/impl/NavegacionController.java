@@ -22,14 +22,14 @@ public class NavegacionController implements INavegacionController {
 
     @GetMapping("/{idColeccion}/hechos/irrestrictos")
     @Override
-    public Flux<HechoDTO> findHechosConsensuados(@PathVariable String coleccionId,
+    public Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable String coleccionId,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosConsensuados(coleccionId, filtrosDTO);
     }
 
     @GetMapping("/{idColeccion}/hechos/consensuados")
     @Override
-    public Flux<HechoDTO> findHechosIrrestrictos(String coleccionId,
+    public Mono<List<HechoDTO>> findHechosIrrestrictos(String coleccionId,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosIrrestrictos(coleccionId, filtrosDTO);
     }

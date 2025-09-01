@@ -160,7 +160,8 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<List<HechoDTO>> getAllHechosByID(String idColeccion) {
-        return this.hechosProvider.findAllHechos(idColeccion);
+        return this.coleccionRepository.findById(idColeccion)
+                .flatMap(this.hechosProvider::findAllHechos);
     }
 
 

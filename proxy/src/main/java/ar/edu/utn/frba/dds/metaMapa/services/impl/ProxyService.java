@@ -13,7 +13,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.MapperProxy;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IFuenteRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IFuenteProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.IProxyService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -27,11 +27,11 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class ProxyService implements IProxyService {
     private static final AtomicLong contador = new AtomicLong(0);
-    private final IFuenteRepository fuenteRepository;
+    private final IFuenteProxyRepository fuenteRepository;
     private final IApiHechoRepository hechosRepository;
     private final String baseAgregacion;
 
-    public ProxyService(IFuenteRepository fuenteRepository,
+    public ProxyService(IFuenteProxyRepository fuenteRepository,
                         IApiHechoRepository apiHechoRepository,
                         @Value("${APIAgregacion.api.base-url}") String baseUrlAgregacion){
         this.fuenteRepository = fuenteRepository;

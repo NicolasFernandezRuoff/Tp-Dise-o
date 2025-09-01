@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.fuente.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IFuenteRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repository.IFuenteProxyRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Repository
-public class FuenteRepository implements IFuenteRepository {
+public class FuenteProxyRepository implements IFuenteProxyRepository {
     private final Map<Long, Fuente> diccionarioFuentes = new HashMap<>();
 
     @Override

@@ -16,7 +16,7 @@ public interface INavegacionService {
      * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Flux<HechoDTO> findHechosConsensuados(String idColeccion, FiltrosDTO filtros);
+    Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion, FiltrosDTO filtros);
 
     /**
      * Obtiene los hechos irrestrictos de una colección según filtros.
@@ -25,5 +25,5 @@ public interface INavegacionService {
      * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Flux<HechoDTO> findHechosIrrestrictos(String idColeccion, FiltrosDTO filtros);
+    Mono<List<HechoDTO>> findHechosIrrestrictos(String idColeccion, FiltrosDTO filtros);
 }

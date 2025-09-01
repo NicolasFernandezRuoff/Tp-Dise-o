@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.DinamicaAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
@@ -21,7 +22,8 @@ public class FuenteService implements IFuenteService {
     private final IFuenteRepository fuenteRepository;
     private final IHechoRepository hechoRepository;
 
-    public FuenteService(IFuenteRepository fuenteRepository) {
+    public FuenteService(IFuenteRepository fuenteRepository,
+                         IHechoRepository hechoRepository) {
         this.fuenteRepository = fuenteRepository;
         this.hechoRepository = new HechoRepository();
     }
@@ -49,7 +51,9 @@ public class FuenteService implements IFuenteService {
 
     @Override
     public Mono<FuenteDTO> saveFuente(FuenteDTO f) {
-        return this.fuenteRepository.save(FuenteMapper.toDomain(f))
+        Fuente fuente = FuenteMapper.toDomain(f);
+        System.out.println(fuente.getAdapter());
+        return this.fuenteRepository.save(fuente)
                 .map(FuenteMapper::toDTO);
     }
 
@@ -59,10 +63,10 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Mono<List<FuenteDTO>> findAllFuentes() {
+    public Mono<List<Fuente>> findAllFuentes() {
         return this.fuenteRepository.findAll()       // Mono<List<Fuente>>
                 .flatMapMany(Flux::fromIterable)     // Flux<Fuente>
-                .map(FuenteMapper::toDTO)            // Flux<FuenteDTO>
                 .collectList();                      // Mono<List<FuenteDTO>>
     }
+
 }

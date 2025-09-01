@@ -2,17 +2,29 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IFuenteController;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
-@RequestMapping("api/agregacion/fuentes")
 @RestController
+@RequestMapping("api/agregacion/fuentes")
 public class FuenteController implements IFuenteController {
+    private final IFuenteService fuenteService;
+
+    public FuenteController(IFuenteService fuenteService) {
+        this.fuenteService = fuenteService;
+    }
+
+    @GetMapping("/healthCheck")
+    public String healthCheck() {
+        return "OK!";
+    }
 
     @PostMapping
     @Override
     public Mono<FuenteDTO> save(@RequestBody FuenteDTO f) {
-        return null;
+        return this.fuenteService.saveFuente(f);
     }
 
     @DeleteMapping("/{id}")
