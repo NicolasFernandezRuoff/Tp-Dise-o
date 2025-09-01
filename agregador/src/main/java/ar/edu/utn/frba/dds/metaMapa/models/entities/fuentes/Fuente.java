@@ -18,6 +18,8 @@ public class Fuente {
     @Setter
     private Long id; // Incremental (1,1)
     @Setter
+    private String baseUrl;
+    @Setter
     private FuenteHechosAdapter adapter;
     private LocalDateTime lastUpdate =  null; // Column
 
@@ -27,7 +29,7 @@ public class Fuente {
     }
 
     public String getURIString() {
-        return url + "/" + id;
+        return url + id;
     }
 
     @JsonIgnore

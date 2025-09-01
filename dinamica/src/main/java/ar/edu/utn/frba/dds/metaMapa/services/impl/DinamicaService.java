@@ -220,7 +220,6 @@ public class DinamicaService implements IDinamicaService {
                 .collectList(); // devuelve Mono<List<String>>
     }
 
-
     private Mono<Void> validadModificacion(SolicitudDeModificacionDTO solicitud){
         Long idContribuyente = solicitud.getSolicitudDehecho().getIdContribuyente();
         Long idHecho = solicitud.getIdHecho();

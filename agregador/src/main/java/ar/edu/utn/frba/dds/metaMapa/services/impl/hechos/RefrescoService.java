@@ -22,10 +22,10 @@ public class RefrescoService implements IRefrescoService {
 
     @Override
     public Mono<Void> refreshAllHechos() {
-
         return this.fuenteService.findAllFuentes()
                 .flatMapMany(Flux::fromIterable)
                 .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
+                .doOnNext(f -> System.out.println("AA: " + f.getBaseUrl()))
                 .flatMap(f -> Flux.fromIterable(f.getHechos()))
                 .flatMap(this.hechoRepository::saveHecho)
                 .then();

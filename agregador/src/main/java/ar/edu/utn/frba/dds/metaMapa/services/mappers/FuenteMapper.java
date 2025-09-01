@@ -8,7 +8,6 @@ public class FuenteMapper {
     public static Fuente toDomain(FuenteDTO fuenteDTO) {
         Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getTipoFuente());
         fuente.setId(fuenteDTO.getId());
-        fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
         return fuente;
     }
 

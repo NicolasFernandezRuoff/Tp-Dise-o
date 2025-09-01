@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionURIsConfig;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
@@ -21,11 +22,14 @@ import java.util.List;
 public class FuenteService implements IFuenteService {
     private final IFuenteRepository fuenteRepository;
     private final IHechoRepository hechoRepository;
+    private final AgregacionURIsConfig agregacionURIsConfig;
 
     public FuenteService(IFuenteRepository fuenteRepository,
-                         IHechoRepository hechoRepository) {
+                         IHechoRepository hechoRepository,
+                         AgregacionURIsConfig agregacionURIsConfig) {
         this.fuenteRepository = fuenteRepository;
         this.hechoRepository = new HechoRepository();
+        this.agregacionURIsConfig = agregacionURIsConfig;
     }
 
     @Override
@@ -52,7 +56,8 @@ public class FuenteService implements IFuenteService {
     @Override
     public Mono<FuenteDTO> saveFuente(FuenteDTO f) {
         Fuente fuente = FuenteMapper.toDomain(f);
-        System.out.println(fuente.getAdapter());
+        this.setBaseUrl(fuente);
+        fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
         return this.fuenteRepository.save(fuente)
                 .map(FuenteMapper::toDTO);
     }
@@ -67,6 +72,15 @@ public class FuenteService implements IFuenteService {
         return this.fuenteRepository.findAll()       // Mono<List<Fuente>>
                 .flatMapMany(Flux::fromIterable)     // Flux<Fuente>
                 .collectList();                      // Mono<List<FuenteDTO>>
+    }
+
+    private void setBaseUrl(Fuente f) {
+         switch (f.getTipoFuente()) {
+            case DINAMICA -> f.setBaseUrl(agregacionURIsConfig.getBaseUrlDinamica());
+            case ESTATICA -> f.setBaseUrl(agregacionURIsConfig.getBaseUrlEstatica());
+            case PROXY -> f.setBaseUrl(agregacionURIsConfig.getBaseUrlProxy());
+            default -> throw new IllegalStateException("Unexpected value: " + f.getTipoFuente());
+        };
     }
 
 }
