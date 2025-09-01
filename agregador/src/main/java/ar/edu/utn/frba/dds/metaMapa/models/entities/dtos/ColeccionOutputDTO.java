@@ -15,6 +15,6 @@ public class ColeccionOutputDTO {
     private String titulo;
     private String descripcion;
     private AlgoritmoConsenso algoritmoConsenso;
-    private List<Fuente> fuentes;
-    private CriterioDePertenencia criterioDePertenencia;
+    private List<FuenteDTO> fuentes;
+    private String criterioDePertenencia;
 } 

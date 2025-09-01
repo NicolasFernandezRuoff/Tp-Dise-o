@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/agregacion/colecciones")
 public class ColeccionController {
@@ -52,6 +54,7 @@ public class ColeccionController {
 
     @PostMapping("/{id}/fuentes")
     public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable String id, @RequestBody FuenteDTO fuente) {
+        System.out.println("Entro al postmapping de agregar fuente");
         return coleccionService.agregarFuente(id, fuente);
     }
 

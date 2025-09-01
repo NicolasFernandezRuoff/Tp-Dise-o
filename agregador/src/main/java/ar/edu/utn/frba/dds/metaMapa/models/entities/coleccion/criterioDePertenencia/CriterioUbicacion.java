@@ -16,4 +16,9 @@ public class CriterioUbicacion implements CriterioDePertenencia {
         return (Objects.equals(unHecho.getUbicacion().getLongitud(), this.ubicacion.getLongitud())) &&
                 (Objects.equals(unHecho.getUbicacion().getLatitud(), this.ubicacion.getLatitud()));
     }
+
+    @Override
+    public String toString() {
+        return "Latitud" + ubicacion.getLatitud() + " Longitud" + ubicacion.getLongitud();
+    }
 }

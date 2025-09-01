@@ -76,11 +76,4 @@ public interface IColeccionService {
      */
     Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(String id, AlgoritmoConsensoInputDTO algoritmoInput);
 
-    /**
-     * Obtiene todos los hechos de una colección por su ID.
-     *
-     * @param idColeccion ID de la colección.
-     * @return Mono<List<HechoDTO>> con todos los hechos de la colección.
-     */
-    Mono<List<HechoDTO>> getAllHechosByID(String idColeccion);
 }

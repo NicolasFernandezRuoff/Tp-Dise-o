@@ -9,8 +9,14 @@ public class CriterioCategoria implements CriterioDePertenencia {
         this.categoria = categoria;
     }
 
+    @Override
     public boolean cumpleCriterio(Hecho hecho) {
         Categoria categoriaHecho = hecho.getCategoria();
         return this.categoria.equals(categoriaHecho);
+    }
+
+    @Override
+    public String toString(){
+        return categoria.toString();
     }
 }

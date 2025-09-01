@@ -6,4 +6,9 @@ public class CriterioSmoke implements CriterioDePertenencia {
     public boolean cumpleCriterio(Hecho unHecho) {
         return true;
     }
+
+    @Override
+    public String toString() {
+        return "CriterioSmoke";
+    }
 }

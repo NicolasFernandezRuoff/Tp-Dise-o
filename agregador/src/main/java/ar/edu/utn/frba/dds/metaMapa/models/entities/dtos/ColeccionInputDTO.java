@@ -17,11 +17,10 @@ public class ColeccionInputDTO {
     
     private String descripcion;
 
-    private CriterioDePertenencia criterioDePertenencia;
+    private FiltrosDTO criterioDePertenencia;
     
     private AlgoritmoConsenso algoritmoConsenso;
     
     private List<FuenteDTO> fuentes;
-    
 
 }

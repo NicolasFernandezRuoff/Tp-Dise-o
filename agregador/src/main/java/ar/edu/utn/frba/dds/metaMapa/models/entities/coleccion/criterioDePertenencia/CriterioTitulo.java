@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
+import java.util.Map;
+
 public class CriterioTitulo implements CriterioDePertenencia {
     private final String titulo;
 
@@ -13,4 +15,8 @@ public class CriterioTitulo implements CriterioDePertenencia {
         return titulo.equals(unHecho.getTitulo());
     }
 
+    @Override
+    public String toString() {
+        return "Criterio Titulo: " + titulo;
+    }
 }
