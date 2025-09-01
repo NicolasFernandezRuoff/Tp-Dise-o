@@ -86,7 +86,7 @@ public class ConsensoService implements IConsensoService {
                 .flatMap(hecho -> {
                     boolean consensuado = algoritmo.estaConsensuado(hecho, hechosSimilares, coleccion);
                     if (!consensuado) {
-                        logger.debug("Hecho '{}' NO alcanzó consenso en colección: {}", titulo, coleccion.getId());
+                        logger.warn("Hecho '{}' NO alcanzó consenso en colección: {}", titulo, coleccion.getId());
                         return Mono.empty();
                     }
                     HechoConsensuado hechoConsensuado = crearHechoConsensuado(hecho, coleccion);

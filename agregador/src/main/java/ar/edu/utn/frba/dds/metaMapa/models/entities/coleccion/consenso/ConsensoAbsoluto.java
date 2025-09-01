@@ -11,7 +11,6 @@ public class ConsensoAbsoluto implements IAlgoritmoConsenso {
     public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares, Coleccion coleccion) {
         // Obtener el total de fuentes disponibles en la colección
         int totalFuentes = coleccion.getFuentes().size();
-        
         if (totalFuentes == 0) {
             return false; // No hay fuentes, no puede estar consensuado
         }
@@ -21,7 +20,6 @@ public class ConsensoAbsoluto implements IAlgoritmoConsenso {
                 .map(Hecho::getIdFuente)
                 .distinct()
                 .count();
-        
         // Para consenso absoluto, todas las fuentes deben tener este hecho
         return fuentesConHecho == totalFuentes;
     }

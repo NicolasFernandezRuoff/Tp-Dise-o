@@ -143,10 +143,8 @@ public class ColeccionService implements IColeccionService {
         return coleccionRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
                 .flatMap(coleccion -> {
-                    // Convertir enum a objeto de algoritmo
                     IAlgoritmoConsenso nuevoAlgoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoInput.getAlgoritmoConsenso());
                     
-                    // Actualizar el algoritmo
                     coleccion.setAlgoritmoConsenso(nuevoAlgoritmo);
                     
                     return coleccionRepository.update(coleccion);
