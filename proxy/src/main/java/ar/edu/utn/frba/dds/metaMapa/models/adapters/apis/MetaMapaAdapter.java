@@ -35,9 +35,18 @@ public class MetaMapaAdapter implements Adapter {
                         .queryParam("fechaAcontecimientoHasta", filtros.getFechaAcontecimientoHasta())
                         .queryParam("ubicacion", filtros.getUbicacion())
                         .build())
-                .retrieve()
-                .bodyToFlux(Hecho.class)
-                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al obtener hechos de otro MetaMapa", error)));
+                .exchangeToFlux(response -> {
+                    if (response.statusCode().is2xxSuccessful()) {
+                        return response.bodyToFlux(Hecho.class);
+                    } else {
+                        return response.bodyToMono(String.class) // <- leo el body aunque sea error
+                                .flatMapMany(errorBody -> {
+                                    System.out.println("Error Body: " + errorBody);
+                                    return Flux.error(new Exception(errorBody));
+                                });
+                    }
+                });
+
     }
 
     @Override

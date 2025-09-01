@@ -64,8 +64,8 @@ public class ProxyService implements IProxyService {
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     } else {
                         System.out.println(id);
-                        Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtros);
-                        hechos = hechos.filter(h -> h.getUpdateAt().isAfter(filtros.getLastUpdateAsDateTime()));
+                        Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtros)
+                                .filter(h -> h.getUpdateAt() == null || h.getUpdateAt().isAfter(filtros.getLastUpdateAsDateTime()));
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     }
                 });
