@@ -1,0 +1,69 @@
+@startuml
+class Coleccion {
+    -fuentes: List<Fuente>
+    -modoNavegacion: NavegacionEnum
+    -consensuador: Consensuador
+    -criterioPertenenciaBase: CriterioDePertenencia
+    +consensuarMisHechos(hechos): void
+}
+Coleccion --> NavegacionEnum
+
+enum NavegacionEnum {
+    IRRESTRICTA,
+    CURADA
+}
+
+interface CriterioDePertenencia {
+    + cumpleCriterio(hecho): boolean
+    + and(criterio): CriterioAND
+    + or(criterio): CriterioOR
+    + not(criterio): CriterioNOT
+}
+
+Coleccion --> Consensuador
+Consensuador --> ConsensoStrategy
+class Consensuador {
+    -hechosConsensuados: List<HechoConsensuado>
+    -algoritmoConsenso: ConsensoStrategy
+    +consensuarTodosLosHechos(hechos): void
+    +agregarHechoConsensuado(hechoConsensuado): void
+}
+Consensuador ..> Hecho
+Consensuador -->"*"HechoConsensuado
+class HechoConsensuado {
+    -idHecho: Long
+    -origen: OrigenHecho
+    -idFuente: Long
+}
+
+interface ConsensoStrategy {
+    +estaConsensuado(fuentes, hecho): boolean
+}
+ConsensoStrategy ..> Fuente
+ConsensoStrategy ..> Hecho
+MayoriaSimple ..|> ConsensoStrategy
+MultiplesMenciones ..|> ConsensoStrategy
+SinConsenso ..|> ConsensoStrategy
+ConsensoAbsoluto ..|> ConsensoStrategy
+
+class MayoriaSimple {
+    +estaConsensuado(fuentes, hecho): boolean
+}
+
+class MultiplesMenciones {
+    +estaConsensuado(fuentes, hecho): boolean
+}
+
+class SinConsenso {
+    +estaConsensuado(fuentes, hecho): boolean
+}
+
+class ConsensoAbsoluto {
+    +estaConsensuado(fuentes, hecho): boolean
+}
+
+Coleccion -->"*"Fuente
+class Fuente {}
+class Hecho {}
+
+@enduml

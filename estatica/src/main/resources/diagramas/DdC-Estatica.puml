@@ -1,0 +1,45 @@
+@startuml
+
+class Hecho {
+    + titulo: String
+    + descripcion: String
+    + categoria: String
+    + ubicacion: Ubicacion
+}
+
+FuenteEstatica --> ILectorArchivo
+FuenteEstatica ..> Hecho
+
+class FactoryHecho {
+    +crearHecho(partesHecho[], Long id): Hecho
+}
+
+FactoryHecho ..> Hecho
+FactoryHecho ..> CabeceraArchivo
+
+class FuenteEstatica {
+    - String pathDataset
+    - ILectorArchivo lectorArchivo
+    - Long idFuente
+
+    + obtenerHechos(): List<Hecho>
+}
+
+interface ILectorArchivo{
+    + leerArchivo(String path, Long idFuente): List<Hecho>
+}
+
+class LectorCSV implements ILectorArchivo {
+    + leerArchivo(String path, Long idFuente): List<Hecho>
+}
+
+enum CabeceraArchivo {
+  TITULO,
+  DESCRIPCION,
+  CATEGORIA,
+  LATITUD,
+  LONGITUD,
+  FECHA_HECHO
+}
+
+@enduml

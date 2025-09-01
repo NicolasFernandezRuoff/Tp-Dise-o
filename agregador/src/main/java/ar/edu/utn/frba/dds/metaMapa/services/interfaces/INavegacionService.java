@@ -1,28 +1,29 @@
-package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
+package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
 import java.util.List;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public interface INavegacionService {
 
     /**
-     * Activa el criterio de curado para filtrar hechos consensuados.
-     * @return Mono<Void> que se completa cuando se activa el criterio.
+     * Obtiene los hechos consensuados de una colección según filtros.
+     *
+     * @param idColeccion ID de la colección.
+     * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
+     * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Mono<Void> activarCurado();
+    Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion, FiltrosDTO filtros);
 
     /**
-     * Desactiva el criterio de curado, permitiendo ver todos los hechos.
-     * @return Mono<Void> que se completa cuando se desactiva el criterio.
+     * Obtiene los hechos irrestrictos de una colección según filtros.
+     *
+     * @param idColeccion ID de la colección.
+     * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
+     * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Mono<Void> desactivarCurado();
-
-    /**
-     * Busca los hechos de una colección aplicando los criterios activos.
-     * @param handle El handle alfanumerico de la colección de la cual buscar los hechos.
-     * @return Mono con la lista de hechos filtrados según los criterios activos.
-     */
-    Mono<List<HechoDTO>> buscarHechos(String handle);
+    Mono<List<HechoDTO>> findHechosIrrestrictos(String idColeccion, FiltrosDTO filtros);
 }

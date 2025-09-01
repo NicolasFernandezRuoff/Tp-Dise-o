@@ -14,5 +14,4 @@ public class IdGenerador {
         return contadorFuentes.incrementAndGet();
     }
 
-
 }

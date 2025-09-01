@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.HechoKey;
-import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
@@ -18,31 +18,42 @@ import java.util.stream.Collectors;
 @Repository
 public class HechoRepository implements IHechoRepository {
     private final AtomicLong idGenerator = new AtomicLong(1);
-    private final Map<HechoKey, Hecho> hechosPorClave = new HashMap<>();
+    private final Map<Long, Hecho> hechosPorClave = new HashMap<>();
 
     @Override
-    public Mono<Hecho> save(Hecho hecho) {
-        HechoKey hechoKey = new HechoKey(
-                hecho.getId(),
-                new FuenteKey(
-                        hecho.getOrigen(),
-                        hecho.getIdFuente()));
-        hechosPorClave.put(hechoKey, hecho); // Implícitamente, se crea el hashcode y se inserta);
+    public Mono<Hecho> saveHecho(Hecho hecho) {
+        if (hecho.getId() != null && hechosPorClave.containsKey(hecho.getId())) {
+            hechosPorClave.put(hecho.getId(), hecho); // Actualiza existente
+            return Mono.just(hecho);
+        }
+
+        Long id = idGenerator.getAndIncrement();
+        hecho.setId(id);
+        hechosPorClave.put(id, hecho);
         return Mono.just(hecho);
     }
 
     @Override
-    public Mono<Void> delete(HechoKey hechoKey) {
-        Hecho hechoEncontrado = hechosPorClave.get(hechoKey); // Implícitamente, se calcula el hashcode
+    public Mono<Void> delete(Long id) {
+        Hecho hechoEncontrado = hechosPorClave.get(id); // Implícitamente, se calcula el hashcode
         hechoEncontrado.setEliminado(true);
-
         return Mono.empty();
     }
 
     @Override
-    public Mono<Hecho> findByHechoKey(HechoKey hechokey) {
-        Hecho hechoBuscado = hechosPorClave.get(hechokey);
-        return Mono.justOrEmpty(hechoBuscado);
+    public Mono<Hecho> findById(Long id) {
+        return Mono.justOrEmpty(hechosPorClave.get(id));
+    }
+
+    @Override
+    public Mono<Hecho> findByHechoKey(HechoHashCode hechokey) {
+        return Mono.justOrEmpty(
+                this.hechosPorClave.values().stream().filter(
+                        h -> h.getIdFuente().equals(hechokey.getFuenteKey().getIdFuente())
+                        && h.getOrigen().equals(hechokey.getFuenteKey().getOrigen())
+                        && h.getId().equals(hechokey.getIdHecho()))
+                        .findFirst()
+                );
     }
 
     @Override
@@ -64,10 +75,14 @@ public class HechoRepository implements IHechoRepository {
         return Mono.justOrEmpty(hechoBuscado);
     }
 
-    public Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho tipoFuente) {
+    @Override
+    public Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho origen) {
         List<Hecho> hechos = hechosPorClave.values()
                 .stream()
-                .filter(h -> Objects.equals(h.getIdFuente(), idFuente) && Objects.equals(h.getOrigen(), tipoFuente))
+                .filter(h ->
+                        h.getIdFuente().equals(idFuente) &&
+                        h.getOrigen().equals(origen)
+                        )
                 .collect(Collectors.toList());
         return Mono.just(hechos);
     }

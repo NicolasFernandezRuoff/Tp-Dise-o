@@ -1,8 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeModificacion;
+
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IDinamicaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IDinamicaRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;

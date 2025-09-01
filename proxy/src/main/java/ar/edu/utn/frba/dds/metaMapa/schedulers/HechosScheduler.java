@@ -1,32 +1,38 @@
 package ar.edu.utn.frba.dds.metaMapa.schedulers;
 
 
-import ar.edu.utn.frba.dds.metaMapa.services.IAPIService;
+import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.IProxyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 
 
 @Component
+@DependsOn("datosInicialesProxy") // asegura que las fuentes estén cargadas
 public class HechosScheduler {
     private static final Logger logger = LoggerFactory.getLogger(HechosScheduler.class);
-    private final IAPIService apiService;
+    private final IProxyService proxyService;
 
-    public HechosScheduler(IAPIService apiService) {
-        this.apiService = apiService;
+    public HechosScheduler(IProxyService proxyService) {
+        this.proxyService = proxyService;
     }
-    //cron = "* 2 * * * *"
 
     private final int tiempoDeRepeticion = 1000 * 60 * 3;
-    //@Scheduled(fixedRate = 60000)
-    @Scheduled(fixedRate = tiempoDeRepeticion) // cata 0s 30m 0h 0d 0m 0dw
+
+    @Scheduled(fixedRate = tiempoDeRepeticion, initialDelay = 5000)
     public void actualizarHechos() {
-        apiService.actualizarHechos(1L,1,100)
-                .doOnSuccess(v -> logger.info("Actualización de los hechos de la api CATEDRA completada"))
-                .doOnError(e -> logger.error("Error en la actualización de hechos en la api: {}", e.getMessage()))
+        HechoFiltroDTO filtro = new HechoFiltroDTO();
+        filtro.setId(1L);
+        filtro.setPagina(1);
+        filtro.setPageSize(100);
+
+        proxyService.actualizarHechos(filtro)
+                .doOnSuccess(v -> logger.info("Actualización de los hechos de la API completada"))
+                .doOnError(e -> logger.error("Error en la actualización de hechos: {}", e.getMessage()))
                 .subscribe();
     }
-
 }

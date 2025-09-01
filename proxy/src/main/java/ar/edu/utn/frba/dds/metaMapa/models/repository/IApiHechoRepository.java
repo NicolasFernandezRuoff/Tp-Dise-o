@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 

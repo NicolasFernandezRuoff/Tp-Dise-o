@@ -1,85 +1,56 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.repository.IAgregacionRepository;
-import ar.edu.utn.frba.dds.metaMapa.repository.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryCriterio;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioCurado;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioSmoke;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.repository.impl.ColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.INavegacionService;
-import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
+
+import java.util.List;
 
 @Service
 public class NavegacionService implements INavegacionService {
-
+    private final HechosProvider hechosProvider;
     private final IColeccionRepository coleccionRepository;
-    private final IAgregacionRepository agregacionRepository;
-    private final List<CriterioDePertenencia> criteriosActivos = new ArrayList<>();
 
-    public NavegacionService(IColeccionRepository coleccionRepository, IAgregacionRepository agregacionRepository) {
+    public NavegacionService(HechosProvider hechosProvider,
+                             IColeccionRepository coleccionRepository) {
+        this.hechosProvider = hechosProvider;
         this.coleccionRepository = coleccionRepository;
-        this.agregacionRepository = agregacionRepository;
+    }
+
+    // ToDo: ver de arreglar logica repetida
+    @Override
+    public Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion, FiltrosDTO filtros) {
+        CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
+        return this.hechosProvider.findHechosConsensuados(idColeccion)
+                .filter(criterioConjunto::cumpleCriterio)
+                .map(HechoMapper::toDTO)
+                .collectList();
     }
 
     @Override
-    public Mono<Void> activarCurado() {
-        criteriosActivos.add(new CriterioCurado());
-        return Mono.empty();
+    public Mono<List<HechoDTO>> findHechosIrrestrictos(String idColeccion, FiltrosDTO filtros) {
+        CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
+        return this.coleccionRepository.findById(idColeccion)
+                .flatMap(c -> this.hechosProvider.findAllHechos(c)
+                        .flatMapMany(Flux::fromIterable)
+                        .map(HechoMapper::toDomain)
+                        .filter(c::hechoCumpleCriterio)
+                        .map(HechoMapper::toDTO)
+                        .collectList());
+
     }
 
-    @Override
-    public Mono<Void> desactivarCurado() {
-        criteriosActivos.removeIf(c -> c.getClass().equals(CriterioCurado.class));
-        return Mono.empty();
-    }
 
-    @Override
-    public Mono<List<HechoDTO>> buscarHechos(String handle) {
-        CriterioDePertenencia criterioFinal = criteriosActivos
-            .stream()
-            .reduce(new CriterioSmoke(), CriterioDePertenencia::and); 
-
-        return coleccionRepository.findById(handle)
-                .map(coleccion -> criterioFinal.and(coleccion.getCriterioDePertenencia()))
-                .flatMap(criterio ->
-                        agregacionRepository.findHechosPerCollection(handle)
-                                .map(listaHechos ->
-                                        listaHechos.stream()
-                                                .filter(criterio::cumpleCriterio)
-                                                .map(this::hechoToDTO)
-                                                .collect(Collectors.toList())
-                                )
-                );
-    }
-
-    private HechoDTO hechoToDTO(Hecho hecho) {
-        return HechoDTO.builder()
-            .idHecho(hecho.getId())
-            .idFuente(hecho.getIdFuente())
-            .descripcion(hecho.getDescripcion())
-            .titulo(hecho.getTitulo())
-            .categoria(hecho.getCategoria())
-            .etiquetas(hecho.getEtiquetas())
-            .multimedia(hecho.getMultimedia())
-            .ubicacion(hecho.getUbicacion())
-            .origen(hecho.getOrigen())
-            .fechaAcontecimiento(hecho.getFechaAcontecimiento())
-            .fechaAlta(hecho.getFechaAlta())
-            .eliminado(hecho.isEliminado())
-            .consensuado(hecho.isConsensuado())
-            .build();
-    }
 }
 
 

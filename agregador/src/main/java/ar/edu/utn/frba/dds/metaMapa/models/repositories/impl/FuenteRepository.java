@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.repository.IFuenteRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
@@ -24,8 +25,16 @@ public class FuenteRepository implements IFuenteRepository {
     }
 
     @Override
-    public Mono<Fuente> findById(Long idFuente) {
-        return Mono.just(fuentes.get(idFuente)); // En el service se evalúa si es nulo o no para lanzar exceptions perso
+    public Mono<Fuente> findByFuenteHashCode(FuenteHashCode fuenteHashCode) {
+        return Mono.justOrEmpty(fuentes.values().stream().filter(
+                f -> f.getTipoFuente().equals(fuenteHashCode.getOrigen())
+                && f.getId().equals(fuenteHashCode.getIdFuente())
+        ).findFirst());
+    }
+
+    @Override
+    public Mono<Fuente> findById(Long id) {
+        return Mono.justOrEmpty(fuentes.get(id));
     }
 
     @Override

@@ -1,22 +1,18 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.AlgoritmoConsensoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.*;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.AlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.IAlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.ConsensoAbsoluto;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.MayoriaSimple;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.MultiplesMenciones;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.consenso.SinConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.keys.FuenteKey;
-import ar.edu.utn.frba.dds.metaMapa.repository.IColeccionRepository;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoProvider;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -31,30 +27,26 @@ public class ColeccionService implements IColeccionService {
     private static final Logger logger = LoggerFactory.getLogger(ColeccionService.class);
     
     private final IColeccionRepository coleccionRepository;
+    private final IFuenteService fuenteService;
+    private final IHechoProvider hechosProvider;
     
-    public ColeccionService(IColeccionRepository coleccionRepository) {
+    public ColeccionService(IColeccionRepository coleccionRepository,
+                            IFuenteService fuenteService,
+                            IHechoProvider hechosProvider) {
         this.coleccionRepository = coleccionRepository;
+        this.fuenteService = fuenteService;
+        this.hechosProvider = hechosProvider;
     }
-    
+
     @Override
     public Mono<ColeccionOutputDTO> createColeccion(ColeccionInputDTO coleccionInput) {
         logger.info("Creando nueva colección: {}", coleccionInput.getTitulo());
-        
-        // Crear criterio de pertenencia (por ahora acepta todos los hechos)
-        CriterioDePertenencia criterio = hecho -> true;
-        
-        // Obtener algoritmo de consenso
-        IAlgoritmoConsenso algoritmoConsenso = coleccionInput.getAlgoritmoConsensoEnum();
-        
-        // Crear la colección
-        Coleccion coleccion = new Coleccion(coleccionInput.getTitulo(), criterio, algoritmoConsenso);
-        
-        // Agregar descripción si existe
+        Coleccion coleccion = ColeccionMapper.toDomain(coleccionInput);
+
         if (coleccionInput.getDescripcion() != null && !coleccionInput.getDescripcion().trim().isEmpty()) {
             coleccion.setDescripcion(coleccionInput.getDescripcion());
         }
-        
-        // Agregar fuentes si existen
+
         if (coleccionInput.getFuentes() != null) {
             coleccionInput.getFuentes().forEach(fDTO -> {
                 Fuente fuente = new Fuente(fDTO.getPath(), fDTO.getTipoFuente());
@@ -62,9 +54,9 @@ public class ColeccionService implements IColeccionService {
                 coleccion.agregarFuente(fuente);
             });
         }
-        
+
         return coleccionRepository.save(coleccion)
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Colección creada exitosamente: {}", dto.getId()));
     }
     
@@ -74,7 +66,7 @@ public class ColeccionService implements IColeccionService {
         
         return coleccionRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.debug("Colección encontrada: {}", dto.getTitulo()));
     }
     
@@ -83,7 +75,7 @@ public class ColeccionService implements IColeccionService {
         logger.debug("Obteniendo todas las colecciones");
         
         return coleccionRepository.findAll()
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnComplete(() -> logger.debug("Todas las colecciones obtenidas"));
     }
     
@@ -102,32 +94,46 @@ public class ColeccionService implements IColeccionService {
                 .flatMap(coleccion -> coleccionRepository.delete(id))
                 .doOnSuccess(v -> logger.info("Colección eliminada exitosamente: {}", id));
     }
-    
+
     @Override
-    public Mono<ColeccionOutputDTO> agregarFuente(String id, Fuente fuente) {
-        logger.info("Agregando fuente {} a colección: {}", fuente, id);
-        
-        return coleccionRepository.findById(id)
-                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-                .flatMap(coleccion -> {
-                    coleccion.agregarFuente(fuente);
-                    return coleccionRepository.update(coleccion);
-                })
-                .map(ColeccionOutputDTO::fromColeccion)
+    public Mono<ColeccionOutputDTO> agregarFuente(String idColeccion, FuenteDTO fuenteDTO) {
+        logger.info("Agregando fuente {} a colección: {}", fuenteDTO, idColeccion);
+
+        return this.coleccionRepository.findById(idColeccion)
+                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
+                .flatMap(coleccion ->
+                        this.fuenteService.findByFuenteHashCode(
+                                        new FuenteHashCode(fuenteDTO.getTipoFuente(), fuenteDTO.getId())
+                                )
+                                .switchIfEmpty(Mono.error(new FuenteNotFoundException(fuenteDTO.getId(), fuenteDTO.getTipoFuente())))
+                                .map(FuenteMapper::toDomain)
+                                .flatMap(fuente -> {
+                                    coleccion.agregarFuente(fuente);
+                                    return coleccionRepository.update(coleccion);
+                                })
+                )
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Fuente agregada exitosamente a colección: {}", dto.getId()));
     }
-    
+
     @Override
-    public Mono<ColeccionOutputDTO> quitarFuente(String id, Fuente fuente) {
-        logger.info("Quitando fuente {} de colección: {}", fuente, id);
-        
-        return coleccionRepository.findById(id)
-                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-                .flatMap(coleccion -> {
-                    coleccion.deleteFuente(fuente);
-                    return coleccionRepository.update(coleccion);
-                })
-                .map(ColeccionOutputDTO::fromColeccion)
+    public Mono<ColeccionOutputDTO> quitarFuente(String idColeccion, FuenteDTO fuenteDTO) {
+        logger.info("Quitando fuente {} de colección: {}", fuenteDTO, idColeccion);
+
+        return this.coleccionRepository.findById(idColeccion)
+                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
+                .flatMap(coleccion ->
+                        this.fuenteService.findByFuenteHashCode(
+                                        new FuenteHashCode(fuenteDTO.getTipoFuente(), fuenteDTO.getId())
+                                )
+                                .switchIfEmpty(Mono.error(new FuenteNotFoundException(fuenteDTO.getId(), fuenteDTO.getTipoFuente())))
+                                .map(FuenteMapper::toDomain)
+                                .flatMap(fuente -> {
+                                    coleccion.deleteFuente(fuente);
+                                    return coleccionRepository.update(coleccion);
+                                })
+                )
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Fuente quitada exitosamente de colección: {}", dto.getId()));
     }
     
@@ -139,30 +145,24 @@ public class ColeccionService implements IColeccionService {
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
                 .flatMap(coleccion -> {
                     // Convertir enum a objeto de algoritmo
-                    IAlgoritmoConsenso nuevoAlgoritmo = getAlgoritmoFromEnum(algoritmoInput.getAlgoritmoConsenso());
+                    IAlgoritmoConsenso nuevoAlgoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoInput.getAlgoritmoConsenso());
                     
                     // Actualizar el algoritmo
                     coleccion.setAlgoritmoConsenso(nuevoAlgoritmo);
                     
                     return coleccionRepository.update(coleccion);
                 })
-                .map(ColeccionOutputDTO::fromColeccion)
+                .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Algoritmo de consenso modificado exitosamente para colección: {}", dto.getId()))
                 .doOnError(error -> logger.error("Error modificando algoritmo de consenso para colección {}: {}", 
                         id, error.getMessage()));
     }
-    
-    private IAlgoritmoConsenso getAlgoritmoFromEnum(AlgoritmoConsenso algoritmoConsenso) {
-        return switch (algoritmoConsenso) {
-            case MULTIPLES_MENCIONES -> new MultiplesMenciones();
-            case MAYORIA_SIMPLE -> new MayoriaSimple();
-            case CONSENSO_ABSOLUTO -> new ConsensoAbsoluto();
-            case SIN_CONSENSO -> new SinConsenso();
-        };
+
+    @Override
+    public Mono<List<HechoDTO>> getAllHechosByID(String idColeccion) {
+        return this.coleccionRepository.findById(idColeccion)
+                .flatMap(this.hechosProvider::findAllHechos);
     }
 
-    public Mono<List<HechoDTO>> getAllHechosByCollection(String id){
-        //return this.coleccionRepository.getAllHechosByCollection(id);
-        return Mono.empty();
-    }
+
 } 

@@ -1,12 +1,14 @@
-package ar.edu.utn.frba.dds.metaMapa.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.repository.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.List;
@@ -45,6 +47,17 @@ public class SolicitudRepository implements ISolicitudRepository {
     public Mono<List<SolicitudDeEliminacion>> findAll() {
         List<SolicitudDeEliminacion> solicitudesEncontradas = solicitudes.values().stream().collect(Collectors.toList());
         return Mono.just(solicitudesEncontradas);
+    }
+
+    @Override
+    public Mono<SolicitudDeEliminacion> findByHecho(HechoHashCode hs) {
+        return Mono.justOrEmpty(
+                solicitudes.values().stream()
+                        .filter(s ->
+                                Objects.equals(s.getIdHecho(), hs.getIdHecho())
+                        )
+                        .findFirst()
+        );
     }
 
 }

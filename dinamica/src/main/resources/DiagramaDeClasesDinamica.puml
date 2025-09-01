@@ -1,0 +1,75 @@
+@startuml
+
+
+class Hecho {
+    - String titulo
+    - String descripcion
+    - Categoria categoria
+    - Ubicacion ubicacion
+    - LocalDateTime fechaAcontecimiento
+    - List<Etiqueta> etiquetas
+    - LocalDateTime fechaAlta
+    - OrigenHecho origen
+    - Long idContribuyente
+    - boolean eliminado
+    - boolean consensuado
+    - List<String> multimedia
+    - Long idFuente
+    - Long id
+    - LocalDateTime updateAt
+}
+
+class Categoria{
+    - String descripcion
+}
+
+class Etiqueta{
+    - String nombreDeEtiqueta
+}
+
+enum OrigenHecho{
+    ESTATICA,
+    DINAMICA,
+    INTERMEDIARIA,
+    PROXY
+}
+
+class Ubicacion{
+  - latitud
+  - longitud
+}
+
+
+class Fuente {
+  - Long id
+  - String nombre
+  - String descripcion
+  - String url
+}
+
+
+class SolicitudDeModificacion{
+    - Long idHecho
+    - Long idContribuyente
+    - Hecho solicitudDeHecho
+    - EstadoModificacion estado
+}
+
+class EstadoModificacion{
+    PENDIENTE,
+    ACEPTADO,
+    RECHAZADO,
+    ACEPTADO_CON_SUGERENCIA
+}
+
+
+
+Hecho --> Categoria
+Hecho --> Ubicacion
+Hecho --> OrigenHecho
+Hecho --> Etiqueta
+
+SolicitudDeModificacion --> EstadoModificacion
+
+@enduml
+

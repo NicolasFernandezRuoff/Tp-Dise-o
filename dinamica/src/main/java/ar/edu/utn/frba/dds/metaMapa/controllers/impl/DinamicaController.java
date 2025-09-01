@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.controller.impl;
+package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controller.IDinamicaController;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.hechoInputDTO.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -127,7 +127,7 @@ public class DinamicaController implements IDinamicaController {
     }
 
     @Override
-    @PatchMapping("{idFuetnte}/hechos/{idHecho}/eliminacion")
+    @PatchMapping("{idFuente}/hechos/{idHecho}/eliminacion")
     public Mono<HechoDTO> eliminarHecho(
             @PathVariable Long idFuente,
             @PathVariable Long idHecho

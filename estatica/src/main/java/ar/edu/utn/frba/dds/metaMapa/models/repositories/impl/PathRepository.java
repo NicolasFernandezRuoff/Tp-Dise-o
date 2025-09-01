@@ -1,6 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.repository.IPathRepository;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IPathRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -10,7 +12,7 @@ import java.util.Map;
 
 @Repository
 public class PathRepository implements IPathRepository {
-    private final Map<Long, String> diccionarioPaths = new HashMap<>();
+    private final Map<Long, FuenteEstatica> diccionarioPaths = new HashMap<>();
 
     @Override
     public boolean tienePathLaFuente(Long idFuente){
@@ -18,8 +20,8 @@ public class PathRepository implements IPathRepository {
     }
 
     @Override
-    public void guardarDiccionarioPath(Long id, String path){
-        diccionarioPaths.put(id, path);
+    public void guardarDiccionarioPath(Long id, FuenteEstatica fuente){
+        diccionarioPaths.put(id, fuente);
     }
 
     @Override
@@ -29,6 +31,6 @@ public class PathRepository implements IPathRepository {
 
     @Override
     public String idPorPath(Long idFuente){
-        return diccionarioPaths.get(idFuente);
+        return diccionarioPaths.get(idFuente).getPath();
     }
 }
