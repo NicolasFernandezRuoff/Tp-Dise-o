@@ -97,4 +97,9 @@ public class FuenteService implements IFuenteService {
         };
     }
 
+    @Override
+    public Mono<Long> getLastIdEstatica() {
+        return this.fuenteRepository.getLastIdEstatica();
+    }
+
 }

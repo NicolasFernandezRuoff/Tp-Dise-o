@@ -48,5 +48,12 @@ public interface IFuenteService {
      * @return Mono<List<Fuente>> con la lista de todas las fuentes.
      */
     Mono<List<Fuente>> findAllFuentes();
+
+    /**
+     * Obtiene el último id existente de las fuentes estáticas.
+     *
+     * @return Mono<Long>
+     */
+    Mono<Long> getLastIdEstatica();
 }
 

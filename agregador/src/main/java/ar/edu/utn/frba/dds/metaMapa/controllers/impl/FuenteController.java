@@ -38,4 +38,10 @@ public class FuenteController implements IFuenteController {
     public Mono<FuenteDTO> findByFuenteHashCode(@PathVariable Long id) {
         return null;
     }
+
+    @Override
+    @GetMapping("/lastId")
+    public Mono<Long> getLastIdEstatica() {
+        return this.fuenteService.getLastIdEstatica();
+    }
 }

@@ -29,4 +29,11 @@ public interface IFuenteController {
      * @return Mono<FuenteDTO> con la fuente encontrada.
      */
     Mono<FuenteDTO> findByFuenteHashCode(@PathVariable Long id);
+
+    /**
+     * Devuelve el último id estatico asignado
+     *
+     * @return Mono<Long>
+     */
+    Mono<Long> getLastIdEstatica();
 }
