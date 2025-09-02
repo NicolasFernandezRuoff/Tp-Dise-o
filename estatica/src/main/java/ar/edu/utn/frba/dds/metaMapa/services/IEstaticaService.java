@@ -11,5 +11,5 @@ import java.util.List;
 public interface IEstaticaService {
     List<HechoDTO> obtenerHechosPorFuente(Long id, LocalDateTime updateAt);
     List<HechoDTO> obternerTodosLosHechosDeEstatica(LocalDateTime updateAt);
-    String agregarPath(String path);
+    Mono<String> agregarPath(String path);
 }

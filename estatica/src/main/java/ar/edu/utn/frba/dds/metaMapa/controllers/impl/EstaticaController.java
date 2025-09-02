@@ -2,10 +2,13 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.IEstaticaController;
 import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.Path;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.EstaticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -47,10 +50,8 @@ public class EstaticaController implements IEstaticaController {
     @Override
     @PostMapping("/path")
     @ResponseStatus(HttpStatus.CREATED)
-    public String agregarPath(
-            @RequestParam String path
-    ){
-        return this.estaticaService.agregarPath(path);
+    public Mono<String> agregarPath(@RequestBody Path pathIn) {
+        return this.estaticaService.agregarPath(pathIn.getPath());
     }
 
 
