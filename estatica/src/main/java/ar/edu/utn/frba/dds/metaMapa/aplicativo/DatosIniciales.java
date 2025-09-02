@@ -18,8 +18,8 @@ public class DatosIniciales implements CommandLineRunner {
         //estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/desastres_tecnologicos_argentina.csv").subscribe();
         //estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/Escenario1.csv").subscribe();
 
-        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/accidente_prueba_3.csv").subscribe();
-        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/accidentes_prueba_2.csv").subscribe();
-        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/accidentes_pruebas.csv").subscribe();
+//        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/accidente_prueba_3.csv").subscribe();
+//        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/accidentes_prueba_2.csv").subscribe();
+//        estaticaService.pushBaseFuente(IdGenerador.generarFuenteId(), "estatica/src/main/resources/accidentes_pruebas.csv").subscribe();
     }
 }

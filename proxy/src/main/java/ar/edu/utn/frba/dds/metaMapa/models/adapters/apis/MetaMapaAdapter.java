@@ -6,9 +6,12 @@ import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 public class MetaMapaAdapter implements Adapter {
     private final String apiKey;
@@ -49,7 +52,6 @@ public class MetaMapaAdapter implements Adapter {
 
     @Override
     public Flux<ColeccionOutputDTO> obtenerColecciones() {
-        System.out.println("Obteniendo Colecciones");
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder.path("/colecciones").build())
                 .retrieve()
@@ -62,11 +64,15 @@ public class MetaMapaAdapter implements Adapter {
     public Flux<HechoDTO> obtenerColeccionesPorId(Long idColeccion) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/colecciones/{idColecion}/hechos")
-                        .build())
+                        .path("/navegacion/colecciones/{idColeccion}/hechos/irrestrictos")
+                        .build(idColeccion))
                 .retrieve()
-                .bodyToFlux(HechoDTO.class)
-                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al obtener colecciones por ID de otro MetaMapa", error)));
+                .bodyToMono(new ParameterizedTypeReference<List<HechoDTO>>() {})
+                .flatMapMany(Flux::fromIterable)
+                .doOnNext(h -> System.out.println("Hecho recibido: " + h))
+                .onErrorResume(error -> Mono.error(
+                        new ApiClientException("Respuesta no esperada al obtener hechos por ID de otro MetaMapa", error)
+                ));
     }
 
     @Override

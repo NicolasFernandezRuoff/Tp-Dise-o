@@ -5,11 +5,13 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenen
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import lombok.Builder;
 import lombok.Data;
+import lombok.ToString;
 
 import java.util.List;
 
 @Builder
 @Data
+@ToString
 public class ColeccionOutputDTO {
     private String id;
     private String titulo;

@@ -7,12 +7,14 @@ import ar.edu.utn.frba.dds.metaMapa.models.hechos.Ubicacion;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Builder
 @Data
+@ToString
 public class HechoDTO {
     @NotNull(message = "¡El título es obligatorio para la creación de un hecho!")
     private final String titulo;

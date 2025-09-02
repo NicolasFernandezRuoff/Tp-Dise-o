@@ -88,13 +88,12 @@ public class ProxyService implements IProxyService {
 
     @Override
     public Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(Long idFuente) {
-        System.out.println("Entre a coleccion desde la fuente en el service");
         return this.obtenerFuentePorId(idFuente)
                 .flatMapMany(fuente -> {
                     if (fuente.getTipoFuente() == TipoFuente.METAMAPA) {
-                        fuente.getAdapter().obtenerColecciones();
+                        return fuente.getAdapter().obtenerColecciones();
                     }
-                    return null;
+                    return Flux.empty();
                 });
     }
 
@@ -103,9 +102,9 @@ public class ProxyService implements IProxyService {
         return this.obtenerFuentePorId(idFuente)
                 .flatMapMany(fuente -> {
                     if (fuente.getTipoFuente() == TipoFuente.METAMAPA) {
-                        fuente.getAdapter().obtenerColeccionesPorId(idColecion);
+                        return fuente.getAdapter().obtenerColeccionesPorId(idColecion);
                     }
-                    return null;
+                    return Flux.empty();
                 });
     }
 
@@ -114,9 +113,9 @@ public class ProxyService implements IProxyService {
         return this.obtenerFuentePorId(idFuente)
                 .flatMapMany(fuente -> {
                     if (fuente.getTipoFuente() == TipoFuente.METAMAPA) {
-                        fuente.getAdapter().generarSolicitud(solicitudEliminacionDTO);
+                        return fuente.getAdapter().generarSolicitud(solicitudEliminacionDTO);
                     }
-                    return null;
+                    return Flux.empty();
                 }).then();
     }
 
@@ -156,6 +155,7 @@ public class ProxyService implements IProxyService {
     private Mono<Fuente> obtenerFuentePorId(Long id) {
         return this.fuenteRepository.obtenerFuentePorId(id);
     }
+
     private Long generarId() {
         return contador.incrementAndGet();
     }

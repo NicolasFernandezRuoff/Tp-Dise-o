@@ -37,5 +37,6 @@ public class NavegacionController implements INavegacionController {
     public Mono<List<HechoDTO>> findHechosIrrestrictos(@PathVariable String idColeccion,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
+
     }
 }
