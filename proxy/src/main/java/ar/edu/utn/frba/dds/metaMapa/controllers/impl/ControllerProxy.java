@@ -58,9 +58,10 @@ public class ControllerProxy implements IControllerProxy {
     @Override
     @GetMapping("/{idFuente}/colecciones")
     public Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(
-            @RequestParam Long idFuente
+            @PathVariable Long idFuente
     ) {
         System.out.println("Entre a coleccion desde la fuente");
+        System.out.println("id: " + idFuente);
         return proxyService.obtenerColeccionesPorIdMetaMapa(idFuente);
     }
 

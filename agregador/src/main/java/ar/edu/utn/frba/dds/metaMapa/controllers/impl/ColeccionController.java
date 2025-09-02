@@ -34,6 +34,7 @@ public class ColeccionController {
 
     @GetMapping
     public Flux<ColeccionOutputDTO> listarColecciones() {
+        System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
         return coleccionService.getAllColecciones();
     }
 

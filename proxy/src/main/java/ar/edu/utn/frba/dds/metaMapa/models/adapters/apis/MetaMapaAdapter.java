@@ -17,14 +17,12 @@ public class MetaMapaAdapter implements Adapter {
     public MetaMapaAdapter(String url, String apiKey) {
         this.apiKey = apiKey;
         this.webClient = WebClient.builder().baseUrl(url).build();
+        System.out.println("======================================");
         System.out.println("URI: " + url);
+        System.out.println("======================================");
     }
 
     public Flux<Hecho> obteneHecho(HechoFiltroDTO filtros) {
-        System.out.println("obteneHecho");
-        System.out.println("apiKey: " + this.apiKey);
-        System.out.println("filtros: " + filtros);
-
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/hechos")
@@ -39,7 +37,7 @@ public class MetaMapaAdapter implements Adapter {
                     if (response.statusCode().is2xxSuccessful()) {
                         return response.bodyToFlux(Hecho.class);
                     } else {
-                        return response.bodyToMono(String.class) // <- leo el body aunque sea error
+                        return response.bodyToMono(String.class)
                                 .flatMapMany(errorBody -> {
                                     System.out.println("Error Body: " + errorBody);
                                     return Flux.error(new Exception(errorBody));
@@ -51,12 +49,12 @@ public class MetaMapaAdapter implements Adapter {
 
     @Override
     public Flux<ColeccionOutputDTO> obtenerColecciones() {
+        System.out.println("Obteniendo Colecciones");
         return webClient.get()
-                .uri( uriBuilder -> uriBuilder
-                        .path("/colecciones")
-                        .build())
+                .uri(uriBuilder -> uriBuilder.path("/colecciones").build())
                 .retrieve()
                 .bodyToFlux(ColeccionOutputDTO.class)
+                .doOnNext(coleccion -> System.out.println("Colección recibida: " + coleccion))
                 .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al obtener colecciones de otro MetaMapa", error)));
     }
 
