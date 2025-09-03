@@ -6,24 +6,55 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenen
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
+@Entity
+@Table(name="Coleccion")
 public class Coleccion {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long colec_id;
+
+    @Transient
     private String id; // INCREMENTAL (1,1)
-    private String titulo; //column
+
+    @Column(unique=true)
+    private String titulo;
+
+    @Column//column
     private String descripcion;  // column, ver que tan largo puede ser
+
+
+    // TODO
+    @Transient
     private CriterioDePertenencia criterioDePertenencia; // Converter
+    @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
+    @Transient
     private Long idAdmin; // Ya populado? Tabla Admin
+
+    @ManyToMany
+    @JoinTable(
+            name="coleccion_fuente",
+            joinColumns = @JoinColumn(name="colec_id", referencedColumnName= "colec_id"),
+            inverseJoinColumns = @JoinColumn(name="fuent_id", referencedColumnName = "fuent_id")
+    )
     private List<Fuente> fuentes; // OneToMany
+
+    @Transient
     private IAlgoritmoConsenso algoritmoConsenso; // Converter
 
     public void agregarFuente(Fuente fuente) {

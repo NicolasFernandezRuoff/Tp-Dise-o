@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import lombok.Getter;
-import lombok.Setter;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import jakarta.persistence.*;
+import lombok.*;
+
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -9,29 +11,75 @@ import java.util.List;
 
 
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Entity
+@Table(name="hecho")
 public class Hecho {
-    private final String titulo; // Column
-    private String descripcion; // Column ver que tan largo puede ser
-    private Categoria categoria; // manyToOne
-    private Ubicacion ubicacion; // manyToOne
-    private LocalDateTime fechaAcontecimiento; // Column
-    private List<Etiqueta> etiquetas; // Column
-    private LocalDateTime fechaAlta; // Column
-    private OrigenHecho origen; // Column
+
     @Setter
-    private Long idContribuyente; // Column
-    @Setter
-    private boolean eliminado; // Column
-    private List<String> multimedia; // Column
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id; // Incremental (1,1)
     @Getter
+
+    @ManyToOne
+    @JoinColumn(name="fuent_id")
     private Long idFuente; // Column
+
+    // TODO No sé como se debería manejar
+//    @ManyToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(name = "fuent_id", referencedColumnName = "fuent_id")
+//    @MapsId("idFuente")
+//    private Fuente fuente;
+
     @Getter
     @Setter
     private Long idHechoPorFuente;
     @Getter
+
+
+
+    @Column(name="titulo")
+    private String titulo; // Column
+
+    @Column(name="titulo")
+    private String descripcion; // Column ver que tan largo puede ser
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="categoria")
+    private Categoria categoria; // manyToOne
+
+    @Transient
+    private Ubicacion ubicacion; // manyToOne
+
+    @Column(name="fechaAcontecimiento")
+    private LocalDateTime fechaAcontecimiento; // Column
+
+    @Transient
+    private List<Etiqueta> etiquetas; // Column
+
+    @Column(name="fechaAlta")
+    private LocalDateTime fechaAlta; // Column
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="Origen")
+    private OrigenHecho origen; // Column
+
+
     @Setter
-    private Long id; // Incremental (1,1)
+    private Long idContribuyente; // Column
     @Setter
+
+    @Column
+    private boolean eliminado; // Column
+    private List<String> multimedia; // Column
+
+    @Setter
+
+    @Column(name="ultimaModificacion")
     private LocalDateTime updateAt; // Column
 
     private Hecho(Builder builder) {
