@@ -66,4 +66,62 @@ public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {
                 .collect(Collectors.toSet()));
     }
 
+    @Override
+    public Mono<Void> deleteByColeccion(String idColeccion) {
+        return Mono.fromRunnable(() -> {
+            List<HechoConsensuado> removed = hechosConsensuadosPorColeccion.remove(idColeccion);
+            if (removed != null) {
+                logger.info("Eliminados {} hechos consensuados de la colección: {}", removed.size(), idColeccion);
+            } else {
+                logger.debug("No se encontraron hechos consensuados para eliminar en colección: {}", idColeccion);
+            }
+        });
+    }
+
+    @Override
+    public Mono<Void> saveAll(List<HechoConsensuado> hechosConsensuados) {
+        return Mono.fromRunnable(() -> {
+            if (hechosConsensuados.isEmpty()) {
+                return;
+            }
+            
+            // Agrupar por colección para operación batch eficiente
+            Map<String, List<HechoConsensuado>> hechosPorColeccion = hechosConsensuados.stream()
+                    .collect(Collectors.groupingBy(HechoConsensuado::getIdColeccion));
+            
+            int totalGuardados = 0;
+            for (Map.Entry<String, List<HechoConsensuado>> entry : hechosPorColeccion.entrySet()) {
+                String idColeccion = entry.getKey();
+                List<HechoConsensuado> hechosDeColeccion = entry.getValue();
+                
+                // Obtener o crear la lista para esta colección
+                List<HechoConsensuado> lista = hechosConsensuadosPorColeccion
+                        .computeIfAbsent(idColeccion, k -> new ArrayList<>());
+                
+                // Agregar todos los hechos de una vez
+                for (HechoConsensuado hechoConsensuado : hechosDeColeccion) {
+                    // Verificar si ya existe para evitar duplicados
+                    Optional<HechoConsensuado> existente = lista.stream()
+                            .filter(h -> h.getIdHecho().equals(hechoConsensuado.getIdHecho()) &&
+                                    h.getOrigenHecho().equals(hechoConsensuado.getOrigenHecho()) &&
+                                    h.getIdFuente().equals(hechoConsensuado.getIdFuente()))
+                            .findFirst();
+                    
+                    if (existente.isPresent()) {
+                        // Reemplazar existente
+                        int index = lista.indexOf(existente.get());
+                        lista.set(index, hechoConsensuado);
+                    } else {
+                        // Agregar nuevo
+                        lista.add(hechoConsensuado);
+                    }
+                }
+                totalGuardados += hechosDeColeccion.size();
+            }
+            
+            logger.info("Guardados {} hechos consensuados en batch para {} colecciones", 
+                       totalGuardados, hechosPorColeccion.size());
+        });
+    }
+
 }

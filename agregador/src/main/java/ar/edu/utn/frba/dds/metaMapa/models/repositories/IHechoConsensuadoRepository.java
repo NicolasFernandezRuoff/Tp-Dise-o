@@ -13,4 +13,14 @@ public interface IHechoConsensuadoRepository {
 
     Mono<Set<Long>> findIdsByColeccion(String handle);
 
+    /**
+     * Elimina todos los hechos consensuados de una colección específica
+     */
+    Mono<Void> deleteByColeccion(String idColeccion);
+
+    /**
+     * Guarda múltiples hechos consensuados de una vez (operación batch)
+     */
+    Mono<Void> saveAll(List<HechoConsensuado> hechosConsensuados);
+
 }
