@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import java.util.Objects;
 
 public class CriterioUbicacion implements CriterioDePertenencia {

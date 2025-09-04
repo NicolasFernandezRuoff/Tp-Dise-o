@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import jakarta.persistence.*;
 import lombok.*;
-
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,65 +17,56 @@ import java.util.List;
 @Table(name="hecho")
 public class Hecho {
 
-    @Setter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // Incremental (1,1)
     @Getter
 
-    @ManyToOne
-    @JoinColumn(name="fuent_id")
-    private Long idFuente; // Column
-
-    // TODO No sé como se debería manejar
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "fuent_id", referencedColumnName = "fuent_id")
-//    @MapsId("idFuente")
-//    private Fuente fuente;
-
-    @Getter
-    @Setter
-    private Long idHechoPorFuente;
-    @Getter
-
-
+    private Long idFuente; // ToDo
+    private Long idHechoPorFuente; // ToDo
 
     @Column(name="titulo")
     private String titulo; // Column
 
-    @Column(name="titulo")
+    @Column(name="descripcion")
     private String descripcion; // Column ver que tan largo puede ser
 
-    @Enumerated(EnumType.STRING)
-    @Column(name="categoria")
+    @ManyToOne
+    @JoinColumn(name="categoria_id", referencedColumnName = "id")
     private Categoria categoria; // manyToOne
 
-    @Transient
+    @ManyToOne
+    @JoinColumn(name="ubicacion_id", referencedColumnName = "id")
     private Ubicacion ubicacion; // manyToOne
 
     @Column(name="fechaAcontecimiento")
     private LocalDateTime fechaAcontecimiento; // Column
 
-    @Transient
-    private List<Etiqueta> etiquetas; // Column
+    @ManyToMany
+    @JoinTable(
+            name="hecho_etiqueta", joinColumns = @JoinColumn(name="hecho_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name="etiqueta_id", referencedColumnName = "id")
+    )
+    private List<Etiqueta> etiquetas;
 
     @Column(name="fechaAlta")
     private LocalDateTime fechaAlta; // Column
 
     @Enumerated(EnumType.STRING)
-    @Column(name="Origen")
+    @Column(name="origen")
     private OrigenHecho origen; // Column
 
-
-    @Setter
+    // ToDo
     private Long idContribuyente; // Column
-    @Setter
 
-    @Column
+    @Column(name="eliminado")
     private boolean eliminado; // Column
+
+    @ElementCollection
+    @CollectionTable(name="multimedia", joinColumns = @JoinColumn(name="hecho_id"))
+    @Column(name="multimedia")
     private List<String> multimedia; // Column
 
-    @Setter
 
     @Column(name="ultimaModificacion")
     private LocalDateTime updateAt; // Column
