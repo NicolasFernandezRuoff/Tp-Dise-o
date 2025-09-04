@@ -3,20 +3,36 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.lector;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 
 import java.util.List;
 
 @Getter
+@Entity
+@Table(name = "Fuente_estatica")
+@NoArgsConstructor
+@AllArgsConstructor
 public class FuenteEstatica {
-    private final String path;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "path", nullable = false)
+    private String path;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lector_strate")
     private LectorArchivoStrategy lectorArchivo;
-    private Long idFuente;
-    
-    public FuenteEstatica(String path, Long idFuente) throws ArchivoInvalidoException {
+
+
+    public FuenteEstatica(String path) throws ArchivoInvalidoException {
         validaciones.esArchivoCsv(path);
-        this.idFuente = idFuente;
         this.path = path;
     }
 
@@ -25,7 +41,7 @@ public class FuenteEstatica {
     }
 
     public List<Hecho> obtenerHechos() {
-        return lectorArchivo.leerArchivo(path, idFuente);
+        return lectorArchivo.leerArchivo(path, id);
     }
 
     

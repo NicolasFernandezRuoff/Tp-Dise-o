@@ -85,40 +85,29 @@ public class EstaticaService implements IEstaticaService {
 
     @Override
     public Mono<String> agregarPath(String path) {
-        try {
-            validaciones.esArchivoCsv(path);
-
-            return this.crearFuenteEstatica(path)
-                    .map(id -> "IdFuente: " + id + "\n");
-
-        } catch (ArchivoInvalidoException e) {
-            return Mono.error(new ErrorDeAcceso("El archivo tiene un formato no registrado: " + path, e));
-        }
+        return Mono.fromCallable(() -> {
+                    validaciones.esArchivoCsv(path);
+                    return crearFuenteEstatica(path); // devuelve Long
+                })
+                .map(id -> "IdFuente: " + id + "\n")
+                .onErrorMap(ArchivoInvalidoException.class,
+                        e -> new ErrorDeAcceso("El archivo tiene un formato no registrado: " + path, e));
     }
 
-    private Mono<Long> crearFuenteEstatica(String path) {
-        return this.solicitarAgregacion()
-                .map(lastId -> {
-                    Long newId = lastId + 1;
+    private Long crearFuenteEstatica(String path) throws ArchivoInvalidoException {
+        FuenteEstatica fuente = new FuenteEstatica(path);
+        Long newId = fuente.getId();
+        this.pathRepository.guardarDiccionarioPath(newId, fuente);
 
-                    FuenteEstatica fuente = null;
-                    try {
-                        fuente = new FuenteEstatica(path, newId);
-                    } catch (ArchivoInvalidoException e) {
-                        throw new RuntimeException(e);
-                    }
-                    this.pathRepository.guardarDiccionarioPath(newId, fuente);
-
-                    return newId;
-                });
+        return newId;
     }
 
-    private Mono<Long> solicitarAgregacion() {
-        return webClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/lastId").build())
-                .retrieve()
-                .bodyToMono(Long.class);
-    }
+//    private Mono<Long> solicitarAgregacion() {
+//        return webClient.get()
+//                .uri(uriBuilder -> uriBuilder.path("/lastId").build())
+//                .retrieve()
+//                .bodyToMono(Long.class);
+//    }
 }
 
 
