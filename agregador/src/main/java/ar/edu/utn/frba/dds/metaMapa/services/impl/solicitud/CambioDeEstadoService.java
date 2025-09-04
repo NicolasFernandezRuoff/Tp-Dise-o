@@ -2,12 +2,10 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.AlreadyCancelled;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.SolicitudNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ICambioDeEstadoService;

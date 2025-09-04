@@ -1,16 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.AlgoritmoConsensoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/agregacion/colecciones")
