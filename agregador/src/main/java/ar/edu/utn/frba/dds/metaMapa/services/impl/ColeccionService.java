@@ -105,7 +105,7 @@ public class ColeccionService implements IColeccionService {
                         this.verificarFuente(fuenteDTO)
                                 .flatMap(fuente -> {
                                     coleccion.deleteFuente(fuente);
-                                    return coleccionRepository.update(coleccion);
+                                    return coleccionRepository.save(coleccion);
                                 })
                 )
                 .map(ColeccionMapper::toDTO)
@@ -129,7 +129,7 @@ public class ColeccionService implements IColeccionService {
                         }
                     }
                     coleccion.agregarFuente(fuente);
-                    return coleccionRepository.update(coleccion);
+                    return coleccionRepository.save(coleccion);
                 });
     }
     
@@ -144,7 +144,7 @@ public class ColeccionService implements IColeccionService {
                     
                     coleccion.setAlgoritmoConsenso(nuevoAlgoritmo);
                     
-                    return coleccionRepository.update(coleccion);
+                    return coleccionRepository.save(coleccion);
                 })
                 .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Algoritmo de consenso modificado exitosamente para colección: {}", dto.getId()))
