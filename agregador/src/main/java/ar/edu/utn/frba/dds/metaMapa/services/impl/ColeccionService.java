@@ -9,7 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IConsensoExecutionFlagRepository;
+
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
@@ -31,16 +31,13 @@ public class ColeccionService implements IColeccionService {
     private final IColeccionRepository coleccionRepository;
     private final IFuenteService fuenteService;
     private final IHechoProvider hechosProvider;
-    private final IConsensoExecutionFlagRepository flagRepository;
 
     public ColeccionService(IColeccionRepository coleccionRepository,
                             IFuenteService fuenteService,
-                            IHechoProvider hechosProvider,
-                            IConsensoExecutionFlagRepository flagRepository) {
+                            IHechoProvider hechosProvider) {
         this.coleccionRepository = coleccionRepository;
         this.fuenteService = fuenteService;
         this.hechosProvider = hechosProvider;
-        this.flagRepository = flagRepository;
     }
 
     @Override
@@ -153,16 +150,10 @@ public class ColeccionService implements IColeccionService {
                     
                     return coleccionRepository.update(coleccion);
                 })
-                .flatMap(coleccion -> {
-                    // Marcar flag para ejecutar consenso en la próxima ejecución programada
-                    return flagRepository.requestExecution("ADMIN_" + System.currentTimeMillis())
-                            .doOnSuccess(flag -> logger.info("Flag de ejecución de consenso marcado debido a cambio de algoritmo"))
-                            .then(Mono.just(coleccion));
-                })
                 .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> {
                     logger.info("Algoritmo de consenso modificado exitosamente para colección: {}. " +
-                               "El consenso se ejecutará en la próxima ejecución programada (2:00 AM).", dto.getId());
+                               "El consenso se ejecutará automáticamente a las 2:00 AM con el nuevo algoritmo.", dto.getId());
                 })
                 .doOnError(error -> logger.error("Error modificando algoritmo de consenso para colección {}: {}", 
                         id, error.getMessage()));
