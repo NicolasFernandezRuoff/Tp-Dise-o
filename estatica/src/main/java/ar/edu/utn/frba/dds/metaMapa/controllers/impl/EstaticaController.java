@@ -51,7 +51,7 @@ public class EstaticaController implements IEstaticaController {
     @PostMapping("/path")
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<String> agregarPath(@RequestBody Path pathIn) {
-        return this.estaticaService.agregarPath(pathIn.getPath());
+        return this.estaticaService.agregarPath(pathIn.getPath(), pathIn.getTipoLector());
     }
 
 

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorCsvStrategy;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.TipoLector;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
@@ -41,29 +42,23 @@ public class EstaticaService implements IEstaticaService {
     @Override
     public List<HechoDTO> obternerTodosLosHechosDeEstatica(LocalDateTime updateAt) {
         List<Hecho> hechos = new ArrayList<>();
-        List<Long> IdsFuentes = this.pathRepository.todosLosPaths();
-        for (Long idFuente : IdsFuentes) {
-            if (!this.hechosRepository.perteneceLaFuente(idFuente)) {
-                String path = this.pathRepository.idPorPath(idFuente);
-                hechos.addAll(this.obtenerHechosPorPath(path, idFuente));
+        List<FuenteEstatica> fuentes = this.pathRepository.todasLasFuentes();
+        for (FuenteEstatica fuente : fuentes) {
+            if (!this.hechosRepository.perteneceLaFuente(fuente.getId())) {
+                String path = this.pathRepository.idPorPath(fuente.getId());
+                hechos.addAll(this.obtenerHechosPorPath(path, fuente.getId()));
             } else {
-                hechos.addAll(this.hechosRepository.hechosPorIdFuente(idFuente, updateAt));
+                hechos.addAll(this.hechosRepository.hechosPorIdFuente(fuente.getId(), updateAt));
             }
         }
         return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList();
     }
 
     private List<Hecho> obtenerHechosPorPath(String path, Long idFuente) {
-        try {
-            FuenteEstatica fuente = new FuenteEstatica(path, idFuente);
-            LectorCsvStrategy lectorArchivo = new LectorCsvStrategy();
-            fuente.setLector(lectorArchivo);
-            List<Hecho> hechos = fuente.obtenerHechos();
-            this.hechosRepository.guardarHechsoPorIdFuente(idFuente, hechos);
-            return hechos;
-        } catch (ArchivoInvalidoException e) {
-            throw new RuntimeException(e);
-        }
+        FuenteEstatica fuenteEstatica = this.pathRepository.getFuente(idFuente);
+        List<Hecho> hechos = fuenteEstatica.obtenerHechos();
+        this.hechosRepository.guardarHechsoPorIdFuente(idFuente, hechos);
+        return hechos;
 
     }
 
@@ -84,30 +79,25 @@ public class EstaticaService implements IEstaticaService {
     }
 
     @Override
-    public Mono<String> agregarPath(String path) {
+    public Mono<String> agregarPath(String path, TipoLector tipoLector) {
         return Mono.fromCallable(() -> {
                     validaciones.esArchivoCsv(path);
-                    return crearFuenteEstatica(path); // devuelve Long
+                    return crearFuenteEstatica(path, tipoLector); // ahora devuelve un Long real
                 })
                 .map(id -> "IdFuente: " + id + "\n")
                 .onErrorMap(ArchivoInvalidoException.class,
                         e -> new ErrorDeAcceso("El archivo tiene un formato no registrado: " + path, e));
     }
 
-    private Long crearFuenteEstatica(String path) throws ArchivoInvalidoException {
-        FuenteEstatica fuente = new FuenteEstatica(path);
-        Long newId = fuente.getId();
-        this.pathRepository.guardarDiccionarioPath(newId, fuente);
+    private Long crearFuenteEstatica(String path, TipoLector tipoLector) throws ArchivoInvalidoException {
+        FuenteEstatica fuente = new FuenteEstatica(path, tipoLector);
+        LectorCsvStrategy lectorArchivo = new LectorCsvStrategy();
+        fuente.setLector(lectorArchivo);
+        this.pathRepository.guardarDiccionarioPath(fuente);
 
-        return newId;
+        return fuente.getId();
     }
 
-//    private Mono<Long> solicitarAgregacion() {
-//        return webClient.get()
-//                .uri(uriBuilder -> uriBuilder.path("/lastId").build())
-//                .retrieve()
-//                .bodyToMono(Long.class);
-//    }
 }
 
 
