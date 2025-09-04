@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.IControllerProxy;
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.FuenteDTOInput;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.FuenteDTOInput;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
