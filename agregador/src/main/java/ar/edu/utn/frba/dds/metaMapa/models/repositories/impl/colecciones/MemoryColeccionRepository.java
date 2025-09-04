@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.colecciones;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
@@ -8,21 +8,23 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.Flux;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
-public class ColeccionRepository implements IColeccionRepository {
-    private Map<String, Coleccion> colecciones = new HashMap<>(); // Diccionario de colecciones
+public class MemoryColeccionRepository implements IColeccionRepository {
+    private Map<Long, Coleccion> colecciones = new HashMap<>(); // Diccionario de colecciones
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public ColeccionRepository() {}
+    public MemoryColeccionRepository() {}
 
     @Override
-    public Mono<Coleccion> findById(String id) {
+    public Mono<Coleccion> findById(Long id) {
         Coleccion coleccionBuscada = colecciones.get(id);
         return Mono.justOrEmpty(coleccionBuscada);
     }
 
     @Override
-    public Mono<List<Fuente>> getFuentesById(String id) {
+    public Mono<List<Fuente>> getFuentesById(Long id) {
         Coleccion colec = colecciones.get(id);
         return Mono.just(colec.getFuentes());
     }
@@ -30,24 +32,14 @@ public class ColeccionRepository implements IColeccionRepository {
     @Override
     public Mono<Coleccion> save(Coleccion coleccion) {
         if (coleccion.getId() == null) {
-            String id = UUID.randomUUID().toString();
-            coleccion.setId(id);
+            coleccion.setId(idGenerator.getAndIncrement()); // asignar id nuevo
         }
         colecciones.put(coleccion.getId(), coleccion);
         return Mono.just(coleccion);
     }
 
     @Override
-    public Mono<Coleccion> update(Coleccion coleccion) {
-        if (coleccion.getId() == null) {
-            return Mono.error(new IllegalArgumentException("El ID de la colección es requerido para actualizar"));
-        }
-        colecciones.put(coleccion.getId(), coleccion);
-        return Mono.just(coleccion);
-    }
-
-    @Override
-    public Mono<Void> delete(String id) {
+    public Mono<Void> delete(Long id) {
         colecciones.remove(id);
         return Mono.empty();
     }

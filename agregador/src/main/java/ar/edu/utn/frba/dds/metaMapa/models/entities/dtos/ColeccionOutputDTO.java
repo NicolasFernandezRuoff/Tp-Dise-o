@@ -13,7 +13,7 @@ import java.util.List;
 @Data
 @ToString
 public class ColeccionOutputDTO {
-    private String id;
+    private Long id;
     private String titulo;
     private String descripcion;
     private AlgoritmoConsenso algoritmoConsenso;

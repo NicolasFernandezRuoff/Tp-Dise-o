@@ -23,7 +23,7 @@ public interface IColeccionService {
      * @param id ID de la colección.
      * @return Mono<ColeccionOutputDTO> con la colección encontrada.
      */
-    Mono<ColeccionOutputDTO> getColeccion(String id);
+    Mono<ColeccionOutputDTO> getColeccion(Long id);
 
     /**
      * Obtiene todas las colecciones existentes.
@@ -39,7 +39,7 @@ public interface IColeccionService {
      * @param coleccionInput Nuevos datos de la colección.
      * @return Mono<ColeccionOutputDTO> con la colección actualizada.
      */
-    Mono<ColeccionOutputDTO> updateColeccion(String id, ColeccionInputDTO coleccionInput);
+    Mono<ColeccionOutputDTO> updateColeccion(Long id, ColeccionInputDTO coleccionInput);
 
     /**
      * Elimina una colección.
@@ -47,7 +47,7 @@ public interface IColeccionService {
      * @param id ID de la colección a eliminar.
      * @return Mono<Void> indicando que la operación se completó.
      */
-    Mono<Void> deleteColeccion(String id);
+    Mono<Void> deleteColeccion(Long id);
 
     /**
      * Agrega una fuente a una colección.
@@ -56,7 +56,7 @@ public interface IColeccionService {
      * @param fuente Fuente a agregar.
      * @return Mono<ColeccionOutputDTO> con la colección actualizada.
      */
-    Mono<ColeccionOutputDTO> agregarFuente(String id, FuenteDTO fuente);
+    Mono<ColeccionOutputDTO> agregarFuente(Long id, FuenteDTO fuente);
 
     /**
      * Quita una fuente de una colección.
@@ -65,7 +65,7 @@ public interface IColeccionService {
      * @param fuente Fuente a quitar.
      * @return Mono<ColeccionOutputDTO> con la colección actualizada.
      */
-    Mono<ColeccionOutputDTO> quitarFuente(String id, FuenteDTO fuente);
+    Mono<ColeccionOutputDTO> quitarFuente(Long id, FuenteDTO fuente);
 
     /**
      * Modifica el algoritmo de consenso de una colección.
@@ -74,6 +74,6 @@ public interface IColeccionService {
      * @param algoritmoInput DTO con el nuevo algoritmo de consenso.
      * @return Mono<ColeccionOutputDTO> con la colección actualizada.
      */
-    Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(String id, AlgoritmoConsensoInputDTO algoritmoInput);
+    Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(Long id, AlgoritmoConsensoInputDTO algoritmoInput);
 
 }

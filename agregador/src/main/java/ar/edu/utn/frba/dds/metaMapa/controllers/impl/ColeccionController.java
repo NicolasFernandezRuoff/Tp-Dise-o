@@ -28,7 +28,7 @@ public class ColeccionController {
     }
 
     @GetMapping("/{id}")
-    public Mono<ColeccionOutputDTO> obtenerColeccion(@PathVariable String id) {
+    public Mono<ColeccionOutputDTO> obtenerColeccion(@PathVariable Long id) {
         return coleccionService.getColeccion(id);
     }
 
@@ -38,28 +38,28 @@ public class ColeccionController {
     }
 
     @PutMapping("/{id}")
-    public Mono<ColeccionOutputDTO> modificarColeccion(@PathVariable String id, @Valid @RequestBody ColeccionInputDTO coleccionInput) {
+    public Mono<ColeccionOutputDTO> modificarColeccion(@PathVariable Long id, @Valid @RequestBody ColeccionInputDTO coleccionInput) {
         return coleccionService.updateColeccion(id, coleccionInput);
     }
 
     @DeleteMapping("/{id}")
-    public Mono<Void> eliminarColeccion(@PathVariable String id) {
+    public Mono<Void> eliminarColeccion(@PathVariable Long id) {
         return coleccionService.deleteColeccion(id);
     }
 
     @PatchMapping("/{id}/algoritmo")
-    public Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(@PathVariable String id, @RequestBody AlgoritmoConsensoInputDTO algoritmoInput) {
+    public Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(@PathVariable Long id, @RequestBody AlgoritmoConsensoInputDTO algoritmoInput) {
         return coleccionService.modificarAlgoritmoConsenso(id, algoritmoInput);
     }
 
     @PostMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable String id, @RequestBody FuenteDTO fuente) {
+    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable Long id, @RequestBody FuenteDTO fuente) {
         System.out.println("Entro al postmapping de agregar fuente");
         return coleccionService.agregarFuente(id, fuente);
     }
 
     @DeleteMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable String id, @RequestBody FuenteDTO fuente) {
+    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable Long id, @RequestBody FuenteDTO fuente) {
         return coleccionService.quitarFuente(id, fuente);
     }
 

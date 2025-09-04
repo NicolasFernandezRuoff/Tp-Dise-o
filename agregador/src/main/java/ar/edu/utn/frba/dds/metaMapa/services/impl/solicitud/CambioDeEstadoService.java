@@ -34,9 +34,9 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
         return this.addState(idSolicitud, EstadoSolicitud.ACEPTADO)
                 .flatMap(s ->
                         {
-                            this.hechoRepository.delete(s.getIdHecho());
-                            return this.fuenteService.sendDeletedHechoToDinamica(s.getIdHecho())
-                                    .thenReturn(SolicitudMapper.toDTO(s));
+                            return this.hechoRepository.delete(s.getHecho().getId())
+                                    .then(this.fuenteService.sendDeletedHechoToDinamica(s.getHecho().getId())
+                                            .thenReturn(SolicitudMapper.toDTO(s)));
                         }
                 );
     }

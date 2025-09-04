@@ -27,14 +27,14 @@ public class NavegacionController implements INavegacionController {
 
     @GetMapping("/{idColeccion}/hechos/consensuados")
     @Override
-    public Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable String idColeccion,
+    public Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
     }
 
     @GetMapping("/{idColeccion}/hechos/irrestrictos")
     @Override
-    public Mono<List<HechoDTO>> findHechosIrrestrictos(@PathVariable String idColeccion,
+    public Mono<List<HechoDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
 
