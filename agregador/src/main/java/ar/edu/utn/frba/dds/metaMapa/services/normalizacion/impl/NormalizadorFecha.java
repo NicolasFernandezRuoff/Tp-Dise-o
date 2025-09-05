@@ -26,9 +26,21 @@ public class NormalizadorFecha implements INormalizadorHecho {
     
     @Override
     public Hecho normalizar(Hecho hecho) {
+        if (hecho == null) {
+            return hecho;
+        }
+        
         LocalDateTime fechaAcontecimientoNormalizada = normalizarFecha(hecho.getFechaAcontecimiento());
         LocalDateTime fechaAltaNormalizada = normalizarFecha(hecho.getFechaAlta());
         LocalDateTime updateAtNormalizado = normalizarFecha(hecho.getUpdateAt());
+        
+        // Logear advertencias si hay fechas nulas
+        if (fechaAcontecimientoNormalizada == null) {
+            System.out.println("ADVERTENCIA: Fecha de acontecimiento nula en hecho ID: " + hecho.getId() + " - Asignando null");
+        }
+        if (fechaAltaNormalizada == null) {
+            System.out.println("ADVERTENCIA: Fecha de alta nula en hecho ID: " + hecho.getId() + " - Asignando null");
+        }
         
         // Solo logear advertencias si hay incoherencias
         if (!validarCoherenciaFechas(fechaAcontecimientoNormalizada, fechaAltaNormalizada, updateAtNormalizado)) {
