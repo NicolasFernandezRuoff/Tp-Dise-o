@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.fuentes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
@@ -39,6 +40,15 @@ public class FuenteRepository implements IFuenteRepository {
 
     @Override
     public Mono<List<Fuente>> findAll() {
-        return Mono.just(fuentes.values().stream().collect(Collectors.toList()));
+        return Mono.justOrEmpty(fuentes.values().stream().collect(Collectors.toList()));
+    }
+
+    @Override
+    public Mono<Long> getLastIdEstatica() {
+        return Mono.just((
+                fuentes.values().stream()
+                        .filter(f -> f.getTipoFuente().equals(OrigenHecho.ESTATICA))
+                        .count()
+                ));
     }
 }

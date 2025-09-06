@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 public class EstaticaAdapter extends FuenteHechosAdapter {
 
-    public EstaticaAdapter(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
-        super(baseUrl, resourcePath, lastUpdate);
+    public EstaticaAdapter(String baseUrl, String resourcePath) {
+        super(baseUrl, resourcePath);
     }
 }

@@ -42,4 +42,12 @@ public interface IHechoService {
      * @return Mono<Hecho> con el hecho encontrado.
      */
     Mono<Hecho> findHechoByHechoKey(HechoHashCode hechoKey);
+
+    /**
+     * Busca un hecho por su id
+     *
+     * @param id
+     * @return Mono<Hecho>
+     */
+    Mono<Hecho> findById(Long id);
 }

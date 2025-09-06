@@ -12,7 +12,7 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/navegacion/colecciones")
+@RequestMapping("/api/agregacion/navegacion/colecciones")
 public class NavegacionController implements INavegacionController {
     private final INavegacionService navegacionService;
 
@@ -20,17 +20,23 @@ public class NavegacionController implements INavegacionController {
         this.navegacionService = navegacionService;
     }
 
-    @GetMapping("/{idColeccion}/hechos/irrestrictos")
-    @Override
-    public Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable String coleccionId,
-                                                       FiltrosDTO filtrosDTO) {
-        return this.navegacionService.findHechosConsensuados(coleccionId, filtrosDTO);
+    @GetMapping("/healthCheck")
+    public String healthCheck() {
+        return "OK!";
     }
 
     @GetMapping("/{idColeccion}/hechos/consensuados")
     @Override
-    public Mono<List<HechoDTO>> findHechosIrrestrictos(String coleccionId,
+    public Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
                                                        FiltrosDTO filtrosDTO) {
-        return this.navegacionService.findHechosIrrestrictos(coleccionId, filtrosDTO);
+        return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
+    }
+
+    @GetMapping("/{idColeccion}/hechos/irrestrictos")
+    @Override
+    public Mono<List<HechoDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
+                                                       FiltrosDTO filtrosDTO) {
+        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
+
     }
 }

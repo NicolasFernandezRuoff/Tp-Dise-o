@@ -64,8 +64,8 @@ public class ProxyService implements IProxyService {
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     } else {
                         System.out.println(id);
-                        Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtros);
-                        hechos = hechos.filter(h -> h.getUpdateAt().isAfter(filtros.getLastUpdateAsDateTime()));
+                        Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtros)
+                                .filter(h -> h.getUpdateAt() == null || h.getUpdateAt().isAfter(filtros.getLastUpdateAsDateTime()));
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     }
                 });
@@ -91,9 +91,9 @@ public class ProxyService implements IProxyService {
         return this.obtenerFuentePorId(idFuente)
                 .flatMapMany(fuente -> {
                     if (fuente.getTipoFuente() == TipoFuente.METAMAPA) {
-                        fuente.getAdapter().obtenerColecciones();
+                        return fuente.getAdapter().obtenerColecciones();
                     }
-                    return null;
+                    return Flux.empty();
                 });
     }
 
@@ -102,9 +102,9 @@ public class ProxyService implements IProxyService {
         return this.obtenerFuentePorId(idFuente)
                 .flatMapMany(fuente -> {
                     if (fuente.getTipoFuente() == TipoFuente.METAMAPA) {
-                        fuente.getAdapter().obtenerColeccionesPorId(idColecion);
+                        return fuente.getAdapter().obtenerColeccionesPorId(idColecion);
                     }
-                    return null;
+                    return Flux.empty();
                 });
     }
 
@@ -113,9 +113,9 @@ public class ProxyService implements IProxyService {
         return this.obtenerFuentePorId(idFuente)
                 .flatMapMany(fuente -> {
                     if (fuente.getTipoFuente() == TipoFuente.METAMAPA) {
-                        fuente.getAdapter().generarSolicitud(solicitudEliminacionDTO);
+                        return fuente.getAdapter().generarSolicitud(solicitudEliminacionDTO);
                     }
-                    return null;
+                    return Flux.empty();
                 }).then();
     }
 
@@ -155,6 +155,7 @@ public class ProxyService implements IProxyService {
     private Mono<Fuente> obtenerFuentePorId(Long id) {
         return this.fuenteRepository.obtenerFuentePorId(id);
     }
+
     private Long generarId() {
         return contador.incrementAndGet();
     }

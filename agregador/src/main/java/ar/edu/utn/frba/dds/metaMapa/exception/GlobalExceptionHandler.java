@@ -49,4 +49,26 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(FuenteNotFoundException.class)
+    public ResponseEntity<ExceptionDTO> handleFuenteNotFoundException(FuenteNotFoundException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage());
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(FuenteConflictError.class)
+    public ResponseEntity<ExceptionDTO> handleFuenteConflictError(FuenteConflictError ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage());
+        return new ResponseEntity<>(exDTO, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(HechoAlreadyRequested.class)
+    public ResponseEntity<ExceptionDTO> handleHechoAlreadyRequested(HechoAlreadyRequested ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
+    }
+
 }

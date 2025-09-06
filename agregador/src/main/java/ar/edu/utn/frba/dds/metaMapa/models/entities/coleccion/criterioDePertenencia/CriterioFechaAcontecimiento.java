@@ -19,4 +19,9 @@ public class CriterioFechaAcontecimiento implements CriterioDePertenencia {
         LocalDateTime fechaAcontecimiento = unHecho.getFechaAcontecimiento();
         return fechaAcontecimiento.isAfter(fechaInicial) && fechaAcontecimiento.isBefore(fechaFinal);
     }
+
+    @Override
+    public String toString() {
+        return "Desde: " + fechaInicial + " hasta " + fechaFinal;
+    }
 }

@@ -2,8 +2,8 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoAlreadyRequested;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
-@Service
+@Service("SolicitudServiceImpl")
 public class SolicitudService implements ISolicitudService {
 
     private final ISolicitudRepository solicitudRepository;
@@ -39,7 +39,7 @@ public class SolicitudService implements ISolicitudService {
             return this.hechoRepository.findById(solicitudDTO.getIdHecho())
                     .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
                     .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
-                    .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO))) // paso a dominio
+                    .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
                     .flatMap(this::checkIfSpam)           // delego chequeo de spam
                     .flatMap(solicitudRepository::save)   // guardar
                     .map(SolicitudMapper::toDTO);         // mapear a DTO
@@ -58,8 +58,8 @@ public class SolicitudService implements ISolicitudService {
                 new FuenteHashCode(hecho.getOrigen(), hecho.getIdFuente()));
 
         return this.solicitudRepository.findByHecho(hechoHS)
-                .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getIdHecho())))
-                .switchIfEmpty(Mono.just(hecho));
+                .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId()))
+                .switchIfEmpty(Mono.just(hecho)));
     }
 
     private Mono<SolicitudDeEliminacion> checkIfSpam(SolicitudDeEliminacion solicitud) {

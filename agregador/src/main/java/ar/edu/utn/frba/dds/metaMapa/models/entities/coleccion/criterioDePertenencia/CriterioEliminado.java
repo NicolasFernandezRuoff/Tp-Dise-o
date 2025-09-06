@@ -7,4 +7,9 @@ public class CriterioEliminado implements CriterioDePertenencia{
     public boolean cumpleCriterio(Hecho hecho){
         return !hecho.isEliminado();
     }
+
+    @Override
+    public String toString() {
+        return "Criterio Eliminado";
+    }
 }

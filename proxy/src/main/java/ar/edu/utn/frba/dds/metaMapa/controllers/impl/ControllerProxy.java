@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.IProxyService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -58,32 +59,30 @@ public class ControllerProxy implements IControllerProxy {
     @Override
     @GetMapping("/{idFuente}/colecciones")
     public Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(
-            @RequestParam Long idFuente
+            @PathVariable Long idFuente
     ) {
         return proxyService.obtenerColeccionesPorIdMetaMapa(idFuente);
     }
 
-    // GET /colecciones/:identificador/ hechos
-    // Solicito los hechos asociados a un ID de una coleccion
     @Override
     @GetMapping("/{idFuente}/colecciones/{idColeccion}/hechos")
     public Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(
-            @RequestParam Long idFuente,
-            @RequestParam Long idColeccion
+            @PathVariable Long idFuente,
+            @PathVariable Long idColeccion
     ) {
+        System.out.println("Entre al controller");
         return proxyService.obtenerHechosPorIdMetaMapaYIdColeccion(idFuente, idColeccion);
     }
 
-    // POST /solicitudes
-    // Crea una solicitud de eliminacion con los datos que tenga en el JSON
+
     @Override
     @PostMapping("/{idFuente}/solicitudes")
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<Void> generarSolicitudDeEliminacion(
-            @RequestParam Long idFuente,
-            @RequestBody SolicitudDeEliminacionDTO solicitudEliminacionDTO
+            @PathVariable Long idFuente,
+            @Valid @RequestBody SolicitudDeEliminacionDTO solicitudEliminacionDTO
     ){
-        return  proxyService.generarSolicitudDeEliminacion(idFuente, solicitudEliminacionDTO);
+        return proxyService.generarSolicitudDeEliminacion(idFuente, solicitudEliminacionDTO);
     }
 
 }

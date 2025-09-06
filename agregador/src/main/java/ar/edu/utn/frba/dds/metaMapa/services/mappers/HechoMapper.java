@@ -7,7 +7,8 @@ public class HechoMapper {
     // Cambio de Mono<Hecho> a Hecho, no tiene sentido que sea reactivo aca (?!)
     public static Hecho toDomain(HechoDTO hechoDTO) {
         return Hecho.builder()
-                .id(hechoDTO.getIdHecho())
+                .id(hechoDTO.getIdHechoAgregacion())
+                .idHechoPorFuente(hechoDTO.getIdHechoPorFuente())
                 .idFuente(hechoDTO.getIdFuente())
                 .descripcion(hechoDTO.getDescripcion())
                 .titulo(hechoDTO.getTitulo())
@@ -24,7 +25,8 @@ public class HechoMapper {
     public static HechoDTO toDTO(Hecho hecho) {
         // Cambio de Mono<HechoDTO> a HechoDTO, no tiene sentido que sea reactivo aca (?!)
         return HechoDTO.builder()
-                .idHecho(hecho.getId())
+                .idHechoAgregacion(hecho.getId())
+                .idHechoPorFuente(hecho.getIdHechoPorFuente())
                 .idFuente(hecho.getIdFuente())
                 .descripcion(hecho.getDescripcion())
                 .titulo(hecho.getTitulo())

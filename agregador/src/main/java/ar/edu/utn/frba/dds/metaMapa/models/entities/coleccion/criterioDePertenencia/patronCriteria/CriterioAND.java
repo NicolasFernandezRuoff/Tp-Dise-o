@@ -16,4 +16,9 @@ public class CriterioAND implements CriterioDePertenencia {
     public boolean cumpleCriterio(Hecho unHecho) {
         return criterio1.cumpleCriterio(unHecho) && criterio2.cumpleCriterio(unHecho);
     }
+
+    @Override
+    public String toString(){
+        return "(" + this.criterio1.toString() + "AND" + this.criterio2.toString() + ")";
+    }
 }

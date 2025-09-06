@@ -17,7 +17,7 @@ public class MapperEstatica {
                     .fechaAlta(hecho.getFechaAlta())
                     .origen(hecho.getOrigen())
                     .idFuente(hecho.getIdFuente())
-                    .idHecho(hecho.getId())
+                    .idHechoPorFuente(hecho.getId())
                     .etiquetas(hecho.getEtiquetas())
                     .eliminado(hecho.isEliminado())
                     .consensuado(hecho.isConsensuado())

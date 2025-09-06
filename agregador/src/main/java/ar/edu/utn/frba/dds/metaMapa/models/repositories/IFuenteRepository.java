@@ -11,4 +11,5 @@ public interface IFuenteRepository {
     Mono<Fuente> findByFuenteHashCode(FuenteHashCode f);
     Mono<List<Fuente>> findAll();
     Mono<Fuente> findById(Long id);
+    Mono<Long> getLastIdEstatica();
 }

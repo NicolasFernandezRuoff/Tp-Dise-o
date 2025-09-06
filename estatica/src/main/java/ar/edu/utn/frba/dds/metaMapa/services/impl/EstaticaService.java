@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.MapperEstatica;
-import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorCsvStrategy;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
@@ -13,7 +11,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontr
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IPathRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IEstaticaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -23,6 +20,7 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EstaticaService implements IEstaticaService {
@@ -44,11 +42,11 @@ public class EstaticaService implements IEstaticaService {
     public List<HechoDTO> obternerTodosLosHechosDeEstatica(LocalDateTime updateAt) {
         List<Hecho> hechos = new ArrayList<>();
         List<Long> IdsFuentes = this.pathRepository.todosLosPaths();
-        for(Long idFuente : IdsFuentes){
-            if (!this.hechosRepository.perteneceLaFuente(idFuente)){
+        for (Long idFuente : IdsFuentes) {
+            if (!this.hechosRepository.perteneceLaFuente(idFuente)) {
                 String path = this.pathRepository.idPorPath(idFuente);
                 hechos.addAll(this.obtenerHechosPorPath(path, idFuente));
-            }else {
+            } else {
                 hechos.addAll(this.hechosRepository.hechosPorIdFuente(idFuente, updateAt));
             }
         }
@@ -64,56 +62,52 @@ public class EstaticaService implements IEstaticaService {
             this.hechosRepository.guardarHechsoPorIdFuente(idFuente, hechos);
             return hechos;
         } catch (ArchivoInvalidoException e) {
-        throw new RuntimeException(e);
-    }
+            throw new RuntimeException(e);
+        }
 
     }
 
     @Override
-    public List<HechoDTO> obtenerHechosPorFuente(Long id, LocalDateTime updateAt){
-       if (this.hechosRepository.perteneceLaFuente(id)) {
-           List<Hecho> hechos = this.hechosRepository.hechosPorIdFuente(id, updateAt);
-           return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList(); // Retorno si lo tengo en el diccionario
-       }
-        if (this.pathRepository.tienePathLaFuente(id)){
+    public List<HechoDTO> obtenerHechosPorFuente(Long id, LocalDateTime updateAt) {
+        if (this.hechosRepository.perteneceLaFuente(id)) {
+            List<Hecho> hechos = this.hechosRepository.hechosPorIdFuente(id, updateAt);
+            return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList(); // Retorno si lo tengo en el diccionario
+        }
+        if (this.pathRepository.tienePathLaFuente(id)) {
             String path = this.pathRepository.idPorPath(id);
             List<Hecho> hechos = this.obtenerHechosPorPath(path, id);
             return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList();
-        }else {
+        } else {
             throw new RecursoNoEnocontrado("Fuente no encontrada al idPorPath: ");
         }
 
     }
 
     @Override
-    public String agregarPath(String path) {
-        try {
-            validaciones.esArchivoCsv(path); //valida si el path es legible
-            Long id = IdGenerador.generarFuenteId();
-            this.crearFuenteEstatica(id, path);
-
-            return "IdFuente: " + id + "\n";
-        } catch (ArchivoInvalidoException e) {
-            throw new ErrorDeAcceso("El archivo se tiene un formato registrado: " + path);
-        }
-
+    public Mono<String> agregarPath(String path) {
+        return Mono.fromCallable(() -> {
+                    validaciones.esArchivoCsv(path);
+                    return crearFuenteEstatica(path); // devuelve Long
+                })
+                .map(id -> "IdFuente: " + id + "\n")
+                .onErrorMap(ArchivoInvalidoException.class,
+                        e -> new ErrorDeAcceso("El archivo tiene un formato no registrado: " + path, e));
     }
 
-    @Override
-    public Mono<Void> pushBaseFuente(Long idFuente, String path) throws ArchivoInvalidoException {
-        this.crearFuenteEstatica(idFuente, path);
-        FuenteDTO fuente = MapperEstatica.fuenteToFuenteDTO(idFuente, "api/estaticas/fuentes/", OrigenHecho.ESTATICA);
-        return webClient.post()
-                .bodyValue(fuente)
-                .retrieve()
-                .bodyToMono(Void.class)
-                .doOnError(error -> System.err.println("Error al hacer POST: " + error.getMessage()));
+    private Long crearFuenteEstatica(String path) throws ArchivoInvalidoException {
+        FuenteEstatica fuente = new FuenteEstatica(path);
+        Long newId = fuente.getId();
+        this.pathRepository.guardarDiccionarioPath(newId, fuente);
 
+        return newId;
     }
 
-    private Void crearFuenteEstatica(Long id,String path) throws ArchivoInvalidoException {
-        FuenteEstatica fuente = new FuenteEstatica(path, id);
-        this.pathRepository.guardarDiccionarioPath(id, fuente);
-        return null;
-    }
+//    private Mono<Long> solicitarAgregacion() {
+//        return webClient.get()
+//                .uri(uriBuilder -> uriBuilder.path("/lastId").build())
+//                .retrieve()
+//                .bodyToMono(Long.class);
+//    }
 }
+
+

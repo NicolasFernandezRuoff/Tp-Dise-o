@@ -3,11 +3,9 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Map;
 
 public class FactoryCriterio {
 
