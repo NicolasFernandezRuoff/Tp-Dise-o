@@ -1,8 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import lombok.Builder;
 import lombok.Data;
 import lombok.ToString;
@@ -13,7 +12,7 @@ import java.util.List;
 @Data
 @ToString
 public class ColeccionOutputDTO {
-    private String id;
+    private Long id;
     private String titulo;
     private String descripcion;
     private AlgoritmoConsenso algoritmoConsenso;

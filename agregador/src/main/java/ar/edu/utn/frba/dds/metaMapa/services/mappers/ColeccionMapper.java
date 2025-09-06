@@ -3,8 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryCriterio;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 
 import java.util.ArrayList;
 import java.util.stream.Collectors;

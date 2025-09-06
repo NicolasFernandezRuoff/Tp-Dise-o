@@ -19,4 +19,8 @@ public class Provincia {
 
     @Column
     private String nombre;
+
+    @ManyToOne
+    @JoinColumn(name="id_pais", referencedColumnName = "id")
+    private Pais pais;
 }

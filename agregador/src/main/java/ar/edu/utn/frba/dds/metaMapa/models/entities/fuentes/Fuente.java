@@ -18,31 +18,28 @@ import java.util.List;
 @Entity
 @Table(name="fuente")
 public class Fuente {
-
-    private String url; // "api/dinamicas/fuentes/" // Column (postman)
-
-
-    @Setter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long fuent_id; // Incremental (1,1)
+    private Long id;
+
+    @Column(name="id_fuente_servicio")
+    private Long idFuenteServicio;
+
+    @Column(name="resource_path")
+    private String url;
 
     @Enumerated(EnumType.STRING)
     @Column(name="categoria")
     private OrigenHecho tipoFuente; // Column
 
-
-    @Setter
     @Transient
     private String baseUrl;
-    @Setter
+
     @Transient
-    private FuenteHechosAdapter adapter;
-    @Transient
-    private LocalDateTime lastUpdate =  null; // Column
-    @Setter
-    @Transient
-    private Long id;
+    private FuenteHechosAdapter adapter; // ToDo
+
+    @Column(name="ultima_actualizacion")
+    private LocalDateTime lastUpdate = null; // Column
 
     public Fuente(String url, OrigenHecho tipoFuente) {
         this.url = url;

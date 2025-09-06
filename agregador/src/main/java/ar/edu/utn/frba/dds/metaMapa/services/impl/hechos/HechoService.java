@@ -54,5 +54,11 @@ public class HechoService implements IHechoService {
                 .filter(hecho -> !hecho.isEliminado());
     }
 
+    @Override
+    public Mono<Hecho> findById(Long id) {
+        return this.hechoRepository.findById(id)
+                .filter(hecho -> !hecho.isEliminado());
+    }
+
 
 }

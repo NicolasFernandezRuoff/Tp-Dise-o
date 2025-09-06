@@ -19,4 +19,8 @@ public class Localidad {
 
     @Column
     private String nombre;
+
+    @ManyToOne
+    @JoinColumn(name="municipio", referencedColumnName = "id")
+    private Municipio municipio;
 }

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
@@ -54,7 +54,7 @@ public class SolicitudRepository implements ISolicitudRepository {
         return Mono.justOrEmpty(
                 solicitudes.values().stream()
                         .filter(s ->
-                                Objects.equals(s.getIdHecho(), hs.getIdHecho())
+                                Objects.equals(s.getHecho().getId(), hs.getIdHecho())
                         )
                         .findFirst()
         );
