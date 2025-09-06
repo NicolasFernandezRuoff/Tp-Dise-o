@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
 
@@ -19,26 +20,39 @@ public class AdapterJpaColeccionRepository implements IColeccionRepository {
 
     @Override
     public Mono<Coleccion> findById(Long id) {
-        return null;
+        return Mono.fromCallable(() -> jpaColeccionRepository.findById(id).orElse(null))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public Mono<List<Fuente>> getFuentesById(Long id) {
-        return null;
+        return Mono.fromCallable(() -> jpaColeccionRepository.findFuentesByColeccionId(id))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public Mono<Coleccion> save(Coleccion coleccion) {
-        return null;
+        return Mono.fromCallable(() -> jpaColeccionRepository.save(coleccion))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public Mono<Void> delete(Long id) {
-        return null;
+        return Mono.fromRunnable(() -> jpaColeccionRepository.deleteById(id))
+                .subscribeOn(Schedulers.boundedElastic())
+                .then();
     }
 
+    // Se usa defer() ya que es LAZY y nos da un verdadero comportamiento reactivo,
+    // asegurando que la operación bloqueante (findAll) se ejecute solo al suscribirse
+    // y en el hilo designado (boundedElastic), mientras que si usamos el flux directo
+    // la operación se ejecutaría inmediatamente en el hilo llamador, bloqueándolo
     @Override
     public Flux<Coleccion> findAll() {
-        return null;
+        return Flux.defer(() -> Flux.fromIterable(jpaColeccionRepository.findAll()))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 }
+
+
+
