@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -14,6 +14,6 @@ public interface IHechosConsensuadosService {
      * @param criteriosString Lista de criterios en formato String.
      * @return Mono<List<HechoDTO>> con los hechos que cumplen los criterios.
      */
-    Mono<List<HechoDTO>> findHechosConsensuados(String idColeccion,
-                                                List<String> criteriosString);
+    Mono<List<HechoOutputDTO>> findHechosConsensuados(String idColeccion,
+                                                      List<String> criteriosString);
 }

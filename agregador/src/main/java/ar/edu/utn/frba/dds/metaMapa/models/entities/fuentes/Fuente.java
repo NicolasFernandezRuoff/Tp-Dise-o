@@ -22,8 +22,8 @@ public class Fuente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="id_fuente_servicio")
-    private Long idFuenteServicio;
+    @Column(name="id_fuente_externa")
+    private Long idFuenteExterna;
 
     @Column(name="resource_path")
     private String url;

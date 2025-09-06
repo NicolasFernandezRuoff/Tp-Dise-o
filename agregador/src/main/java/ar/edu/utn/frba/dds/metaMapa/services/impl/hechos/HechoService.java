@@ -1,10 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
@@ -18,20 +19,23 @@ import java.util.List;
 public class HechoService implements IHechoService {
 
     private final IHechoRepository hechoRepository;
+    private final IFuenteRepository fuenteRepository;
 
-    public HechoService(IHechoRepository hechoRepository) {
+    public HechoService(IHechoRepository hechoRepository,
+                        IFuenteRepository fuenteRepository) {
         this.hechoRepository = hechoRepository;
+        this.fuenteRepository = fuenteRepository;
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
-    public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
-        Hecho hechoNuevo = HechoMapper.toDomain(hechoDTO);
-        return hechoRepository.saveHecho(hechoNuevo)
+    public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
+        return this.fuenteRepository.findByTipoAndId // ToDo
+                hechoRepository.saveHecho(hechoNuevo)
                 .map(HechoMapper::toDTO);
     }
 
     @Override
-    public Mono<List<HechoDTO>> findAll(){
+    public Mono<List<HechoOutputDTO>> findAll(){
         return this.hechoRepository.findAll()
                 .map(lista -> lista.stream()
                                 .map(HechoMapper::toDTO)
@@ -40,18 +44,12 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Flux<HechoDTO> findHechosByFuente(Long idFuente, OrigenHecho origen) {
+    public Flux<HechoOutputDTO> findHechosByFuente(Long idFuente, OrigenHecho origen) {
         return this.hechoRepository.findHechosByFuente(idFuente, origen)
                 .flatMapMany(Flux::fromIterable)
                 .filter(h -> !h.isEliminado())
                 .map(HechoMapper::toDTO);
 
-    }
-
-    @Override
-    public Mono<Hecho> findHechoByHechoKey(HechoHashCode hechoKey) {
-        return this.hechoRepository.findByHechoKey(hechoKey)
-                .filter(hecho -> !hecho.isEliminado());
     }
 
     @Override

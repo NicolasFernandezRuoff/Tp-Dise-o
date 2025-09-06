@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -25,7 +25,7 @@ public abstract class FuenteHechosAdapter {
                             .queryParam("lastUpdate", lastUpdate)
                             .build())
                     .retrieve()
-                    .bodyToFlux(HechoDTO.class)
+                    .bodyToFlux(HechoInputDTO.class)
                     .map(HechoMapper::toDomain)
                     .collectList()
                     .block();

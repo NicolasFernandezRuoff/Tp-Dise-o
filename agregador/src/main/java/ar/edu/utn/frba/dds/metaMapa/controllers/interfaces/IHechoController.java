@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import reactor.core.publisher.Mono;
@@ -15,12 +16,12 @@ public interface IHechoController {
      * @param hechoDTO Objeto HechoDTO con los datos del hecho a guardar. Debe ser válido (@Valid).
      * @return Mono<HechoDTO> con el hecho guardado.
      */
-    Mono<HechoDTO> saveHecho(@Valid @RequestBody HechoDTO hechoDTO);
+    Mono<HechoOutputDTO> saveHecho(@Valid @RequestBody HechoInputDTO hechoDTO);
 
     /**
      * Obtiene todos los hechos existentes.
      *
      * @return Mono<List<HechoDTO>> con la lista de todos los hechos.
      */
-    Mono<List<HechoDTO>> findAll();
+    Mono<List<HechoOutputDTO>> findAll();
 }

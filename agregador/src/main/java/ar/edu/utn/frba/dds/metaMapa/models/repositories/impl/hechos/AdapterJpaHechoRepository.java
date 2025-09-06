@@ -45,7 +45,7 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
 
     @Override
     public Mono<Hecho> findByTitle(String titulo) {
-        return Mono.fromCallable(() -> jpaHechoRepository.findByTitle(titulo).orElse(null))
+        return Mono.fromCallable(() -> jpaHechoRepository.findByTitulo(titulo).orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 

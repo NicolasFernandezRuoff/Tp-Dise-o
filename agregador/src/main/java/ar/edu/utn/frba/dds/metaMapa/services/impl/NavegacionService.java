@@ -2,10 +2,9 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryCriterio;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +28,7 @@ public class NavegacionService implements INavegacionService {
 
     // ToDo: ver de arreglar logica repetida
     @Override
-    public Mono<List<HechoDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros) {
+    public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros) {
         CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
         return this.hechosProvider.findHechosConsensuados(idColeccion)
                 .filter(criterioConjunto::cumpleCriterio)
@@ -38,7 +37,7 @@ public class NavegacionService implements INavegacionService {
     }
 
     @Override
-    public Mono<List<HechoDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {
+    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {
         CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
         return this.coleccionRepository.findById(idColeccion)
                 .flatMap(c -> this.hechosProvider.findAllHechos(c)
