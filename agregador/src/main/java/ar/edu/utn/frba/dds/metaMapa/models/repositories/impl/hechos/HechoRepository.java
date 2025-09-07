@@ -44,17 +44,6 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<Hecho> findByHechoKey(HechoHashCode hechokey) {
-        return Mono.justOrEmpty(
-                this.hechosPorClave.values().stream().filter(
-                        h -> h.getIdFuente().equals(hechokey.getFuenteKey().getIdFuente())
-                        && h.getOrigen().equals(hechokey.getFuenteKey().getOrigen())
-                        && h.getId().equals(hechokey.getIdHecho()))
-                        .findFirst()
-                );
-    }
-
-    @Override
     public Mono<List<Hecho>> findAll() {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
         return Mono.justOrEmpty(hechosBuscados);

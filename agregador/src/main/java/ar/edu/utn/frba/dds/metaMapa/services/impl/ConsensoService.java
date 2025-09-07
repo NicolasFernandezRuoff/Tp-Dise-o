@@ -107,7 +107,6 @@ public class ConsensoService implements IConsensoService {
         return this.coleccionRepository.findById(coleccion.getId())
                 .flatMap(this.hechosProvider::findAllHechos)
                 .flatMapMany(hechos -> Flux.fromIterable(hechos)
-                        .map(HechoMapper::toDomain)
                         .filter(coleccion::hechoCumpleCriterio)   // aplica el criterio de la colección
                 );
     }

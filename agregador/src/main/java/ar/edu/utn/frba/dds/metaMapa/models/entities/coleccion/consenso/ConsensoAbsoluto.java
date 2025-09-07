@@ -17,7 +17,7 @@ public class ConsensoAbsoluto implements IAlgoritmoConsenso {
         
         // Contar fuentes únicas que tienen este hecho
         long fuentesConHecho = hechosSimilares.stream()
-                .map(Hecho::getIdFuente)
+                .map(h -> h.getFuente().getId())
                 .distinct()
                 .count();
         // Para consenso absoluto, todas las fuentes deben tener este hecho

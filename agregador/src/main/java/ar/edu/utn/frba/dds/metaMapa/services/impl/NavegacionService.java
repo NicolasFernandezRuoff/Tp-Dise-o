@@ -42,7 +42,6 @@ public class NavegacionService implements INavegacionService {
         return this.coleccionRepository.findById(idColeccion)
                 .flatMap(c -> this.hechosProvider.findAllHechos(c)
                         .flatMapMany(Flux::fromIterable)
-                        .map(HechoMapper::toDomain)
                         .filter(c::hechoCumpleCriterio)
                         .map(HechoMapper::toDTO)
                         .collectList());

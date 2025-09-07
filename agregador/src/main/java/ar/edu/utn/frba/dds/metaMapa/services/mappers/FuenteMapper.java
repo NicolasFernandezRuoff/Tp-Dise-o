@@ -6,7 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 
 public class FuenteMapper {
     public static Fuente toDomain(FuenteInputDTO fuenteDTO) {
-        Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getOrigenHecho());
+        Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getTipoFuente());
         fuente.setIdFuenteExterna(fuenteDTO.getIdExterno());
         return fuente;
     }
