@@ -50,14 +50,10 @@ public class SolicitudRepository implements ISolicitudRepository {
     }
 
     @Override
-    public Mono<SolicitudDeEliminacion> findByHecho(HechoHashCode hs) {
-        return Mono.justOrEmpty(
-                solicitudes.values().stream()
-                        .filter(s ->
-                                Objects.equals(s.getHecho().getId(), hs.getIdHecho())
-                        )
-                        .findFirst()
-        );
+    public Mono<SolicitudDeEliminacion> findByHecho_Id(Long id) {
+        return Mono.justOrEmpty(solicitudes.values().stream()
+                .filter(s -> s.getHecho().getId().equals(id))
+                .findFirst());
     }
 
 }

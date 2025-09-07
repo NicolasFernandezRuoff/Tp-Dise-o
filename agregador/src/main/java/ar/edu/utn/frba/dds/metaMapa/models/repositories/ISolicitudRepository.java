@@ -10,5 +10,5 @@ public interface ISolicitudRepository {
     Mono<SolicitudDeEliminacion> save(SolicitudDeEliminacion solicitud);
     Mono<SolicitudDeEliminacion> findById(Long id);
     Mono<List<SolicitudDeEliminacion>> findAll();
-    Mono<SolicitudDeEliminacion> findByHecho(HechoHashCode hs);
+    Mono<SolicitudDeEliminacion> findByHecho_Id(Long id);
 }

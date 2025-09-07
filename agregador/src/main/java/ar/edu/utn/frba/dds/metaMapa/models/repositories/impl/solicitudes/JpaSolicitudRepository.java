@@ -8,4 +8,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 @Profile("jpa")
 public interface JpaSolicitudRepository extends JpaRepository<SolicitudDeEliminacion, Long> {
+    /**
+     * Convencion de JPA para buscar por la FK a hecho
+     * @param id
+     * @return SolicitudDeEliminacion
+     */
+    SolicitudDeEliminacion findByHecho_Id(Long id);
 }

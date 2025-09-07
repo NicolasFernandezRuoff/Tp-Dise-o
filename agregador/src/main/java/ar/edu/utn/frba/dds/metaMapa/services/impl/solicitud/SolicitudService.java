@@ -54,10 +54,7 @@ public class SolicitudService implements ISolicitudService {
     }
 
     private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
-        HechoHashCode hechoHS = new HechoHashCode(hecho.getId(),
-                new FuenteHashCode(hecho.g, hecho.getIdFuente()));
-
-        return this.solicitudRepository.findByHecho(hechoHS)
+        return this.solicitudRepository.findByHecho_Id(hecho.getId())
                 .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId()))
                 .switchIfEmpty(Mono.just(hecho)));
     }

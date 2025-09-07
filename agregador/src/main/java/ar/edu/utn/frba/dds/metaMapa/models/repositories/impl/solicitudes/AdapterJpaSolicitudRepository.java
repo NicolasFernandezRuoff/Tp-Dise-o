@@ -6,35 +6,40 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
 
 @Repository
 @Profile("jpa")
 public class AdapterJpaSolicitudRepository implements ISolicitudRepository {
-    private final AdapterJpaSolicitudRepository adapterJpaSolicitudRepository;
+    private final JpaSolicitudRepository jpaSolicitudRepository;
 
-    public AdapterJpaSolicitudRepository(AdapterJpaSolicitudRepository adapterJpaSolicitudRepository) {
-        this.adapterJpaSolicitudRepository = adapterJpaSolicitudRepository;
+    public AdapterJpaSolicitudRepository(JpaSolicitudRepository jpaSolicitudRepository) {
+        this.jpaSolicitudRepository = jpaSolicitudRepository;
     }
 
     @Override
     public Mono<SolicitudDeEliminacion> save(SolicitudDeEliminacion solicitud) {
-        return null;
+        return Mono.fromCallable(() -> this.jpaSolicitudRepository.save(solicitud))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public Mono<SolicitudDeEliminacion> findById(Long id) {
-        return null;
+        return Mono.fromCallable(() -> this.jpaSolicitudRepository.findById(id).orElse(null))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public Mono<List<SolicitudDeEliminacion>> findAll() {
-        return null;
+        return Mono.fromCallable(this.jpaSolicitudRepository::findAll)
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
-    public Mono<SolicitudDeEliminacion> findByHecho(HechoHashCode hs) {
-        return null;
+    public Mono<SolicitudDeEliminacion> findByHecho_Id(Long id) {
+        return Mono.fromCallable(() -> this.jpaSolicitudRepository.findByHecho_Id(id))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 }
