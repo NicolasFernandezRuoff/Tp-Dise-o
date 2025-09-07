@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.consensuados;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
@@ -10,7 +10,7 @@ import reactor.core.scheduler.Schedulers;
 import java.util.List;
 
 @Repository
-@Profile("jpa")
+@Profile("dev")
 public class AdapterJpaHechoConsensuadoRepository implements IHechoConsensuadoRepository {
     private final JpaHechoConsensuadoRepository jpaHechoConsensuadoRepository;
 

@@ -12,7 +12,7 @@ import reactor.core.scheduler.Schedulers;
 import java.util.List;
 
 @Repository
-@Profile("jpa")
+@Profile("dev")
 public class AdapterJpaColeccionRepository implements IColeccionRepository {
     private final JpaColeccionRepository jpaColeccionRepository;
 

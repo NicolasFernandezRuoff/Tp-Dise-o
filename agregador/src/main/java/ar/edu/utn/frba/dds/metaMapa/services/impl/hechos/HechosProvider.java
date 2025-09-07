@@ -42,7 +42,7 @@ public class HechosProvider {
     }
 
     public Flux<Hecho> findHechosConsensuados(Long idColeccion) {
-        return this.hechoConsensuadoRepository.findByColeccion(idColeccion)
+        return this.hechoConsensuadoRepository.findAllByColeccion_Id(idColeccion)
                 .flatMapMany(Flux::fromIterable)
                 .flatMap(h ->
                         this.hechoRepository.findById(h.getHecho().getId()));

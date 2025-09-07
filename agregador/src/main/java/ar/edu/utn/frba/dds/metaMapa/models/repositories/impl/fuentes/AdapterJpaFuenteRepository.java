@@ -12,7 +12,7 @@ import reactor.core.scheduler.Schedulers;
 import java.util.List;
 
 @Repository
-@Profile("jpa")
+@Profile("dev")
 public class AdapterJpaFuenteRepository implements IFuenteRepository {
     private final JpaFuenteRepository jpaFuenteRepository;
 
@@ -40,7 +40,7 @@ public class AdapterJpaFuenteRepository implements IFuenteRepository {
 
     @Override
     public Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(Long id, OrigenHecho tipo) {
-        return Mono.fromCallable(() -> jpaFuenteRepository.findByTipoOrigenAndIdFuenteExterna(id, tipo))
+        return Mono.fromCallable(() -> jpaFuenteRepository.findByTipoFuenteAndIdFuenteExterna(tipo, id))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 }

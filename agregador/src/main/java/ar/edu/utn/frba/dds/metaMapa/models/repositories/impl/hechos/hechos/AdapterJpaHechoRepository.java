@@ -1,8 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -12,11 +10,11 @@ import reactor.core.scheduler.Schedulers;
 import java.util.List;
 
 @Repository
-@Profile("jpa")
+@Profile("dev")
 public class AdapterJpaHechoRepository implements IHechoRepository {
     private final JpaHechoRepository jpaHechoRepository;
 
-    public AdapterJpaHechoRepository(final JpaHechoRepository jpaHechoRepository) {
+    public AdapterJpaHechoRepository(JpaHechoRepository jpaHechoRepository) {
         this.jpaHechoRepository = jpaHechoRepository;
     }
 

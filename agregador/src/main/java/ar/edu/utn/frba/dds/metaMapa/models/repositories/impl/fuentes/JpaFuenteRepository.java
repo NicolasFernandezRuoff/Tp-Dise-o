@@ -11,5 +11,5 @@ import java.util.List;
 @Repository
 
 public interface JpaFuenteRepository extends JpaRepository<Fuente, Long> {
-    Fuente findByTipoOrigenAndIdFuenteExterna(Long id, OrigenHecho origen);
+    Fuente findByTipoFuenteAndIdFuenteExterna(OrigenHecho tipoFuente, Long idFuenteExterna);
 }

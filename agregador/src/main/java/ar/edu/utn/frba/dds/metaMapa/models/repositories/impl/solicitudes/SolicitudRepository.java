@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
 import java.util.List;
 
 @Repository
+@Profile("memory")
 public class SolicitudRepository implements ISolicitudRepository {
     private final Map<Long, SolicitudDeEliminacion> solicitudes = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);

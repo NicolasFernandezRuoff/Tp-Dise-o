@@ -1,9 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
@@ -14,6 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 @Repository
+@Profile("memory")
 public class HechoRepository implements IHechoRepository {
     private final AtomicLong idGenerator = new AtomicLong(1);
     private final Map<Long, Hecho> hechosPorClave = new HashMap<>();

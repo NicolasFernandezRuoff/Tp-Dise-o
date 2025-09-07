@@ -29,7 +29,7 @@ public class Fuente {
     private String url;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="categoria")
+    @Column(name="tipoFuente")
     private OrigenHecho tipoFuente; // Column
 
     @Transient
