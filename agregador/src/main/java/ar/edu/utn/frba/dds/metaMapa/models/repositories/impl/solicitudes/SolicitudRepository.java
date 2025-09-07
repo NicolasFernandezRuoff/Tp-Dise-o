@@ -1,15 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.List;

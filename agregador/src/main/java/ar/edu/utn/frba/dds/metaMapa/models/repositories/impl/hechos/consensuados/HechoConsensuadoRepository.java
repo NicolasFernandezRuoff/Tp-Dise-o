@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.consensuados;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;

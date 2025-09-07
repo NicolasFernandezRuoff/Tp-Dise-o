@@ -4,20 +4,16 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritm
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IColeccionRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IConsensoService;
-import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
-import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;

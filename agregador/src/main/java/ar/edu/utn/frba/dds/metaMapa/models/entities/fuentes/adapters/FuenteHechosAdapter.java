@@ -10,30 +10,31 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public abstract class FuenteHechosAdapter {
-    protected WebClient webClient;
-    protected String resourcePath;
 
-    protected FuenteHechosAdapter(String baseUrl, String resourcePath) {
-        this.webClient = WebClient.builder().baseUrl(baseUrl).build();
-        this.resourcePath = resourcePath;
+    protected WebClient webClient;
+
+    protected FuenteHechosAdapter() {
+        this.webClient = WebClient.create();
     }
 
-    public List<Hecho> getHechos(LocalDateTime lastUpdate) {
+    public List<Hecho> getHechos(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
         try {
+            System.out.println(baseUrl + resourcePath);
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder
+                            .scheme("https")
+                            .host(baseUrl)
                             .path(resourcePath + "/hechos")
                             .queryParam("lastUpdate", lastUpdate)
                             .build())
                     .retrieve()
                     .bodyToFlux(HechoInputDTO.class)
-                    .map(h -> HechoMapper
-                            .toDomain(h, FuenteMapper.toDomain(h.getFuenteDTO())))
+                    .map(h -> HechoMapper.toDomain(h, FuenteMapper.toDomain(h.getFuenteDTO())))
                     .collectList()
                     .block();
         } catch (Exception e) {
             throw new RuntimeException("Error al obtener los hechos de la API", e);
         }
     }
-
 }
+

@@ -1,10 +1,9 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.Set;
 
 public interface IHechoConsensuadoRepository {
 

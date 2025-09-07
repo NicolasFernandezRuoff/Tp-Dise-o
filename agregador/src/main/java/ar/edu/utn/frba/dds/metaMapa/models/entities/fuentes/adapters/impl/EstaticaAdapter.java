@@ -5,8 +5,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHecho
 import java.time.LocalDateTime;
 
 public class EstaticaAdapter extends FuenteHechosAdapter {
+    private static final EstaticaAdapter instance = new EstaticaAdapter();
 
-    public EstaticaAdapter(String baseUrl, String resourcePath) {
-        super(baseUrl, resourcePath);
+    private EstaticaAdapter() {}
+    public static EstaticaAdapter getInstance() {
+        return instance;
     }
 }

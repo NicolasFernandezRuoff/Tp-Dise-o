@@ -71,4 +71,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(FuentesNotFound.class)
+    public ResponseEntity<ExceptionDTO> handleFuentesNotFound(FuentesNotFound ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
+    }
+
 }

@@ -1,9 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
