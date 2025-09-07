@@ -34,9 +34,9 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    // TODO
-    @Transient
-    private CriterioDePertenencia criterioDePertenencia; // Converter
+    @Transient // ToDo: converter de cabeza pero mmMm
+    private CriterioDePertenencia criterioDePertenencia;
+
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
 
