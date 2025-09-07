@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoConsensuadoReposit
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
 
@@ -19,11 +20,14 @@ public class AdapterJpaHechoConsensuadoRepository implements IHechoConsensuadoRe
 
     @Override
     public Mono<HechoConsensuado> save(HechoConsensuado hechoConsensuado) {
-        return null;
+        return Mono.fromCallable(() -> this.jpaHechoConsensuadoRepository.save(hechoConsensuado))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
-    public Mono<List<HechoConsensuado>> findByColeccion(Long coleccion) {
-        return null;
+    public Mono<List<HechoConsensuado>> findAllByColeccion_Id(Long idColeccion) {
+        return Mono.fromCallable(() -> this.jpaHechoConsensuadoRepository
+                .findAllByColeccion_Id(idColeccion))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 }

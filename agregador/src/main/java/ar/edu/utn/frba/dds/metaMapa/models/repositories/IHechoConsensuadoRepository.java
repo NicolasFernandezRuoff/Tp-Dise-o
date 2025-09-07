@@ -9,5 +9,5 @@ import java.util.Set;
 public interface IHechoConsensuadoRepository {
 
     Mono<HechoConsensuado> save(HechoConsensuado hechoConsensuado);
-    Mono<List<HechoConsensuado>> findByColeccion(Long coleccion);
+    Mono<List<HechoConsensuado>> findAllByColeccion_Id(Long idColeccion);
 }

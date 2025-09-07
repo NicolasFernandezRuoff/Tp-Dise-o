@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
-@Service("SolicitudServiceImpl")
+@Service
 public class SolicitudService implements ISolicitudService {
 
     private final ISolicitudRepository solicitudRepository;

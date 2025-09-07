@@ -24,8 +24,8 @@ public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {
         });
     }
 
-    public Mono<List<HechoConsensuado>> findByColeccion(Long coleccion){
-        List <HechoConsensuado> hechosConsensuados = hechosConsensuadosPorColeccion.get(coleccion).stream().collect(toList());
+    public Mono<List<HechoConsensuado>> findAllByColeccion_Id(Long idColeccion) {
+        List <HechoConsensuado> hechosConsensuados = hechosConsensuadosPorColeccion.get(idColeccion).stream().collect(toList());
         return Mono.justOrEmpty(hechosConsensuados);
     }
 
