@@ -8,10 +8,9 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 public interface IColeccionRepository {
-    Mono<Coleccion> findById(String id);
-    Mono<List<Fuente>> getFuentesById(String id);
+    Mono<Coleccion> findById(Long id);
+    Mono<List<Fuente>> getFuentesById(Long id);
     Mono<Coleccion> save(Coleccion coleccion);
-    Mono<Coleccion> update(Coleccion coleccion);
-    Mono<Void> delete(String id);
+    Mono<Void> delete(Long id);
     Flux<Coleccion> findAll();
 }

@@ -1,37 +1,74 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import lombok.Getter;
-import lombok.Setter;
-
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import jakarta.persistence.*;
+import lombok.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Entity
+@Table(name="hecho")
 public class Hecho {
-    private final String titulo; // Column
-    private String descripcion; // Column ver que tan largo puede ser
-    private Categoria categoria; // manyToOne
-    private Ubicacion ubicacion; // manyToOne
-    private LocalDateTime fechaAcontecimiento; // Column
-    private List<Etiqueta> etiquetas; // Column
-    private LocalDateTime fechaAlta; // Column
-    private OrigenHecho origen; // Column
-    @Setter
-    private Long idContribuyente; // Column
-    @Setter
-    private boolean eliminado; // Column
-    private List<String> multimedia; // Column
-    @Getter
-    private Long idFuente; // Column
-    @Getter
-    @Setter
-    private Long idHechoPorFuente;
-    @Getter
-    @Setter
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // Incremental (1,1)
-    @Setter
+    @Getter
+
+    private Long idFuente; // ToDo
+    private Long idHechoPorFuente; // ToDo
+
+    @Column(name="titulo")
+    private String titulo; // Column
+
+    @Column(name="descripcion")
+    private String descripcion; // Column ver que tan largo puede ser
+
+    @ManyToOne
+    @JoinColumn(name="categoria_id", referencedColumnName = "id")
+    private Categoria categoria; // manyToOne
+
+    @ManyToOne
+    @JoinColumn(name="ubicacion_id", referencedColumnName = "id")
+    private Ubicacion ubicacion; // manyToOne
+
+    @Column(name="fechaAcontecimiento")
+    private LocalDateTime fechaAcontecimiento; // Column
+
+    @ManyToMany
+    @JoinTable(
+            name="hecho_etiqueta", joinColumns = @JoinColumn(name="hecho_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name="etiqueta_id", referencedColumnName = "id")
+    )
+    private List<Etiqueta> etiquetas;
+
+    @Column(name="fechaAlta")
+    private LocalDateTime fechaAlta; // Column
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="origen")
+    private OrigenHecho origen; // Column
+
+    // ToDo
+    private Long idContribuyente; // Column
+
+    @Column(name="eliminado")
+    private boolean eliminado; // Column
+
+    @ElementCollection
+    @CollectionTable(name="multimedia", joinColumns = @JoinColumn(name="hecho_id"))
+    @Column(name="multimedia")
+    private List<String> multimedia; // Column
+
+
+    @Column(name="ultimaModificacion")
     private LocalDateTime updateAt; // Column
 
     private Hecho(Builder builder) {

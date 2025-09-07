@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.fuentes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;

@@ -9,6 +9,7 @@ import java.util.Set;
 public interface IHechoConsensuadoRepository {
 
     Mono<HechoConsensuado> save(HechoConsensuado hechoConsensuado);
+
     Mono<List<HechoConsensuado>> findByColeccion(String coleccion);
 
     Mono<Set<Long>> findIdsByColeccion(String handle);
@@ -22,5 +23,7 @@ public interface IHechoConsensuadoRepository {
      * Guarda múltiples hechos consensuados de una vez (operación batch)
      */
     Mono<Void> saveAll(List<HechoConsensuado> hechosConsensuados);
+
+    Mono<List<HechoConsensuado>> findByColeccion(Long coleccion);
 
 }

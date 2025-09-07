@@ -112,11 +112,8 @@ public class ConsensoService implements IConsensoService {
 
     private HechoConsensuado crearHechoConsensuado(Hecho hecho, Coleccion coleccion) {
         return HechoConsensuado.builder()
-                .idHecho(hecho.getId())
-                .idColeccion(coleccion.getId())
-                .idFuente(hecho.getIdFuente())
-                .origenHecho(hecho.getOrigen())
-                .lastUpdate(new Date())
+                .hecho(hecho)
+                .coleccion(coleccion)
                 .build();
     }
 

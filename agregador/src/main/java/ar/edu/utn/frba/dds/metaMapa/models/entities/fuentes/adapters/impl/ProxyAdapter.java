@@ -1,14 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.ProxyColeccionAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class ProxyAdapter extends FuenteHechosAdapter implements ProxyColeccionAdapter {

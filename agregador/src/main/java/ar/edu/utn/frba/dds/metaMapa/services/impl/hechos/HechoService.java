@@ -95,6 +95,11 @@ public class HechoService implements IHechoService {
 
         return Flux.fromIterable(hechos)
                 .flatMap(this::saveHecho);
+
+    @Override
+    public Mono<Hecho> findById(Long id) {
+        return this.hechoRepository.findById(id)
+                .filter(hecho -> !hecho.isEliminado());
     }
 
 

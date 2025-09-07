@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
 import lombok.Data;
