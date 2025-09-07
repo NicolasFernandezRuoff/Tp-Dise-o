@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IFuenteController;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
@@ -21,7 +23,7 @@ public class FuenteController implements IFuenteController {
 
     @PostMapping
     @Override
-    public Mono<FuenteDTO> save(@RequestBody FuenteDTO f) {
+    public Mono<FuenteOutputDTO> save(@RequestBody FuenteInputDTO f) {
         return this.fuenteService.saveFuente(f);
     }
 
@@ -31,15 +33,4 @@ public class FuenteController implements IFuenteController {
         return null;
     }
 
-    @GetMapping("/{id}")
-    @Override
-    public Mono<FuenteDTO> findByFuenteHashCode(@PathVariable Long id) {
-        return null;
-    }
-
-    @Override
-    @GetMapping("/lastId")
-    public Mono<Long> getLastIdEstatica() {
-        return this.fuenteService.getLastIdEstatica();
-    }
 }

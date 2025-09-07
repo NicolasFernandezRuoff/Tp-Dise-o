@@ -28,6 +28,8 @@ public class HechoInputDTO {
     private LocalDateTime fechaAlta;
     @NotNull(message = "¡La fuente del servicio externo es obligatoria!")
     private FuenteInputDTO fuenteDTO;
+    @NotNull
+    private Long idHechoExterno;
 
     private List<Etiqueta> etiquetas;
     private List<String> multimedia;

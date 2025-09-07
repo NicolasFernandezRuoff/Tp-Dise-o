@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -30,7 +31,11 @@ public class HechoService implements IHechoService {
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
         OrigenHecho origen = hechoDTO.getFuenteDTO().getOrigenHecho();
         Long idExterno = hechoDTO.getFuenteDTO().getIdExterno();
-        return this.fuenteRepository.findByTipoOrigenAndIdF
+        return this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(idExterno, origen)
+                .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
+                .flatMap(f -> this.hechoRepository.saveHecho(
+                        HechoMapper.toDomain(hechoDTO, f)))
+                .map(HechoMapper::toDTO);
     }
 
     @Override

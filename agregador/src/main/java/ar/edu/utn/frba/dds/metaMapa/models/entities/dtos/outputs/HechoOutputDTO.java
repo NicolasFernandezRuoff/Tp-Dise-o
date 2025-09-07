@@ -29,6 +29,8 @@ public class HechoOutputDTO {
     private LocalDateTime fechaAlta;
     @NotNull(message = "¡La fuente del servicio externo es obligatoria para la creación de un hecho!")
     private FuenteOutputDTO fuenteDTO;
+    @NotNull
+    private Long idHechoExterno;
 
     private List<Etiqueta> etiquetas;
     private boolean eliminado;

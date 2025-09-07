@@ -13,5 +13,7 @@ public class FuenteOutputDTO {
     @NotNull
     private Long idExterno;
     @NotNull
-    private OrigenHecho origenHecho;
+    private OrigenHecho tipoFuente;
+    @NotNull
+    private String path;
 }

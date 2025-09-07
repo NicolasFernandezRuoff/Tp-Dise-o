@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import reactor.core.publisher.Mono;
@@ -7,14 +9,6 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IFuenteService {
-
-    /**
-     * Busca una fuente por su hash code.
-     *
-     * @param f Fuente con hash code a buscar.
-     * @return Mono<FuenteDTO> con la fuente encontrada.
-     */
-    Mono<FuenteDTO> findByFuenteHashCode(FuenteHashCode f);
 
     /**
      * Envía información de un hecho eliminado al sistema Dinámica.
@@ -30,15 +24,15 @@ public interface IFuenteService {
      * @param f Fuente a guardar.
      * @return Mono<FuenteDTO> con la fuente guardada.
      */
-    Mono<FuenteDTO> saveFuente(FuenteDTO f);
+    Mono<FuenteOutputDTO> saveFuente(FuenteInputDTO f);
 
     /**
      * Elimina una fuente.
      *
-     * @param f Fuente a eliminar.
+     * @param id Fuente a eliminar.
      * @return Mono<Void> indicando que la operación se completó.
      */
-    Mono<Void> deleteFuente(FuenteDTO f);
+    Mono<Void> deleteFuente(Long id);
 
     /**
      * Obtiene todas las fuentes existentes.
@@ -47,11 +41,5 @@ public interface IFuenteService {
      */
     Mono<List<Fuente>> findAllFuentes();
 
-    /**
-     * Obtiene el último id existente de las fuentes estáticas.
-     *
-     * @return Mono<Long>
-     */
-    Mono<Long> getLastIdEstatica();
 }
 

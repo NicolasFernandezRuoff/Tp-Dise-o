@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -8,7 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 public class HechoMapper {
     public static Hecho toDomain(HechoInputDTO hechoDTO, Fuente fuente) {
         return Hecho.builder()
-                .idPorFuente(hechoDTO.getIdPorFuente())
+                .idPorFuente(hechoDTO.getFuenteDTO().getIdExterno())
                 .fuente(fuente)
                 .descripcion(hechoDTO.getDescripcion())
                 .titulo(hechoDTO.getTitulo())
@@ -23,9 +24,9 @@ public class HechoMapper {
 
     public static HechoOutputDTO toDTO(Hecho hecho) {
         return HechoOutputDTO.builder()
-                .idUnico(hecho.getId())
-                .idPorFuente(hecho.getIdPorFuente())
-                .fuenteDTO(FuenteDTO.builder()
+                .id(hecho.getId())
+                .idHechoExterno(hecho.getIdPorFuente())
+                .fuenteDTO(FuenteOutputDTO.builder()
                                 .tipoFuente(hecho.getFuente().getTipoFuente())
                                         .id(hecho.getFuente().getId())
                                                 .build())

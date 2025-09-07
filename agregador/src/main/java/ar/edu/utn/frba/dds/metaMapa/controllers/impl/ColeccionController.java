@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IColeccionController;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import jakarta.validation.Valid;
@@ -11,7 +13,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/agregacion/colecciones")
-public class ColeccionController {
+public class ColeccionController implements IColeccionController {
 
     private final IColeccionService coleccionService;
 
@@ -50,13 +52,13 @@ public class ColeccionController {
     }
 
     @PostMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable Long id, @RequestBody FuenteDTO fuente) {
+    public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable Long id, @RequestBody FuenteInputDTO fuente) {
         System.out.println("Entro al postmapping de agregar fuente");
         return coleccionService.agregarFuente(id, fuente);
     }
 
     @DeleteMapping("/{id}/fuentes")
-    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable Long id, @RequestBody FuenteDTO fuente) {
+    public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable Long id, @RequestBody FuenteInputDTO fuente) {
         return coleccionService.quitarFuente(id, fuente);
     }
 
