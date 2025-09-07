@@ -39,8 +39,9 @@ public class AdapterJpaFuenteRepository implements IFuenteRepository {
     }
 
     @Override
-    public Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(Long id, OrigenHecho tipo) {
-        return Mono.fromCallable(() -> jpaFuenteRepository.findByTipoFuenteAndIdFuenteExterna(tipo, id))
+    public Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(OrigenHecho tipo, Long id) {
+        return Mono.fromCallable(() -> jpaFuenteRepository.findByTipoFuenteAndIdFuenteExterna(tipo, id)
+                        .orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 }

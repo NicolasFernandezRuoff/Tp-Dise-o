@@ -39,7 +39,7 @@ public class FuenteRepository implements IFuenteRepository {
     }
 
     @Override
-    public Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(Long id, OrigenHecho tipo) {
+    public Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(OrigenHecho tipo, Long id) {
         return Mono.just(Objects.requireNonNull(fuentes.values()
                 .stream()
                 .filter(f -> f.getTipoFuente().equals(tipo)

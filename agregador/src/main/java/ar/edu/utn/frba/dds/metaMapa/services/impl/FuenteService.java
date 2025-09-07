@@ -43,7 +43,7 @@ public class FuenteService implements IFuenteService {
         return this.hechoRepository.findById(idHecho)
                 .switchIfEmpty(Mono.error(new HechoNotFoundException(idHecho)))
                 .flatMap(h -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(
-                        h.getFuente().getId(), h.getFuente().getTipoFuente())
+                                h.getFuente().getTipoFuente(), h.getFuente().getId())
                         .map(f -> Tuples.of(h, f)))
                 .flatMap(tuple -> {
                     Hecho h = tuple.getT1();

@@ -11,5 +11,5 @@ public interface IFuenteRepository {
     Mono<Fuente> save(Fuente fuente);
     Mono<List<Fuente>> findAll();
     Mono<Fuente> findById(Long id);
-    Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(Long id, OrigenHecho tipo);
+    Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(OrigenHecho tipo, Long id);
 }

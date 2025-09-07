@@ -30,7 +30,7 @@ public class HechoService implements IHechoService {
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
         OrigenHecho origen = hechoDTO.getFuenteDTO().getTipoFuente();
         Long idExterno = hechoDTO.getFuenteDTO().getIdExterno();
-        return this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(idExterno, origen)
+        return this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
                 .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                 .flatMap(f -> this.hechoRepository.saveHecho(
                         HechoMapper.toDomain(hechoDTO, f)))
