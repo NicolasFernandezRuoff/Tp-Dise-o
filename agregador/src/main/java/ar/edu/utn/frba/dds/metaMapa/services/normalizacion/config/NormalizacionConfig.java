@@ -21,8 +21,6 @@ public class NormalizacionConfig {
     @Value("classpath:normalizacion/mapeo-categorias.properties")
     private Resource mapeoCategorias;
     
-    @Value("classpath:normalizacion/mapeo-ubicaciones.properties")
-    private Resource mapeoUbicaciones;
     
     @Value("classpath:normalizacion/mapeo-provincias.properties")
     private Resource mapeoProvincias;
@@ -30,25 +28,14 @@ public class NormalizacionConfig {
     @Value("classpath:normalizacion/mapeo-municipios.properties")
     private Resource mapeoMunicipios;
     
+    @Value("classpath:normalizacion/mapeo-paises.properties")
+    private Resource mapeoPaises;
+    
     @Bean(name = "mapeosCategoriasConfig")
     public Map<String, String> cargarMapeosCategorias() {
         return cargarPropiedades(mapeoCategorias, "categoria.");
     }
     
-    @Bean(name = "mapeosUbicacionesConfig")
-    public Map<String, String[]> cargarMapeosUbicaciones() {
-        Map<String, String> propiedades = cargarPropiedades(mapeoUbicaciones, "ubicacion.");
-        Map<String, String[]> mapeos = new HashMap<>();
-        
-        for (Map.Entry<String, String> entry : propiedades.entrySet()) {
-            String[] coordenadas = entry.getValue().split(",");
-            if (coordenadas.length == 2) {
-                mapeos.put(entry.getKey(), new String[]{coordenadas[0].trim(), coordenadas[1].trim()});
-            }
-        }
-        
-        return mapeos;
-    }
     
     @Bean(name = "mapeosProvinciasConfig")
     public Map<String, String> cargarMapeosProvincias() {
@@ -58,6 +45,11 @@ public class NormalizacionConfig {
     @Bean(name = "mapeosMunicipiosConfig")
     public Map<String, String> cargarMapeosMunicipios() {
         return cargarPropiedades(mapeoMunicipios, "municipio.");
+    }
+    
+    @Bean(name = "mapeosPaisesConfig")
+    public Map<String, String> cargarMapeosPaises() {
+        return cargarPropiedades(mapeoPaises, "pais.");
     }
     
     private Map<String, String> cargarPropiedades(Resource resource, String prefijo) {

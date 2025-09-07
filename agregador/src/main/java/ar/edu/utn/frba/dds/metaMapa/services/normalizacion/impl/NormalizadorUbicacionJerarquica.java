@@ -26,6 +26,7 @@ public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
     
     private final Map<String, String> mapeosProvincias;
     private final Map<String, String> mapeosMunicipios;
+    private final Map<String, String> mapeosPaises;
     private final Pattern patronCoordenadas;
     
     private final Map<String, Pais> cachePaises = new HashMap<>();
@@ -36,9 +37,11 @@ public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
     @Autowired
     public NormalizadorUbicacionJerarquica(
             @Qualifier("mapeosProvinciasConfig") Map<String, String> mapeosProvincias,
-            @Qualifier("mapeosMunicipiosConfig") Map<String, String> mapeosMunicipios) {
+            @Qualifier("mapeosMunicipiosConfig") Map<String, String> mapeosMunicipios,
+            @Qualifier("mapeosPaisesConfig") Map<String, String> mapeosPaises) {
         this.mapeosProvincias = new HashMap<>(mapeosProvincias);
         this.mapeosMunicipios = new HashMap<>(mapeosMunicipios);
+        this.mapeosPaises = new HashMap<>(mapeosPaises);
         this.patronCoordenadas = Pattern.compile("^-?\\d+\\.\\d+$");
     }
     
@@ -127,6 +130,9 @@ public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
     private UbicacionParseada parsearUbicacion(String informacionUbicacion) {
         String infoNormalizada = normalizarTexto(informacionUbicacion);
         
+        // Buscar país
+        String paisNormalizado = buscarPais(infoNormalizada);
+        
         // Buscar provincia
         String provinciaNormalizada = buscarProvincia(infoNormalizada);
         
@@ -139,7 +145,19 @@ public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
         // Extraer localidad (el resto de la información)
         String localidadNormalizada = extraerLocalidad(infoNormalizada, provinciaNormalizada, municipioNormalizado);
         
-        return new UbicacionParseada(provinciaNormalizada, municipioNormalizado, localidadNormalizada);
+        return new UbicacionParseada(paisNormalizado, provinciaNormalizada, municipioNormalizado, localidadNormalizada);
+    }
+    
+    private String buscarPais(String informacion) {
+        // Buscar coincidencia exacta primero
+        for (Map.Entry<String, String> entry : mapeosPaises.entrySet()) {
+            if (informacion.contains(entry.getKey())) {
+                return entry.getValue();
+            }
+        }
+        
+        // Si no se encuentra, asumir Argentina por defecto (para provincias argentinas)
+        return "Sin Pais";
     }
     
     private String buscarProvincia(String informacion) {
@@ -188,8 +206,8 @@ public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
     
     private Ubicacion crearUbicacionNormalizada(UbicacionParseada ubicacionParseada) {
         // Obtener o crear entidades jerarquicas
-        Pais argentina = obtenerPaisArgentina();
-        Provincia provincia = obtenerProvincia(ubicacionParseada.provincia, argentina);
+        Pais pais = obtenerPais(ubicacionParseada.pais);
+        Provincia provincia = obtenerProvincia(ubicacionParseada.provincia, pais);
         Municipio municipio = obtenerMunicipio(ubicacionParseada.municipio, provincia);
         Localidad localidad = obtenerLocalidad(ubicacionParseada.localidad, municipio);
         
@@ -368,11 +386,13 @@ public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
     
     // Clase interna para parsear ubicaciones
     private static class UbicacionParseada {
+        final String pais;
         final String provincia;
         final String municipio;
         final String localidad;
         
-        UbicacionParseada(String provincia, String municipio, String localidad) {
+        UbicacionParseada(String pais, String provincia, String municipio, String localidad) {
+            this.pais = pais;
             this.provincia = provincia;
             this.municipio = municipio;
             this.localidad = localidad;

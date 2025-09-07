@@ -19,13 +19,10 @@ import java.util.regex.Pattern;
 @Component
 public class NormalizadorUbicacion implements INormalizadorHecho {
     
-    private final Map<String, String[]> mapeosUbicaciones;
     private final Pattern patronLatitud;
     private final Pattern patronLongitud;
     
-    @Autowired
-    public NormalizadorUbicacion(@Qualifier("mapeosUbicacionesConfig") Map<String, String[]> mapeosConfig) {
-        this.mapeosUbicaciones = new HashMap<>(mapeosConfig);
+    public NormalizadorUbicacion() {
         // Patrones para validar coordenadas válidas
         this.patronLatitud = Pattern.compile("^-?([0-8]?[0-9]|90)(\\.[0-9]+)?$");
         this.patronLongitud = Pattern.compile("^-?((1[0-7][0-9])|([0-9]?[0-9]))(\\.[0-9]+)?$|^-?180(\\.0+)?$");
@@ -65,15 +62,9 @@ public class NormalizadorUbicacion implements INormalizadorHecho {
             return new Ubicacion(coordenadasNormalizadas[0], coordenadasNormalizadas[1]);
         }
         
-        // Si no son coordenadas válidas, intentar mapear nombres de lugares
-        String[] coordenadasMapeadas = mapearNombreLugar(latitud, longitud);
-        if (coordenadasMapeadas != null) {
-            return new Ubicacion(coordenadasMapeadas[0], coordenadasMapeadas[1]);
-        }
-        
-        // Si no se puede normalizar, usar "Sin Ubicación"
-        System.out.println("ADVERTENCIA: No se pudo normalizar ubicación - lat: " + latitud + ", lng: " + longitud + " - Asignando 'Sin Ubicación'");
-        return new Ubicacion("Sin Ubicación", "Sin Ubicación");
+        // Si no son coordenadas válidas, usar "Sin Coordenadas"
+        System.out.println("ADVERTENCIA: Coordenadas inválidas - lat: " + latitud + ", lng: " + longitud + " - Asignando 'Sin Coordenadas'");
+        return new Ubicacion("Sin Coordenadas", "Sin Coordenadas");
     }
     
     private String[] normalizarCoordenadas(String latitud, String longitud) {
@@ -120,58 +111,6 @@ public class NormalizadorUbicacion implements INormalizadorHecho {
         return null;
     }
     
-    private String[] mapearNombreLugar(String latitud, String longitud) {
-        // ESTRATEGIA 1: Buscar por latitud (nombre del lugar principal)
-        String[] coordenadasPorLatitud = buscarPorNombre(latitud);
-        if (coordenadasPorLatitud != null) {
-            return coordenadasPorLatitud;
-        }
-        
-        // ESTRATEGIA 2: Buscar por longitud (puede ser país/región)
-        String[] coordenadasPorLongitud = buscarPorNombre(longitud);
-        if (coordenadasPorLongitud != null) {
-            return coordenadasPorLongitud;
-        }
-        
-        // ESTRATEGIA 3: Buscar combinando ambos campos
-        String claveCombinada = (latitud + " " + longitud).toLowerCase().trim();
-        String[] coordenadasCombinadas = mapeosUbicaciones.get(claveCombinada);
-        if (coordenadasCombinadas != null) {
-            return coordenadasCombinadas;
-        }
-        
-        // ESTRATEGIA 4: Búsqueda parcial en ambos campos
-        for (Map.Entry<String, String[]> entry : mapeosUbicaciones.entrySet()) {
-            if (claveCombinada.contains(entry.getKey()) || entry.getKey().contains(claveCombinada)) {
-                return entry.getValue();
-            }
-        }
-        
-        return null;
-    }
-    
-    private String[] buscarPorNombre(String nombre) {
-        if (nombre == null || nombre.trim().isEmpty()) {
-            return null;
-        }
-        
-        String nombreLimpio = nombre.toLowerCase().trim();
-        
-        // Buscar mapeo directo
-        String[] coordenadas = mapeosUbicaciones.get(nombreLimpio);
-        if (coordenadas != null) {
-            return coordenadas;
-        }
-        
-        // Buscar por coincidencias parciales
-        for (Map.Entry<String, String[]> entry : mapeosUbicaciones.entrySet()) {
-            if (nombreLimpio.contains(entry.getKey()) || entry.getKey().contains(nombreLimpio)) {
-                return entry.getValue();
-            }
-        }
-        
-        return null;
-    }
     
     private boolean ubicacionesIguales(Ubicacion ubi1, Ubicacion ubi2) {
         if (ubi1 == null && ubi2 == null) return true;
