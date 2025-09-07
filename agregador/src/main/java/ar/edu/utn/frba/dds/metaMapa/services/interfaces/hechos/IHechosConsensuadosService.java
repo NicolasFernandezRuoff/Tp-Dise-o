@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
 import java.util.List;

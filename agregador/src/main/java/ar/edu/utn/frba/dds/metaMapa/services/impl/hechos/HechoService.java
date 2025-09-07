@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
@@ -29,9 +28,9 @@ public class HechoService implements IHechoService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
-        return this.fuenteRepository.findByTipoAndId // ToDo
-                hechoRepository.saveHecho(hechoNuevo)
-                .map(HechoMapper::toDTO);
+        OrigenHecho origen = hechoDTO.getFuenteDTO().getOrigenHecho();
+        Long idExterno = hechoDTO.getFuenteDTO().getIdExterno();
+        return this.fuenteRepository.findByTipoOrigenAndIdF
     }
 
     @Override

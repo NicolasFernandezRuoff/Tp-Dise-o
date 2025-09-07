@@ -10,6 +10,7 @@ import reactor.core.publisher.Mono;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -26,14 +27,6 @@ public class FuenteRepository implements IFuenteRepository {
     }
 
     @Override
-    public Mono<Fuente> findByFuenteHashCode(FuenteHashCode fuenteHashCode) {
-        return Mono.justOrEmpty(fuentes.values().stream().filter(
-                f -> f.getTipoFuente().equals(fuenteHashCode.getOrigen())
-                && f.getId().equals(fuenteHashCode.getIdFuente())
-        ).findFirst());
-    }
-
-    @Override
     public Mono<Fuente> findById(Long id) {
         return Mono.justOrEmpty(fuentes.get(id));
     }
@@ -44,11 +37,12 @@ public class FuenteRepository implements IFuenteRepository {
     }
 
     @Override
-    public Mono<Long> getLastIdEstatica() {
-        return Mono.just((
-                fuentes.values().stream()
-                        .filter(f -> f.getTipoFuente().equals(OrigenHecho.ESTATICA))
-                        .count()
-                ));
+    public Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(Long id, OrigenHecho tipo) {
+        return Mono.just(Objects.requireNonNull(fuentes.values()
+                .stream()
+                .filter(f -> f.getTipoFuente().equals(tipo)
+                        && f.getIdFuenteExterna().equals(id))
+                .findFirst()
+                .orElse(null)));
     }
 }

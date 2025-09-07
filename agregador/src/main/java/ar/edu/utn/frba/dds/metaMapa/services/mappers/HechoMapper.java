@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 

@@ -3,10 +3,14 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
+@Repository
+@Profile("jpa")
 public class AdapterJpaSolicitudRepository implements ISolicitudRepository {
     private final AdapterJpaSolicitudRepository adapterJpaSolicitudRepository;
 

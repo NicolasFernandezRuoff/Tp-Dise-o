@@ -1,8 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
@@ -13,7 +12,9 @@ import java.util.List;
 
 @Builder
 @Data
-public class HechoInputDTO {
+public class HechoOutputDTO {
+    @NotNull
+    private final Long id;
     @NotNull(message = "¡El título es obligatorio para la creación de un hecho!")
     private final String titulo;
     @NotNull(message = "¡La descripción es obligatoria para la creación de un hecho!")
@@ -26,13 +27,13 @@ public class HechoInputDTO {
     private LocalDateTime fechaAcontecimiento;
     @NotNull(message = "¡La fecha de alta es obligatoria para la creación de un hecho!")
     private LocalDateTime fechaAlta;
-    @NotNull(message = "¡La fuente del servicio externo es obligatoria!")
-    private FuenteDTO fuenteDTO;
-    @NotNull(message = "¡El ID es obligatorio para la creación de un hecho!")
-    private Long idPorFuente;
+    @NotNull(message = "¡La fuente del servicio externo es obligatoria para la creación de un hecho!")
+    private FuenteOutputDTO fuenteDTO;
 
     private List<Etiqueta> etiquetas;
+    private boolean eliminado;
     private List<String> multimedia;
     private Long idContribuyente;
     private LocalDateTime updateAt;
+
 }

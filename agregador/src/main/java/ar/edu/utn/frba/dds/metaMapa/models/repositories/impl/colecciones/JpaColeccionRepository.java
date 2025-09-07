@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-@Profile("jpa")
 public interface JpaColeccionRepository extends JpaRepository<Coleccion, Long>{
     @Query("SELECT f FROM Coleccion c " +
             "JOIN c.fuentes f " +  // Asumiendo que tienes un campo "fuentes" en Coleccion

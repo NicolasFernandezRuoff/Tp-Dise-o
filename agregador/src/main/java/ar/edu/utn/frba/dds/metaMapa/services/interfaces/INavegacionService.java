@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 import java.util.List;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
 public interface INavegacionService {

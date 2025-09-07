@@ -2,7 +2,9 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.fuentes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -10,6 +12,7 @@ import reactor.core.scheduler.Schedulers;
 import java.util.List;
 
 @Repository
+@Profile("jpa")
 public class AdapterJpaFuenteRepository implements IFuenteRepository {
     private final JpaFuenteRepository jpaFuenteRepository;
 
@@ -25,7 +28,7 @@ public class AdapterJpaFuenteRepository implements IFuenteRepository {
 
     @Override
     public Mono<List<Fuente>> findAll() {
-        return Mono.fromCallable(() -> jpaFuenteRepository.findAll())
+        return Mono.fromCallable(jpaFuenteRepository::findAll)
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
@@ -35,4 +38,9 @@ public class AdapterJpaFuenteRepository implements IFuenteRepository {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
+    @Override
+    public Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(Long id, OrigenHecho tipo) {
+        return Mono.fromCallable(() -> jpaFuenteRepository.findByTipoOrigenAndIdFuenteExterna(id, tipo))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
 }
