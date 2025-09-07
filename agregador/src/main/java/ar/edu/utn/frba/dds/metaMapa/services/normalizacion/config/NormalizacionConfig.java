@@ -24,6 +24,12 @@ public class NormalizacionConfig {
     @Value("classpath:normalizacion/mapeo-ubicaciones.properties")
     private Resource mapeoUbicaciones;
     
+    @Value("classpath:normalizacion/mapeo-provincias.properties")
+    private Resource mapeoProvincias;
+    
+    @Value("classpath:normalizacion/mapeo-municipios.properties")
+    private Resource mapeoMunicipios;
+    
     @Bean(name = "mapeosCategoriasConfig")
     public Map<String, String> cargarMapeosCategorias() {
         return cargarPropiedades(mapeoCategorias, "categoria.");
@@ -42,6 +48,16 @@ public class NormalizacionConfig {
         }
         
         return mapeos;
+    }
+    
+    @Bean(name = "mapeosProvinciasConfig")
+    public Map<String, String> cargarMapeosProvincias() {
+        return cargarPropiedades(mapeoProvincias, "provincia.");
+    }
+    
+    @Bean(name = "mapeosMunicipiosConfig")
+    public Map<String, String> cargarMapeosMunicipios() {
+        return cargarPropiedades(mapeoMunicipios, "municipio.");
     }
     
     private Map<String, String> cargarPropiedades(Resource resource, String prefijo) {
