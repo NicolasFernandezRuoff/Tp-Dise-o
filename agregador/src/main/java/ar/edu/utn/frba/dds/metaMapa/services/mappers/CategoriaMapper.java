@@ -1,0 +1,20 @@
+package ar.edu.utn.frba.dds.metaMapa.services.mappers;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
+
+public class CategoriaMapper {
+    public static Categoria toDomain(CategoriaInputDTO categoriaDTO) {
+        Categoria categoria = new Categoria();
+        categoria.setDescripcion(categoriaDTO.getNombre());
+        return categoria;
+    }
+
+    public static CategoriaOutputDTO toDTO(Categoria categoria) {
+        CategoriaOutputDTO categoriaOutputDTO = new CategoriaOutputDTO();
+        categoriaOutputDTO.setId(categoria.getId());
+        categoriaOutputDTO.setNombre(categoria.getDescripcion());
+        return categoriaOutputDTO;
+    }
+}
