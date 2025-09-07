@@ -59,8 +59,6 @@ public class EstaticaController implements IEstaticaController {
             @RequestPart("file") FilePart file,
             @RequestPart("tipoLector") String tipoLectorStr) {
 
-        System.out.println("📂 Nombre original: " + file.filename());
-        System.out.println("🔎 tipoLector recibido: " + tipoLectorStr);
 
         TipoLector tipoLector;
         try {

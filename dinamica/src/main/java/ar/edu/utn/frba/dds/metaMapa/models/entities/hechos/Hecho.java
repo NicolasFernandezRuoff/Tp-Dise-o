@@ -1,34 +1,69 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import lombok.Getter;
-import lombok.Setter;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones.Ubicacion;
+import jakarta.persistence.*;
+import lombok.*;
 
+import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
+@Setter
+@Entity
+@Table(name = "hecho")
 public class Hecho {
-    private final String titulo;
-    private String descripcion;
-    private Categoria categoria;
-    private Ubicacion ubicacion;
-    private LocalDateTime fechaAcontecimiento;
-    private List<Etiqueta> etiquetas;
-    private LocalDateTime fechaAlta;
-    private OrigenHecho origen;
-    @Setter
-    private Long idContribuyente;
-    @Setter
-    private boolean eliminado;
-    private List<String> multimedia;
-    @Getter
-    private Long idFuente;
-    @Getter
-    @Setter
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Setter
+
+    @Column
+    private String titulo;
+
+    @Column
+    private String descripcion;
+
+    @ManyToOne
+    @JoinColumn(name = "id_categoria")
+    private Categoria categoria;
+
+    @ManyToOne
+    @JoinColumn(name = "id_ubicacion")
+    private Ubicacion ubicacion;
+
+    @Column
+    private LocalDateTime fechaAcontecimiento;
+
+    @Column
+    private LocalDateTime fechaAlta;
+
+
+    @Column
+    private OrigenHecho origen;
+
+
+    @ManyToOne
+    @JoinColumn(name = "id_contribuyente")
+    private Contribuyente contribuyente;
+
+    @Column
+    private boolean eliminado;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "multimedia", joinColumns = @JoinColumn(name = "multimedia_id", referencedColumnName = "id"))
+    private List<String> multimedia;
+
+
+    @Column
+    private Long idFuente;
+
+    @Column
     private LocalDateTime updateAt;
 
     private Hecho(Builder builder) {
@@ -41,9 +76,8 @@ public class Hecho {
         this.categoria = builder.categoria;
         this.origen = builder.origen;
         this.fechaAlta = builder.fechaAlta; // Fecha en la que se creó el hecho
-        this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        this.idContribuyente = builder.idContribuyente != null ? builder.idContribuyente : null;
+        this.contribuyente = builder.contribuyente != null ? builder.contribuyente : null;
         this.eliminado = builder.eliminado;
         this.updateAt = builder.updateAt; // Ultima modificación del hecho
     }
@@ -61,11 +95,10 @@ public class Hecho {
         private Ubicacion ubicacion;
         private LocalDateTime fechaAcontecimiento;
         private OrigenHecho origen;
-        private List<Etiqueta> etiquetas;
         private List<String> multimedia;
         private LocalDateTime fechaAlta;
         private LocalDateTime updateAt;
-        private Long idContribuyente;
+        private Contribuyente contribuyente;
         private boolean eliminado;
 
         public Builder id(Long id) {
@@ -100,10 +133,6 @@ public class Hecho {
             this.origen = origen;
             return this;
         }
-        public Builder etiquetas(List<Etiqueta> etiquetas) {
-            this.etiquetas = etiquetas;
-            return this;
-        }
         public Builder multimedia(List<String> multimedia) {
             this.multimedia = multimedia;
             return this;
@@ -112,8 +141,8 @@ public class Hecho {
             this.updateAt = updateAt;
             return this;
         }
-        public Builder idContribuyente(Long idContribuyente) {
-            this.idContribuyente = idContribuyente;
+        public Builder contribuyente(Contribuyente contribuyente) {
+            this.contribuyente = contribuyente;
             return this;
         }
 
@@ -139,16 +168,13 @@ public class Hecho {
                         "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
                         "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
                         "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
-                        "Longitud: " + this.getUbicacion().getLongitud() + "\n" +
-                        "Etiquetas: " + this.getEtiquetas());
+                        "Longitud: " + this.getUbicacion().getLongitud());
     }
 
     public void agregarMultimedia(String multimedia) {
         this.multimedia.add(multimedia);
     }
 
-    public void agregarEtiqueta(Etiqueta etiqueta){
-        etiquetas.add(etiqueta);
-    }
+
 
 }

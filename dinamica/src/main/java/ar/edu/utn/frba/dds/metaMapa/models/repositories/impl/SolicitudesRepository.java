@@ -1,0 +1,43 @@
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudesRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.JpaHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.JpaSolicitudRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+@Repository
+public class SolicitudesRepository implements ISolicitudesRepository {
+
+    private final JpaSolicitudRepository jpaRepo;
+
+
+    public SolicitudesRepository(JpaSolicitudRepository jpaRepository) {
+        this.jpaRepo = jpaRepository;
+    }
+
+    @Override
+    public Mono<Void> generarSolicitud(SolicitudDeModificacion solicitudHecho) {
+        jpaRepo.save(solicitudHecho);
+        return Mono.empty();
+    }
+
+    @Override
+    public Mono<SolicitudDeModificacion> buscarSolicitudPorId(Long idSolicitud){
+        return Mono.justOrEmpty(jpaRepo.findById(idSolicitud));
+    }
+
+    @Override
+    public Flux<SolicitudDeModificacion> obtenerSolicitudes() {
+        return Flux.fromIterable(jpaRepo.findAll());
+    }
+
+    @Override
+    public Boolean esValidaLaSolicitud(Long idSolicitud) {
+        return jpaRepo.existsByIdSolicitud(idSolicitud);
+    }
+}

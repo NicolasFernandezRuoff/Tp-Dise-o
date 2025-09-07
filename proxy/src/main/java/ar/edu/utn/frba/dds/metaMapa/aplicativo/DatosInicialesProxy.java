@@ -31,6 +31,6 @@ public class DatosInicialesProxy implements CommandLineRunner {
                 .build();
 
         // Asignamos id 1 explícitamente
-        //this.proxyService.agregarFuente(fuente);
+       //this.proxyService.agregarFuente(fuente);
     }
 }

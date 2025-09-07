@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones.Ubicacion;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
@@ -32,10 +32,9 @@ public class HechoDTO {
     private Long idFuente;
     @NotNull(message = "¡El ID es obligatorio para la creación de un hecho!")
     private Long idHechoPorFuente;
-    private List<Etiqueta> etiquetas;
     private boolean eliminado;
     private boolean consensuado;
     private List<String> multimedia;
-    private Long idContribuyente;
+    private Contribuyente contribuyente;
     private LocalDateTime updateAt;
 }
