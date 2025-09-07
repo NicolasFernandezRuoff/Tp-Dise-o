@@ -17,7 +17,6 @@ import java.util.List;
 
 @Service
 public class HechoService implements IHechoService {
-
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
 
@@ -29,7 +28,7 @@ public class HechoService implements IHechoService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
-        OrigenHecho origen = hechoDTO.getFuenteDTO().getOrigenHecho();
+        OrigenHecho origen = hechoDTO.getFuenteDTO().getTipoFuente();
         Long idExterno = hechoDTO.getFuenteDTO().getIdExterno();
         return this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(idExterno, origen)
                 .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
@@ -45,15 +44,6 @@ public class HechoService implements IHechoService {
                                 .map(HechoMapper::toDTO)
                                 .toList()
                         );
-    }
-
-    @Override
-    public Flux<HechoOutputDTO> findHechosByFuente(Long idFuente, OrigenHecho origen) {
-        return this.hechoRepository.findHechosByFuente(idFuente, origen)
-                .flatMapMany(Flux::fromIterable)
-                .filter(h -> !h.isEliminado())
-                .map(HechoMapper::toDTO);
-
     }
 
     @Override

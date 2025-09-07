@@ -27,15 +27,6 @@ public interface IHechoService {
     Mono<List<HechoOutputDTO>> findAll();
 
     /**
-     * Obtiene todos los hechos de una fuente específica.
-     *
-     * @param idFuente ID de la fuente.
-     * @param origen Origen del hecho.
-     * @return Flux<HechoDTO> con los hechos encontrados.
-     */
-    Flux<HechoOutputDTO> findHechosByFuente(Long idFuente, OrigenHecho origen);
-
-    /**
      * Busca un hecho por su id
      *
      * @param id

@@ -74,12 +74,11 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho origen) {
+    public Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna) {
         List<Hecho> hechos = hechosPorClave.values()
                 .stream()
                 .filter(h ->
-                        h.getIdFuente().equals(idFuente) &&
-                        h.getOrigen().equals(origen)
+                        h.getFuente().getId().equals(idFuenteInterna)
                         )
                 .collect(Collectors.toList());
         return Mono.just(hechos);
