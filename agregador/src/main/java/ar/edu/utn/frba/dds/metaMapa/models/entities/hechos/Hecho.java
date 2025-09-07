@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import jakarta.persistence.*;
 import lombok.*;
@@ -22,8 +23,12 @@ public class Hecho {
     private Long id; // Incremental (1,1)
     @Getter
 
-    private Long idFuente; // ToDo
-    private Long idHechoPorFuente; // ToDo
+    @ManyToOne
+    @JoinColumn(name="fuente_id", referencedColumnName = "id")
+    private Fuente fuente; // ToDo
+
+    @Column
+    private Long idPorFuente;
 
     @Column(name="titulo")
     private String titulo; // Column
@@ -52,10 +57,6 @@ public class Hecho {
     @Column(name="fechaAlta")
     private LocalDateTime fechaAlta; // Column
 
-    @Enumerated(EnumType.STRING)
-    @Column(name="origen")
-    private OrigenHecho origen; // Column
-
     // ToDo
     private Long idContribuyente; // Column
 
@@ -73,14 +74,13 @@ public class Hecho {
 
     private Hecho(Builder builder) {
         this.id = builder.id;
-        this.idFuente = builder.idFuente;
+        this.fuente = builder.fuente;
         this.titulo = builder.titulo;
-        this.idHechoPorFuente = builder.idHechoPorFuente;
+        this.idPorFuente = builder.idPorFuente;
         this.descripcion = builder.descripcion;
         this.ubicacion = builder.ubicacion;
         this.fechaAcontecimiento = builder.fechaAcontecimiento;
         this.categoria = builder.categoria;
-        this.origen = builder.origen;
         this.fechaAlta = builder.fechaAlta; // Fecha en la que se creó el hecho
         this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
@@ -95,14 +95,13 @@ public class Hecho {
 
     public static class Builder {
         private Long id;
-        private Long idHechoPorFuente;
-        private Long idFuente;
+        private Long idPorFuente;
+        private Fuente fuente;
         private String titulo;
         private String descripcion;
         private Categoria categoria;
         private Ubicacion ubicacion;
         private LocalDateTime fechaAcontecimiento;
-        private OrigenHecho origen;
         private List<Etiqueta> etiquetas;
         private List<String> multimedia;
         private LocalDateTime fechaAlta;
@@ -114,12 +113,12 @@ public class Hecho {
             this.id = id;
             return this;
         }
-        public Builder idHechoPorFuente(Long idHechoPorFuente) {
-            this.idHechoPorFuente = idHechoPorFuente;
+        public Builder idPorFuente(Long idPorFuente) {
+            this.idPorFuente = idPorFuente;
             return this;
         }
-        public Builder idFuente(Long idFuente) {
-            this.idFuente = idFuente;
+        public Builder fuente(Fuente fuente) {
+            this.fuente = fuente;
             return this;
         }
         public Builder titulo(String titulo) {
@@ -140,10 +139,6 @@ public class Hecho {
         }
         public Builder fechaAcontecimiento(LocalDateTime fechaAcontecimiento) {
             this.fechaAcontecimiento = fechaAcontecimiento;
-            return this;
-        }
-        public Builder origen(OrigenHecho origen) {
-            this.origen = origen;
             return this;
         }
         public Builder etiquetas(List<Etiqueta> etiquetas) {

@@ -1,0 +1,44 @@
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
+import java.util.List;
+
+@Repository
+@Profile("dev")
+public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
+    private final JpaCategoriaRepository jpaCategoriaRepository;
+
+    public AdapterJpaCategoriaRepository(JpaCategoriaRepository jpaCategoriaRepository) {
+        this.jpaCategoriaRepository = jpaCategoriaRepository;
+    }
+
+    @Override
+    public Mono<List<Categoria>> findAll() {
+        return Mono.fromCallable(jpaCategoriaRepository::findAll);
+    }
+
+    @Override
+    public Mono<Categoria> findById(Long id) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findById(id).orElse(null))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Mono<Categoria> save(Categoria categoria) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.save(categoria))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Mono<Void> deleteById(Long id) {
+        return Mono.fromRunnable(() -> this.jpaCategoriaRepository.deleteById(id))
+                .subscribeOn(Schedulers.boundedElastic())
+                .then();
+    }
+}

@@ -1,9 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos;
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
@@ -14,6 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 @Repository
+@Profile("memory")
 public class HechoRepository implements IHechoRepository {
     private final AtomicLong idGenerator = new AtomicLong(1);
     private final Map<Long, Hecho> hechosPorClave = new HashMap<>();
@@ -44,17 +44,6 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<Hecho> findByHechoKey(HechoHashCode hechokey) {
-        return Mono.justOrEmpty(
-                this.hechosPorClave.values().stream().filter(
-                        h -> h.getIdFuente().equals(hechokey.getFuenteKey().getIdFuente())
-                        && h.getOrigen().equals(hechokey.getFuenteKey().getOrigen())
-                        && h.getId().equals(hechokey.getIdHecho()))
-                        .findFirst()
-                );
-    }
-
-    @Override
     public Mono<List<Hecho>> findAll() {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
         return Mono.justOrEmpty(hechosBuscados);
@@ -74,12 +63,11 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findHechosByFuente(Long idFuente, OrigenHecho origen) {
+    public Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna) {
         List<Hecho> hechos = hechosPorClave.values()
                 .stream()
                 .filter(h ->
-                        h.getIdFuente().equals(idFuente) &&
-                        h.getOrigen().equals(origen)
+                        h.getFuente().getId().equals(idFuenteInterna)
                         )
                 .collect(Collectors.toList());
         return Mono.just(hechos);

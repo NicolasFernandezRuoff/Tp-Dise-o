@@ -6,8 +6,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeElim
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ICambioDeEstadoService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;

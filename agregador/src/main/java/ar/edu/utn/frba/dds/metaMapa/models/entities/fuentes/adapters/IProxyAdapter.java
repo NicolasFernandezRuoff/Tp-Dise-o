@@ -6,6 +6,6 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
-public interface ProxyColeccionAdapter {
-    Mono<List<Coleccion>> getColecciones();
+public interface IProxyAdapter {
+    List<Coleccion> getColecciones(String baseUrl, String resourcePath);
 }

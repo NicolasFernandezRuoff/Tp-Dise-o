@@ -1,26 +1,29 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.DinamicaSenderAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
-import reactor.core.publisher.Mono;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IDinamicaAdapter;
 
-import java.time.LocalDateTime;
-
-public class DinamicaAdapter extends FuenteHechosAdapter implements DinamicaSenderAdapter {
+public class DinamicaAdapter extends FuenteHechosAdapter implements IDinamicaAdapter {
     private final String deletedPath = "/eliminacion";
+    private static final DinamicaAdapter instance = new DinamicaAdapter();
 
-    public DinamicaAdapter(String baseUrl, String resourcePath) {
-        super(baseUrl, resourcePath);
-    }
-// "{idFuente}/hechos/{idHecho}/eliminacion"
-    public Mono<Void> sendDeletedHecho(Long idHecho) {
-        String uri = String.format("%s/hechos/%d%s", resourcePath, idHecho, deletedPath);
-        System.out.println(uri);
+    private DinamicaAdapter() {}
+
+    @Override
+    public Void sendDeletedHecho(String baseUrl, String resourcePath, Long idHecho) {
+        String uri = String.format("%s%s/hechos/%d%s", baseUrl, resourcePath, idHecho, deletedPath);
+        System.out.println("Enviando a: " + uri);
 
         return webClient.patch()
                 .uri(uri)
                 .retrieve()
-                .bodyToMono(Void.class); // ✅ Retorna Mono<Void> sin block
+                .bodyToMono(Void.class)
+                .doOnError(e -> System.err.println("Error al enviar eliminación: " + e.getMessage()))
+                .block();
+    }
+
+    public static DinamicaAdapter getInstance() {
+        return instance;
     }
 
 }

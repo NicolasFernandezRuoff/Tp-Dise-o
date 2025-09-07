@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -56,7 +57,7 @@ public interface IColeccionService {
      * @param fuente Fuente a agregar.
      * @return Mono<ColeccionOutputDTO> con la colección actualizada.
      */
-    Mono<ColeccionOutputDTO> agregarFuente(Long id, FuenteDTO fuente);
+    Mono<ColeccionOutputDTO> agregarFuente(Long id, FuenteInputDTO fuente);
 
     /**
      * Quita una fuente de una colección.
@@ -65,7 +66,7 @@ public interface IColeccionService {
      * @param fuente Fuente a quitar.
      * @return Mono<ColeccionOutputDTO> con la colección actualizada.
      */
-    Mono<ColeccionOutputDTO> quitarFuente(Long id, FuenteDTO fuente);
+    Mono<ColeccionOutputDTO> quitarFuente(Long id, FuenteInputDTO fuente);
 
     /**
      * Modifica el algoritmo de consenso de una colección.

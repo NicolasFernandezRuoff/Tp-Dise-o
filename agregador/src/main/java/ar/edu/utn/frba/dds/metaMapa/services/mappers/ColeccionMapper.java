@@ -20,14 +20,14 @@ public class ColeccionMapper {
                         AlgoritmoConsenso.valueOf(coleccion.getAlgoritmoConsenso().getNombre()) :
                         AlgoritmoConsenso.SIN_CONSENSO)
                 .fuentes(coleccion.getFuentes().stream().map(FuenteMapper::toDTO).collect(Collectors.toList()))
-                .criterioDePertenencia(coleccion.getCriterioDePertenencia().toString())
+                //.criterioDePertenencia(coleccion.getCriterioDePertenencia().toString())
                 .build();
     }
 
     public static Coleccion toDomain(ColeccionInputDTO coleccionDTO) {
         return Coleccion.builder()
                 .titulo(coleccionDTO.getTitulo())
-                .criterioDePertenencia(FactoryCriterio.crear(coleccionDTO.getCriterioDePertenencia()))
+                //.criterioDePertenencia(FactoryCriterio.crear(coleccionDTO.getCriterioDePertenencia()))
                 .algoritmoConsenso(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
                 .fuentes(coleccionDTO.getFuentes().stream().map(FuenteMapper::toDomain).collect(Collectors.toList()))
                 .descripcion(coleccionDTO.getDescripcion())

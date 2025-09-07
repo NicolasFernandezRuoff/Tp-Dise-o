@@ -1,19 +1,19 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.List;
 
 @Repository
+@Profile("memory")
 public class SolicitudRepository implements ISolicitudRepository {
     private final Map<Long, SolicitudDeEliminacion> solicitudes = new HashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
@@ -50,14 +50,10 @@ public class SolicitudRepository implements ISolicitudRepository {
     }
 
     @Override
-    public Mono<SolicitudDeEliminacion> findByHecho(HechoHashCode hs) {
-        return Mono.justOrEmpty(
-                solicitudes.values().stream()
-                        .filter(s ->
-                                Objects.equals(s.getHecho().getId(), hs.getIdHecho())
-                        )
-                        .findFirst()
-        );
+    public Mono<SolicitudDeEliminacion> findByHecho_Id(Long id) {
+        return Mono.justOrEmpty(solicitudes.values().stream()
+                .filter(s -> s.getHecho().getId().equals(id))
+                .findFirst());
     }
 
 }

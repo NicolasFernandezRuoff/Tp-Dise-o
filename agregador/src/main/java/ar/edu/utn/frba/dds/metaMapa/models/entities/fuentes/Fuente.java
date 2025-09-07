@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.converters.AdapterConverter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -22,20 +23,21 @@ public class Fuente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="id_fuente_servicio")
-    private Long idFuenteServicio;
+    @Column(name="id_fuente_externa")
+    private Long idFuenteExterna;
 
     @Column(name="resource_path")
-    private String url;
+    private String url; // blablabla/api/dinamicas/
 
     @Enumerated(EnumType.STRING)
-    @Column(name="categoria")
+    @Column(name="tipoFuente")
     private OrigenHecho tipoFuente; // Column
 
-    @Transient
-    private String baseUrl;
+    @Column(name="baseUrl")
+    private String baseUrl; // http:blablabla
 
-    @Transient
+    @Column(name="adapter")
+    @Convert(converter = AdapterConverter.class)
     private FuenteHechosAdapter adapter; // ToDo
 
     @Column(name="ultima_actualizacion")
@@ -46,13 +48,9 @@ public class Fuente {
         this.tipoFuente = tipoFuente;
     }
 
-    public String getURIString() {
-        return url + id;
-    }
-
     @JsonIgnore
     public List<Hecho> getHechos() {
-        List<Hecho> hechos = this.adapter.getHechos(lastUpdate);
+        List<Hecho> hechos = this.adapter.getHechos(baseUrl, url, lastUpdate);
         if(!hechos.isEmpty()) {
             actualizarLastUpdate();
             return hechos;

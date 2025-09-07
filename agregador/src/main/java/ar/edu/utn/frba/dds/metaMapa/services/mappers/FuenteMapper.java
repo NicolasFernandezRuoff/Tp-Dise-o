@@ -1,21 +1,24 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
 
 public class FuenteMapper {
-    public static Fuente toDomain(FuenteDTO fuenteDTO) {
+    public static Fuente toDomain(FuenteInputDTO fuenteDTO) {
         Fuente fuente = new Fuente(fuenteDTO.getPath(), fuenteDTO.getTipoFuente());
-        fuente.setId(fuenteDTO.getId());
+        fuente.setIdFuenteExterna(fuenteDTO.getIdExterno());
+        fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
         return fuente;
     }
 
-    public static FuenteDTO toDTO(Fuente fuente) {
-        return FuenteDTO.builder()
+    public static FuenteOutputDTO toDTO(Fuente fuente) {
+        return FuenteOutputDTO.builder()
                 .id(fuente.getId())
-                .path(fuente.getUrl())
+                .idExterno(fuente.getIdFuenteExterna())
                 .tipoFuente(fuente.getTipoFuente())
+                .path(fuente.getUrl())
                 .build();
     }
 }
