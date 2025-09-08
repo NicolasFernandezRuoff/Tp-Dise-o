@@ -66,12 +66,9 @@ public class DinamicaService implements IDinamicaService {
             urlsMono = this.mapearImagenAUrl(imagenes);
         }
 
-        System.out.println(hechoInputDTO);
-        System.out.println("ContribuyenteID" + hechoInputDTO.getIdContribuyente());
         Contribuyente contribuyente = contribuyentesRespository.findById(hechoInputDTO.getIdContribuyente())
                 .orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));
 
-        System.out.println("Despues de solitar contribuyente" + contribuyente);
 
         return urlsMono.flatMap(urls -> {
             HechoDTO hechoDTO = MapperDinamica.inputToHechoDTO(hechoInputDTO, contribuyente);
@@ -99,9 +96,10 @@ public class DinamicaService implements IDinamicaService {
 
         return this.validadModificacion(solicitudDeModificacionDTO)
                 .then(Mono.defer(() -> {
+                    System.out.println("SOLICITUD DTO " + solicitudDeModificacionDTO);
                     SolicitudDeModificacion solicitud = MapperDinamica.solicitudDeModificacionDTOToSolicitudDeModificacion(solicitudDeModificacionDTO, contribuyente);
                     solicitud.setEstado(EstadoModificacion.PENDIENTE);
-                    return this.solicitudesRepository.generarSolicitud(solicitud).thenReturn(solicitudDeModificacionDTO);
+                    return this.solicitudesRepository.generarSolicitud(solicitud).map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
                 }));
     }
 
@@ -242,7 +240,7 @@ public class DinamicaService implements IDinamicaService {
             return Mono.error(new ErrorDeAcceso("Un usuario anónimo no puede modificar los hechos"));
         }
 
-        if(this.hechosRepository.existeUnHechoConId(idHecho)) {
+        if(!this.hechosRepository.existeUnHechoConId(idHecho)) {
             return Mono.error(new RecursoNoEnocontrado("El hecho no existe"));
         }
 

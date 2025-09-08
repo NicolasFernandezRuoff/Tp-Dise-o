@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones;
 import jakarta.persistence.*;
 import lombok.*;
 
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

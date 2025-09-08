@@ -18,7 +18,7 @@ public class SolicitudDeModificacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idSolicitud;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "id_hecho")
     private Hecho solicitudDehecho;
 

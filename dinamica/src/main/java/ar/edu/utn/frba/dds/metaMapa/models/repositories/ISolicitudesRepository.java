@@ -5,7 +5,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public interface ISolicitudesRepository {
-    Mono<Void> generarSolicitud(SolicitudDeModificacion solicitudHecho);
+    Mono<SolicitudDeModificacion> generarSolicitud(SolicitudDeModificacion solicitudHecho);
     Mono<SolicitudDeModificacion> buscarSolicitudPorId(Long idSolicitud);
     Flux<SolicitudDeModificacion> obtenerSolicitudes();
     Boolean esValidaLaSolicitud(Long idSolicitud);

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones;
 import jakarta.persistence.*;
 import lombok.*;
 
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -26,7 +27,7 @@ public class Ubicacion {
     @Column
     private String calle;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "id_localidad")
-    private Localidad Localidad;
+    private Localidad localidad;
 }

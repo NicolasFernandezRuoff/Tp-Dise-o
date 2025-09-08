@@ -29,11 +29,11 @@ public class Hecho {
     @Column
     private String descripcion;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "id_categoria")
     private Categoria categoria;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "id_ubicacion")
     private Ubicacion ubicacion;
 

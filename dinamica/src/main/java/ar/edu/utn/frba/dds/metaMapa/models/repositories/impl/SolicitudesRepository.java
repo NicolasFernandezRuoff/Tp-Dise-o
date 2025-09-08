@@ -21,9 +21,8 @@ public class SolicitudesRepository implements ISolicitudesRepository {
     }
 
     @Override
-    public Mono<Void> generarSolicitud(SolicitudDeModificacion solicitudHecho) {
-        jpaRepo.save(solicitudHecho);
-        return Mono.empty();
+    public Mono<SolicitudDeModificacion> generarSolicitud(SolicitudDeModificacion solicitudHecho) {
+        return Mono.justOrEmpty(jpaRepo.save(solicitudHecho));
     }
 
     @Override
