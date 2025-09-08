@@ -1,0 +1,40 @@
+package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterCategorias;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Properties;
+
+public class HttpAgregadorCategoriasAdapter implements IAdapterCategorias {
+    private static HttpAgregadorCategoriasAdapter instance;
+    private final WebClient webClient;
+
+    private HttpAgregadorCategoriasAdapter() {
+        String baseUrl = this.loadBaseUrl(PROPERTIES_FILE);
+        this.webClient = WebClient.builder()
+                .baseUrl(baseUrl)
+                .build();
+    }
+
+    public static synchronized HttpAgregadorCategoriasAdapter getInstance() {
+        if (instance == null) {
+            instance = new HttpAgregadorCategoriasAdapter();
+        }
+        return instance;
+    }
+
+    @Override
+    public List<Categoria> getCategorias() {
+        String PATH_CATEGORIAS = "/categorias";
+        return webClient.get()
+                .uri(PATH_CATEGORIAS)
+                .retrieve()
+                .bodyToFlux(Categoria.class)
+                .collectList()
+                .block();
+    }
+}
