@@ -15,4 +15,8 @@ public class Hecho {
     private final Categoria categoria;
     private final Fuente fuente;
     private final Provincia ubicacion;
+
+    public Integer getHora() {
+        return LocalDateTime.now().getHour();
+    }
 }

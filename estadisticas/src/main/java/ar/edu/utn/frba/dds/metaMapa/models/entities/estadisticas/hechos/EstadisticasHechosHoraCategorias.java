@@ -2,18 +2,32 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos;
 
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
+@AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Getter
 @Setter
+@Entity
+@Table(name="estadistica_hechos_categorias")
 public class EstadisticasHechosHoraCategorias {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name="hora")
     private int hora;
-    private Categoria categoria;
+
+    @Column(name="nombre_categoria")
+    private String nombreCategoria;
+
+    @Column(name="cantidad_hechos")
     private long cantidadHechos;
+
+    @Column(name="fecha_estadistica")
     private LocalDateTime fechaElaboracion;
 }

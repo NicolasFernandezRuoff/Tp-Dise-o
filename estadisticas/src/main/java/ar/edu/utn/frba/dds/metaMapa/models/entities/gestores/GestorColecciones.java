@@ -16,7 +16,7 @@ public class GestorColecciones {
         this.adapterColecciones = adapterColecciones;
     }
 
-    public List<Coleccion> obtenerColecciones() {
+    public List<Coleccion> getColecciones() {
         return this.adapterColecciones.getColecciones();
     }
 }
