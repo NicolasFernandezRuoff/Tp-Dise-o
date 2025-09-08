@@ -1,0 +1,171 @@
+@startuml
+enum EstadoSolicitud {
+    ACEPTADA,
+    RECHAZADA_SPAM,
+    CANCELADA,
+    PENDIENTE
+}
+Solicitud --> EstadoSolicitud
+Solicitud --> Hecho
+
+class Categoria {
+    -id: Long
+    -nombre: String
+}
+
+class Coleccion {
+    -id: Long
+    -fuentes: List<Fuente>
+}
+Coleccion -->"*"Fuente
+class Fuente {
+    -id: Long
+    -origen: TipoFuente
+}
+
+class Hecho {
+    -id: Long
+    -fechaAcontecimiento: LocalDateTime
+    -categoria: Categoria
+    -fuente: Fuente
+    -ubicacion: Ubicacion
+}
+Hecho --> Ubicacion
+class Ubicacion {
+    -id: Long
+    -calleAltura: String
+    -Localidad: Localidad
+}
+Ubicacion --> Localidad
+class Localidad {
+    -id: Long
+    -nombre: String
+    -provincia: Provincia
+}
+Localidad --> Provincia
+class Provincia {
+    -id: Long
+    -nombre: String
+}
+
+Hecho --> Categoria
+Hecho --> Fuente
+class Solicitud {
+    -id: Long
+    -hecho: Hecho
+    -estado: EstadoSolicitud
+}
+
+'=========== Estadisticas ============'
+' Estadísticas de Hechos por Provincia y Categoría
+class EstadisticasHechosProvinciasCategorias {
+    -provincia: Provincia
+    -categoria: Categoria
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+' Estadísticas de Hechos por Colección y Provincia
+class EstadisticasHechosProvinciasColecciones {
+    -idColeccion: Long
+    -provincia: Provincia
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+' Estadísticas de Hechos por Categoría
+class EstadisticasHechosCategorias {
+    -categoria: Categoria
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+' Estadísticas de Hechos por Hora y Categoría
+class EstadisticasHechosHoraCategorias {
+    -hora: int
+    -categoria: Categoria
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+' Estadísticas de Solicitudes Spam
+class EstadisticasSolicitudesSpam {
+    -cantidadSpam: long
+    -cantidadTotal: long
+    -fechaCalculo: LocalDateTime
+}
+
+'=========== Procesadores ============'
+class ProcesadorEstadisticasHechos {
+    -gestorHechos: GestorHechos
+    -gestorColecciones: GestorColecciones
+    -gestorCategorias: GestorCategoria
+    +procesarEstadisticas(): void
+}
+ProcesadorEstadisticasHechos --> GestorCategoria
+ProcesadorEstadisticasHechos --> GestorColecciones
+ProcesadorEstadisticasHechos --> GestorHechos
+ProcesadorEstadisticasHechos ..> EstadisticasHechosProvinciasCategorias
+ProcesadorEstadisticasHechos ..> EstadisticasHechosCategorias
+ProcesadorEstadisticasHechos ..> EstadisticasHechosProvinciasColecciones
+ProcesadorEstadisticasHechos ..> EstadisticasHechosHoraCategorias
+class ProcesadorEstadisticasSolicitudes {
+    -gestorSolicitudes: GestorSolicitudes
+    +procesarEstadisticas(): void
+}
+ProcesadorEstadisticasSolicitudes --> GestorSolicitudes
+ProcesadorEstadisticasSolicitudes ..> EstadisticasSolicitudesSpam
+'=========== Gestores ============'
+interface IAdapterColeccion {
+    +getColecciones(): List<Coleccion>
+}
+IAdapterColeccion -->"*"Coleccion
+class HttpAgregacionColeccionesAdapter implements IAdapterColeccion {
+    +getColecciones(): List<Coleccion>
+}
+GestorColecciones --> IAdapterColeccion
+GestorColecciones -->"*"Coleccion
+class GestorColecciones {
+    -adapter: IAdapterColeccion
+    +getColecciones(): List<Coleccion>
+}
+
+interface IAdapterCategoria {
+    +getCategorias(): List<Categoria>
+}
+class HttpAgregacionCategoriasAdapter implements IAdapterCategoria {
+    +getCategorias(): List<Categoria>
+}
+GestorCategoria --> IAdapterCategoria
+GestorCategoria ..> Categoria
+class GestorCategoria {
+    -adapter: IAdapterCategoria
+}
+
+interface IAdapterHechos {
+    +getHechos(): List<Hecho>
+}
+class HttpAgregacionHechosAdapter implements IAdapterHechos {
+    +getHechos(): List<Hecho>
+}
+GestorHechos --> IAdapterHechos
+GestorHechos ..> Hecho
+class GestorHechos {
+    -adapter: IAdapterHechos
+    +getHechos(): List<Hecho>
+}
+
+interface IAdapterSolicitudes {
+    +getSolicitudes(): List<Solicitud>
+}
+class HttpAgregacionSolicitudesAdapter implements IAdapterSolicitudes {
+    +getSolicitudes(): List<Solicitud>
+}
+GestorSolicitudes --> IAdapterSolicitudes
+GestorSolicitudes ..> Solicitud
+class GestorSolicitudes {
+    -adapter: IAdapterSolicitudes
+    +getSolicitudes(): List<Solicitud>
+}
+
+@enduml
