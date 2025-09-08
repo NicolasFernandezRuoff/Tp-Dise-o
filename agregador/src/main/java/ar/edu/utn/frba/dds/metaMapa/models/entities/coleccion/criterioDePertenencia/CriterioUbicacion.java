@@ -2,14 +2,25 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertene
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
 import java.util.Objects;
 
-public class CriterioUbicacion implements CriterioDePertenencia {
-    private final Ubicacion ubicacion;
+@Entity
+public class CriterioUbicacion extends CriterioDePertenencia {
+
+    @ManyToOne
+    @JoinColumn(name = "id", nullable = false)
+    private Ubicacion ubicacion;
+
 
     public CriterioUbicacion(Ubicacion ubicacion) {
         this.ubicacion = ubicacion;
     }
+
+    public CriterioUbicacion() {}
 
     @Override
     public boolean cumpleCriterio(Hecho unHecho) {
@@ -18,7 +29,7 @@ public class CriterioUbicacion implements CriterioDePertenencia {
     }
 
     @Override
-    public String toString() {
+    public String toTextoLegible() {
         return "Latitud" + ubicacion.getLatitud() + " Longitud" + ubicacion.getLongitud();
     }
 }

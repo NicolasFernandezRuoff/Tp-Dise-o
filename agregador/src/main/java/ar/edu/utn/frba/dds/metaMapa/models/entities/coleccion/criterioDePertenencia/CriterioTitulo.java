@@ -1,14 +1,22 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
 
 import java.util.Map;
 
-public class CriterioTitulo implements CriterioDePertenencia {
-    private final String titulo;
+@Entity
+public class CriterioTitulo extends CriterioDePertenencia {
+
+    @Column
+    private String titulo;
 
     public CriterioTitulo(String titulo) {
         this.titulo = titulo;
     }
+
+    public CriterioTitulo() {}
 
     @Override
     public boolean cumpleCriterio(Hecho unHecho) {
@@ -16,7 +24,7 @@ public class CriterioTitulo implements CriterioDePertenencia {
     }
 
     @Override
-    public String toString() {
+    public String toTextoLegible() {
         return "Criterio Titulo: " + titulo;
     }
 }

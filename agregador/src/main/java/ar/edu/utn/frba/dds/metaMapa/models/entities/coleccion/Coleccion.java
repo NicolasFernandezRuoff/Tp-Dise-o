@@ -34,7 +34,8 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    @Transient // ToDo: converter de cabeza pero mmMm
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "crite_id")
     private CriterioDePertenencia criterioDePertenencia;
 
     @Transient
