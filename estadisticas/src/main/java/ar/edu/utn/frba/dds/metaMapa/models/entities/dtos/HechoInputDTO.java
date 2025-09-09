@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.ubicacion.Provincia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Provincia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ubicacion.ProvinciaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ubicacion.UbicacionInputDTO;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -16,16 +16,23 @@ import java.time.LocalDateTime;
 public class HechoInputDTO {
     private Long id;
     private LocalDateTime fechaAcontecimiento;
-    private Categoria categoria;
-    private Fuente fuente;
-    private Provincia provincia;
+    private CategoriaInputDTO categoria;
+    private ProvinciaInputDTO provincia;
 
     // Jackson va a mapear "ubicacion" directamente a este método
     @JsonProperty("ubicacion")
     private void unpackProvincia(UbicacionInputDTO ubicacion) {
-        ProvinciaInputDTO provDTO = ubicacion.getLocalidad()
+        this.provincia = ubicacion.getLocalidad()
                 .getMunicipio()
                 .getProvincia();
-        this.provincia = provDTO.fromEntity();
+    }
+
+    public Hecho fromEntity() {
+        return Hecho.builder()
+                .provincia(this.provincia.fromEntity())
+                .categoria(this.categoria.fromEntity())
+                .fechaAcontecimiento(this.fechaAcontecimiento)
+                .id(this.id)
+                .build();
     }
 }

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ubicacion;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.ubicacion.Provincia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Provincia;
 import lombok.Builder;
 import lombok.Data;
 

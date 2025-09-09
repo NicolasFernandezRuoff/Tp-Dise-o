@@ -9,10 +9,10 @@ import java.util.List;
 @Getter
 public class Coleccion {
     private final Long id;
-    private final List<Fuente> fuentes;
+    private final String titulo;
 
-    public Coleccion(Long id, List<Fuente> fuentes) {
+    public Coleccion(Long id, String titulo) {
         this.id = id;
-        this.fuentes = fuentes;
+        this.titulo = titulo;
     }
 }

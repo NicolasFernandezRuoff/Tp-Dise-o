@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Coleccion;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,7 +23,7 @@ public class EstadisticasHechosCategorias {
     private long cantidadHechos;
 
     @Column(name="nombre_categoria")
-    private String nombreCategoria;
+    private Coleccion nombreCategoria;
 
     @Column(name="fecha_estadistica")
     private LocalDateTime fechaElaboracion;

@@ -5,12 +5,11 @@ import lombok.Setter;
 
 @Setter
 @Getter
-public class Fuente {
+public class Provincia {
     private final Long id;
-    private final Origen tipoFuente;
-
-    public Fuente(Long id, Origen tipoFuente) {
+    private final String nombre;
+    public Provincia(Long id, String nombre) {
         this.id = id;
-        this.tipoFuente = tipoFuente;
+        this.nombre = nombre;
     }
 }
