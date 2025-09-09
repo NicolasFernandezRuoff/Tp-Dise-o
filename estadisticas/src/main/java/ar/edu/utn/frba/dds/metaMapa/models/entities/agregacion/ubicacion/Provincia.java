@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.ubicacion;
 
 import lombok.Getter;
 import lombok.Setter;

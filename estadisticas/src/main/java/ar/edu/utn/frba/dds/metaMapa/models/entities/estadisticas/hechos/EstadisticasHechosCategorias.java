@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name="estadistica_hechos_categorias")
+@Table(name="estadistica_categoria_mas_reportada")
 public class EstadisticasHechosCategorias {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

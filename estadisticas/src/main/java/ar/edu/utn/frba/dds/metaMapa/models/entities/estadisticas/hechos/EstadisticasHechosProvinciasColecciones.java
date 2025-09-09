@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Provincia;
 import jakarta.persistence.*;
 import lombok.*;
 
