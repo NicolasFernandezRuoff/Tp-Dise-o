@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Setter
@@ -13,8 +14,8 @@ public class GestorColecciones implements IGestor {
     private IAdapterColecciones adapterColecciones;
     private List<Coleccion> colecciones;
 
-    public GestorColecciones(IAdapterColecciones adapterColecciones) {
-        this.adapterColecciones = adapterColecciones;
+    public GestorColecciones() {
+        this.colecciones = new ArrayList<>();
     }
 
     public void findAll() {

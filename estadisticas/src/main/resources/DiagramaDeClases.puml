@@ -101,15 +101,10 @@ class EstadisticasSolicitudesSpam {
 
 '=========== Procesadores ============'
 class ProcesadorEstadisticasHechos {
-    -gestorHechos: GestorHechos
-    -gestorColecciones: GestorColecciones
-    -gestorCategorias: GestorCategoria
+    -gestores: List<IGestor>
     +elaborarTodasLasEstadisticas(hechos, colecciones, categorias): T
 }
-ProcesadorEstadisticasHechos --> GestorCategoria
-ProcesadorEstadisticasHechos --> GestorColecciones
-ProcesadorEstadisticasHechos --> GestorHechos
-ProcesadorEstadisticasHechos -->"*"IEstadistica
+ProcesadorEstadisticasHechos -->"*" IGestor
 
 class ProcesadorEstadisticasSolicitudes {
     -gestorSolicitudes: GestorSolicitudes

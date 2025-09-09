@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos;
 
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.IEstadistica;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name="estadistica_hechos_categorias")
-public class EstadisticasHechosHoraCategorias {
+public class EstadisticasHechosHoraCategorias implements IEstadistica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

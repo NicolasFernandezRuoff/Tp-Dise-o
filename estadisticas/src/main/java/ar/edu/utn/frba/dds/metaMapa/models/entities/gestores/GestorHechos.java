@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Setter
@@ -13,8 +14,8 @@ public class GestorHechos implements IGestor {
     private IAdapterHechos adapterHechos;
     private List<Hecho> hechos;
 
-    public GestorHechos(IAdapterHechos adapterHechos) {
-        this.adapterHechos = adapterHechos;
+    public GestorHechos() {
+        this.hechos = new ArrayList<>();
     }
 
     public void findAll() {

@@ -13,9 +13,14 @@ public class Hecho {
     private final Long id;
     private final LocalDateTime fechaAcontecimiento;
     private final Categoria categoria;
+    private final Fuente fuente;
     private final Provincia provincia;
 
     public Integer getHora() {
         return LocalDateTime.now().getHour();
+    }
+
+    public String getNombreProvincia() {
+        return provincia.getNombre();
     }
 }

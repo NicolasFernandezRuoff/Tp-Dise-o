@@ -18,8 +18,9 @@ public class HechoInputDTO {
     private LocalDateTime fechaAcontecimiento;
     private CategoriaInputDTO categoria;
     private ProvinciaInputDTO provincia;
+    private FuenteInputDTO fuente;
 
-    // Jackson va a mapear "ubicacion" directamente a este método
+    // Jackson va a mapear "ubicación" directamente a este métdo
     @JsonProperty("ubicacion")
     private void unpackProvincia(UbicacionInputDTO ubicacion) {
         this.provincia = ubicacion.getLocalidad()
@@ -33,6 +34,7 @@ public class HechoInputDTO {
                 .categoria(this.categoria.fromEntity())
                 .fechaAcontecimiento(this.fechaAcontecimiento)
                 .id(this.id)
+                .fuente(this.fuente.fromEntity())
                 .build();
     }
 }
