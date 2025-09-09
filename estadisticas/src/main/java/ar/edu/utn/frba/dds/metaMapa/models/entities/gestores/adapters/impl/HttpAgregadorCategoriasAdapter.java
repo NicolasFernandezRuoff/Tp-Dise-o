@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterCategorias;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 
@@ -30,7 +32,8 @@ public class HttpAgregadorCategoriasAdapter implements IAdapterCategorias {
         return webClient.get()
                 .uri(PATH_CATEGORIAS)
                 .retrieve()
-                .bodyToFlux(Categoria.class)
+                .bodyToFlux(CategoriaInputDTO.class)
+                .map(CategoriaInputDTO::fromEntity)
                 .collectList()
                 .block();
     }

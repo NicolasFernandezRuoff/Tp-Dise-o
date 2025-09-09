@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Solicitud;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterSolicitudes;
 import org.springframework.web.reactive.function.client.WebClient;
 import java.util.List;
@@ -29,7 +30,8 @@ public class HttpAgregadorSolicitudesAdapter implements IAdapterSolicitudes {
         return webClient.get()
                 .uri(PATH_SOLICITUDES)
                 .retrieve()
-                .bodyToFlux(Solicitud.class)
+                .bodyToFlux(SolicitudInputDTO.class)
+                .map(SolicitudInputDTO::fromEntity)
                 .collectList()
                 .block();
     }

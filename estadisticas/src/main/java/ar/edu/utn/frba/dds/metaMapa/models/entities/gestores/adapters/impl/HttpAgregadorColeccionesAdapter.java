@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterColecciones;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -31,7 +32,8 @@ public class HttpAgregadorColeccionesAdapter implements IAdapterColecciones {
         return webClient.get()
                 .uri(PATH_COLECCIONES)
                 .retrieve()
-                .bodyToFlux(Coleccion.class)
+                .bodyToFlux(ColeccionInputDTO.class)
+                .map(ColeccionInputDTO::fromEntity)
                 .collectList()
                 .block();
     }

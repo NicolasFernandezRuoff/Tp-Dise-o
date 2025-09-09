@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -33,7 +34,8 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos {
         return webClient.get()
                 .uri(PATH_HECHOS)
                 .retrieve()
-                .bodyToFlux(Hecho.class)
+                .bodyToFlux(HechoInputDTO.class)
+                .map(HechoInputDTO::fromEntity)
                 .collectList()
                 .block();
     }
