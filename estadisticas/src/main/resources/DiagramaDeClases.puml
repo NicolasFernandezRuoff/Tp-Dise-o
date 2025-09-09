@@ -130,9 +130,15 @@ class HttpAgregacionColeccionesAdapter implements IAdapterColeccion {
 }
 GestorColecciones --> IAdapterColeccion
 GestorColecciones -->"*"Coleccion
-class GestorColecciones {
+
+interface IGestor {
+    +findAll(): void
+}
+
+class GestorColecciones implements IGestor {
     -adapter: IAdapterColeccion
-    +getColecciones(): List<Coleccion>
+    -colecciones: List<Coleccion>
+    +findAll(): void
 }
 
 interface IAdapterCategoria {
@@ -143,8 +149,10 @@ class HttpAgregacionCategoriasAdapter implements IAdapterCategoria {
 }
 GestorCategoria --> IAdapterCategoria
 GestorCategoria ..> Categoria
-class GestorCategoria {
+class GestorCategoria implements IGestor {
     -adapter: IAdapterCategoria
+    -categorias: List<Categoria>
+    +findAll(): void
 }
 
 interface IAdapterHechos {
@@ -155,9 +163,10 @@ class HttpAgregacionHechosAdapter implements IAdapterHechos {
 }
 GestorHechos --> IAdapterHechos
 GestorHechos ..> Hecho
-class GestorHechos {
+class GestorHechos implements IGestor {
     -adapter: IAdapterHechos
-    +getHechos(): List<Hecho>
+    -hechos: List<Hecho>
+    +findAll(): void
 }
 
 interface IAdapterSolicitudes {
@@ -168,9 +177,10 @@ class HttpAgregacionSolicitudesAdapter implements IAdapterSolicitudes {
 }
 GestorSolicitudes --> IAdapterSolicitudes
 GestorSolicitudes ..> Solicitud
-class GestorSolicitudes {
+class GestorSolicitudes implements IGestor {
     -adapter: IAdapterSolicitudes
-    +getSolicitudes(): List<Solicitud>
+    -solicitudes: List<Solicitud>
+    +findAll(): void
 }
 
 @enduml

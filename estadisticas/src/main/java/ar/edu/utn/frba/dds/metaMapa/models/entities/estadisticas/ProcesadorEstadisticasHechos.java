@@ -8,7 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.IGestor;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ProcesadorEstadisticasHechos<T> {
+public class ProcesadorEstadisticasHechos {
     private List<IGestor> gestoresDeHechos;
 
     public ProcesadorEstadisticasHechos() {
