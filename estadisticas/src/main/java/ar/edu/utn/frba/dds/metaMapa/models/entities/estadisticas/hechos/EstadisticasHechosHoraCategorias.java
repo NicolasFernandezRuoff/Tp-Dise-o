@@ -22,8 +22,9 @@ public class EstadisticasHechosHoraCategorias {
     @Column(name="hora")
     private int hora;
 
-    @Column(name="nombre_categoria")
-    private String nombreCategoria;
+    @ManyToOne
+    @JoinColumn(name="id_categoria", referencedColumnName = "id")
+    private Categoria categoria;
 
     @Column(name="cantidad_hechos")
     private long cantidadHechos;

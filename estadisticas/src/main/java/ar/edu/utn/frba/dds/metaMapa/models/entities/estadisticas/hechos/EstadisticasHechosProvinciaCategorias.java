@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,11 +18,12 @@ public class EstadisticasHechosProvinciaCategorias {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="nombre_provincia")
+    @Column(name="provincia")
     private String nombreProvincia;
 
-    @Column(name="nombre_categoria")
-    private String nombreCategoria;
+    @ManyToOne
+    @JoinColumn(name="id_categoria", referencedColumnName = "id")
+    private Categoria nombreCategoria;
 
     @Column(name="cantidad_hechos")
     private long cantidadHechos;

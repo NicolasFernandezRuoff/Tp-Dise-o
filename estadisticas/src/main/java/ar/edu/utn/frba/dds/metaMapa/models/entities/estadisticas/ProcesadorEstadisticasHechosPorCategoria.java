@@ -39,7 +39,7 @@ public class ProcesadorEstadisticasHechosPorCategoria {
                 .map(categoria -> { // Si hay alguna categoria que no tiene ningun hecho asignado, asignamos 0
                     long cantidad = hechosPorCategoria.getOrDefault(categoria, 0L);
                     return EstadisticasHechosCategorias.builder()
-                            .nombreCategoria(categoria.getNombre())
+                            .nombreCategoria(ca)
                             .cantidadHechos(cantidad)
                             .fechaElaboracion(LocalDateTime.now())
                             .build();

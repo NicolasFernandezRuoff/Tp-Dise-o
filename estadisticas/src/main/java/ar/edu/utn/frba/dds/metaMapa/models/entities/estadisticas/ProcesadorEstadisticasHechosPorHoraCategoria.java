@@ -23,25 +23,6 @@ public class ProcesadorEstadisticasHechosPorHoraCategoria {
     }
 
     public List<EstadisticasHechosHoraCategorias> crearEstadisticasDeHechosPorHoraYCategoria() {
-        List<Hecho> hechos = gestorHechos.getHechos();
-        List<Categoria> categorias = gestorCategorias.getCategorias();
 
-        Map<Categoria, Map<Integer, Long>> hechosPorCategoriaYHora = hechos.stream()
-                .collect(Collectors.groupingBy(Hecho::getCategoria,
-                        Collectors.groupingBy(Hecho::getHora, Collectors.counting())));
-
-        return categorias.stream()
-                .flatMap(categoria -> {
-                    Map<Integer, Long> hechosPorHora = hechosPorCategoriaYHora.getOrDefault(categoria, Map.of());
-                    return IntStream.range(0, 24) // Genero incluso para las horas que no están
-                            .mapToObj(hora -> EstadisticasHechosHoraCategorias.builder()
-                                    .nombreCategoria(categoria.getNombre())
-                                    .hora(hora)
-                                    .cantidadHechos(hechosPorHora.getOrDefault(hora, 0L))
-                                    .fechaElaboracion(LocalDateTime.now())
-                                    .build()
-                            );
-                })
-                .toList();
     }
 }

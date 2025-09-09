@@ -22,7 +22,8 @@ public class EstadisticasHechosCategorias {
     @Column(name="cantidad_hechos")
     private long cantidadHechos;
 
-    @Column(name="nombre_categoria")
+    @ManyToOne
+    @JoinColumn(name="id_categoria", referencedColumnName = "id")
     private Coleccion nombreCategoria;
 
     @Column(name="fecha_estadistica")
