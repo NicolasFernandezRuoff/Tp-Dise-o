@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 import lombok.*;
 
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -18,9 +19,13 @@ public class SolicitudDeModificacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idSolicitud;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @OneToOne
     @JoinColumn(name = "id_hecho")
-    private Hecho solicitudDehecho;
+    private Hecho idHecho;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_hecho_a_modificar")
+    private HechoPropuesto hechoAModificar;
 
     @Enumerated (EnumType.STRING)
     @Column(name="estado_de_modificacion",nullable = false)

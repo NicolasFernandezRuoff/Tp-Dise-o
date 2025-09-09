@@ -9,5 +9,5 @@ import lombok.Data;
 @Data
 public class LocalidadDTO {
     private String nombre;
-    private Municipio municipio;
+    private MunicipioDTO municipio;
 }

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Builder
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
