@@ -9,15 +9,17 @@ import java.util.List;
 
 @Setter
 @Getter
-public class GestorCategorias {
+public class GestorCategorias implements IGestor {
     private IAdapterCategorias adapterCategorias;
+    private List<Categoria> categorias;
 
     public GestorCategorias(IAdapterCategorias adapterCategorias) {
         this.adapterCategorias = adapterCategorias;
     }
 
-    public List<Categoria> getCategorias() {
-        return adapterCategorias.getCategorias();
+    public void findAll() {
+        List<Categoria> categorias = adapterCategorias.getCategorias();
+        this.categorias.addAll(categorias);
     }
 
 }

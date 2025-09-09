@@ -9,14 +9,16 @@ import java.util.List;
 
 @Setter
 @Getter
-public class GestorColecciones {
+public class GestorColecciones implements IGestor {
     private IAdapterColecciones adapterColecciones;
+    private List<Coleccion> colecciones;
 
     public GestorColecciones(IAdapterColecciones adapterColecciones) {
         this.adapterColecciones = adapterColecciones;
     }
 
-    public List<Coleccion> getColecciones() {
-        return this.adapterColecciones.getColecciones();
+    public void findAll() {
+        List<Coleccion> colecciones = adapterColecciones.getColecciones();
+        this.colecciones.addAll(colecciones);
     }
 }

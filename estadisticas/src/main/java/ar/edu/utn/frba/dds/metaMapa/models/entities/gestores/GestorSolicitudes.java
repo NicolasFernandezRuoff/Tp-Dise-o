@@ -11,14 +11,16 @@ import java.util.List;
 
 @Setter
 @Getter
-public class GestorSolicitudes {
+public class GestorSolicitudes implements IGestor {
     private IAdapterSolicitudes adapterSolicitudes;
+    private List<Solicitud> solicitudes;
 
     public GestorSolicitudes(IAdapterSolicitudes adapterSolicitudes) {
         this.adapterSolicitudes = adapterSolicitudes;
     }
 
-    public List<Solicitud> getSolicitudes() {
-        return this.adapterSolicitudes.getSolicitudes();
+    public void findAll() {
+        List<Solicitud> solicitudes = this.adapterSolicitudes.getSolicitudes();
+        this.solicitudes.addAll(solicitudes);
     }
 }

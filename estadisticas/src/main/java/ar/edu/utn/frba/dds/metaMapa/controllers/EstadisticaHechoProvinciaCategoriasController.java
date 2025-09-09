@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.filtros.FiltroProvinciaYCategoria;
 import ar.edu.utn.frba.dds.metaMapa.services.EstadisticaHechoProvinciaCategoriasService;
@@ -49,3 +49,4 @@ public class EstadisticaHechoProvinciaCategoriasController {
     }
 
 }
+*/

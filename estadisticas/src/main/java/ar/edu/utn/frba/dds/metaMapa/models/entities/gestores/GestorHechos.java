@@ -9,14 +9,16 @@ import java.util.List;
 
 @Setter
 @Getter
-public class GestorHechos {
+public class GestorHechos implements IGestor {
     private IAdapterHechos adapterHechos;
+    private List<Hecho> hechos;
 
     public GestorHechos(IAdapterHechos adapterHechos) {
         this.adapterHechos = adapterHechos;
     }
 
-    public List<Hecho> getHechos() {
-        return this.adapterHechos.getHechos();
+    public void findAll() {
+        List<Hecho> hechos = this.adapterHechos.getHechos();
+        this.hechos.addAll(hechos);
     }
 }

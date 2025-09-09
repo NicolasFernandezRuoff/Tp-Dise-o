@@ -57,53 +57,46 @@ class Solicitud {
 }
 
 '=========== Estadisticas ============'
-interface IEstadistica<T> {
-    +elaborarEstadistica(hechos, colecciones, categorias): T
-}
-IEstadistica ..> Hecho
-IEstadistica ..> Coleccion
-IEstadistica ..> Categoria
+EstadisticasHechosHoraCategorias --> Categoria
+EstadisticasHechosProvinciasColecciones --> Coleccion
+EstadisticasHechosCategorias --> Categoria
+EstadisticasHechosProvinciasCategorias --> Categoria
 
-class EstadisticasHechosProvinciasCategorias implements IEstadistica<EstadisticasHechosProvinciasCategorias> {
+class EstadisticasHechosProvinciasCategorias {
     -nombreProvincia: String
-    -nombreCategoria: String
+    -categoria: Categoria
     -cantidadHechos: long
     -fechaCalculo: LocalDateTime
-    +elaborarEstadistica(hechos, _colecciones, categorias): EstadisticasHechosProvinciasCategorias
 }
 
 ' Estadísticas de Hechos por Colección y Provincia
-class EstadisticasHechosProvinciasColecciones implements IEstadistica<EstadisticasHechosProvinciasCategorias>{
-    -idColeccion: Long
+class EstadisticasHechosProvinciasColecciones {
+    -Coleccion: Coleccion
     -nombreProvincia: String
     -cantidadHechos: long
     -fechaCalculo: LocalDateTime
-    +elaborarEstadistica(hechos, colecciones, categorias): EstadisticasHechosProvinciasCategorias
 }
 
 ' Estadísticas de Hechos por Categoría
-class EstadisticasHechosCategorias implements IEstadistica<EstadisticasHechosCategorias> {
-    -nombreCategoria: String
+class EstadisticasHechosCategorias {
+    -Categoria: Categoria
     -cantidadHechos: long
     -fechaCalculo: LocalDateTime
-    +elaborarEstadistica(hechos, _colecciones, categorias): EstadisticasHechosCategorias
 }
 
 ' Estadísticas de Hechos por Hora y Categoría
-class EstadisticasHechosHoraCategorias implements IEstadistica<EstadisticasHechosHoraCategorias> {
+class EstadisticasHechosHoraCategorias {
     -hora: int
-    -nombreCategoria: String
+    -categoria: Categoria
     -cantidadHechos: long
     -fechaCalculo: LocalDateTime
-    +elaborarEstadistica(hechos, _colecciones, categorias):EstadisticasHechosHoraCategorias
 }
 
 ' Estadísticas de Solicitudes Spam
-class EstadisticasSolicitudesSpam implements IEstadistica<EstadisticasSolicitudesSpam> {
+class EstadisticasSolicitudesSpam {
     -cantidadSpam: long
     -cantidadTotal: long
     -fechaCalculo: LocalDateTime
-    +elaborarEstadistica(hechos, _colecciones, categorias): EstadisticasSolicitudesSpam
 }
 
 '=========== Procesadores ============'
@@ -111,7 +104,6 @@ class ProcesadorEstadisticasHechos {
     -gestorHechos: GestorHechos
     -gestorColecciones: GestorColecciones
     -gestorCategorias: GestorCategoria
-    -estadisticas: List<IEstadistica<T>>
     +elaborarTodasLasEstadisticas(hechos, colecciones, categorias): T
 }
 ProcesadorEstadisticasHechos --> GestorCategoria
@@ -121,11 +113,12 @@ ProcesadorEstadisticasHechos -->"*"IEstadistica
 
 class ProcesadorEstadisticasSolicitudes {
     -gestorSolicitudes: GestorSolicitudes
-    -estadisticas: List<IEstadistica<T>>
     +elaborarTodasLasEstadisticas(solicitudes): T
 }
 ProcesadorEstadisticasSolicitudes -->"*"IEstadistica
 ProcesadorEstadisticasSolicitudes -->GestorSolicitudes
+
+
 
 '=========== Gestores ============'
 interface IAdapterColeccion {
