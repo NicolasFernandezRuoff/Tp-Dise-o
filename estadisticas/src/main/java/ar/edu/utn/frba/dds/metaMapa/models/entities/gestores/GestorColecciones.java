@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl.HttpAgregadorColeccionesAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterColecciones;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,6 +17,7 @@ public class GestorColecciones implements IGestor {
 
     public GestorColecciones() {
         this.colecciones = new ArrayList<>();
+        this.adapterColecciones = HttpAgregadorColeccionesAdapter.getInstance();
     }
 
     public void findAll() {

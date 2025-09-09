@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Solicitud;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl.HttpAgregadorSolicitudesAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterSolicitudes;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,6 +17,7 @@ public class GestorSolicitudes implements IGestor {
 
     public GestorSolicitudes() {
         this.solicitudes = new ArrayList<>();
+        this.adapterSolicitudes = HttpAgregadorSolicitudesAdapter.getInstance();
     }
 
     public void findAll() {

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl.HttpAgregadorCategoriasAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterCategorias;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,6 +17,7 @@ public class GestorCategorias implements IGestor {
 
     public GestorCategorias() {
         this.categorias = new ArrayList<>();
+        this.adapterCategorias = HttpAgregadorCategoriasAdapter.getInstance();
     }
 
     public void findAll() {
