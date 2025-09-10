@@ -19,7 +19,7 @@ public class EstadisticasScheduler {
     }
 
     // @Scheduled(cron = "0 0 6 1 * ?")
-    @Scheduled(fixedRate = 10000)
+    @Scheduled(fixedRate = 20000)
     public void ejecutarEstadisticas() {
         logger.info("Procesando estadisticas...");
         this.limpliarVistas();

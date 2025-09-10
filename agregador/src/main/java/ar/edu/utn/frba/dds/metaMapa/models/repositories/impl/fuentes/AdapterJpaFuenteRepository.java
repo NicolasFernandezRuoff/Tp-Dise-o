@@ -5,9 +5,11 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -42,5 +44,11 @@ public class AdapterJpaFuenteRepository implements IFuenteRepository {
         return Mono.fromCallable(() -> jpaFuenteRepository.findByTipoFuenteAndIdFuenteExterna(tipo, id)
                         .orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Flux<Fuente> findAllByIdFuenteExternaIn(Collection<Long> ids, OrigenHecho tipoOrigen) {
+        return Flux.defer(() -> Flux.fromIterable(jpaFuenteRepository.findAllByIdFuenteExternaIn(ids, tipoOrigen)))
+                .subscribeOn(Schedulers.boundedElastic()); // evita bloquear hilo de EventLoop
     }
 }

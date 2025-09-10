@@ -14,5 +14,5 @@ public interface IHechoRepository {
     Mono<Hecho> findById(Long id);
     Mono<Hecho> findByTitle(String titulo);
     Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna);
-    Flux<Void> saveAll (List<Hecho> hecho);
+    Flux<Hecho> saveAll(List<Hecho> hechos);
 }

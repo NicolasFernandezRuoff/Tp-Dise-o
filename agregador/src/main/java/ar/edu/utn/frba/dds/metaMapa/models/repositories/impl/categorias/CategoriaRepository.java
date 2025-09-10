@@ -42,4 +42,7 @@ public class CategoriaRepository implements ICategoriaRepository {
     public Flux<Categoria> saveAll(List<Categoria> categorias) {
         return null;
     }
+
+    @Override
+    public Mono<List<Categoria>> findAllByDescripcionIn(List<String> descripciones) { return null; }
 }

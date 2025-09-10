@@ -31,12 +31,13 @@ public class RefrescoService implements IRefrescoService {
     @Override
     public Mono<Void> refreshAllHechos() {
         logger.info("Refrescando...");
+
         return this.fuenteRepository.findAll()
                 .switchIfEmpty(Mono.error(new FuentesNotFound()))
                 .flatMapMany(Flux::fromIterable)
                 .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
                 .flatMap(f -> Flux.fromIterable(f.getHechos()))
-                .flatMap(this.hechoService::saveAll)
-                .then();
+                .collectList()
+                .flatMap(hechoDTOs -> this.hechoService.saveAll(hechoDTOs).then());
     }
 }

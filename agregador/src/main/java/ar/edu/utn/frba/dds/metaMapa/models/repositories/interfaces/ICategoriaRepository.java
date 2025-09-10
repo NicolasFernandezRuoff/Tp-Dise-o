@@ -12,5 +12,6 @@ public interface ICategoriaRepository {
     Mono<Categoria> save(Categoria categoria);
     Mono<Void> deleteById(Long id);
     Mono<Categoria> findByDescripcion(String descripcion);
+    Mono<List<Categoria>> findAllByDescripcionIn(List<String> descripciones);
     Flux<Categoria> saveAll(List<Categoria> categorias);
 }

@@ -33,4 +33,6 @@ public interface IHechoService {
      * @return Mono<Hecho>
      */
     Mono<Hecho> findById(Long id);
+
+    Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs);
 }

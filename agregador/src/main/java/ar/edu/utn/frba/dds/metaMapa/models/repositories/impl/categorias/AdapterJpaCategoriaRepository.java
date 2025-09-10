@@ -55,4 +55,10 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
                 .subscribeOn(Schedulers.boundedElastic())
                 .then();
     }
+
+    @Override
+    public Mono<List<Categoria>> findAllByDescripcionIn(List<String> descripciones) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findAllByDescripcionIn(descripciones))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
 }
