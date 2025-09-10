@@ -26,33 +26,31 @@ public class Coleccion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long colec_id;
-
-    @Transient
-    private String id; // INCREMENTAL (1,1)
+    private Long id;
 
     @Column(unique=true)
     private String titulo;
 
-    @Column//column
+    @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "crite_id")
+    private CriterioDePertenencia criterioDePertenencia;
 
-    // TODO
-    @Transient
-    private CriterioDePertenencia criterioDePertenencia; // Converter
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
-    @Transient
+
+    @Column(name="id_admin")
     private Long idAdmin; // Ya populado? Tabla Admin
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name="coleccion_fuente",
-            joinColumns = @JoinColumn(name="colec_id", referencedColumnName= "colec_id"),
-            inverseJoinColumns = @JoinColumn(name="fuent_id", referencedColumnName = "fuent_id")
+            joinColumns = @JoinColumn(name="coleccion_id", referencedColumnName= "id"),
+            inverseJoinColumns = @JoinColumn(name="fuente_id", referencedColumnName = "id")
     )
-    private List<Fuente> fuentes; // OneToMany
+    private List<Fuente> fuentes;
 
     @Transient
     private IAlgoritmoConsenso algoritmoConsenso; // Converter

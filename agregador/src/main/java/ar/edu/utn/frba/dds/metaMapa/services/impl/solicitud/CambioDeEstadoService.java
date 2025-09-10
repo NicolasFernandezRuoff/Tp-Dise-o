@@ -2,14 +2,12 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.AlreadyCancelled;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.SolicitudNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.SolicitudDeEliminacionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ICambioDeEstadoService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
@@ -34,9 +32,9 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
         return this.addState(idSolicitud, EstadoSolicitud.ACEPTADO)
                 .flatMap(s ->
                         {
-                            this.hechoRepository.delete(s.getIdHecho());
-                            return this.fuenteService.sendDeletedHechoToDinamica(s.getIdHecho())
-                                    .thenReturn(SolicitudMapper.toDTO(s));
+                            return this.hechoRepository.delete(s.getHecho().getId())
+                                    .then(this.fuenteService.sendDeletedHechoToDinamica(s.getHecho().getId())
+                                            .thenReturn(SolicitudMapper.toDTO(s)));
                         }
                 );
     }

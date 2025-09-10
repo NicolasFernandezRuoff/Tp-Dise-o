@@ -1,32 +1,48 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuentesNotFound;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.ColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRefrescoService;
-import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
+
 @Service
 public class RefrescoService implements IRefrescoService {
-    private final IFuenteService fuenteService;
-    private final IHechoRepository hechoRepository;
+    private final IFuenteRepository fuenteRepository;
+    private final IHechoService hechoService;
+    private static final Logger logger = LoggerFactory.getLogger(RefrescoService.class);
 
-    public RefrescoService(IHechoRepository hechoRepository,
-                           IFuenteService fuenteService) {
-        this.hechoRepository = hechoRepository;
-        this.fuenteService = fuenteService;
+    public RefrescoService(IHechoService hechoService,
+                           IFuenteRepository fuenteRepository) {
+        this.hechoService = hechoService;
+        this.fuenteRepository = fuenteRepository;
     }
 
     @Override
     public Mono<Void> refreshAllHechos() {
-        return this.fuenteService.findAllFuentes()
+        logger.info("Refrescando...");
+
+        return this.fuenteRepository.findAll()
+                .switchIfEmpty(Mono.error(new FuentesNotFound()))
                 .flatMapMany(Flux::fromIterable)
                 .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
-                .flatMap(f -> Flux.fromIterable(f.getHechos()))
-                .flatMap(this.hechoRepository::saveHecho)
+                .flatMap(f -> Flux.fromIterable(f.getHechos())
+                        .collectList()
+                        .flatMap(hechoDTOs -> this.hechoService.saveAll(hechoDTOs)
+                                .then(Mono.just(f)) // devolvemos la fuente
+                        )
+                )
+                .flatMap(fuenteRepository::save) // guardamos la fuente para actualizar su lastUpdate
                 .then();
     }
 }

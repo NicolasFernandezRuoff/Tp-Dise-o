@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontr
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IPathRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IEstaticaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.codec.multipart.FilePart;
@@ -68,7 +69,6 @@ public class EstaticaService implements IEstaticaService {
         List<Hecho> hechos = fuenteEstatica.obtenerHechos();
         this.hechosRepository.guardarHechsoPorIdFuente(idFuente, hechos);
         return hechos;
-
     }
 
     @Override
@@ -103,6 +103,7 @@ public class EstaticaService implements IEstaticaService {
                         e -> new ErrorDeAcceso("El archivo tiene un formato no registrado: " + file.filename(), e)
                 );
     }
+
 
     private Mono<String> guardarFile(FilePart file) {
         return Mono.fromCallable(() -> {

@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import jakarta.persistence.Entity;
 
-public class CriterioEliminado implements CriterioDePertenencia{
+@Entity
+public class CriterioEliminado extends CriterioDePertenencia{
 
     @Override
     public boolean cumpleCriterio(Hecho hecho){
@@ -9,7 +11,7 @@ public class CriterioEliminado implements CriterioDePertenencia{
     }
 
     @Override
-    public String toString() {
+    public String toTextoLegible() {
         return "Criterio Eliminado";
     }
 }

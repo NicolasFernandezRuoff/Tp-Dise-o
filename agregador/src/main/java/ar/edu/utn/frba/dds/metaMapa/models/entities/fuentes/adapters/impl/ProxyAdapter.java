@@ -1,32 +1,33 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.ProxyColeccionAdapter;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IProxyAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import reactor.core.publisher.Mono;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
-public class ProxyAdapter extends FuenteHechosAdapter implements ProxyColeccionAdapter {
-
-    public ProxyAdapter(String baseUrl, String resourcePath) {
-        super(baseUrl, resourcePath);
-    }
+public class ProxyAdapter extends FuenteHechosAdapter implements IProxyAdapter {
+    private static final ProxyAdapter instance = new ProxyAdapter();
+    private ProxyAdapter() {}
 
     @Override
-    public Mono<List<Coleccion>> getColecciones() {
+    public List<Coleccion> getColecciones(String baseUrl, String resourcePath) {
+        String uri = String.format("%s%s/colecciones", baseUrl, resourcePath);
+
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(resourcePath + "/colecciones")
-                        .build())
+                .uri(uri)
                 .retrieve()
                 .bodyToFlux(ColeccionInputDTO.class)
                 .map(ColeccionMapper::toDomain)
-                .collectList();
+                .collectList()
+                .block();
+    }
+
+    public static ProxyAdapter getInstance() {
+        return instance;
     }
 
 }

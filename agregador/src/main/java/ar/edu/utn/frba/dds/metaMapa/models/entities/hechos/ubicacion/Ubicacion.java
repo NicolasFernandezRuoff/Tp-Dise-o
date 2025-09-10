@@ -17,7 +17,7 @@ public class Ubicacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(name="calleAltura", columnDefinition = "TEXT")
     private String calleAltura;
 
     @Column

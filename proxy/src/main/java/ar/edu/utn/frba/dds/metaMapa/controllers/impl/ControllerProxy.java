@@ -78,7 +78,7 @@ public class ControllerProxy implements IControllerProxy {
     @Override
     @PostMapping("/{idFuente}/solicitudes")
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<Void> generarSolicitudDeEliminacion(
+    public Mono<Void> generarSolicitudDeEliminacion1(
             @PathVariable Long idFuente,
             @Valid @RequestBody SolicitudDeEliminacionDTO solicitudEliminacionDTO
     ){

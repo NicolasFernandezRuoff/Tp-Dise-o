@@ -1,0 +1,33 @@
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.consensuados;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
+import java.util.List;
+
+@Repository
+@Profile("dev")
+public class AdapterJpaHechoConsensuadoRepository implements IHechoConsensuadoRepository {
+    private final JpaHechoConsensuadoRepository jpaHechoConsensuadoRepository;
+
+    public AdapterJpaHechoConsensuadoRepository(JpaHechoConsensuadoRepository hechoConsensuadoRepository) {
+        this.jpaHechoConsensuadoRepository = hechoConsensuadoRepository;
+    }
+
+    @Override
+    public Mono<HechoConsensuado> save(HechoConsensuado hechoConsensuado) {
+        return Mono.fromCallable(() -> this.jpaHechoConsensuadoRepository.save(hechoConsensuado))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Mono<List<HechoConsensuado>> findAllByColeccion_Id(Long idColeccion) {
+        return Mono.fromCallable(() -> this.jpaHechoConsensuadoRepository
+                .findAllByColeccion_Id(idColeccion))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+}

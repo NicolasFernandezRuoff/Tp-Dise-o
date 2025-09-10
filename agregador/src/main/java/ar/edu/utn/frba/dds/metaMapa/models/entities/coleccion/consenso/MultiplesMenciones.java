@@ -11,7 +11,7 @@ public class MultiplesMenciones implements IAlgoritmoConsenso {
     public boolean estaConsensuado(Hecho hecho, List<Hecho> hechosSimilares, Coleccion coleccion) {
         // Un hecho está consensuado si aparece en múltiples fuentes
         long fuentesUnicas = hechosSimilares.stream()
-                .map(Hecho::getIdFuente)
+                .map(h -> h.getFuente().getId())
                 .distinct()
                 .count();
         

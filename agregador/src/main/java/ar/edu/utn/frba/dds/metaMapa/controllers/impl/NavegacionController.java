@@ -2,11 +2,10 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.INavegacionController;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
-import reactor.core.publisher.Flux;
 
 
 import java.util.List;
@@ -27,14 +26,14 @@ public class NavegacionController implements INavegacionController {
 
     @GetMapping("/{idColeccion}/hechos/consensuados")
     @Override
-    public Mono<List<HechoDTO>> findHechosConsensuados(@PathVariable String idColeccion,
-                                                       FiltrosDTO filtrosDTO) {
+    public Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
+                                                             FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
     }
 
     @GetMapping("/{idColeccion}/hechos/irrestrictos")
     @Override
-    public Mono<List<HechoDTO>> findHechosIrrestrictos(@PathVariable String idColeccion,
+    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
 
