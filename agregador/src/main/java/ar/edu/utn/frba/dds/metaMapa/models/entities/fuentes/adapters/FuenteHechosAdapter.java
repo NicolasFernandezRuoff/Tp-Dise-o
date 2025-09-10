@@ -19,11 +19,14 @@ public abstract class FuenteHechosAdapter {
 
     public List<Hecho> getHechos(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
         try {
+            this.webClient = WebClient.builder()
+                    .baseUrl(baseUrl)
+                    .build();
+
             System.out.println(baseUrl + resourcePath);
+
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .scheme("https")
-                            .host(baseUrl)
                             .path(resourcePath + "/hechos")
                             .queryParam("lastUpdate", lastUpdate)
                             .build())

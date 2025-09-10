@@ -14,7 +14,7 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos {
     private final WebClient webClient;
 
     private HttpAgregadorHechosAdapter() {
-        String baseUrl = this.loadBaseUrl(PROPERTIES_FILE);
+        String baseUrl = this.loadBaseUrl(PROPERTY);
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
                 .build();

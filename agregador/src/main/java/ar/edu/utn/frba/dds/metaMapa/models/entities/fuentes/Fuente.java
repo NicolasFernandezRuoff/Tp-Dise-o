@@ -48,9 +48,13 @@ public class Fuente {
         this.tipoFuente = tipoFuente;
     }
 
+    public String getFullURI() {
+        return url + "/" + idFuenteExterna;
+    }
+
     @JsonIgnore
     public List<Hecho> getHechos() {
-        List<Hecho> hechos = this.adapter.getHechos(baseUrl, url, lastUpdate);
+        List<Hecho> hechos = this.adapter.getHechos(baseUrl, this.getFullURI(), lastUpdate);
         if(!hechos.isEmpty()) {
             actualizarLastUpdate();
             return hechos;

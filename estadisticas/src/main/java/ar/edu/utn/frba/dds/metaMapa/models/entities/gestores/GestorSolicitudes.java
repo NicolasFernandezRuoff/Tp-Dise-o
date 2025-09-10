@@ -13,15 +13,12 @@ import java.util.List;
 @Getter
 public class GestorSolicitudes implements IGestor {
     private IAdapterSolicitudes adapterSolicitudes;
-    private List<Solicitud> solicitudes;
 
     public GestorSolicitudes() {
-        this.solicitudes = new ArrayList<>();
         this.adapterSolicitudes = HttpAgregadorSolicitudesAdapter.getInstance();
     }
 
-    public void findAll() {
-        List<Solicitud> solicitudes = this.adapterSolicitudes.getSolicitudes();
-        this.solicitudes.addAll(solicitudes);
+    public List<Solicitud> solicitar() {
+        return this.adapterSolicitudes.getSolicitudes();
     }
 }

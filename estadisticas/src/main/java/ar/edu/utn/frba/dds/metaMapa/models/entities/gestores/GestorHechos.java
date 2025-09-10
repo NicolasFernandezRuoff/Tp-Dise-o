@@ -14,15 +14,12 @@ import java.util.List;
 @Getter
 public class GestorHechos implements IGestor {
     private IAdapterHechos adapterHechos;
-    private List<Hecho> hechos;
 
     public GestorHechos() {
-        this.hechos = new ArrayList<>();
         this.adapterHechos = HttpAgregadorHechosAdapter.getInstance();
     }
 
-    public void findAll() {
-        List<Hecho> hechos = this.adapterHechos.getHechos();
-        this.hechos.addAll(hechos);
+    public List<Hecho> solicitar() {
+        return this.adapterHechos.getHechos();
     }
 }

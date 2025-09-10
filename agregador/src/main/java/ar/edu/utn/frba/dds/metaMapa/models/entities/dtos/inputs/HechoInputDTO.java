@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
@@ -29,6 +30,7 @@ public class HechoInputDTO {
     @NotNull(message = "¡La fuente del servicio externo es obligatoria!")
     private FuenteInputDTO fuenteDTO;
     @NotNull
+    @JsonProperty("idHecho")
     private Long idHechoExterno;
 
     private List<Etiqueta> etiquetas;

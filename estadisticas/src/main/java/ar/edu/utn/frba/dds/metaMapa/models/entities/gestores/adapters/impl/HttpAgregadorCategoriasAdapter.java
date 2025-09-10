@@ -13,7 +13,7 @@ public class HttpAgregadorCategoriasAdapter implements IAdapterCategorias {
     private final WebClient webClient;
 
     private HttpAgregadorCategoriasAdapter() {
-        String baseUrl = this.loadBaseUrl(PROPERTIES_FILE);
+        String baseUrl = this.loadBaseUrl(PROPERTY);
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
                 .build();

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores;
 
-public interface IGestor {
-    void findAll();
+import java.util.List;
+
+public interface IGestor<T> {
+    List<T> solicitar();
 }

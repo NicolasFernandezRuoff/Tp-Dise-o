@@ -13,16 +13,13 @@ import java.util.List;
 @Getter
 public class GestorCategorias implements IGestor {
     private IAdapterCategorias adapterCategorias;
-    private List<Categoria> categorias;
 
     public GestorCategorias() {
-        this.categorias = new ArrayList<>();
         this.adapterCategorias = HttpAgregadorCategoriasAdapter.getInstance();
     }
 
-    public void findAll() {
-        List<Categoria> categorias = adapterCategorias.getCategorias();
-        this.categorias.addAll(categorias);
+    public List<Categoria> solicitar() {
+        return adapterCategorias.getCategorias();
     }
 
 }

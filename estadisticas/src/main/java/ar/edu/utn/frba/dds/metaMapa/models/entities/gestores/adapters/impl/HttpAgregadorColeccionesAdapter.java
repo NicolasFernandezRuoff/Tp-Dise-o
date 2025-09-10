@@ -13,7 +13,7 @@ public class HttpAgregadorColeccionesAdapter implements IAdapterColecciones {
     private final WebClient webClient;
 
     private HttpAgregadorColeccionesAdapter() {
-        String baseUrl = this.loadBaseUrl(PROPERTIES_FILE);
+        String baseUrl = this.loadBaseUrl(PROPERTY);
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
                 .build();

@@ -14,6 +14,5 @@ public class FuenteInputDTO {
     @NotNull
     private OrigenHecho tipoFuente;
 
-    @NotNull
     private String path;
 }

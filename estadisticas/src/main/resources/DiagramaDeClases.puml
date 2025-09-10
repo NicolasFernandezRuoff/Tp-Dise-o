@@ -28,24 +28,7 @@ class Hecho {
     -fechaAcontecimiento: LocalDateTime
     -categoria: Categoria
     -fuente: Fuente
-    -ubicacion: Ubicacion
-}
-Hecho --> Ubicacion
-class Ubicacion {
-    -id: Long
-    -calleAltura: String
-    -Localidad: Localidad
-}
-Ubicacion --> Localidad
-class Localidad {
-    -id: Long
-    -nombre: String
-    -provincia: Provincia
-}
-Localidad --> Provincia
-class Provincia {
-    -id: Long
-    -nombre: String
+    -provincia: String
 }
 
 Hecho --> Categoria
@@ -62,15 +45,16 @@ EstadisticasHechosProvinciasColecciones --> Coleccion
 EstadisticasHechosCategorias --> Categoria
 EstadisticasHechosProvinciasCategorias --> Categoria
 
-class EstadisticasHechosProvinciasCategorias {
+interface IEstadistica {}
+
+class EstadisticasHechosProvinciasCategorias implements IEstadistica {
     -nombreProvincia: String
     -categoria: Categoria
     -cantidadHechos: long
     -fechaCalculo: LocalDateTime
 }
 
-' Estadísticas de Hechos por Colección y Provincia
-class EstadisticasHechosProvinciasColecciones {
+class EstadisticasHechosProvinciasColecciones implements IEstadistica {
     -Coleccion: Coleccion
     -nombreProvincia: String
     -cantidadHechos: long
@@ -78,14 +62,14 @@ class EstadisticasHechosProvinciasColecciones {
 }
 
 ' Estadísticas de Hechos por Categoría
-class EstadisticasHechosCategorias {
+class EstadisticasHechosCategorias implements IEstadistica {
     -Categoria: Categoria
     -cantidadHechos: long
     -fechaCalculo: LocalDateTime
 }
 
 ' Estadísticas de Hechos por Hora y Categoría
-class EstadisticasHechosHoraCategorias {
+class EstadisticasHechosHoraCategorias implements IEstadistica  {
     -hora: int
     -categoria: Categoria
     -cantidadHechos: long
@@ -93,29 +77,82 @@ class EstadisticasHechosHoraCategorias {
 }
 
 ' Estadísticas de Solicitudes Spam
-class EstadisticasSolicitudesSpam {
+class EstadisticasSolicitudesSpam implements IEstadistica {
     -cantidadSpam: long
     -cantidadTotal: long
     -fechaCalculo: LocalDateTime
 }
 
 '=========== Procesadores ============'
+ProcesadorEstadisticasSolicitudes --> GestorSolicitudes
+ProcesadorEstadisticasSolicitudes -->"*" IElaboradorEstadisticasSolicitudes
+IElaboradorEstadisticasSolicitudes ..> IEstadistica
+
+ProcesadorEstadisticasHechos --> GestorHechos
+ProcesadorEstadisticasHechos --> GestorCategoria
+ProcesadorEstadisticasHechos --> GestorColecciones
+ProcesadorEstadisticasHechos -->"*" IElaboradorEstadisticasHechos
+IElaboradorEstadisticasHechos ..> IEstadistica
+
+
 class ProcesadorEstadisticasHechos {
-    -gestores: List<IGestor>
-    +elaborarTodasLasEstadisticas(hechos, colecciones, categorias): T
+    # El Service de Estadisticas de Hechos llama a este,
+    # obtiene la lista de estadisticas, y vemos como hace
+    # para dividir estadistica x estadistica para mandarla
+    # a persistir a su respectivo JpaRepository.
+    # Además, se delega a los elaboradores ya que
+    # la obtención de los hechos, solicitudes, colecciones
+    # y categorias, se hace a traves de la consumición de
+    # una API, por ende, si todos tienen los gestores,
+    # son 'n' llamadas a APIs cuando se puede hacer con 1 sola
+    -gestorHechos: GestorSolicitudes
+    -gestorColecciones: GestorColecciones
+    -gestorCategorias: GestorCategoria
+    -elaboradores: List<IElaboradorEstadisticasHechos>
+    +procesarTodasLasEstadisticas(): List<IEstadistica>
+    +agregarElaborador(IElaboradorEstadisticasHechos): void
 }
-ProcesadorEstadisticasHechos -->"*" IGestor
 
 class ProcesadorEstadisticasSolicitudes {
+    # El Service de Estadisticas de Solicitudes llama a este,
+    # obtiene la lista de estadisticas, y vemos como hace
+    # para dividir estadistica x estadistica para mandarla
+    # a persistir a su respectivo JpaRepository
     -gestorSolicitudes: GestorSolicitudes
-    +elaborarTodasLasEstadisticas(solicitudes): T
+    -elaboradores: List<IElaboradorEstadisticasSolicitudes>
+    +procesarTodasLasEstadisticas(): List<IEstadistica>
+    +agregarElaborador(IElaboradorEstadisticasSolicitudes): void
 }
-ProcesadorEstadisticasSolicitudes -->"*"IEstadistica
-ProcesadorEstadisticasSolicitudes -->GestorSolicitudes
 
+interface IElaboradorEstadisticasHechos {
+    +elaborarEstadistica(colecciones, hechos, categorias): List<IEstadistica>
+}
 
+interface IElaboradorEstadisticasSolicitudes {
+    +elaborarEstadistica(solicitudes): List<IEstadistica>
+}
+
+class ElaboradorEstadisticasSolicitudesSpam implements IElaboradorEstadisticasSolicitudes {
+    +elaborarEstadistica(solicitudes): List<IEstadistica>
+}
+
+class ElaboradorEstadisticasPorCategoria implements IElaboradorEstadisticasHechos {
+    # Acá podría ir tanto el de por hora como el general.
+    +elaborarEstadistica(_colecciones, hechos, categorias): List<IEstadistica>
+    -elaborarPorHoraYCategoria(_colecciones, hechos, categorias): List<IEstadistica>
+    -elaborarPorCategoria(_colecciones, hechos, categorias): List<IEstadistica>
+}
+
+class ElaboradorEstadisticasPorProvinciaCategoria implements IElaboradorEstadisticasHechos {
+    +elaborarEstadistica(_colecciones, hechos, categorias): List<IEstadistica>
+}
+
+class ElaboradorEstadisticasPorProvinciaColeccion implements IElaboradorEstadisticasHechos {
+    +elaborarEstadistica(colecciones, hechos, categorias): List<IEstadistica>
+}
 
 '=========== Gestores ============'
+
 interface IAdapterColeccion {
     +getColecciones(): List<Coleccion>
 }
@@ -126,14 +163,9 @@ class HttpAgregacionColeccionesAdapter implements IAdapterColeccion {
 GestorColecciones --> IAdapterColeccion
 GestorColecciones -->"*"Coleccion
 
-interface IGestor {
-    +findAll(): void
-}
-
-class GestorColecciones implements IGestor {
+class GestorColecciones {
     -adapter: IAdapterColeccion
-    -colecciones: List<Coleccion>
-    +findAll(): void
+    +getColecciones(): List<Coleccion>
 }
 
 interface IAdapterCategoria {
@@ -144,10 +176,9 @@ class HttpAgregacionCategoriasAdapter implements IAdapterCategoria {
 }
 GestorCategoria --> IAdapterCategoria
 GestorCategoria ..> Categoria
-class GestorCategoria implements IGestor {
+class GestorCategoria {
     -adapter: IAdapterCategoria
-    -categorias: List<Categoria>
-    +findAll(): void
+    +getCategorias(): List<Categoria>
 }
 
 interface IAdapterHechos {
@@ -158,10 +189,9 @@ class HttpAgregacionHechosAdapter implements IAdapterHechos {
 }
 GestorHechos --> IAdapterHechos
 GestorHechos ..> Hecho
-class GestorHechos implements IGestor {
+class GestorHechos{
     -adapter: IAdapterHechos
-    -hechos: List<Hecho>
-    +findAll(): void
+    +getHechos(): List<Hecho>
 }
 
 interface IAdapterSolicitudes {
@@ -172,10 +202,9 @@ class HttpAgregacionSolicitudesAdapter implements IAdapterSolicitudes {
 }
 GestorSolicitudes --> IAdapterSolicitudes
 GestorSolicitudes ..> Solicitud
-class GestorSolicitudes implements IGestor {
+class GestorSolicitudes {
     -adapter: IAdapterSolicitudes
-    -solicitudes: List<Solicitud>
-    +findAll(): void
+    +getSolicitudes(): List<Solicitud>
 }
 
 @enduml

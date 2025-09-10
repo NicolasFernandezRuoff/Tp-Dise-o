@@ -4,21 +4,24 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
+
 public interface BasicAdapterInterface {
 
-    // Definimos la cte del archivo de propiedades
-    String PROPERTIES_FILE = "/application.properties";
-
-    default String loadBaseUrl(String propertyName) {
+    String PROPERTIES_FILE = "application.properties"; // el archivo real
+    String PROPERTY = "agregacion.api-url";
+    default String loadBaseUrl(String PROPERTY) {
+        System.out.println("Property: " + PROPERTY);
         Properties props = new Properties();
-        try (InputStream input = getClass().getResourceAsStream(PROPERTIES_FILE)) {
+        try (InputStream input = Thread.currentThread()
+                .getContextClassLoader()
+                .getResourceAsStream(PROPERTIES_FILE)) {
             if (input == null) {
                 throw new RuntimeException("No se encontró " + PROPERTIES_FILE + " en el classpath.");
             }
             props.load(input);
-            String url = props.getProperty(propertyName);
+            String url = props.getProperty(PROPERTY);
             if (url == null) {
-                throw new RuntimeException("No se encontró la propiedad '" + propertyName + "' en " + PROPERTIES_FILE);
+                throw new RuntimeException("No se encontró la propiedad '" + PROPERTY + "' en " + PROPERTIES_FILE);
             }
             return url;
         } catch (IOException e) {
