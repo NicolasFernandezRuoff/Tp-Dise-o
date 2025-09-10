@@ -8,6 +8,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -21,7 +22,7 @@ public class EstadisticasHechosCategorias implements IEstadistica {
     private Long id;
 
     @Column(name="cantidad_hechos")
-    private long cantidadHechos;
+    private Long cantidadHechos;
 
     @ManyToOne
     @JoinColumn(name="id_categoria", referencedColumnName = "id")

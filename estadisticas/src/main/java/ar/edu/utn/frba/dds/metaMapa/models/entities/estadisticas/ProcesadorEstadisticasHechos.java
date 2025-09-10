@@ -37,7 +37,6 @@ public class ProcesadorEstadisticasHechos {
     private List<Categoria> categorias;
 
     public ProcesadorEstadisticasHechos() {
-        System.out.println("CREANDO GESTORES !!");
         this.gestorHechos = new GestorHechos();
         this.gestorCategorias = new GestorCategorias();
         this.gestorColecciones = new GestorColecciones();

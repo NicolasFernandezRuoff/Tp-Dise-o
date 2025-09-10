@@ -37,8 +37,8 @@ public class EstadisticasHechoProvinciaCategoriaService {
     public List<EstadisticasHechosProvinciaCategorias> getEstadisticasProvinciaYCategoria(List<CategoriaInputDTO> categorias,
                                                                                           List<ProvinciaInputDTO> provincias){
         List<String> nombresCategorias = this.nombresCategorias(categorias);
-        List<String> nombresProvincias = this.nombresProvincias(provincias);
-        FiltroProvinciaYCategoria spec = new FiltroProvinciaYCategoria(nombresProvincias, nombresCategorias);
+        // List<String> nombresProvincias = this.nombresProvincias(provincias);
+        FiltroProvinciaYCategoria spec = new FiltroProvinciaYCategoria(nombresCategorias);
         return this.estadisticasHechoProvinciaCategoriaRepository.findAll(spec.toSpecification()); // Supuestamente cacheable guarda la data sino llama al repo
     }
 
@@ -52,14 +52,14 @@ public class EstadisticasHechoProvinciaCategoriaService {
                 .toList();
     }
 
-    private List<String> nombresProvincias(List<ProvinciaInputDTO> provincias) {
-        List<Long> idsProvincias = provincias.stream()
-                .map(ProvinciaInputDTO::getId)
-                .toList();
-
-        return provinciaRepository.findAllById(idsProvincias).stream()
-                .map(Provincia::getNombre)
-                .toList();
-    }
+//    private List<String> nombresProvincias(List<ProvinciaInputDTO> provincias) {
+//        List<Long> idsProvincias = provincias.stream()
+//                .map(ProvinciaInputDTO::getId)
+//                .toList();
+//
+//        return provinciaRepository.findAllById(idsProvincias).stream()
+//                .map(Provincia::getNombre)
+//                .toList();
+//    }
 
 }

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasHechos;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasSolicitudes;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.estadisticas.IEstadisticaService;
@@ -19,15 +20,17 @@ public class SchedulerService implements ISchedulerService {
     private ColeccionRepository coleccionRepository;
 
     @Override
-    public void procesarEstadisticas(){
-        ProcesadorEstadisticasHechos procesador = new ProcesadorEstadisticasHechos();
-        procesador.obtenerEstadisticas();
-        this.actualizarDimensiones(procesador);
+    public void procesarEstadisticas() {
+        ProcesadorEstadisticasHechos procesadorHechos = new ProcesadorEstadisticasHechos();
+        procesadorHechos.obtenerEstadisticas();
+        ProcesadorEstadisticasSolicitudes procesadorSolis = new ProcesadorEstadisticasSolicitudes();
+        this.actualizarDimensiones(procesadorHechos, procesadorSolis);
     }
 
-    private void actualizarDimensiones(ProcesadorEstadisticasHechos procesador) {
-        this.categoriaRepository.saveAll(procesador.getCategorias());
-        this.coleccionRepository.saveAll(procesador.getColecciones());
-        this.estadisticaService.actualizarEstadisticas(procesador);
+    private void actualizarDimensiones(ProcesadorEstadisticasHechos procesadorHechos,
+                                       ProcesadorEstadisticasSolicitudes procesadorSolis) {
+        this.categoriaRepository.saveAll(procesadorHechos.getCategorias());
+        this.coleccionRepository.saveAll(procesadorHechos.getColecciones());
+        this.estadisticaService.actualizarEstadisticas(procesadorHechos, procesadorSolis);
     }
 }
