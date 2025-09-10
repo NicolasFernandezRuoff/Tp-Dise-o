@@ -67,7 +67,7 @@ public class Hecho {
     @Column(name="eliminado")
     private boolean eliminado; // Column
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name="multimedia", joinColumns = @JoinColumn(name="hecho_id"))
     @Column(name="multimedia")
     private List<String> multimedia; // Column

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Provincia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ubicacion.ProvinciaInputDTO;
@@ -8,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.Estadist
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosProvinciaCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosProvinciasColecciones;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.filtros.FiltroProvinciaYCategoria;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.ProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.*;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +37,9 @@ public class EstadisticaController {
     private EstadisticasHechoPorProvinciaYColeccionService estadisticasHechoPorProvinciaYColeccionService;
     @Autowired
     private ExportCsvService exportCsvService;
+
+    @Autowired
+    private ProvinciaRepository provinciaRepository;
 
 
     // ============================== //
@@ -129,4 +134,17 @@ public class EstadisticaController {
                 .body(new InputStreamResource(new FileInputStream(archivo)));
     }
 
+    // ============================== //
+    // ==       PROVINCIAS         == //
+    // ============================== //
+
+    @PostMapping("/estadisticas/provincias")
+    public void guardarProvincias(@RequestBody List<ProvinciaInputDTO> provincias) {
+        List<Provincia> provs = provincias.stream()
+                .map(dto -> new Provincia(null, dto.getNombre())) // null para que JPA genere el id
+                .toList();
+
+        provinciaRepository.saveAll(provs);
+
+    }
 }

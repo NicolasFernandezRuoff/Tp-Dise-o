@@ -14,7 +14,7 @@ public class ElaboradorEstadisticasPorProvinciaColeccion {
 
     public List<EstadisticasHechosProvinciasColecciones> elaborarEstadicias(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
         LocalDateTime fechaEstadistica = LocalDateTime.now();
-
+/*
         Set<String> provincias = hechos.stream()
                 .map(Hecho::getNombreProvincia)
                 .collect(Collectors.toSet());
@@ -38,6 +38,8 @@ public class ElaboradorEstadisticasPorProvinciaColeccion {
                                     .build();
                         }))
                 .toList();
+                */
+        return null;
     }
 
 }

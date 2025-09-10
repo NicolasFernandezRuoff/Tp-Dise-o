@@ -12,7 +12,7 @@ public class CategoriaMapper {
     }
 
     public static CategoriaOutputDTO toDTO(Categoria categoria) {
-        CategoriaOutputDTO categoriaOutputDTO = new CategoriaOutputDTO();
+        CategoriaOutputDTO categoriaOutputDTO = CategoriaOutputDTO.builder().build();
         categoriaOutputDTO.setId(categoria.getId());
         categoriaOutputDTO.setCategoria(categoria.getDescripcion());
         return categoriaOutputDTO;

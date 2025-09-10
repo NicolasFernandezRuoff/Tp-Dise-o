@@ -36,8 +36,13 @@ public class RefrescoService implements IRefrescoService {
                 .switchIfEmpty(Mono.error(new FuentesNotFound()))
                 .flatMapMany(Flux::fromIterable)
                 .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
-                .flatMap(f -> Flux.fromIterable(f.getHechos()))
-                .collectList()
-                .flatMap(hechoDTOs -> this.hechoService.saveAll(hechoDTOs).then());
+                .flatMap(f -> Flux.fromIterable(f.getHechos())
+                        .collectList()
+                        .flatMap(hechoDTOs -> this.hechoService.saveAll(hechoDTOs)
+                                .then(Mono.just(f)) // devolvemos la fuente
+                        )
+                )
+                .flatMap(fuenteRepository::save) // guardamos la fuente para actualizar su lastUpdate
+                .then();
     }
 }

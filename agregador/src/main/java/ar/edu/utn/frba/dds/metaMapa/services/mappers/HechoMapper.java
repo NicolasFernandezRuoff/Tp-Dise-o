@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
@@ -33,7 +34,10 @@ public class HechoMapper {
                                                 .build())
                 .descripcion(hecho.getDescripcion())
                 .titulo(hecho.getTitulo())
-                .categoria(hecho.getCategoria())
+                .categoria(CategoriaOutputDTO.builder()
+                        .categoria(hecho.getCategoria().getDescripcion())
+                        .id(hecho.getCategoria().getId())
+                        .build())
                 .etiquetas(hecho.getEtiquetas())
                 .multimedia(hecho.getMultimedia())
                 .ubicacion(hecho.getUbicacion())

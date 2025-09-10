@@ -20,7 +20,7 @@ public class HechoOutputDTO {
     @NotNull(message = "¡La descripción es obligatoria para la creación de un hecho!")
     private String descripcion;
     @NotNull(message = "¡La categoría es obligatoria para la creación de un hecho!")
-    private Categoria categoria;
+    private CategoriaOutputDTO categoria;
     @NotNull(message = "¡La ubicación es obligatoria para la creación de un hecho!")
     private Ubicacion ubicacion;
     @NotNull(message = "¡La fecha del acontecimiento es obligatoria para la creación de un hecho!")

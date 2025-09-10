@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 public class ElaboradorEstadisticasHechosPorProvinciaCategoria {
     public List<EstadisticasHechosProvinciaCategorias> elaborarEstadicias(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
         LocalDateTime fechaEstadistica = LocalDateTime.now();
-
+/*
         Set<String> provincias = hechos.stream()
                 .map(Hecho::getNombreProvincia)
                 .collect(Collectors.toSet());
@@ -40,5 +40,7 @@ public class ElaboradorEstadisticasHechosPorProvinciaCategoria {
                                     .build();
                         }))
                 .toList();
+                */
+        return null;
     }
 }

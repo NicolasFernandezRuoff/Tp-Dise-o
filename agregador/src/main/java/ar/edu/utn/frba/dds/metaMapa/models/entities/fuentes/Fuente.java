@@ -42,7 +42,7 @@ public class Fuente {
     private FuenteHechosAdapter adapter; // ToDo
 
     @Column(name="ultima_actualizacion")
-    private LocalDateTime lastUpdate = null; // Column
+    private LocalDateTime lastUpdate; // Column
 
     public Fuente(String url, OrigenHecho tipoFuente) {
         this.url = url;
@@ -57,7 +57,7 @@ public class Fuente {
     public List<HechoInputDTO> getHechos() {
         List<HechoInputDTO> hechos = this.adapter.getHechos(baseUrl, this.getFullURI(), lastUpdate);
         if(!hechos.isEmpty()) {
-            actualizarLastUpdate();
+            this.actualizarLastUpdate();
             return hechos;
         }
         return List.of();
