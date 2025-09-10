@@ -6,6 +6,8 @@ import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;
 import org.hibernate.tool.schema.spi.CommandAcceptanceException;
 import org.springframework.dao.DataIntegrityViolationException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,6 +15,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(CategoriaNotFound.class)
+    public ResponseEntity<ExceptionDTO> CategoriaNotFound(CategoriaNotFound ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(),
+                ex.getMessage());
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
+    }
+
 
     @ExceptionHandler(AlreadyCancelled.class)
     public ResponseEntity<ExceptionDTO> handleAlreadyCancelled(AlreadyCancelled ex) {

@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontr
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.validaciones;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IPathRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IEstaticaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -54,16 +55,12 @@ public class EstaticaService implements IEstaticaService {
     }
 
     private List<Hecho> obtenerHechosPorPath(String path, Long idFuente) {
-        try {
-            FuenteEstatica fuente = new FuenteEstatica(path, idFuente);
-            LectorCsvStrategy lectorArchivo = new LectorCsvStrategy();
-            fuente.setLector(lectorArchivo);
-            List<Hecho> hechos = fuente.obtenerHechos();
-            this.hechosRepository.guardarHechsoPorIdFuente(idFuente, hechos);
-            return hechos;
-        } catch (ArchivoInvalidoException e) {
-            throw new RuntimeException(e);
-        }
+        FuenteEstatica fuente = new FuenteEstatica(idFuente, path);
+        LectorCsvStrategy lectorArchivo = new LectorCsvStrategy();
+        fuente.setLector(lectorArchivo);
+        List<Hecho> hechos = fuente.obtenerHechos();
+        this.hechosRepository.guardarHechsoPorIdFuente(idFuente, hechos);
+        return hechos;
 
     }
 
@@ -95,8 +92,8 @@ public class EstaticaService implements IEstaticaService {
     }
 
     private Long crearFuenteEstatica(String path) throws ArchivoInvalidoException {
-        FuenteEstatica fuente = new FuenteEstatica(path);
-        Long newId = fuente.getId();
+        Long newId = IdGenerador.generarFuenteId();
+        FuenteEstatica fuente = new FuenteEstatica(newId, path);
         this.pathRepository.guardarDiccionarioPath(newId, fuente);
 
         return newId;

@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,8 +18,12 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
+
+    @Transient
+    private String nombre;
+
 
     public Categoria(String descripcion) {
         this.descripcion = descripcion;

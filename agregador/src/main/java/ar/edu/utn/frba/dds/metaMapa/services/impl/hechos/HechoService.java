@@ -1,15 +1,18 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CategoriaNotFound;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -18,22 +21,44 @@ import java.util.List;
 public class HechoService implements IHechoService {
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
+    private final ICategoriaRepository categoriaRepository;
 
     public HechoService(IHechoRepository hechoRepository,
-                        IFuenteRepository fuenteRepository) {
+                        IFuenteRepository fuenteRepository,
+                        ICategoriaRepository categoriaRepository) {
         this.hechoRepository = hechoRepository;
+        this.categoriaRepository = categoriaRepository;
         this.fuenteRepository = fuenteRepository;
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
-        OrigenHecho origen = hechoDTO.getFuenteDTO().getTipoFuente();
-        Long idExterno = hechoDTO.getFuenteDTO().getIdExterno();
-        return this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
-                .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
-                .flatMap(f -> this.hechoRepository.saveHecho(
-                        HechoMapper.toDomain(hechoDTO, f)))
+        OrigenHecho origen = hechoDTO.getOrigen();
+        Long idExterno = hechoDTO.getIdFuente();
+        return this.categoriaRepository.findByDescripcion(hechoDTO.getCategoria())
+                .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
+                .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
+                        .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
+                        .flatMap(f -> this.hechoRepository.saveHecho(
+                                HechoMapper.toDomain(hechoDTO, f, c))))
                 .map(HechoMapper::toDTO);
+    }
+
+    public Mono<List<HechoOutputDTO>> saveAll(List<HechoInputDTO> hechoDTOs) {
+        return Flux.fromIterable(hechoDTOs)
+                .flatMap(hechoDTO ->
+                        this.categoriaRepository.findByDescripcion(hechoDTO.getCategoria())
+                                .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
+                                .zipWith(this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(
+                                                hechoDTO.getOrigen(), hechoDTO.getIdFuente())
+                                        .switchIfEmpty(Mono.error(new FuenteNotFoundException(
+                                                hechoDTO.getIdFuente(), hechoDTO.getOrigen()))))
+                                .map(tuple -> HechoMapper.toDomain(hechoDTO, tuple.getT2(), tuple.getT1()))
+                )
+                .collectList()
+                .flatMapMany(hechos -> this.hechoRepository.saveAll(hechos))
+                .map(HechoMapper::toDTO)
+                .collectList();
     }
 
     @Override

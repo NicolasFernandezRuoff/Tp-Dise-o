@@ -34,25 +34,27 @@ public class Hecho {
     @Column(name="titulo")
     private String titulo; // Column
 
-    @Column(name="descripcion")
+    @Column(name="descripcion", columnDefinition = "TEXT")
     private String descripcion; // Column ver que tan largo puede ser
 
     @ManyToOne
     @JoinColumn(name="categoria_id", referencedColumnName = "id")
     private Categoria categoria; // manyToOne
 
-    @ManyToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name="ubicacion_id", referencedColumnName = "id")
     private Ubicacion ubicacion; // manyToOne
 
     @Column(name="fechaAcontecimiento")
     private LocalDateTime fechaAcontecimiento; // Column
 
-    @ManyToMany
+    /*
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name="hecho_etiqueta", joinColumns = @JoinColumn(name="hecho_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name="etiqueta_id", referencedColumnName = "id")
-    )
+    )*/
+    @Transient
     private List<Etiqueta> etiquetas;
 
     @Column(name="fechaAlta")

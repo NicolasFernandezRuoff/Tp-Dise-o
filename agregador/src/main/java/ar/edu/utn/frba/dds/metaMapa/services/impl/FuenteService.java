@@ -54,7 +54,7 @@ public class FuenteService implements IFuenteService {
     @Override
     public Mono<FuenteOutputDTO> saveFuente(FuenteInputDTO f) {
         Fuente fuente = FuenteMapper.toDomain(f);
-        logger.info("Guardando la Fuente: {} - {}", fuente.getId(), fuente.getTipoFuente());
+        logger.info("Guardando la Fuente: {} - {}", fuente.getIdFuenteExterna(), fuente.getTipoFuente());
 
         return this.fuenteRepository
                 .findByTipoOrigenAndIdFuenteExterna(f.getTipoFuente(), f.getIdExterno())

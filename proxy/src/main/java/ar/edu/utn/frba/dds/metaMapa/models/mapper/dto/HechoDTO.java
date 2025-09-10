@@ -30,10 +30,10 @@ public class HechoDTO {
     private LocalDateTime fechaAlta;
     @NotNull(message = "¡El tipo de servicio es obligatorio para la creación de un hecho!")
     private OrigenHecho origen;
-    @NotNull(message = "¡El ID de la fuente es obligatorio para la creación de un hecho!")
-    private Long idFuente;
     @NotNull(message = "¡El ID es obligatorio para la creación de un hecho!")
     private Long idHecho;
+    @NotNull(message = "¡El ID de la fuente es obligatorio para la creación de un hecho!")
+    private Long idFuente;
     private List<Etiqueta> etiquetas;
     private boolean eliminado;
     private List<String> multimedia;

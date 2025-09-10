@@ -15,5 +15,5 @@ public interface IControllerProxy {
     String test();
     Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(Long id);
     Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(Long idFuente, Long idColeccion);
-    Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudDeEliminacionDTO solicitudEliminacionDTO);
+    Mono<Void> generarSolicitudDeEliminacion1(Long idFuente, SolicitudDeEliminacionDTO solicitudEliminacionDTO);
 }

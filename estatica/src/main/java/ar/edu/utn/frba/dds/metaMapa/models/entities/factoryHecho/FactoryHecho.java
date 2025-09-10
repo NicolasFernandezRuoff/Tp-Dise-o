@@ -24,6 +24,8 @@ public class FactoryHecho {
         int LONGITUD = CabeceraArchivo.LONGITUD.ordinal();
         int FECHA_HECHO = CabeceraArchivo.FECHA_HECHO.ordinal();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        System.out.println(partesHecho[CATEGORIA]);
         try {
             return Hecho.builder()
                     .idFuente(idFuente)
