@@ -56,9 +56,12 @@ public class ConsensoService implements IConsensoService {
             return Mono.empty();
         }
 
-        return this.obtenerHechosDeColeccion(coleccion)
-                .collectList()
-                .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo))
+        // ✨ SOLUCIÓN: Limpiar hechos consensuados previos de esta colección
+        return this.hechoConsensuadoRepository.deleteByColeccion(coleccion.getId())
+                .doOnSuccess(v -> logger.debug("Hechos consensuados previos eliminados para colección: {}", coleccion.getId()))
+                .then(this.obtenerHechosDeColeccion(coleccion)
+                        .collectList()
+                        .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo)))
                 .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
                 .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
     }
@@ -71,7 +74,17 @@ public class ConsensoService implements IConsensoService {
 
         return Flux.fromIterable(hechosPorTitulo.entrySet())
                 .flatMap(entry -> evaluarConsensoPorGrupo(entry.getKey(), entry.getValue(), coleccion, algoritmo))
-                .then();
+                .collectList() // Recolectar todos los hechos consensuados
+                .flatMap(hechosConsensuados -> {
+                    if (hechosConsensuados.isEmpty()) {
+                        logger.info("No hay hechos consensuados para guardar en colección: {}", coleccion.getId());
+                        return Mono.empty();
+                    }
+                    // Guardar todos de una vez (operación batch)
+                    return hechoConsensuadoRepository.saveAll(hechosConsensuados)
+                            .doOnSuccess(v -> logger.info("Guardados {} hechos consensuados en batch para colección: {}", 
+                                                         hechosConsensuados.size(), coleccion.getId()));
+                });
     }
 
     private Flux<HechoConsensuado> evaluarConsensoPorGrupo(String titulo,
@@ -79,16 +92,17 @@ public class ConsensoService implements IConsensoService {
                                                            Coleccion coleccion,
                                                            IAlgoritmoConsenso algoritmo) {
         return Flux.fromIterable(hechosSimilares)
-                .flatMap(hecho -> {
+                .filter(hecho -> {
                     boolean consensuado = algoritmo.estaConsensuado(hecho, hechosSimilares, coleccion);
                     if (!consensuado) {
                         logger.warn("Hecho '{}' NO alcanzó consenso en colección: {}", titulo, coleccion.getId());
-                        return Mono.empty();
+                        return false;
                     }
-                    HechoConsensuado hechoConsensuado = crearHechoConsensuado(hecho, coleccion);
-                    return hechoConsensuadoRepository.save(hechoConsensuado)
-                            .doOnSuccess(saved ->
-                                    logger.debug("Hecho '{}' fue CONSENSUADO en colección: {}", titulo, coleccion.getId()));
+                    return true;
+                })
+                .map(hecho -> {
+                    logger.debug("Hecho '{}' fue CONSENSUADO en colección: {}", titulo, coleccion.getId());
+                    return crearHechoConsensuado(hecho, coleccion);
                 });
     }
 

@@ -11,6 +11,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRep
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INormalizacionService;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -22,18 +24,31 @@ import java.util.List;import java.util.Map;
 @Service
 public class HechoService implements IHechoService {
     private final IHechoRepository hechoRepository;
+    private final List<INormalizadorHecho> normalizadores;
     private final IFuenteRepository fuenteRepository;
     private final ICategoriaRepository categoriaRepository;
+    private final INormalizacionService normalizacionService;
 
+    public HechoService(IHechoRepository hechoRepository, List<INormalizadorHecho> normalizadores) {
     public HechoService(IHechoRepository hechoRepository,
                         IFuenteRepository fuenteRepository,
                         ICategoriaRepository categoriaRepository) {
+    public HechoService(IHechoRepository hechoRepository, INormalizacionService normalizacionService) {
         this.hechoRepository = hechoRepository;
+        this.normalizacionService = normalizacionService;
+        this.normalizadores = normalizadores;
         this.categoriaRepository = categoriaRepository;
         this.fuenteRepository = fuenteRepository;
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
+    public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
+        Hecho hechoNuevo = HechoMapper.toDomain(hechoDTO);
+        
+        // Aplicar normalización antes de guardar
+        Hecho hechoNormalizado = normalizacionService.normalizar(hechoNuevo);
+        
+        return hechoRepository.saveHecho(hechoNormalizado)
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
@@ -60,7 +75,9 @@ public class HechoService implements IHechoService {
                                     .map(f -> HechoMapper.toDomain(hechoDTO, f, c))
                             );
                 })
-                .collectList() // aquí obtenemos List<Hecho>
+                .collectList()
+                .map(h -> h.normalizarHecho(h))
+                .collectList()// aquí obtenemos List<Hecho>
                 .flatMapMany(this.hechoRepository::saveAll) // saveAll de JPA
                 .map(HechoMapper::toDTO);
     }
@@ -73,6 +90,56 @@ public class HechoService implements IHechoService {
                                 .toList()
                         );
     }
+
+    @Override
+    public Flux<HechoDTO> findHechosByFuente(Long idFuente, OrigenHecho origen) {
+        return this.hechoRepository.findHechosByFuente(idFuente, origen)
+                .flatMapMany(Flux::fromIterable)
+                .filter(h -> !h.isEliminado())
+                .map(HechoMapper::toDTO);
+
+    }
+
+    @Override
+    public Mono<Hecho> findHechoByHechoKey(HechoHashCode hechoKey) {
+        return this.hechoRepository.findByHechoKey(hechoKey)
+                .filter(hecho -> !hecho.isEliminado());
+    }
+
+    /**
+     * Normaliza un hecho aplicando todos los normalizadores disponibles.
+     */
+    private Hecho normalizarHecho(Hecho hecho) {
+        if (hecho == null) {
+            return null;
+        }
+
+        Hecho hechoNormalizado = hecho;
+
+        for (INormalizadorHecho normalizador : normalizadores) {
+            try {
+                hechoNormalizado = normalizador.normalizar(hechoNormalizado);
+            } catch (Exception e) {
+                // Log del error pero continuar con otros normalizadores
+                System.err.println("Error al normalizar hecho con " +
+                                 normalizador.getClass().getSimpleName() + ": " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+
+        return hechoNormalizado;
+    }
+
+    /**
+     * Guarda múltiples hechos aplicando normalización a cada uno.
+     */
+    public Flux<HechoDTO> saveHechos(List<HechoDTO> hechos) {
+        if (hechos == null || hechos.isEmpty()) {
+            return Flux.empty();
+        }
+
+        return Flux.fromIterable(hechos)
+                .flatMap(this::saveHecho);
 
     @Override
     public Mono<Hecho> findById(Long id) {
