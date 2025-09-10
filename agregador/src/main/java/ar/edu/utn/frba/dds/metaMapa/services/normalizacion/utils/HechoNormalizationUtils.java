@@ -2,7 +2,8 @@ package ar.edu.utn.frba.dds.metaMapa.services.normalizacion.utils;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.UbicacionCompleta;
 
 import java.time.LocalDateTime;
 
@@ -12,10 +13,7 @@ import java.time.LocalDateTime;
  */
 public class HechoNormalizationUtils {
 
-    /**
-     * Actualiza un hecho solo si los valores han cambiado realmente.
-     * Optimización: evita crear objetos innecesarios.
-     */
+
     public static Hecho actualizarSiNecesario(Hecho hechoOriginal,
                                               Categoria nuevaCategoria,
                                               Ubicacion nuevaUbicacion,
@@ -86,7 +84,26 @@ public class HechoNormalizationUtils {
                    ubi1.getLongitud().equals(ubi2.getLongitud());
         }
         
+        // Comparación especial para UbicacionCompleta
+        if (obj1 instanceof UbicacionCompleta ubi1 && obj2 instanceof UbicacionCompleta ubi2) {
+            return campoIgual(ubi1.getLatitud(), ubi2.getLatitud()) && 
+                   campoIgual(ubi1.getLongitud(), ubi2.getLongitud()) &&
+                   campoIgual(ubi1.getPais(), ubi2.getPais()) &&
+                   campoIgual(ubi1.getProvincia(), ubi2.getProvincia()) &&
+                   campoIgual(ubi1.getMunicipio(), ubi2.getMunicipio()) &&
+                   campoIgual(ubi1.getLocalidad(), ubi2.getLocalidad());
+        }
+        
         return obj1.equals(obj2);
+    }
+    
+    /**
+     * Compara dos campos de manera null-safe.
+     */
+    private static boolean campoIgual(String campo1, String campo2) {
+        if (campo1 == null && campo2 == null) return true;
+        if (campo1 == null || campo2 == null) return false;
+        return campo1.equals(campo2);
     }
 
     /**
