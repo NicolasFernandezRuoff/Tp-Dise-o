@@ -1,14 +1,17 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import jakarta.persistence.Entity;
 
+@Entity
+public class CriterioSmoke extends CriterioDePertenencia {
 
-public class CriterioSmoke implements CriterioDePertenencia {
+    @Override
     public boolean cumpleCriterio(Hecho unHecho) {
         return true;
     }
 
     @Override
-    public String toString() {
+    public String toTextoLegible() {
         return "CriterioSmoke";
     }
 }

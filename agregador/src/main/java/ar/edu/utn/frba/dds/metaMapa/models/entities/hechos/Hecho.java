@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -59,8 +60,9 @@ public class Hecho {
     @Column(name="fechaAlta")
     private LocalDateTime fechaAlta; // Column
 
-    // ToDo
-    private Long idContribuyente; // Column
+    @ManyToOne
+    @JoinColumn(name = "contr_id")
+    private Contribuyente contribuyente; // Column
 
     @Column(name="eliminado")
     private boolean eliminado; // Column
@@ -86,7 +88,7 @@ public class Hecho {
         this.fechaAlta = builder.fechaAlta; // Fecha en la que se creó el hecho
         this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        this.idContribuyente = builder.idContribuyente != null ? builder.idContribuyente : null;
+        this.contribuyente = builder.contribuyente != null ? builder.contribuyente : null;
         this.eliminado = builder.eliminado;
         this.updateAt = builder.updateAt; // Ultima modificación del hecho
     }
@@ -108,7 +110,7 @@ public class Hecho {
         private List<String> multimedia;
         private LocalDateTime fechaAlta;
         private LocalDateTime updateAt;
-        private Long idContribuyente;
+        private Contribuyente contribuyente;
         private boolean eliminado;
 
         public Builder id(Long id) {
@@ -155,8 +157,8 @@ public class Hecho {
             this.updateAt = updateAt;
             return this;
         }
-        public Builder idContribuyente(Long idContribuyente) {
-            this.idContribuyente = idContribuyente;
+        public Builder Contribuyente(Contribuyente contribuyente) {
+            this.contribuyente = contribuyente;
             return this;
         }
 

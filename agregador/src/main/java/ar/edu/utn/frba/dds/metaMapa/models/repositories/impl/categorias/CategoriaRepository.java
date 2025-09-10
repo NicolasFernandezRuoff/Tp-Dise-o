@@ -7,30 +7,42 @@ import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 @Repository
 @Profile("memory")
 public class CategoriaRepository implements ICategoriaRepository {
+    private Map<Long, Categoria> categorias = new HashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
+
 
     @Override
     public Mono<List<Categoria>> findAll() {
-        return null;
+        return Mono.just(categorias.values().stream().collect(Collectors.toList()));
     }
 
     @Override
     public Mono<Categoria> findById(Long id) {
-        return null;
+        return Mono.just(categorias.get(id));
     }
 
     @Override
     public Mono<Categoria> save(Categoria categoria) {
-        return null;
+        if (categoria.getId() == null) {
+            categoria.setId(idGenerator.getAndIncrement()); // asignar id nuevo
+        }
+        categorias.put(categoria.getId(), categoria);
+        return Mono.just(categoria);
     }
 
     @Override
     public Mono<Void> deleteById(Long id) {
-        return null;
+        categorias.remove(id);
+        return Mono.empty();
     }
 
     @Override
