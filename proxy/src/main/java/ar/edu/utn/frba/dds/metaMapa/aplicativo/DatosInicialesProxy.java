@@ -1,11 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.aplicativo;
 
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.FuenteDTOInput;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.TipoFuente;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.FuenteDTOInput;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.TipoFuente;
 import ar.edu.utn.frba.dds.metaMapa.services.IProxyService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -32,6 +31,6 @@ public class DatosInicialesProxy implements CommandLineRunner {
                 .build();
 
         // Asignamos id 1 explícitamente
-        this.proxyService.agregarFuente(fuente);
+       //this.proxyService.agregarFuente(fuente);
     }
 }

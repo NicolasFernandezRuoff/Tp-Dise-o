@@ -1,28 +1,48 @@
-package ar.edu.utn.frba.dds.metaMapa.models.fuente;
+package ar.edu.utn.frba.dds.metaMapa.models.Fuente;
 
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.apis.Adapter;
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.apis.CatedraAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.apis.MetaMapaAdapter;
-import ar.edu.utn.frba.dds.metaMapa.models.adapters.pushBase.IPushBaseAdapter;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
+@Entity
+@Table(name = "Fuente_Proxy")
+@NoArgsConstructor
+@AllArgsConstructor
 public class Fuente {
-    private Adapter adapter;
-    private IPushBaseAdapter pushBaseAdapter;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+
+    @Column(name = "tipo_fuente", nullable = false)
+    @Enumerated(EnumType.STRING)
     private TipoFuente tipoFuente;
+
+    @Column
     private String url;
+    @Column
     private String apiKey;
-    private Long fuenteId;
+
+    @Transient
+    private Adapter adapter;
+
+   // private IPushBaseAdapter pushBaseAdapter;
 
 
-    public Fuente(Long fuenteId, TipoFuente tipoFuente, String url, String apiKey, IPushBaseAdapter pushBaseAdapter) {
-        this.fuenteId = fuenteId;
+
+    public Fuente( TipoFuente tipoFuente, String url, String apiKey
+            //, IPushBaseAdapter pushBaseAdapter
+                   ) {
         this.tipoFuente = tipoFuente;
         this.url = url;
         this.apiKey = apiKey;
         this.adapter = this.generarAdapter();
-        this.pushBaseAdapter = pushBaseAdapter;
+        //this.pushBaseAdapter = pushBaseAdapter;
     }
 
     private Adapter generarAdapter() {
@@ -35,6 +55,13 @@ public class Fuente {
             }
             default -> throw new IllegalArgumentException("TipoFuente no soportado: " + this.tipoFuente);
         }
+    }
+
+    public Adapter getAdapter() {
+        if (adapter == null) {
+            adapter = generarAdapter();
+        }
+        return adapter;
     }
 
 }

@@ -23,11 +23,24 @@ public class FuenteEstatica {
     private String path;
 
 
+    @Column(name = "tipo_lector", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private TipoLector tipoLector; // Para ayudar al ORM
+
+    @Transient
     private LectorArchivoStrategy lectorArchivo;
 
-    public FuenteEstatica(Long id, String path) {
-        this.id = id;
+    public FuenteEstatica(String path, TipoLector tipoLector) throws ArchivoInvalidoException {
+        validaciones.esArchivoCsv(path);
+
         this.path = path;
+        this.tipoLector = tipoLector;
+    }
+
+    public void inicializarLector() {
+        switch (tipoLector) {
+            case CSV -> this.lectorArchivo = new LectorCsvStrategy();
+        }
     }
 
 
@@ -36,10 +49,9 @@ public class FuenteEstatica {
     }
 
     public List<Hecho> obtenerHechos() {
+        if (lectorArchivo == null) inicializarLector();
         return lectorArchivo.leerArchivo(path, id);
     }
-
-    
 
 }
 

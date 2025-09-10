@@ -4,7 +4,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.MapperEstatica;
 import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.FuenteEstatica;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorArchivoStrategy;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.LectorCsvStrategy;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.TipoLector;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArchivoInvalidoException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
@@ -14,10 +16,18 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.IPathRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
 import ar.edu.utn.frba.dds.metaMapa.services.IEstaticaService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,26 +52,23 @@ public class EstaticaService implements IEstaticaService {
     @Override
     public List<HechoDTO> obternerTodosLosHechosDeEstatica(LocalDateTime updateAt) {
         List<Hecho> hechos = new ArrayList<>();
-        List<Long> IdsFuentes = this.pathRepository.todosLosPaths();
-        for (Long idFuente : IdsFuentes) {
-            if (!this.hechosRepository.perteneceLaFuente(idFuente)) {
-                String path = this.pathRepository.idPorPath(idFuente);
-                hechos.addAll(this.obtenerHechosPorPath(path, idFuente));
+        List<FuenteEstatica> fuentes = this.pathRepository.todasLasFuentes();
+        for (FuenteEstatica fuente : fuentes) {
+            if (!this.hechosRepository.perteneceLaFuente(fuente.getId())) {
+                String path = this.pathRepository.idPorPath(fuente.getId());
+                hechos.addAll(this.obtenerHechosPorPath(path, fuente.getId()));
             } else {
-                hechos.addAll(this.hechosRepository.hechosPorIdFuente(idFuente, updateAt));
+                hechos.addAll(this.hechosRepository.hechosPorIdFuente(fuente.getId(), updateAt));
             }
         }
         return hechos.stream().map(MapperEstatica::hechoToHechoDTO).toList();
     }
 
     private List<Hecho> obtenerHechosPorPath(String path, Long idFuente) {
-        FuenteEstatica fuente = new FuenteEstatica(idFuente, path);
-        LectorCsvStrategy lectorArchivo = new LectorCsvStrategy();
-        fuente.setLector(lectorArchivo);
-        List<Hecho> hechos = fuente.obtenerHechos();
+        FuenteEstatica fuenteEstatica = this.pathRepository.getFuente(idFuente);
+        List<Hecho> hechos = fuenteEstatica.obtenerHechos();
         this.hechosRepository.guardarHechsoPorIdFuente(idFuente, hechos);
         return hechos;
-
     }
 
     @Override
@@ -81,30 +88,58 @@ public class EstaticaService implements IEstaticaService {
     }
 
     @Override
-    public Mono<String> agregarPath(String path) {
-        return Mono.fromCallable(() -> {
-                    validaciones.esArchivoCsv(path);
-                    return crearFuenteEstatica(path); // devuelve Long
-                })
+    public Mono<String> agregarPath(FilePart file, TipoLector tipoLector) {
+        return guardarFile(file)
+                .flatMap(pathRelativo ->
+                        Mono.fromCallable(() -> {
+                                    validaciones.esArchivoCsv(pathRelativo);
+
+                                    return crearFuenteEstatica(pathRelativo, tipoLector);
+                                })
+                                .subscribeOn(Schedulers.boundedElastic())
+                )
                 .map(id -> "IdFuente: " + id + "\n")
                 .onErrorMap(ArchivoInvalidoException.class,
-                        e -> new ErrorDeAcceso("El archivo tiene un formato no registrado: " + path, e));
+                        e -> new ErrorDeAcceso("El archivo tiene un formato no registrado: " + file.filename(), e)
+                );
     }
 
-    private Long crearFuenteEstatica(String path) throws ArchivoInvalidoException {
-        Long newId = IdGenerador.generarFuenteId();
-        FuenteEstatica fuente = new FuenteEstatica(newId, path);
-        this.pathRepository.guardarDiccionarioPath(newId, fuente);
 
-        return newId;
+    private Mono<String> guardarFile(FilePart file) {
+        return Mono.fromCallable(() -> {
+                    java.nio.file.Path carpeta = Paths.get("estatica/src/main/resources/file/");
+                    if (!Files.exists(carpeta)) {
+                        Files.createDirectories(carpeta);
+                    }
+
+                    // nombre limpio
+                    String safeName = file.filename().replaceAll("[^a-zA-Z0-9._-]", "_");
+                    java.nio.file.Path destino = carpeta.resolve(safeName);
+
+                    return destino;
+                })
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(dest -> file.transferTo(dest.toFile())
+                        .thenReturn("estatica/src/main/resources/file/" + dest.getFileName()));
     }
 
-//    private Mono<Long> solicitarAgregacion() {
-//        return webClient.get()
-//                .uri(uriBuilder -> uriBuilder.path("/lastId").build())
-//                .retrieve()
-//                .bodyToMono(Long.class);
-//    }
+
+    private Long crearFuenteEstatica(String pathRelativo, TipoLector tipoLector) throws ArchivoInvalidoException {
+        FuenteEstatica fuente = new FuenteEstatica(pathRelativo, tipoLector);
+        fuente.setLector(crearLectorPara(tipoLector));
+        this.pathRepository.guardarDiccionarioPath(fuente);
+        return fuente.getId();
+    }
+
+
+    private LectorArchivoStrategy crearLectorPara(TipoLector tipoLector) throws ArchivoInvalidoException {
+        switch (tipoLector) {
+            case CSV:
+                return new LectorCsvStrategy();
+            default:
+                throw new ArchivoInvalidoException("No existe lector para el tipo: " + tipoLector);
+        }
+    }
 }
 
 

@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controller.IDinamicaController;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
@@ -52,7 +54,7 @@ public class DinamicaController implements IDinamicaController {
             @RequestPart("hecho") HechoInputDTO hecho,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
     ) {
-
+        System.out.println("HECHO INPUT" + hecho);
         if (imagenes == null) {
             return this.dinamicaService.cargarHecho(hecho, null);
         }
@@ -133,6 +135,14 @@ public class DinamicaController implements IDinamicaController {
             @PathVariable Long idHecho
     ){
         return this.dinamicaService.eliminarHecho(idHecho);
+    }
+
+    @Override
+    @PostMapping("contribuyentes")
+    public Mono<Contribuyente> crearUsuario(
+            @RequestBody ContribuyenteDTO contribuyenteDTO
+            ){
+        return this.dinamicaService.crearContribuyente(contribuyenteDTO);
     }
 
 }

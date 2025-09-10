@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository;
 
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.Fuente;
 import reactor.core.publisher.Mono;
 
 public interface IFuenteProxyRepository {
