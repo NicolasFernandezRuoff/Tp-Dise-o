@@ -11,8 +11,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRep
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INormalizacionService;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
-import ar.edu.utn.frba.dds.metaMapa.services.normalizacion.INormalizadorHecho;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -26,18 +27,28 @@ public class HechoService implements IHechoService {
     private final List<INormalizadorHecho> normalizadores;
     private final IFuenteRepository fuenteRepository;
     private final ICategoriaRepository categoriaRepository;
+    private final INormalizacionService normalizacionService;
 
     public HechoService(IHechoRepository hechoRepository, List<INormalizadorHecho> normalizadores) {
     public HechoService(IHechoRepository hechoRepository,
                         IFuenteRepository fuenteRepository,
                         ICategoriaRepository categoriaRepository) {
+    public HechoService(IHechoRepository hechoRepository, INormalizacionService normalizacionService) {
         this.hechoRepository = hechoRepository;
+        this.normalizacionService = normalizacionService;
         this.normalizadores = normalizadores;
         this.categoriaRepository = categoriaRepository;
         this.fuenteRepository = fuenteRepository;
     }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
+    public Mono<HechoDTO> saveHecho(HechoDTO hechoDTO) {
+        Hecho hechoNuevo = HechoMapper.toDomain(hechoDTO);
+        
+        // Aplicar normalización antes de guardar
+        Hecho hechoNormalizado = normalizacionService.normalizar(hechoNuevo);
+        
+        return hechoRepository.saveHecho(hechoNormalizado)
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
