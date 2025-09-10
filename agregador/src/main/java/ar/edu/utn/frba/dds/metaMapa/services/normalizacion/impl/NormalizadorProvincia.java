@@ -16,6 +16,7 @@ import java.util.Map;
  * Normalizador para estandarizar únicamente la provincia de los hechos.
  * Mapea diferentes variaciones de nombres de provincias a un formato estándar.
  */
+/*
 @Component
 public class NormalizadorProvincia implements INormalizadorHecho {
     
@@ -130,3 +131,5 @@ public class NormalizadorProvincia implements INormalizadorHecho {
         return provincia1.equals(provincia2);
     }
 }
+
+ */

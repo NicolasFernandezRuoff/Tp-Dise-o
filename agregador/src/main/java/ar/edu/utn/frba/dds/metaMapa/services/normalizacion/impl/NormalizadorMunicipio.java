@@ -16,6 +16,7 @@ import java.util.Map;
  * Normalizador para estandarizar únicamente el municipio de los hechos.
  * Mapea diferentes variaciones de nombres de municipios a un formato estándar.
  */
+/*
 @Component
 public class NormalizadorMunicipio implements INormalizadorHecho {
     
@@ -146,3 +147,4 @@ public class NormalizadorMunicipio implements INormalizadorHecho {
         return municipio1.equals(municipio2);
     }
 }
+ */

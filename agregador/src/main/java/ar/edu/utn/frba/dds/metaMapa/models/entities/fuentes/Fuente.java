@@ -39,7 +39,7 @@ public class Fuente {
 
     @Column(name="adapter")
     @Convert(converter = AdapterConverter.class)
-    private FuenteHechosAdapter adapter; // ToDo
+    private FuenteHechosAdapter adapter;
 
     @Column(name="ultima_actualizacion")
     private LocalDateTime lastUpdate; // Column

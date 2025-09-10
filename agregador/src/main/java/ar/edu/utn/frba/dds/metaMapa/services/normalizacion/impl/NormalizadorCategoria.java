@@ -15,6 +15,7 @@ import java.util.Map;
  * Normalizador para estandarizar las categorías de los hechos.
  * Mapea diferentes variaciones de nombres de categorías a un formato estándar.
  */
+/*
 @Component
 public class NormalizadorCategoria implements INormalizadorHecho {
     
@@ -119,3 +120,4 @@ public class NormalizadorCategoria implements INormalizadorHecho {
                 .replace("Ó", "O").replace("Ú", "U").replace("Ñ", "N");
     }
 }
+*/

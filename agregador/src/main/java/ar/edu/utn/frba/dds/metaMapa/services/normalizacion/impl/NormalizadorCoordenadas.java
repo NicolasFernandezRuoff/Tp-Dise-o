@@ -1,3 +1,4 @@
+
 package ar.edu.utn.frba.dds.metaMapa.services.normalizacion.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -12,6 +13,7 @@ import java.util.regex.Pattern;
  * Normalizador para estandarizar únicamente las coordenadas geográficas de los hechos.
  * Valida y normaliza latitud y longitud de manera independiente.
  */
+/*
 @Component
 public class NormalizadorCoordenadas implements INormalizadorHecho {
     
@@ -43,8 +45,8 @@ public class NormalizadorCoordenadas implements INormalizadorHecho {
             
             UbicacionCompleta nuevaUbicacion = crearUbicacionConCoordenadasNormalizadas(
                 hecho.getUbicacion(), latitudNormalizada, longitudNormalizada);
-            
-            return HechoNormalizationUtils.actualizarHechoConCambios(hecho, null, null, nuevaUbicacion);
+            return null;
+            // return HechoNormalizationUtils.actualizarHechoConCambios(hecho, null, null, nuevaUbicacion);
         }
         
         return hecho; // No cambió, devolver el mismo objeto
@@ -126,3 +128,4 @@ public class NormalizadorCoordenadas implements INormalizadorHecho {
         return coord1.equals(coord2);
     }
 }
+ */

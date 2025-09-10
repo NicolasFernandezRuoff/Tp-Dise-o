@@ -16,6 +16,7 @@ import java.util.Map;
  * Normalizador para estandarizar únicamente el país de los hechos.
  * Mapea diferentes variaciones de nombres de países a un formato estándar.
  */
+/*
 @Component
 public class NormalizadorPais implements INormalizadorHecho {
     
@@ -130,3 +131,4 @@ public class NormalizadorPais implements INormalizadorHecho {
         return pais1.equals(pais2);
     }
 }
+ */

@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services;
 
+
 import com.opencsv.bean.StatefulBeanToCsv;
-import com.opencsv.bean.StatefulBeanToCsvBuilder;
-import com.opencsv.exceptions.CsvDataTypeMismatchException;
-import com.opencsv.exceptions.CsvRequiredFieldEmptyException;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -17,6 +15,7 @@ public class ExportCsvService {
 
     // Devuelve un archivo dinamico de cualquier tipo de estadistica
     // la lista de datos es que filas de la tabla estadistica guardawremos
+/*
     public <T> File exportar(List<T> datos) {
         try {
             // Genera un archivo temporal para la descarga
@@ -35,5 +34,11 @@ public class ExportCsvService {
         } catch (IOException | CsvDataTypeMismatchException | CsvRequiredFieldEmptyException e) {
             throw new RuntimeException("Error al exportar CSV", e);
         }
+
+
     }
+
+ */
+
+
 }

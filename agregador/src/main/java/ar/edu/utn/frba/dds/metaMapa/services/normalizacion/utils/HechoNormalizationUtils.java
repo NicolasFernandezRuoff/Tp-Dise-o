@@ -45,12 +45,12 @@ public class HechoNormalizationUtils {
             }
             return hechoOriginal; // Devolver el mismo objeto, sin crear uno nuevo
         }
-        
+        /*
         // Si hay cambios, crear nuevo objeto solo con los campos que cambiaron
         return Hecho.builder()
                 .id(hechoOriginal.getId())
-                .idFuente(hechoOriginal.getIdFuente())
-                .idHechoPorFuente(hechoOriginal.getIdHechoPorFuente())
+                .fuente(hechoOriginal.getIdFuente())
+                .idPorFuente(hechoOriginal.getIdHechoPorFuente())
                 .titulo(hechoOriginal.getTitulo())
                 .descripcion(hechoOriginal.getDescripcion())
                 .categoria(nuevaCategoria != null ? nuevaCategoria : hechoOriginal.getCategoria())
@@ -64,6 +64,9 @@ public class HechoNormalizationUtils {
                 .eliminado(hechoOriginal.isEliminado())
                 .updateAt(nuevoUpdateAt != null ? nuevoUpdateAt : hechoOriginal.getUpdateAt())
                 .build();
+
+         */
+        return null;
     }
 
     /**
@@ -130,7 +133,8 @@ public class HechoNormalizationUtils {
         if (!necesitaCambio) {
             return original; // No crear objeto nuevo si no es necesario
         }
-        
+        return null;
+        /*
         return Hecho.builder()
                 .id(original.getId())
                 .idFuente(original.getIdFuente())
@@ -148,5 +152,7 @@ public class HechoNormalizationUtils {
                 .eliminado(original.isEliminado())
                 .updateAt(original.getUpdateAt())
                 .build();
+
+         */
     }
 }

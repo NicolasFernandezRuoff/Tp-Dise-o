@@ -59,13 +59,15 @@ public class EstadisticaController {
                 .getEstadisticasProvinciaYCategoria(categorias, provincias);
 
 
-        File archivo = exportCsvService.exportar(datos);
+      //  File archivo = exportCsvService.exportar(datos);
 
-
+/*
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticas.csv")
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(new InputStreamResource(new FileInputStream(archivo)));
+                */
+    return null;
     }
 
     // ============================== //
@@ -81,13 +83,16 @@ public class EstadisticaController {
     public ResponseEntity<InputStreamResource> exportar(@RequestBody CategoriaInputDTO categoria) throws FileNotFoundException {
         List<EstadisticasHechosHoraCategorias> datos = this.estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
 
-        File archivo = exportCsvService.exportar(datos);
+        //File archivo = exportCsvService.exportar(datos);
 
-
+    /*
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticas.csv")
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(new InputStreamResource(new FileInputStream(archivo)));
+
+     */
+        return null;
     }
 
     // ============================== //
@@ -103,12 +108,15 @@ public class EstadisticaController {
     public ResponseEntity<InputStreamResource> exportarEstadisticasPorHora(@RequestBody CategoriaInputDTO categoria) throws FileNotFoundException {
         List<EstadisticasHechosCategorias> datos = estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
 
-        File archivo = exportCsvService.exportar(datos);
-
+       // File archivo = exportCsvService.exportar(datos);
+/*
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticas.csv")
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(new InputStreamResource(new FileInputStream(archivo)));
+
+ */
+        return null;
     }
 
     // ============================== //
@@ -126,12 +134,15 @@ public class EstadisticaController {
                                         .getEstadisticasPorProvinciaPorColeccion(coleccion);
 
 
-        File archivo = exportCsvService.exportar(datos);
-
+        // File archivo = exportCsvService.exportar(datos);
+/*
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticas.csv")
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(new InputStreamResource(new FileInputStream(archivo)));
+
+ */
+        return null;
     }
 
     // ============================== //

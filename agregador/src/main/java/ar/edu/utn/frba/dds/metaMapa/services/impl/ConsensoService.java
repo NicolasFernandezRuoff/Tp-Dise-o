@@ -20,9 +20,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class ConsensoService implements IConsensoService {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(ConsensoService.class);
-    
+
     private final IColeccionRepository coleccionRepository;
     private final IHechoConsensuadoRepository hechoConsensuadoRepository;
     private final HechosProvider hechosProvider;
@@ -82,9 +82,9 @@ public class ConsensoService implements IConsensoService {
                     }
                     // Guardar todos de una vez (operación batch)
                     return hechoConsensuadoRepository.saveAll(hechosConsensuados)
-                            .doOnSuccess(v -> logger.info("Guardados {} hechos consensuados en batch para colección: {}", 
-                                                         hechosConsensuados.size(), coleccion.getId()));
-                });
+                            .doOnSuccess(v -> logger.info("Guardados {} hechos consensuados en batch para colección: {}",
+                                    hechosConsensuados.size(), coleccion.getId()));
+                }).then();
     }
 
     private Flux<HechoConsensuado> evaluarConsensoPorGrupo(String titulo,

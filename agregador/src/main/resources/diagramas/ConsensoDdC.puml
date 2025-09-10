@@ -1,4 +1,5 @@
 @startuml
+
 class Coleccion {
     -fuentes: List<Fuente>
     -modoNavegacion: NavegacionEnum
@@ -13,27 +14,9 @@ enum NavegacionEnum {
     CURADA
 }
 
-interface CriterioDePertenencia {
-    + cumpleCriterio(hecho): boolean
-    + and(criterio): CriterioAND
-    + or(criterio): CriterioOR
-    + not(criterio): CriterioNOT
-}
-
-Coleccion --> Consensuador
-Consensuador --> ConsensoStrategy
-class Consensuador {
-    -hechosConsensuados: List<HechoConsensuado>
-    -algoritmoConsenso: ConsensoStrategy
-    +consensuarTodosLosHechos(hechos): void
-    +agregarHechoConsensuado(hechoConsensuado): void
-}
-Consensuador ..> Hecho
-Consensuador -->"*"HechoConsensuado
 class HechoConsensuado {
     -idHecho: Long
-    -origen: OrigenHecho
-    -idFuente: Long
+    -coleccion:
 }
 
 interface ConsensoStrategy {

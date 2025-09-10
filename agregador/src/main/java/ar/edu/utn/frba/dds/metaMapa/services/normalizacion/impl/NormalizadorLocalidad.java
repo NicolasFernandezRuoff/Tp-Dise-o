@@ -1,3 +1,4 @@
+/**
 package ar.edu.utn.frba.dds.metaMapa.services.normalizacion.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -12,6 +13,7 @@ import java.text.Normalizer;
  * Normalizador para estandarizar únicamente la localidad de los hechos.
  * Normaliza el formato y asigna valores por defecto cuando es necesario.
  */
+/*
 @Component
 public class NormalizadorLocalidad implements INormalizadorHecho {
     
@@ -114,3 +116,4 @@ public class NormalizadorLocalidad implements INormalizadorHecho {
         return localidad1.equals(localidad2);
     }
 }
+ */

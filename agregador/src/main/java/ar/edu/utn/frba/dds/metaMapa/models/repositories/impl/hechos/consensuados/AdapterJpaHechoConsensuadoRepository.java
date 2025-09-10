@@ -30,4 +30,15 @@ public class AdapterJpaHechoConsensuadoRepository implements IHechoConsensuadoRe
                 .findAllByColeccion_Id(idColeccion))
                 .subscribeOn(Schedulers.boundedElastic());
     }
+
+    @Override
+    public Mono<List<HechoConsensuado>> saveAll(List<HechoConsensuado> hechosConsensuados) {
+        return Mono.fromCallable(() -> this.jpaHechoConsensuadoRepository.saveAll(hechosConsensuados))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Mono<Void> deleteByColeccion(Long idColeccion){
+        return null;
+    }
 }

@@ -22,7 +22,7 @@ public class Hecho {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // Incremental (1,1)
-    @Getter
+
 
     @ManyToOne
     @JoinColumn(name="fuente_id", referencedColumnName = "id")
@@ -96,6 +96,9 @@ public class Hecho {
     public static Builder builder() {
         return new Builder();
     }
+
+
+
 
     public static class Builder {
         private Long id;
