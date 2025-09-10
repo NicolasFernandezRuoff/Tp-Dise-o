@@ -3,8 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 import java.util.List;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoDTO;
-import reactor.core.publisher.Flux;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
 public interface INavegacionService {
@@ -16,7 +15,7 @@ public interface INavegacionService {
      * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Mono<List<HechoDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros);
+    Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros);
 
     /**
      * Obtiene los hechos irrestrictos de una colección según filtros.
@@ -25,5 +24,5 @@ public interface INavegacionService {
      * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Mono<List<HechoDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros);
+    Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros);
 }

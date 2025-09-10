@@ -1,0 +1,159 @@
+@startuml
+enum EstadoSolicitud {
+    ACEPTADA,
+    RECHAZADA_SPAM,
+    CANCELADA,
+    PENDIENTE
+}
+Solicitud --> EstadoSolicitud
+Solicitud --> Hecho
+
+class Categoria {
+    -id: Long
+    -nombre: String
+}
+
+class Coleccion {
+    -id: Long
+    -fuentes: List<Fuente>
+}
+Coleccion -->"*"Fuente
+class Fuente {
+    -id: Long
+    -origen: TipoFuente
+}
+
+class Hecho {
+    -id: Long
+    -fechaAcontecimiento: LocalDateTime
+    -categoria: Categoria
+    -fuente: Fuente
+    -ubicacion: Ubicacion
+}
+Hecho --> Ubicacion
+class Ubicacion {
+    -id: Long
+    -calleAltura: String
+    -Localidad: Localidad
+}
+Ubicacion --> Localidad
+class Localidad {
+    -id: Long
+    -nombre: String
+    -provincia: Provincia
+}
+Localidad --> Provincia
+class Provincia {
+    -id: Long
+    -nombre: String
+}
+
+Hecho --> Categoria
+Hecho --> Fuente
+class Solicitud {
+    -id: Long
+    -hecho: Hecho
+    -estado: EstadoSolicitud
+}
+
+'=========== Estadisticas ============'
+interface AbstractEstadistica<T> {
+    - JpaSpecificationExecutor<T>
+    + buscar(IFiltroEstadistica<T> filtro) : List<T>
+}
+
+class EstadisticasHechoProvinciaCategorias extends AbstractEstadistica<EstadisticasHechosProvinciasCategorias> {
+}
+
+' Estadísticas de Hechos por Colección y Provincia
+class EstadisticasHechosProvinciasColecciones extends AbstractEstadistica<EstadisticasHechosProvinciasCategorias>{
+}
+
+' Estadísticas de Hechos por Categoría
+class EstadisticasHechosCategorias extends AbstractEstadistica<EstadisticasHechosCategorias> {
+}
+
+' Estadísticas de Hechos por Hora y Categoría
+class EstadisticasHechosHoraCategorias extends AbstractEstadistica<EstadisticasHechosHoraCategorias> {
+}
+
+' Estadísticas de Solicitudes Spam
+class EstadisticasSolicitudesSpam extends IEstadistica<EstadisticasSolicitudesSpam> {
+
+}
+
+'=========== Procesadores ============'
+class ProcesadorEstadisticasHechos {
+    -gestorHechos: GestorHechos
+    -gestorColecciones: GestorColecciones
+    -gestorCategorias: GestorCategoria
+    -estadisticas: List<AbstractEstadistica<T>>
+    +elaborarTodasLasEstadisticas(): T
+}
+ProcesadorEstadisticasHechos --> GestorCategoria
+ProcesadorEstadisticasHechos --> GestorColecciones
+ProcesadorEstadisticasHechos --> GestorHechos
+ProcesadorEstadisticasHechos -->"*"AbstractEstadistica
+
+class ProcesadorEstadisticasSolicitudes {
+    -gestorSolicitudes: GestorSolicitudes
+    -estadisticas: List<IEstadistica<T>>
+    +elaborarTodasLasEstadisticas(solicitudes): T
+}
+ProcesadorEstadisticasSolicitudes -->"*"IEstadistica
+ProcesadorEstadisticasSolicitudes -->GestorSolicitudes
+
+'=========== Gestores ============'
+interface IAdapterColeccion {
+    +getColecciones(): List<Coleccion>
+}
+IAdapterColeccion -->"*"Coleccion
+class HttpAgregacionColeccionesAdapter implements IAdapterColeccion {
+    +getColecciones(): List<Coleccion>
+}
+GestorColecciones --> IAdapterColeccion
+GestorColecciones -->"*"Coleccion
+class GestorColecciones {
+    -adapter: IAdapterColeccion
+    +getColecciones(): List<Coleccion>
+}
+
+interface IAdapterCategoria {
+    +getCategorias(): List<Categoria>
+}
+class HttpAgregacionCategoriasAdapter implements IAdapterCategoria {
+    +getCategorias(): List<Categoria>
+}
+GestorCategoria --> IAdapterCategoria
+GestorCategoria ..> Categoria
+class GestorCategoria {
+    -adapter: IAdapterCategoria
+}
+
+interface IAdapterHechos {
+    +getHechos(): List<Hecho>
+}
+class HttpAgregacionHechosAdapter implements IAdapterHechos {
+    +getHechos(): List<Hecho>
+}
+GestorHechos --> IAdapterHechos
+GestorHechos ..> Hecho
+class GestorHechos {
+    -adapter: IAdapterHechos
+    +getHechos(): List<Hecho>
+}
+
+interface IAdapterSolicitudes {
+    +getSolicitudes(): List<Solicitud>
+}
+class HttpAgregacionSolicitudesAdapter implements IAdapterSolicitudes {
+    +getSolicitudes(): List<Solicitud>
+}
+GestorSolicitudes --> IAdapterSolicitudes
+GestorSolicitudes ..> Solicitud
+class GestorSolicitudes {
+    -adapter: IAdapterSolicitudes
+    +getSolicitudes(): List<Solicitud>
+}
+
+@enduml

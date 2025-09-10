@@ -4,13 +4,11 @@ import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoAlreadyRequested;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
 import org.springframework.stereotype.Service;
@@ -18,7 +16,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
-@Service("SolicitudServiceImpl")
+@Service
 public class SolicitudService implements ISolicitudService {
 
     private final ISolicitudRepository solicitudRepository;
@@ -54,10 +52,7 @@ public class SolicitudService implements ISolicitudService {
     }
 
     private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
-        HechoHashCode hechoHS = new HechoHashCode(hecho.getId(),
-                new FuenteHashCode(hecho.getOrigen(), hecho.getIdFuente()));
-
-        return this.solicitudRepository.findByHecho(hechoHS)
+        return this.solicitudRepository.findByHecho_Id(hecho.getId())
                 .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId()))
                 .switchIfEmpty(Mono.just(hecho)));
     }

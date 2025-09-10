@@ -1,22 +1,22 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
-import lombok.Getter;
 
+import jakarta.persistence.*;
+import lombok.*;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "categoria")
 public class Categoria {
 
-    @Getter
-    private final String descripcion;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long idCategoria;
 
-    @JsonCreator
-    public Categoria(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    @JsonValue
-    public String getDescripcion() {
-        return descripcion;
-    }
+    @Column
+    private String descripcion;
 
 }

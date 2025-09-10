@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.IControllerProxy;
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.FuenteDTOInput;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.FuenteDTOInput;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
@@ -78,7 +78,7 @@ public class ControllerProxy implements IControllerProxy {
     @Override
     @PostMapping("/{idFuente}/solicitudes")
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<Void> generarSolicitudDeEliminacion(
+    public Mono<Void> generarSolicitudDeEliminacion1(
             @PathVariable Long idFuente,
             @Valid @RequestBody SolicitudDeEliminacionDTO solicitudEliminacionDTO
     ){

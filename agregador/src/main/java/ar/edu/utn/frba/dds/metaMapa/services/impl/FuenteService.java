@@ -1,16 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionURIsConfig;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteConflictError;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.DinamicaAdapter;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IFuenteRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import org.slf4j.Logger;
@@ -18,7 +17,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.util.function.Tuples;
 
 import java.util.List;
 
@@ -38,44 +36,42 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Mono<FuenteDTO> findByFuenteHashCode(FuenteHashCode f) {
-        return this.fuenteRepository.findByFuenteHashCode(f)
-                .map(FuenteMapper::toDTO);
-    }
-
-    @Override
     public Mono<Void> sendDeletedHechoToDinamica(Long idHecho) {
         return this.hechoRepository.findById(idHecho)
                 .switchIfEmpty(Mono.error(new HechoNotFoundException(idHecho)))
-                .flatMap(h -> this.findByFuenteHashCode(new FuenteHashCode(h.getOrigen(), h.getIdFuente()))
-                        .map(f -> Tuples.of(h, f)))
-                .flatMap(tuple -> {
-                    Hecho h = tuple.getT1();
-                    Fuente fuente = FuenteMapper.toDomain(tuple.getT2());
+                .flatMap(h -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(
+                                h.getFuente().getTipoFuente(), h.getFuente().getId())
+                .flatMap(fuente -> {
                     this.setBaseUrl(fuente);
                     fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
-                    if (fuente.getTipoFuente() == OrigenHecho.DINAMICA) {
-                        DinamicaAdapter adapter = (DinamicaAdapter) fuente.getAdapter();
-                        logger.info("Enviándole a Dinámica el Hecho eliminado...");
-                        return adapter.sendDeletedHecho(h.getIdHechoPorFuente());
-                    } else {
-                        return Mono.empty(); // no hacemos nada, devolvemos Mono<Void>
+                    if(fuente.getAdapter() instanceof DinamicaAdapter da) {
+                        da.sendDeletedHecho(fuente.getBaseUrl(), fuente.getUrl(), fuente.getIdFuenteExterna());
                     }
-                });
+                    return Mono.empty();
+                }));
     }
 
     @Override
-    public Mono<FuenteDTO> saveFuente(FuenteDTO f) {
+    public Mono<FuenteOutputDTO> saveFuente(FuenteInputDTO f) {
         Fuente fuente = FuenteMapper.toDomain(f);
-        this.setBaseUrl(fuente);
-        fuente.setAdapter(FuenteAdapterFactory.createAdapter(fuente));
-        logger.info("Guardando la Fuente: {} - {}", fuente.getId(), fuente.getTipoFuente());
-        return this.fuenteRepository.save(fuente)
+        logger.info("Guardando la Fuente: {} - {}", fuente.getIdFuenteExterna(), fuente.getTipoFuente());
+
+        return this.fuenteRepository
+                .findByTipoOrigenAndIdFuenteExterna(f.getTipoFuente(), f.getIdExterno())
+                .hasElement()
+                .flatMap(exists -> {
+                    if (exists) {
+                        return Mono.error(new FuenteConflictError(f.getIdExterno(), f.getTipoFuente()));
+                    } else {
+                        setBaseUrl(fuente);
+                        return this.fuenteRepository.save(fuente);
+                    }
+                })
                 .map(FuenteMapper::toDTO);
     }
 
     @Override
-    public Mono<Void> deleteFuente(FuenteDTO f) {
+    public Mono<Void> deleteFuente(Long id) {
         return null;
     }
 
@@ -93,11 +89,6 @@ public class FuenteService implements IFuenteService {
             case PROXY -> f.setBaseUrl(agregacionURIsConfig.getBaseUrlProxy());
             default -> throw new IllegalStateException("Unexpected value: " + f.getTipoFuente());
         };
-    }
-
-    @Override
-    public Mono<Long> getLastIdEstatica() {
-        return this.fuenteRepository.getLastIdEstatica();
     }
 
 }

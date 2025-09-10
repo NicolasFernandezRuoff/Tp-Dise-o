@@ -3,21 +3,18 @@ package ar.edu.utn.frba.dds.metaMapa.models.errorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDTO;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.reactive.function.client.ClientResponse;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
-import java.time.LocalDateTime;
 import java.util.Arrays;
 
 @ControllerAdvice
 public class ErrorHandler {
+    @Value("${app.enProduccion}")
+    private boolean mostrarStacktrace;
 
     private ErrorDTO buildErrorDTO(Exception e, HttpStatus status) {
         ErrorDTO error = new ErrorDTO();
@@ -25,8 +22,13 @@ public class ErrorHandler {
         error.setError(status.getReasonPhrase());
         error.setMessage(e.getMessage());
         error.setException(e.getClass().getSimpleName());
-        error.setStacktrace(Arrays.toString(e.getStackTrace()));
-        error.setTimestamp(LocalDateTime.now());
+
+        if (mostrarStacktrace) {
+            error.setStacktrace(Arrays.toString(e.getStackTrace()));
+        } else {
+            error.setStacktrace(null); // o ""
+        }
+
         return error;
     }
 

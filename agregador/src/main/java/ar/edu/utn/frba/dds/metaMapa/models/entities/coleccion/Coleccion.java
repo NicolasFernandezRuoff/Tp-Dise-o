@@ -34,22 +34,23 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    // TODO
-    @Transient
-    private CriterioDePertenencia criterioDePertenencia; // Converter
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "crite_id")
+    private CriterioDePertenencia criterioDePertenencia;
+
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
 
     @Column(name="id_admin")
     private Long idAdmin; // Ya populado? Tabla Admin
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name="coleccion_fuente",
             joinColumns = @JoinColumn(name="coleccion_id", referencedColumnName= "id"),
             inverseJoinColumns = @JoinColumn(name="fuente_id", referencedColumnName = "id")
     )
-    private List<Fuente> fuentes; // OneToMany
+    private List<Fuente> fuentes;
 
     @Transient
     private IAlgoritmoConsenso algoritmoConsenso; // Converter

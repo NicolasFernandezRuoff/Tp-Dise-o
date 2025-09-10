@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.consenso.AlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.Fuente;
 import lombok.Getter;
 import lombok.Setter;
 

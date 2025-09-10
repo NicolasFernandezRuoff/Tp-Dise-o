@@ -8,9 +8,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.ProxyA
 public class FuenteAdapterFactory {
     public static FuenteHechosAdapter createAdapter(Fuente fuente) {
         return switch (fuente.getTipoFuente()) {
-            case PROXY -> new ProxyAdapter(fuente.getBaseUrl(), fuente.getURIString());
-            case DINAMICA -> new DinamicaAdapter(fuente.getBaseUrl(), fuente.getURIString());
-            case ESTATICA -> new EstaticaAdapter(fuente.getBaseUrl(), fuente.getURIString());
+            case PROXY -> ProxyAdapter.getInstance();
+            case DINAMICA -> DinamicaAdapter.getInstance();
+            case ESTATICA -> EstaticaAdapter.getInstance();
             default -> throw new IllegalArgumentException("No existe tal tipo de fuente para crear un adapter!");
         };
     }

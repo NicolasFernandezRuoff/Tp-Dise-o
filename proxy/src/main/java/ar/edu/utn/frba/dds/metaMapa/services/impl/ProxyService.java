@@ -1,12 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.adapters.pushBase.IPushBaseAdapter;
-import ar.edu.utn.frba.dds.metaMapa.models.adapters.pushBase.PushBaseAgregacion;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.FuenteDTOInput;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.TipoFuente;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.FuenteDTOInput;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.TipoFuente;
 import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
@@ -56,7 +54,6 @@ public class ProxyService implements IProxyService {
 
     @Override
     public Flux<HechoDTO> obtenerHechos(Long id, HechoFiltroDTO filtros) {
-
         return this.obtenerFuentePorId(id)
                 .flatMapMany(fuente -> {
                     if ((fuente.getTipoFuente() == TipoFuente.CATEDRA) && this.fuenteRepository.existeFuenteCon(id)) {
@@ -72,11 +69,10 @@ public class ProxyService implements IProxyService {
     }
     @Override
     public Mono<Long> agregarFuente(FuenteDTOInput fuenteDTOInput){
-        Long id = this.generarId();
-        Fuente fuente = new Fuente(id,fuenteDTOInput.getTipoFuente(), fuenteDTOInput.getUrl(), fuenteDTOInput.getApiKey(), new PushBaseAgregacion(baseAgregacion));
-        this.fuenteRepository.agregarFuente(id,fuente);
-        this.notificarAAgregador(id,fuente);
-        return Mono.just(id);
+        Fuente fuente = new Fuente(fuenteDTOInput.getTipoFuente(), fuenteDTOInput.getUrl(), fuenteDTOInput.getApiKey());
+        this.fuenteRepository.agregarFuente(fuente.getId(),fuente);
+//        this.notificarAAgregador(id,fuente); // TODO por ahi se tiene que sacar el pushBase
+        return Mono.just(fuente.getId());
     }
 
     @Override
@@ -156,14 +152,10 @@ public class ProxyService implements IProxyService {
         return this.fuenteRepository.obtenerFuentePorId(id);
     }
 
-    private Long generarId() {
-        return contador.incrementAndGet();
-    }
-
-    private Mono<Void> notificarAAgregador(Long id, Fuente fuente) {
-        fuente.getPushBaseAdapter().notificarPushBase(id, "api/proxies/fuentes/");
-        return Mono.empty();
-    }
+//    private Mono<Void> notificarAAgregador(Long id, Fuente fuente) {
+//        fuente.getPushBaseAdapter().notificarPushBase(id, "api/proxies/fuentes/");
+//        return Mono.empty();
+//    }
 
     private List<Hecho> filtrarPorFecha(List<Hecho> hechos, LocalDateTime updatedAt) {
         if (updatedAt == null)

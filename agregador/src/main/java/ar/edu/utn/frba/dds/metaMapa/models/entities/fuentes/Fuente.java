@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.converters.AdapterConverter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -22,39 +24,40 @@ public class Fuente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="id_fuente_servicio")
-    private Long idFuenteServicio;
+    @Column(name="id_fuente_externa")
+    private Long idFuenteExterna;
 
     @Column(name="resource_path")
-    private String url;
+    private String url; // blablabla/api/dinamicas/
 
     @Enumerated(EnumType.STRING)
-    @Column(name="categoria")
+    @Column(name="tipoFuente")
     private OrigenHecho tipoFuente; // Column
 
-    @Transient
-    private String baseUrl;
+    @Column(name="baseUrl")
+    private String baseUrl; // http:blablabla
 
-    @Transient
+    @Column(name="adapter")
+    @Convert(converter = AdapterConverter.class)
     private FuenteHechosAdapter adapter; // ToDo
 
     @Column(name="ultima_actualizacion")
-    private LocalDateTime lastUpdate = null; // Column
+    private LocalDateTime lastUpdate; // Column
 
     public Fuente(String url, OrigenHecho tipoFuente) {
         this.url = url;
         this.tipoFuente = tipoFuente;
     }
 
-    public String getURIString() {
-        return url + id;
+    public String getFullURI() {
+        return url + "/" + idFuenteExterna;
     }
 
     @JsonIgnore
-    public List<Hecho> getHechos() {
-        List<Hecho> hechos = this.adapter.getHechos(lastUpdate);
+    public List<HechoInputDTO> getHechos() {
+        List<HechoInputDTO> hechos = this.adapter.getHechos(baseUrl, this.getFullURI(), lastUpdate);
         if(!hechos.isEmpty()) {
-            actualizarLastUpdate();
+            this.actualizarLastUpdate();
             return hechos;
         }
         return List.of();

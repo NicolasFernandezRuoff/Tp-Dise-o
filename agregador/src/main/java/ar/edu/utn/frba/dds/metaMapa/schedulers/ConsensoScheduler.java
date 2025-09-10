@@ -22,7 +22,7 @@ public class ConsensoScheduler {
      * Se ejecuta cada día a las 2:00 AM (cron: 0 0 2 * * *)
      * Cada colección usa su algoritmo de consenso actual configurado
      */
-    @Scheduled(fixedRate = 15000)
+    @Scheduled(fixedRate = 500000)
     public void ejecutarConsensoDiario() {
         logger.info("Iniciando ejecución programada de consenso para todas las colecciones (2:00 AM)");
 
