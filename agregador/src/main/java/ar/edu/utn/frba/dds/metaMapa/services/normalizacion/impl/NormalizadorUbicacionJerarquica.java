@@ -18,11 +18,11 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Normalizador para estandarizar las ubicaciones geográficas jerárquicas de los hechos.
- * Maneja la normalización de países, provincias, municipios y localidades.
+ * Normalizador para estandarizar las ubicaciones geográficas completas de los hechos.
+ * Maneja la normalización de países, provincias, municipios y localidades con estructura completa.
  */
 @Component
-public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
+public class NormalizadorUbicacionCompleta implements INormalizadorHecho {
     
     private final Map<String, String> mapeosProvincias;
     private final Map<String, String> mapeosMunicipios;
@@ -35,7 +35,7 @@ public class NormalizadorUbicacionJerarquica implements INormalizadorHecho {
     private final Map<String, Localidad> cacheLocalidades = new HashMap<>();
     
     @Autowired
-    public NormalizadorUbicacionJerarquica(
+    public NormalizadorUbicacionCompleta(
             @Qualifier("mapeosProvinciasConfig") Map<String, String> mapeosProvincias,
             @Qualifier("mapeosMunicipiosConfig") Map<String, String> mapeosMunicipios,
             @Qualifier("mapeosPaisesConfig") Map<String, String> mapeosPaises) {
