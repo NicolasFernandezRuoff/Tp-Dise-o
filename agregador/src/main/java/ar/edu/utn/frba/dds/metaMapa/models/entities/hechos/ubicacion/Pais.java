@@ -17,6 +17,6 @@ public class Pais {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="nombre")
+    @Column(name="nombre", columnDefinition = "TEXT")
     private String nombre;
 }

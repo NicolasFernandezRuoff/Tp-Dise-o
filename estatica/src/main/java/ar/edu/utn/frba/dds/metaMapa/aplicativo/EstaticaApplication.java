@@ -9,7 +9,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @SpringBootApplication
 @ComponentScan(basePackages = "ar.edu.utn.frba.dds")
-@EntityScan("ar.edu.utn.frba.dds.metaMapa.models.entities")
 public class EstaticaApplication {
     public static void main(String[] args) {
         SpringApplication.run(EstaticaApplication.class, args);

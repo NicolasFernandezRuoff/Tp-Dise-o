@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 @Component
 public class RefrescoScheduler {
     private final long MILISEGUNDOS_ACTUALIZACION = 1000;
-    private final long SEGUNDOS_ACTUALIZACION = 60; // 1 hora
+    private final long SEGUNDOS_ACTUALIZACION = 180; // 1 hora
     private static final Logger logger = LoggerFactory.getLogger(RefrescoScheduler.class);
     private final IRefrescoService refrescoService;
 

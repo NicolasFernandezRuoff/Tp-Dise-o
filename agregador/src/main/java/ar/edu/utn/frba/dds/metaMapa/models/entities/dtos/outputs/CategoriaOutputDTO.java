@@ -10,7 +10,7 @@ import lombok.Setter;
 @Data
 public class CategoriaOutputDTO {
     @NotNull
-    private String nombre;
+    private String categoria;
 
     @NotNull
     private Long id;

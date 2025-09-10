@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.CategoriaMapper;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -17,7 +20,7 @@ public abstract class FuenteHechosAdapter {
         this.webClient = WebClient.create();
     }
 
-    public List<Hecho> getHechos(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
+    public List<HechoInputDTO> getHechos(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
         try {
             this.webClient = WebClient.builder()
                     .baseUrl(baseUrl)
@@ -32,7 +35,6 @@ public abstract class FuenteHechosAdapter {
                             .build())
                     .retrieve()
                     .bodyToFlux(HechoInputDTO.class)
-                    .map(h -> HechoMapper.toDomain(h, FuenteMapper.toDomain(h.getFuenteDTO())))
                     .collectList()
                     .block();
         } catch (Exception e) {

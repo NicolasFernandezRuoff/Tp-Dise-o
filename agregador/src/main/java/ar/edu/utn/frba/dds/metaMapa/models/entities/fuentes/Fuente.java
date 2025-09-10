@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
@@ -53,8 +54,8 @@ public class Fuente {
     }
 
     @JsonIgnore
-    public List<Hecho> getHechos() {
-        List<Hecho> hechos = this.adapter.getHechos(baseUrl, this.getFullURI(), lastUpdate);
+    public List<HechoInputDTO> getHechos() {
+        List<HechoInputDTO> hechos = this.adapter.getHechos(baseUrl, this.getFullURI(), lastUpdate);
         if(!hechos.isEmpty()) {
             actualizarLastUpdate();
             return hechos;

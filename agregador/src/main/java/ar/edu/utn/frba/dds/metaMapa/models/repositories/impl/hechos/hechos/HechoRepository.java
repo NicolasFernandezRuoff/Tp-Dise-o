@@ -31,6 +31,8 @@ public class HechoRepository implements IHechoRepository {
         return Mono.just(hecho);
     }
 
+    
+
     @Override
     public Mono<Void> delete(Long id) {
         Hecho hechoEncontrado = hechosPorClave.get(id); // Implícitamente, se calcula el hashcode
@@ -72,6 +74,9 @@ public class HechoRepository implements IHechoRepository {
                 .collect(Collectors.toList());
         return Mono.just(hechos);
     }
+
+    @Override
+    public Flux<Void>
 
 }
 
