@@ -85,14 +85,12 @@ class EstadisticasSolicitudesSpam implements IEstadistica {
 
 '=========== Procesadores ============'
 ProcesadorEstadisticasSolicitudes --> GestorSolicitudes
-ProcesadorEstadisticasSolicitudes -->"*" IElaboradorEstadisticasSolicitudes
-IElaboradorEstadisticasSolicitudes ..> IEstadistica
+ProcesadorEstadisticasSolicitudes --> ElaboradorEstadisticasSolicitudesSpam
 
 ProcesadorEstadisticasHechos --> GestorHechos
 ProcesadorEstadisticasHechos --> GestorCategoria
 ProcesadorEstadisticasHechos --> GestorColecciones
-ProcesadorEstadisticasHechos -->"*" IElaboradorEstadisticasHechos
-IElaboradorEstadisticasHechos ..> IEstadistica
+ProcesadorEstadisticasHechos --> ElaboradorValueObject
 
 
 class ProcesadorEstadisticasHechos {
@@ -108,9 +106,8 @@ class ProcesadorEstadisticasHechos {
     -gestorHechos: GestorSolicitudes
     -gestorColecciones: GestorColecciones
     -gestorCategorias: GestorCategoria
-    -elaboradores: List<IElaboradorEstadisticasHechos>
+    -elaboradores: ElaboradorValueObject
     +procesarTodasLasEstadisticas(): List<IEstadistica>
-    +agregarElaborador(IElaboradorEstadisticasHechos): void
 }
 
 class ProcesadorEstadisticasSolicitudes {
@@ -119,37 +116,41 @@ class ProcesadorEstadisticasSolicitudes {
     # para dividir estadistica x estadistica para mandarla
     # a persistir a su respectivo JpaRepository
     -gestorSolicitudes: GestorSolicitudes
-    -elaboradores: List<IElaboradorEstadisticasSolicitudes>
+    -elaborador: ElaboradorEstadisticasSolicitudesSpam
     +procesarTodasLasEstadisticas(): List<IEstadistica>
-    +agregarElaborador(IElaboradorEstadisticasSolicitudes): void
 }
 
-interface IElaboradorEstadisticasHechos {
-    +elaborarEstadistica(colecciones, hechos, categorias): List<IEstadistica>
-}
 
-interface IElaboradorEstadisticasSolicitudes {
+class ElaboradorEstadisticasSolicitudesSpam{
     +elaborarEstadistica(solicitudes): List<IEstadistica>
 }
 
-class ElaboradorEstadisticasSolicitudesSpam implements IElaboradorEstadisticasSolicitudes {
-    +elaborarEstadistica(solicitudes): List<IEstadistica>
-}
-
-class ElaboradorEstadisticasPorCategoria implements IElaboradorEstadisticasHechos {
+class ElaboradorEstadisticasPorCategoria {
     # Acá podría ir tanto el de por hora como el general.
     +elaborarEstadistica(_colecciones, hechos, categorias): List<IEstadistica>
     -elaborarPorHoraYCategoria(_colecciones, hechos, categorias): List<IEstadistica>
     -elaborarPorCategoria(_colecciones, hechos, categorias): List<IEstadistica>
 }
 
-class ElaboradorEstadisticasPorProvinciaCategoria implements IElaboradorEstadisticasHechos {
+class ElaboradorEstadisticasPorProvinciaCategoria {
     +elaborarEstadistica(_colecciones, hechos, categorias): List<IEstadistica>
 }
 
-class ElaboradorEstadisticasPorProvinciaColeccion implements IElaboradorEstadisticasHechos {
+class ElaboradorEstadisticasPorProvinciaColeccion {
     +elaborarEstadistica(colecciones, hechos, categorias): List<IEstadistica>
 }
+
+class ElaboradorValueObject {
+    -elaboradorEstadisticasPorProvinciaColeccion: ElaboradorEstadisticasPorProvinciaColeccion
+    -elaboradorEstadisticasPorProvinciaCategoria: ElaboradorEstadisticasPorProvinciaCategoria
+    -elaboradorEstadisticasPorCategoria: ElaboradorEstadisticasPorCategoria 
+    -elaboradorEstadisticasSolicitudesSpam: ElaboradorEstadisticasSolicitudesSpam
+}
+
+ElaboradorValueObject --> ElaboradorEstadisticasPorProvinciaColeccion
+ElaboradorValueObject --> ElaboradorEstadisticasPorProvinciaCategoria
+ElaboradorValueObject --> ElaboradorEstadisticasPorCategoria 
+ElaboradorValueObject --> ElaboradorEstadisticasSolicitudesSpam
 
 '=========== Gestores ============'
 
