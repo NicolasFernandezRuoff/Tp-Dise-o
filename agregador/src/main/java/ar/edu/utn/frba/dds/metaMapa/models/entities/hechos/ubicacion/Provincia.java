@@ -17,7 +17,7 @@ public class Provincia {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
+    @Column(name="nombre", columnDefinition = "TEXT")
     private String nombre;
 
     @ManyToOne

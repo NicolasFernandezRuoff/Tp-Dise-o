@@ -6,11 +6,13 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
 import lombok.Data;
+import lombok.ToString;
 
 import java.util.List;
 
 @Builder
 @Data
+@ToString
 public class ColeccionInputDTO {
     
     @NotBlank(message = "El título es obligatorio")

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import org.springframework.context.annotation.Profile;
@@ -41,4 +42,5 @@ public class AdapterJpaSolicitudRepository implements ISolicitudRepository {
         return Mono.fromCallable(() -> this.jpaSolicitudRepository.findByHecho_Id(id))
                 .subscribeOn(Schedulers.boundedElastic());
     }
+
 }

@@ -9,4 +9,15 @@ public interface IHechoConsensuadoRepository {
 
     Mono<HechoConsensuado> save(HechoConsensuado hechoConsensuado);
     Mono<List<HechoConsensuado>> findAllByColeccion_Id(Long idColeccion);
+
+    /**
+     * Elimina todos los hechos consensuados de una colección específica
+     */
+    Mono<Void> deleteByColeccion(Long idColeccion);
+
+    /**
+     * Guarda múltiples hechos consensuados de una vez (operación batch)
+     */
+    Mono<List<HechoConsensuado>> saveAll(List<HechoConsensuado> hechosConsensuados);
+
 }

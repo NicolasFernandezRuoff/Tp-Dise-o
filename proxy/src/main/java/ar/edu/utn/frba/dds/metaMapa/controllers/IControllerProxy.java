@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.Filtros.HechoFiltroDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.fuente.FuenteDTOInput;
+import ar.edu.utn.frba.dds.metaMapa.models.Fuente.FuenteDTOInput;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
@@ -15,5 +15,5 @@ public interface IControllerProxy {
     String test();
     Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(Long id);
     Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(Long idFuente, Long idColeccion);
-    Mono<Void> generarSolicitudDeEliminacion(Long idFuente, SolicitudDeEliminacionDTO solicitudEliminacionDTO);
+    Mono<Void> generarSolicitudDeEliminacion1(Long idFuente, SolicitudDeEliminacionDTO solicitudEliminacionDTO);
 }

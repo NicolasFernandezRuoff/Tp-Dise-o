@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
+import org.springframework.web.bind.annotation.RequestBody;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -14,6 +16,8 @@ public interface ICategoriaController {
      * @return Mono<CategoriaOutputDTO>
      */
     Mono<CategoriaOutputDTO> create(CategoriaInputDTO categoria);
+
+    Flux<CategoriaOutputDTO> createAll(@RequestBody List<CategoriaInputDTO> data);
 
     /**
      * Borra categoria segun id

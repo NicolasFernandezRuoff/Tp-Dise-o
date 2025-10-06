@@ -1,0 +1,130 @@
+ .card-banner {
+    position: relative;
+    background-image: url('https://picsum.photos/1200/400'); 
+    background-size: cover;
+    background-position: center;
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+  }
+  
+
+  .card-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  
+  .card-content {
+    position: relative;
+    z-index: 1;
+    color: white;
+    padding: 2rem;
+    max-width: 600px;
+  }
+  
+  .card-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    font-family: 'Inter', sans-serif;
+    font-size: 20px;
+    margin-top: 3px;
+  }
+  
+  .card-description {
+    font-size: 1rem;
+    margin: 0.5rem 0 1rem 0;
+  }
+  .card-principal-personalizada{
+    font-family: 'Inter', sans-serif;
+    color: var(--primary500);
+  }
+  .fact-card {
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .fact-card:hover {
+    transform: translateY(-4px);
+  }
+  
+  .fact-card .card-body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+  
+  .fact-card .badge {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+  }
+  
+  .map-preview {
+    position: relative;
+    margin-top: auto; 
+  }
+  
+  .map-preview .location {
+    position: absolute;
+    bottom: 6px;
+    left: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .card-categoria-center{
+    font-family: 'Inter', sans-serif;
+    color: var(--primary500);
+    text-align: center;
+  }
+  .hechos-explorar{
+    font-family: 'Inter', sans-serif;
+    color: var(--primary500);
+    font-weight: 600;
+  }
+  .card-text{
+    font-family: 'Inter', sans-serif;
+    color: var(--neutral600);
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  .pagination-items{
+    font-family: 'Inter', sans-serif;
+    color: var(--primary500);
+  }
+  .pagination-items:hover{
+    background-color: var(--borderAzul);
+    padding: 0.3rem 0.8rem;
+    text-decoration: none;
+    color: var(--primary500);
+  }
+  .page-item{
+    font-family: 'Inter', sans-serif;
+    color: var(--primary500);
+    margin-left: 5px;
+  }
+  .separado-paginas{
+    margin-left: 5px;
+  }
+  .mapa-personalizado {
+    height: 120px;
+    min-height: 120px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+  }
+  
+  .map-preview {
+    margin-top: 10px;
+  }

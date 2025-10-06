@@ -7,14 +7,14 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 public class CategoriaMapper {
     public static Categoria toDomain(CategoriaInputDTO categoriaDTO) {
         Categoria categoria = new Categoria();
-        categoria.setDescripcion(categoriaDTO.getNombre());
+        categoria.setDescripcion(categoriaDTO.getCategoria());
         return categoria;
     }
 
     public static CategoriaOutputDTO toDTO(Categoria categoria) {
-        CategoriaOutputDTO categoriaOutputDTO = new CategoriaOutputDTO();
+        CategoriaOutputDTO categoriaOutputDTO = CategoriaOutputDTO.builder().build();
         categoriaOutputDTO.setId(categoria.getId());
-        categoriaOutputDTO.setNombre(categoria.getDescripcion());
+        categoriaOutputDTO.setCategoria(categoria.getDescripcion());
         return categoriaOutputDTO;
     }
 }

@@ -26,11 +26,6 @@ public interface IHechoService {
      */
     Mono<List<HechoOutputDTO>> findAll();
 
-    /**
-     * Busca un hecho por su id
-     *
-     * @param id
-     * @return Mono<Hecho>
-     */
-    Mono<Hecho> findById(Long id);
+
+    Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs);
 }

@@ -7,8 +7,6 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 
 import java.util.List;
 
@@ -26,14 +24,23 @@ public class FuenteEstatica {
     @Column(name = "path", nullable = false)
     private String path;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "lector_strate")
+    @Column(name = "tipo_lector", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private TipoLector tipoLector; // Para ayudar al ORM
+
+    @Transient
     private LectorArchivoStrategy lectorArchivo;
 
-
-    public FuenteEstatica(String path) throws ArchivoInvalidoException {
+    public FuenteEstatica(String path, TipoLector tipoLector) throws ArchivoInvalidoException {
         validaciones.esArchivoCsv(path);
         this.path = path;
+        this.tipoLector = tipoLector;
+    }
+
+    public void inicializarLector() {
+        switch (tipoLector) {
+            case CSV -> this.lectorArchivo = new LectorCsvStrategy();
+        }
     }
 
     public void setLector(LectorArchivoStrategy lectorArchivo) {
@@ -41,11 +48,9 @@ public class FuenteEstatica {
     }
 
     public List<Hecho> obtenerHechos() {
+        if (lectorArchivo == null) inicializarLector();
         return lectorArchivo.leerArchivo(path, id);
     }
 
-    
-
 }
-
 

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
@@ -22,6 +23,13 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     public Mono<Hecho> saveHecho(Hecho hecho) {
         return Mono.fromCallable(() -> jpaHechoRepository.save(hecho))
                 .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Flux<Hecho> saveAll(List<Hecho> hechos) {
+        return Mono.fromCallable(() -> jpaHechoRepository.saveAll(hechos))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     @Override
@@ -54,4 +62,6 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
         return Mono.fromCallable(() -> jpaHechoRepository.findByFuente_Id(idFuenteInterna))
                 .subscribeOn(Schedulers.boundedElastic());
     }
+
+
 }

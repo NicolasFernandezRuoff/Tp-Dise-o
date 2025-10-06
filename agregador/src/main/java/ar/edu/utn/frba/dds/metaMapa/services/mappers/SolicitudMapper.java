@@ -20,7 +20,7 @@ public class SolicitudMapper {
 
     public static SolicitudDeEliminacionOutputDTO toDTO(SolicitudDeEliminacion solicitud) {
         return SolicitudDeEliminacionOutputDTO.builder()
-                .idContribuyente(solicitud.getIdContribuyente())
+                .idContribuyente(solicitud.getContribuyente().getContr_id())
                 .idSolicitud(solicitud.getId())
                 .idHecho(solicitud.getHecho().getId())
                 .estadoReciente(solicitud.estadoReciente())

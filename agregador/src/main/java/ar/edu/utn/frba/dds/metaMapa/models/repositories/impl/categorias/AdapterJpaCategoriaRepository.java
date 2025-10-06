@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
@@ -30,9 +31,22 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
     }
 
     @Override
+    public Mono<Categoria> findByDescripcion(String descripcion) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findByDescripcion(descripcion).orElse(null))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
     public Mono<Categoria> save(Categoria categoria) {
         return Mono.fromCallable(() -> this.jpaCategoriaRepository.save(categoria))
                 .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Flux<Categoria> saveAll(List<Categoria> categorias) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.saveAll(categorias))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     @Override
@@ -40,5 +54,11 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
         return Mono.fromRunnable(() -> this.jpaCategoriaRepository.deleteById(id))
                 .subscribeOn(Schedulers.boundedElastic())
                 .then();
+    }
+
+    @Override
+    public Mono<List<Categoria>> findAllByDescripcionIn(List<String> descripciones) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findAllByDescripcionIn(descripciones))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 }

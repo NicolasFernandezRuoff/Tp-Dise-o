@@ -27,7 +27,6 @@
     <module>estadisticas</module>
     <module>estatica</module>
     <module>proxy</module>
-    <module>metaMapaApplication</module>
   </modules>
 
 
@@ -66,9 +65,9 @@
       </dependency>
 
       <dependency>
-          <groupId>ar.edu.utn.frba.dds</groupId>
-          <artifactId>domain</artifactId>
-          <version>0.0.1-SNAPSHOT</version>
+        <groupId>ar.edu.utn.frba.dds</groupId>
+        <artifactId>domain</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
       </dependency>
 
       <dependency>

@@ -1,0 +1,211 @@
+@startuml
+enum EstadoSolicitud {
+    ACEPTADA,
+    RECHAZADA_SPAM,
+    CANCELADA,
+    PENDIENTE
+}
+Solicitud --> EstadoSolicitud
+Solicitud --> Hecho
+
+class Categoria {
+    -id: Long
+    -nombre: String
+}
+
+class Coleccion {
+    -id: Long
+    -fuentes: List<Fuente>
+}
+Coleccion -->"*"Fuente
+class Fuente {
+    -id: Long
+    -origen: TipoFuente
+}
+
+class Hecho {
+    -id: Long
+    -fechaAcontecimiento: LocalDateTime
+    -categoria: Categoria
+    -fuente: Fuente
+    -provincia: String
+}
+
+Hecho --> Categoria
+Hecho --> Fuente
+class Solicitud {
+    -id: Long
+    -hecho: Hecho
+    -estado: EstadoSolicitud
+}
+
+'=========== Estadisticas ============'
+EstadisticasHechosHoraCategorias --> Categoria
+EstadisticasHechosProvinciasColecciones --> Coleccion
+EstadisticasHechosCategorias --> Categoria
+EstadisticasHechosProvinciasCategorias --> Categoria
+
+interface IEstadistica {}
+
+class EstadisticasHechosProvinciasCategorias implements IEstadistica {
+    -nombreProvincia: String
+    -categoria: Categoria
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+class EstadisticasHechosProvinciasColecciones implements IEstadistica {
+    -Coleccion: Coleccion
+    -nombreProvincia: String
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+' Estadísticas de Hechos por Categoría
+class EstadisticasHechosCategorias implements IEstadistica {
+    -Categoria: Categoria
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+' Estadísticas de Hechos por Hora y Categoría
+class EstadisticasHechosHoraCategorias implements IEstadistica  {
+    -hora: int
+    -categoria: Categoria
+    -cantidadHechos: long
+    -fechaCalculo: LocalDateTime
+}
+
+' Estadísticas de Solicitudes Spam
+class EstadisticasSolicitudesSpam implements IEstadistica {
+    -cantidadSpam: long
+    -cantidadTotal: long
+    -fechaCalculo: LocalDateTime
+}
+
+'=========== Procesadores ============'
+ProcesadorEstadisticasSolicitudes --> GestorSolicitudes
+ProcesadorEstadisticasSolicitudes --> ElaboradorEstadisticasSolicitudesSpam
+
+ProcesadorEstadisticasHechos --> GestorHechos
+ProcesadorEstadisticasHechos --> GestorCategoria
+ProcesadorEstadisticasHechos --> GestorColecciones
+ProcesadorEstadisticasHechos --> ElaboradorValueObject
+
+
+class ProcesadorEstadisticasHechos {
+    # El Service de Estadisticas de Hechos llama a este,
+    # obtiene la lista de estadisticas, y vemos como hace
+    # para dividir estadistica x estadistica para mandarla
+    # a persistir a su respectivo JpaRepository.
+    # Además, se delega a los elaboradores ya que
+    # la obtención de los hechos, solicitudes, colecciones
+    # y categorias, se hace a traves de la consumición de
+    # una API, por ende, si todos tienen los gestores,
+    # son 'n' llamadas a APIs cuando se puede hacer con 1 sola
+    -gestorHechos: GestorSolicitudes
+    -gestorColecciones: GestorColecciones
+    -gestorCategorias: GestorCategoria
+    -elaboradores: ElaboradorValueObject
+    +procesarTodasLasEstadisticas(): List<IEstadistica>
+}
+
+class ProcesadorEstadisticasSolicitudes {
+    # El Service de Estadisticas de Solicitudes llama a este,
+    # obtiene la lista de estadisticas, y vemos como hace
+    # para dividir estadistica x estadistica para mandarla
+    # a persistir a su respectivo JpaRepository
+    -gestorSolicitudes: GestorSolicitudes
+    -elaborador: ElaboradorEstadisticasSolicitudesSpam
+    +procesarTodasLasEstadisticas(): List<IEstadistica>
+}
+
+
+class ElaboradorEstadisticasSolicitudesSpam{
+    +elaborarEstadistica(solicitudes): List<IEstadistica>
+}
+
+class ElaboradorEstadisticasPorCategoria {
+    # Acá podría ir tanto el de por hora como el general.
+    +elaborarEstadistica(_colecciones, hechos, categorias): List<IEstadistica>
+    -elaborarPorHoraYCategoria(_colecciones, hechos, categorias): List<IEstadistica>
+    -elaborarPorCategoria(_colecciones, hechos, categorias): List<IEstadistica>
+}
+
+class ElaboradorEstadisticasPorProvinciaCategoria {
+    +elaborarEstadistica(_colecciones, hechos, categorias): List<IEstadistica>
+}
+
+class ElaboradorEstadisticasPorProvinciaColeccion {
+    +elaborarEstadistica(colecciones, hechos, categorias): List<IEstadistica>
+}
+
+class ElaboradorValueObject {
+    -elaboradorEstadisticasPorProvinciaColeccion: ElaboradorEstadisticasPorProvinciaColeccion
+    -elaboradorEstadisticasPorProvinciaCategoria: ElaboradorEstadisticasPorProvinciaCategoria
+    -elaboradorEstadisticasPorCategoria: ElaboradorEstadisticasPorCategoria 
+    -elaboradorEstadisticasSolicitudesSpam: ElaboradorEstadisticasSolicitudesSpam
+}
+
+ElaboradorValueObject --> ElaboradorEstadisticasPorProvinciaColeccion
+ElaboradorValueObject --> ElaboradorEstadisticasPorProvinciaCategoria
+ElaboradorValueObject --> ElaboradorEstadisticasPorCategoria 
+ElaboradorValueObject --> ElaboradorEstadisticasSolicitudesSpam
+
+'=========== Gestores ============'
+
+interface IAdapterColeccion {
+    +getColecciones(): List<Coleccion>
+}
+IAdapterColeccion -->"*"Coleccion
+class HttpAgregacionColeccionesAdapter implements IAdapterColeccion {
+    +getColecciones(): List<Coleccion>
+}
+GestorColecciones --> IAdapterColeccion
+GestorColecciones -->"*"Coleccion
+
+class GestorColecciones {
+    -adapter: IAdapterColeccion
+    +getColecciones(): List<Coleccion>
+}
+
+interface IAdapterCategoria {
+    +getCategorias(): List<Categoria>
+}
+class HttpAgregacionCategoriasAdapter implements IAdapterCategoria {
+    +getCategorias(): List<Categoria>
+}
+GestorCategoria --> IAdapterCategoria
+GestorCategoria ..> Categoria
+class GestorCategoria {
+    -adapter: IAdapterCategoria
+    +getCategorias(): List<Categoria>
+}
+
+interface IAdapterHechos {
+    +getHechos(): List<Hecho>
+}
+class HttpAgregacionHechosAdapter implements IAdapterHechos {
+    +getHechos(): List<Hecho>
+}
+GestorHechos --> IAdapterHechos
+GestorHechos ..> Hecho
+class GestorHechos{
+    -adapter: IAdapterHechos
+    +getHechos(): List<Hecho>
+}
+
+interface IAdapterSolicitudes {
+    +getSolicitudes(): List<Solicitud>
+}
+class HttpAgregacionSolicitudesAdapter implements IAdapterSolicitudes {
+    +getSolicitudes(): List<Solicitud>
+}
+GestorSolicitudes --> IAdapterSolicitudes
+GestorSolicitudes ..> Solicitud
+class GestorSolicitudes {
+    -adapter: IAdapterSolicitudes
+    +getSolicitudes(): List<Solicitud>
+}
+
+@enduml

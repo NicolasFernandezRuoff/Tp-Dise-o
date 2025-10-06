@@ -5,9 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDT
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.CategoriaMapper;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -22,15 +20,25 @@ public class CategoriaController implements ICategoriaController {
         this.categoriaRepository = categoriaRepository;
     }
 
+    @PostMapping
     public Mono<CategoriaOutputDTO> create(@RequestBody CategoriaInputDTO data) {
         return this.categoriaRepository.save(CategoriaMapper.toDomain(data))
                 .map(CategoriaMapper::toDTO);
     }
 
+    @PostMapping("/many")
+    public Flux<CategoriaOutputDTO> createAll(@RequestBody List<CategoriaInputDTO> data) {
+        return this.categoriaRepository
+                .saveAll(data.stream().map(CategoriaMapper::toDomain).toList())
+                .map(CategoriaMapper::toDTO);
+    }
+
+    @DeleteMapping
     public Mono<Void> delete(@RequestBody Long id) {
         return this.categoriaRepository.deleteById(id);
     }
 
+    @GetMapping
     public Mono<List<CategoriaOutputDTO>> findAll() {
         return this.categoriaRepository.findAll()
                 .flatMapMany(Flux::fromIterable)

@@ -1,19 +1,21 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
 public class HechoMapper {
-    public static Hecho toDomain(HechoInputDTO hechoDTO, Fuente fuente) {
+    public static Hecho toDomain(HechoInputDTO hechoDTO, Fuente fuente, Categoria categoria) {
         return Hecho.builder()
-                .idPorFuente(hechoDTO.getFuenteDTO().getIdExterno())
+                .idPorFuente(hechoDTO.getIdHechoExterno())
                 .fuente(fuente)
                 .descripcion(hechoDTO.getDescripcion())
                 .titulo(hechoDTO.getTitulo())
-                .categoria(hechoDTO.getCategoria())
+                .categoria(categoria)
                 .etiquetas(hechoDTO.getEtiquetas())
                 .multimedia(hechoDTO.getMultimedia())
                 .ubicacion(hechoDTO.getUbicacion())
@@ -32,7 +34,10 @@ public class HechoMapper {
                                                 .build())
                 .descripcion(hecho.getDescripcion())
                 .titulo(hecho.getTitulo())
-                .categoria(hecho.getCategoria())
+                .categoria(CategoriaOutputDTO.builder()
+                        .categoria(hecho.getCategoria().getDescripcion())
+                        .id(hecho.getCategoria().getId())
+                        .build())
                 .etiquetas(hecho.getEtiquetas())
                 .multimedia(hecho.getMultimedia())
                 .ubicacion(hecho.getUbicacion())

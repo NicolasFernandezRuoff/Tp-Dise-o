@@ -39,7 +39,7 @@ public class ColeccionService implements IColeccionService {
         logger.info("Creando nueva colección: {}", coleccionInput.getTitulo());
 
         Coleccion coleccion = ColeccionMapper.toDomainSinFuentes(coleccionInput);
-
+        System.out.println(coleccionInput);
         return Flux.fromIterable(coleccionInput.getFuentes())
                 .concatMap(f -> this.verificarYAgregarFuente(coleccion, f)) // ← Cambiado a concatMap
                 .then(this.coleccionRepository.save(coleccion))
@@ -116,7 +116,6 @@ public class ColeccionService implements IColeccionService {
                 .switchIfEmpty(Mono.error(new FuenteNotFoundException(fuenteDTO.getIdExterno(), fuenteDTO.getTipoFuente())));
     }
 
-
     private Mono<Coleccion> verificarYAgregarFuente(Coleccion coleccion, FuenteInputDTO fuenteDTO) {
         return this.verificarFuente(fuenteDTO)
                 .flatMap(fuente -> {
@@ -129,9 +128,9 @@ public class ColeccionService implements IColeccionService {
                         return Mono.error(new FuenteConflictError(
                                 fuenteDTO.getIdExterno(), fuenteDTO.getTipoFuente()));
                     }
-
+                    System.out.println("Verificando fuente " + fuenteDTO.getIdExterno());
                     coleccion.agregarFuente(fuente);
-                    return Mono.just(coleccion);
+                    return coleccionRepository.save(coleccion);
                 });
     }
 

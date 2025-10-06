@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoReposit
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
@@ -71,6 +72,11 @@ public class HechoRepository implements IHechoRepository {
                         )
                 .collect(Collectors.toList());
         return Mono.just(hechos);
+    }
+
+    @Override
+    public Flux<Hecho> saveAll(List<Hecho> hechos) {
+        return null;
     }
 
 }

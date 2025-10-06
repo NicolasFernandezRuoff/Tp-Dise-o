@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controller;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
@@ -20,4 +22,5 @@ public interface IDinamicaController {
     Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idFuente,Long idSolicitud, Long idAdministrador);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idFuente,Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);
     Mono<HechoDTO> eliminarHecho(Long idFuente, Long idHecho);
+    Mono<Contribuyente> crearUsuario(ContribuyenteDTO contribuyente);
 }

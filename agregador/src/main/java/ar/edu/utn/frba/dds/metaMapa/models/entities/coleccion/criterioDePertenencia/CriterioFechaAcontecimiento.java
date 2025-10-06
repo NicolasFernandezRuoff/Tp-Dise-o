@@ -1,18 +1,26 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 
 import java.time.LocalDateTime;
 
-
-public class CriterioFechaAcontecimiento implements CriterioDePertenencia {
-
-    private final LocalDateTime fechaInicial;
-    private final LocalDateTime fechaFinal;
+@Entity
+public class CriterioFechaAcontecimiento extends CriterioDePertenencia {
 
     public CriterioFechaAcontecimiento(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
         this.fechaInicial = fechaInicial;
         this.fechaFinal = fechaFinal;
     }
+
+    @Column
+    private LocalDateTime fechaInicial;
+
+    @Column
+    private LocalDateTime fechaFinal;
+
+    public CriterioFechaAcontecimiento() {}
+
 
     @Override
     public boolean cumpleCriterio(Hecho unHecho) {
@@ -21,7 +29,7 @@ public class CriterioFechaAcontecimiento implements CriterioDePertenencia {
     }
 
     @Override
-    public String toString() {
+    public String toTextoLegible() {
         return "Desde: " + fechaInicial + " hasta " + fechaFinal;
     }
 }
