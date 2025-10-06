@@ -2,14 +2,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 
 @Entity
+@Table(name="criterio_not")
 public class CriterioNOT extends CriterioDePertenencia {
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY) // cascade = CascadeType.ALL
     private CriterioDePertenencia criterio;
 
     public CriterioNOT(CriterioDePertenencia criterio) {

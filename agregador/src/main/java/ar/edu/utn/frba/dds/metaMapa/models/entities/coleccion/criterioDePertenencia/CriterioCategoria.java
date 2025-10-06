@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name="criterio_categoria")
 public class CriterioCategoria extends CriterioDePertenencia {
 
     public CriterioCategoria(Categoria categoria) {
@@ -15,7 +16,6 @@ public class CriterioCategoria extends CriterioDePertenencia {
     private Categoria categoria;
 
     public CriterioCategoria() {}
-
 
     @Override
     public boolean cumpleCriterio(Hecho hecho) {

@@ -26,6 +26,7 @@ public class EstadisticaService implements IEstadisticaService {
 
     public void actualizarEstadisticas(ProcesadorEstadisticasHechos procesadorEstadisticasHechos,
                                        ProcesadorEstadisticasSolicitudes procesadorEstadisticasSolicitudes) {
+        System.out.println(procesadorEstadisticasHechos.getEstadisticasHechosCategorias().stream());
         estadisticaHechosPorCategoriaRepository.saveAll(procesadorEstadisticasHechos.getEstadisticasHechosCategorias());
         estadisticaHechosPorHoraYCategoriaRepository.saveAll(procesadorEstadisticasHechos.getEstadisticasHechosHoraCategorias());
         //estadisticasSolicitudesSpamService.save(procesadorEstadisticasSolicitudes.get)

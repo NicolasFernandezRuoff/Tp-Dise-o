@@ -17,7 +17,8 @@ public class ElaboradorEstadisticasPorCategoria {
 
         Map<Long, Long> cantHechosPorCategoria = hechos.stream()
                 .collect(Collectors.groupingBy(h -> h.getCategoria().getId(), Collectors.counting()));
-
+    
+        System.out.println(cantHechosPorCategoria);
 
         return categorias.stream()
                 .map(c -> EstadisticasHechosCategorias.builder()

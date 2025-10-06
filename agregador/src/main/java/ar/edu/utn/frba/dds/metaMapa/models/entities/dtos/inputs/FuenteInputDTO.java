@@ -5,11 +5,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
+import lombok.ToString;
 
 @Builder
 @Data
+@ToString
 public class FuenteInputDTO {
-    @JsonProperty("idFuente")
+    @JsonProperty("idFuente") // ToDo
     private Long idExterno;
 
     @JsonProperty("origen")

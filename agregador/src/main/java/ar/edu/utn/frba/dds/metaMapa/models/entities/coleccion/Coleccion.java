@@ -34,7 +34,7 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "crite_id")
     private CriterioDePertenencia criterioDePertenencia;
 
@@ -43,7 +43,7 @@ public class Coleccion {
 
     @Column(name="id_admin")
     private Long idAdmin; // Ya populado? Tabla Admin
-
+    
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name="coleccion_fuente",

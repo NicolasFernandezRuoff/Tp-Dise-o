@@ -23,7 +23,6 @@ public class Hecho {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // Incremental (1,1)
 
-
     @ManyToOne
     @JoinColumn(name="fuente_id", referencedColumnName = "id")
     private Fuente fuente; // ToDo

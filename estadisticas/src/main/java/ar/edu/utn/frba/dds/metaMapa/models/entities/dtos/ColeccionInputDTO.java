@@ -14,10 +14,10 @@ import java.util.stream.Collectors;
 public class ColeccionInputDTO {
     private String titulo;
     private Long id;
-    private List<FuenteInputDTO> fuentesDTO;
+    private List<FuenteInputDTO> fuentes;
 
     public Coleccion fromEntity() {
-        List<Fuente> fuentes = fuentesDTO.stream().map(FuenteInputDTO::fromEntity).toList();
-        return new Coleccion(id, titulo, fuentes);
+        List<Fuente> fuentes_input = fuentes.stream().map(FuenteInputDTO::fromEntity).toList();
+        return new Coleccion(id, titulo, fuentes_input);
     }
 }

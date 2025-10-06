@@ -130,4 +130,11 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body("Problema al aceptar o ejecutar un DDL puede ser: violación de constraints o intentar eliminar una tabla con una FK" + ex.getMessage());
     }
+
+    @ExceptionHandler(GeorefException.class)
+    public ResponseEntity<String> handleGeorefException(GeorefException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FAILED_DEPENDENCY)
+                .body("algo salio mal en la API georef: " + ex.getMessage());
+    }
 }
