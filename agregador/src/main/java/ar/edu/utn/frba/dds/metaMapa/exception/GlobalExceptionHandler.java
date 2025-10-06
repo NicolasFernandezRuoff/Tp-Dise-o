@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.exception;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.*;
+import co.elastic.clients.elasticsearch.nodes.Http;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;
+import org.apache.coyote.Response;
 import org.hibernate.tool.schema.spi.CommandAcceptanceException;
 import org.springframework.dao.DataIntegrityViolationException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
@@ -136,5 +138,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.FAILED_DEPENDENCY)
                 .body("algo salio mal en la API georef: " + ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidDateException.class)
+    public ResponseEntity<String> handleInvalidDateException(InvalidDateException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("La fecha ingresada tiene un formato inválido");
     }
 }
