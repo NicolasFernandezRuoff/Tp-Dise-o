@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
-/*
+
 @Component
 public class GeorefAdapter {
 
@@ -41,21 +41,34 @@ public class GeorefAdapter {
         Pais pais = new Pais();
         pais.setNombre(DEFAULT_PAIS);
 
+        Provincia provincia = createProvincia(response, pais);
+        Municipio municipio = createMunicipio(response, provincia);
+        Localidad localidad = createLocalidad(response, municipio);
+
+        return new Ubicacion(null,DEFAULT,latitud,longitud,localidad);  // la api no te da esto
+    }
+
+    public Provincia createProvincia(GeorefUbicacionResponse response, Pais pais) {
         Provincia provincia = new Provincia();
-        if (response.ubicacion().provincia().nombre() != null){
+        if (response.ubicacion().provincia().nombre() == null){
             throw new GeorefException("La provincia es obligatoria");
         }
         provincia.setNombre(response.ubicacion().provincia().nombre());
         provincia.setPais(pais);
+        return provincia;
+    }
 
+    public Municipio createMunicipio(GeorefUbicacionResponse response, Provincia provincia) {
         Municipio municipio = new Municipio();
         municipio.setNombre(response.ubicacion().municipio() != null ? response.ubicacion().municipio() : DEFAULT);
         municipio.setProvincia(provincia);
+        return municipio;
+    }
 
+    public Localidad createLocalidad(GeorefUbicacionResponse response, Municipio municipio) {
         Localidad localidad = new Localidad();
         localidad.setNombre(DEFAULT); // la api no te da esto
         localidad.setMunicipio(municipio);
-
-        return new Ubicacion(null,DEFAULT,latitud,longitud,localidad);  // la api no te da esto
+        return localidad;
     }
-}*/
+}
