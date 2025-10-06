@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ConsensoScheduler {
-
     private static final Logger logger = LoggerFactory.getLogger(ConsensoScheduler.class);
 
     private final IConsensoService consensoService;
