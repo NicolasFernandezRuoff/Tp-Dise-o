@@ -1,11 +1,11 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.normalizador;
+package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.GeorefException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefUbicacionResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-
 
 @Component
 public class GeorefAdapter {

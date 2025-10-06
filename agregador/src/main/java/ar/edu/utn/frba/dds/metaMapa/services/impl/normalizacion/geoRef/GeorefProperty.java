@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.entities.normalizador;
+package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef;
 
 import lombok.Getter;
 import lombok.Setter;
