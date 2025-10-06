@@ -60,7 +60,7 @@ public class GeorefAdapter {
 
     public Municipio createMunicipio(GeorefUbicacionResponse response, Provincia provincia) {
         Municipio municipio = new Municipio();
-        municipio.setNombre(response.ubicacion().municipio() != null ? response.ubicacion().municipio() : DEFAULT);
+        municipio.setNombre(response.ubicacion().municipio() != null ? response.ubicacion().municipio().nombre() : DEFAULT);
         municipio.setProvincia(provincia);
         return municipio;
     }
