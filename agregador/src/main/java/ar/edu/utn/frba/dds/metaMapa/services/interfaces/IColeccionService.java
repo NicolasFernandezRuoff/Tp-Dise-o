@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;

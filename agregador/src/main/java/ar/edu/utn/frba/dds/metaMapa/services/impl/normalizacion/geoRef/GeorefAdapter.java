@@ -23,7 +23,7 @@ public class GeorefAdapter {
                 .build();
     }
 
-    public Ubicacion obtenerUbicacion(String latitud, String longitud) {
+    public Ubicacion locationNormalizer(String latitud, String longitud) {
         GeorefUbicacionResponse response = this.webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(properties.getUrlUbicacion())

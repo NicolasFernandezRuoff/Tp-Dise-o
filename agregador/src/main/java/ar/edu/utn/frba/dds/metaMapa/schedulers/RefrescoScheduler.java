@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.schedulers;
 
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRefrescoService;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 @Component
 public class RefrescoScheduler {

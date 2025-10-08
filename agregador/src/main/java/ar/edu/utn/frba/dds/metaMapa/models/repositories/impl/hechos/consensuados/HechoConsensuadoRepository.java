@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
-
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
 
 @Repository
 public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {

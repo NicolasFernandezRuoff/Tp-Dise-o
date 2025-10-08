@@ -1,15 +1,16 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteConflictError;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsensoFactory;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;

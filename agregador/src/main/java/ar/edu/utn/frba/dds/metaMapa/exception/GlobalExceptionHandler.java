@@ -1,15 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.exception;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.*;
-import co.elastic.clients.elasticsearch.nodes.Http;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;
-import org.apache.coyote.Response;
 import org.hibernate.tool.schema.spi.CommandAcceptanceException;
 import org.springframework.dao.DataIntegrityViolationException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;

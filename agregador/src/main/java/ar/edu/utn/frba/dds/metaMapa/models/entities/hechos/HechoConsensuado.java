@@ -3,7 +3,6 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import jakarta.persistence.*;
 import lombok.*;
-import java.util.Date;
 
 @Setter
 @Getter
