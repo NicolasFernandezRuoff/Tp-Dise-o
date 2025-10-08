@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
-import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.*;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.ColeccionesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +26,7 @@ public class FrontController {
     private final IHechoService hechosService;
     private final ICategoriaService categoriaService;
     private final ISolicitudesService solicitudesService;
+    private final IFuenteService fuenteService;
 
 
     // Menu principla Incompleto por agregador
@@ -51,6 +51,15 @@ public class FrontController {
     public String administrador() {
         return "administrador";
     }
+
+    @PostMapping("/crearFuente")
+    public Mono<Void> crearFuente(
+            @ModelAttribute FuenteDTO fuenteDTO,
+            @RequestPart("archivo") FilePart archivo
+    ){
+        return this.fuenteService.crearFuente(fuenteDTO, archivo);
+    }
+
     @GetMapping("/solicitudes/pendientes")
     public String SolicitudesPendientes() {
         return "SolicitudesPendientes";

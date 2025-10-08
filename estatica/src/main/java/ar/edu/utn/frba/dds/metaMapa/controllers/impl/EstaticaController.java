@@ -3,7 +3,6 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 import ar.edu.utn.frba.dds.metaMapa.controllers.IEstaticaController;
 import ar.edu.utn.frba.dds.metaMapa.models.MapperEstatica.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.lector.TipoLector;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.Path;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.EstaticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -55,7 +54,7 @@ public class EstaticaController implements IEstaticaController {
     @Override
     @PostMapping(value = "/path", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<String> agregarPath(
+    public Mono<Long> agregarPath(
             @RequestPart("file") FilePart file,
             @RequestPart("tipoLector") String tipoLectorStr) {
 
