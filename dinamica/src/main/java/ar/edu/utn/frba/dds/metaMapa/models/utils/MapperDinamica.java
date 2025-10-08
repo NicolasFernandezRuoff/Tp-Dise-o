@@ -214,9 +214,9 @@ public class MapperDinamica {
 
     public static FuenteDTO fuenteToFuenteDTO(Long idFuente, String path, OrigenHecho origenFuente) {
         return FuenteDTO.builder()
-                .id(idFuente)
+                .idFuente(idFuente)
                 .path(path)
-                .tipoFuente(origenFuente)
+                .origen(origenFuente)
                 .build();
     }
 

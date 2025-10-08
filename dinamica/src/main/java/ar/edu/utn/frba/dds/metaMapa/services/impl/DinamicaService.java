@@ -65,7 +65,7 @@ public class DinamicaService implements IDinamicaService {
         } else {
             urlsMono = this.mapearImagenAUrl(imagenes);
         }
-
+        System.out.println(hechoInputDTO);
         Contribuyente contribuyente = contribuyentesRespository.findById(hechoInputDTO.getIdContribuyente())
                 .orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));
 

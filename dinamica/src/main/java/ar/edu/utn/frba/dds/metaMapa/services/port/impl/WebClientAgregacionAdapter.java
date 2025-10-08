@@ -41,12 +41,12 @@ public class WebClientAgregacionAdapter implements AgregacionPort {
 
     @Override
     public Mono<Void> registrarFuente(Long idFuente) {
-        FuenteDTO fuente = MapperDinamica.fuenteToFuenteDTO(idFuente, urlFuentesDinamica, OrigenHecho.DINAMICA);
-        return webClient.post().uri(uriBuilder -> uriBuilder.path(urlFuentes).build())
-                .bodyValue(fuente)
-                .retrieve()
-                .bodyToMono(Void.class)
-                .doOnError(error -> System.err.println("Error al hacer POST hacia agregacion: " + error.getMessage()));
-
+//        FuenteDTO fuente = MapperDinamica.fuenteToFuenteDTO(idFuente, urlFuentesDinamica, OrigenHecho.DINAMICA);
+//        return webClient.post().uri(uriBuilder -> uriBuilder.path(urlFuentes).build())
+//                .bodyValue(fuente)
+//                .retrieve()
+//                .bodyToMono(Void.class)
+//                .doOnError(error -> System.err.println("Error al hacer POST hacia agregacion: " + error.getMessage()));
+    return null;
     }
 }

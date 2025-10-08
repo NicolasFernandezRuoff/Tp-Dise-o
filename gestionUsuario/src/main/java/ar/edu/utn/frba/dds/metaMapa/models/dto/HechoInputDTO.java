@@ -1,0 +1,18 @@
+package ar.edu.utn.frba.dds.metaMapa.models.dto;
+
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
+import lombok.*;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+public class HechoInputDTO {
+    private String titulo;
+    private String descripcion;
+    private CategoriaDTO categoria;
+    private UbicacionDTO ubicacion;
+    private Long idContribuyente;
+    private String fechaAcontecimiento;
+}
