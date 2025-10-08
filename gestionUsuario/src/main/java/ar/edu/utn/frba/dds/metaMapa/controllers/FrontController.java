@@ -84,7 +84,6 @@ public class FrontController {
             @ModelAttribute HechoInputDTO hechoInputDTO,
             @RequestPart("imagenes") Flux<FilePart> fotos
     ) {
-        System.out.println(hechoInputDTO);
         return hechosService.guardarHecho(hechoInputDTO, fotos)
                 .then(Mono.just("redirect:/hechos"));
     }

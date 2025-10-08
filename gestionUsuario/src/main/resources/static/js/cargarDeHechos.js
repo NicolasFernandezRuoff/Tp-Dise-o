@@ -100,14 +100,6 @@ async function obtenerDatosUbicacion(lat, lng) {
       document.getElementById("provincia").value = state || "-";
       document.getElementById("pais").value = country || "-";
 
-      console.log("CAMPOS ACTUALIZADOS EN FORMULARIO:");
-      console.log("calle:", document.getElementById("lugar").value);
-      console.log("altura:", document.getElementById("altura").value);
-      console.log("localidad:", document.getElementById("localidad").value);
-      console.log("municipio:", document.getElementById("municipio").value);
-      console.log("provincia:", document.getElementById("provincia").value);
-      console.log("pais:", document.getElementById("pais").value);
-
     } else {
       console.error("No se encontró información de dirección:", data);
     }
@@ -221,4 +213,21 @@ function eliminarEtiqueta(etq) {
 // Inicializar previsualización al cargar la página
 document.addEventListener('DOMContentLoaded', function() {
   actualizarPreview();
+});
+
+const form = document.getElementById("formulario-hechos");
+
+
+form.addEventListener("submit", (e) => {
+  const titulo = document.getElementById("titulo").value.trim();
+  const descripcion = document.getElementById("descripcion").value.trim();
+  const categoria = document.getElementById("categoria").value;
+  const latitud = document.getElementById("latitud").value.trim();
+  const fecha = document.getElementById("fecha").value;
+
+  if (!titulo || !descripcion || !categoria || categoria === "Seleccionar categoría" || !latitud || !fecha) {
+    e.preventDefault(); // detiene el submit
+    alert("Por favor completa todos los campos obligatorios: Título, Descripción, Categoría, Ubicación y Fecha.");
+    return false;
+  }
 });

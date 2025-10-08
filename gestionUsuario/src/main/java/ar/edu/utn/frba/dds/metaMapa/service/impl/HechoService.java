@@ -37,10 +37,6 @@ public class HechoService implements IHechoService {
 
         inicializarObjetosAnidados(hecho);
 
-        System.out.println("===== [GUARDAR HECHO] =====");
-        System.out.println("DTO recibido: " + hecho);
-
-
         return Mono.fromCallable(() -> mapper.writeValueAsString(hecho))
                 .flatMapMany(hechoJson -> {
                     MultipartBodyBuilder builder = new MultipartBodyBuilder();
@@ -48,11 +44,20 @@ public class HechoService implements IHechoService {
                             .contentType(MediaType.APPLICATION_JSON);
 
                     if (imagenes != null) {
-                        // No bloqueamos, simplemente agregamos cada FilePart al builder de forma reactiva
-                        return imagenes.doOnNext(filePart ->
-                                builder.part("file", filePart)
-                                        .contentType(filePart.headers().getContentType())
-                        ).thenMany(Mono.just(builder.build()));
+                        return imagenes
+                                .flatMap(filePart ->
+                                        filePart.content()
+                                                .map(dataBuffer -> dataBuffer.readableByteCount())
+                                                .reduce(Integer::sum)
+                                                .thenReturn(filePart) // devuelve el FilePart para seguir construyendo el multipart
+                                )
+                                .collectList()
+                                .map(lista -> {
+                                    // Agregamos cada FilePart al builder sin imprimir nada
+                                    lista.forEach(fp -> builder.part("file", fp)
+                                            .contentType(fp.headers().getContentType()));
+                                    return builder.build();
+                                });
                     } else {
                         return Mono.just(builder.build());
                     }
@@ -64,7 +69,6 @@ public class HechoService implements IHechoService {
                                 .body(BodyInserters.fromMultipartData(parts))
                                 .retrieve()
                                 .bodyToMono(HechoInputDTO.class)
-                                .doOnNext(res -> System.out.println("Hecho creado: " + res))
                                 .doOnError(err -> System.err.println("Error al crear hecho: " + err.getMessage()))
                                 .then()
                 ).then();

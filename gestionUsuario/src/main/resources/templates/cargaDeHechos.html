@@ -30,7 +30,7 @@
 <main class="flex-grow-1">
     <div class="container-xxl card-principal py-4">
         <h2 class="mb-4 custom-navbar">Cargar Nuevo Hecho</h2>
-        <form th:action="@{/hechos}" method="post" enctype="multipart/form-data">
+        <form th:action="@{/hechos}" method="post" enctype="multipart/form-data" id="formulario-hechos">
             <div class="row g-3">
                 <!-- Detalles del Hecho -->
                 <div class="col-md-6">
@@ -90,11 +90,13 @@
                             <div id="map-container" class="rounded" style="height: 250px; width: 100%;"></div>
 
                             <!-- Campos ocultos para DTO anidados -->
-                            <input type="hidden" name="ubicacion.altura" id="altura" value="">
-                            <input type="hidden" name="ubicacion.localidad.nombre" id="localidad" value="">
-                            <input type="hidden" name="ubicacion.localidad.municipio.nombre" id="municipio" value="">
-                            <input type="hidden" name="ubicacion.localidad.municipio.provincia.nombre" id="provincia" value="">
-                            <input type="hidden" name="ubicacion.localidad.municipio.provincia.pais.nombre" id="pais" value="">
+                            <div  style="display: none;">
+                                <input type="text" name="ubicacion.altura" id="altura" value="">
+                                <input type="text" name="ubicacion.localidad.nombre" id="localidad" value="">
+                                <input type="text" name="ubicacion.localidad.municipio.nombre" id="municipio" value="">
+                                <input type="text" name="ubicacion.localidad.municipio.provincia.nombre" id="provincia" value="">
+                                <input type="text" name="ubicacion.localidad.municipio.provincia.pais.nombre" id="pais" value="">
+                            </div>
                         </div>
                     </div>
                 </div>
