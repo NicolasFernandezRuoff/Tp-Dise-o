@@ -17,4 +17,11 @@ public class CategoriaMapper {
         categoriaOutputDTO.setCategoria(categoria.getDescripcion());
         return categoriaOutputDTO;
     }
+
+    public static Categoria outputToDomain(CategoriaOutputDTO categoriaOutputDTO) {
+        Categoria categoria = new Categoria();
+        categoria.setDescripcion(categoriaOutputDTO.getCategoria());
+        categoria.setId(categoriaOutputDTO.getId());
+        return categoria;
+    }
 }

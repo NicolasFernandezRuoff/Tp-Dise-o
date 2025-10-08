@@ -23,8 +23,11 @@ public class GeorefAdapter {
                 .build();
     }
 
-    public Ubicacion locationNormalizer(String latitud, String longitud) {
-        GeorefUbicacionResponse response = this.webClient.get()
+    public Mono<Ubicacion> locationNormalizer(Ubicacion ubicacion) {
+        String latitud = ubicacion.getLatitud();
+        String longitud = ubicacion.getLongitud();
+
+        return this.webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(properties.getUrlUbicacion())
                         .queryParam("lat", latitud)
@@ -33,19 +36,28 @@ public class GeorefAdapter {
                 .retrieve()
                 .bodyToMono(GeorefUbicacionResponse.class)
                 .onErrorResume(e -> Mono.empty())
-                .block();
+                .flatMap(response -> {
+                    if (response == null || response.ubicacion() == null) {
+                        return Mono.empty();
+                    }
 
-        if (response == null || response.ubicacion() == null)
-            return null;
+                    Pais pais = new Pais();
+                    pais.setNombre(DEFAULT_PAIS);
 
-        Pais pais = new Pais();
-        pais.setNombre(DEFAULT_PAIS);
+                    Provincia provincia = createProvincia(response, pais);
+                    Municipio municipio = createMunicipio(response, provincia);
+                    Localidad localidad = createLocalidad(response, municipio);
 
-        Provincia provincia = createProvincia(response, pais);
-        Municipio municipio = createMunicipio(response, provincia);
-        Localidad localidad = createLocalidad(response, municipio);
+                    Ubicacion ubicacionNormalizada = new Ubicacion(
+                            null,
+                            DEFAULT,
+                            latitud,
+                            longitud,
+                            localidad
+                    );
 
-        return new Ubicacion(null,DEFAULT,latitud,longitud,localidad);  // la api no te da esto
+                    return Mono.just(ubicacionNormalizada);
+                });
     }
 
     public Provincia createProvincia(GeorefUbicacionResponse response, Pais pais) {

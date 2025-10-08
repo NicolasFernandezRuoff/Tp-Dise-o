@@ -1,3 +1,4 @@
+package normalizador.georef;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.GeorefException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.*;
@@ -113,22 +114,25 @@ public class GeorefAdapterTest {
         assertEquals(municipio, localidad.getMunicipio());
     }
 
+    // --- locationNormalizer ---
     @Test
     @DisplayName("Debe devolver una ubicación correctamente cuando la API responde bien")
-    void testObtenerUbicacionOk() {
-        // Mock de WebClient y sus subclases (sin genéricos)
+    void testLocationNormalizerOk() {
+    // Mock de WebClient y sus subclases
         WebClient mockWebClient = Mockito.mock(WebClient.class);
         WebClient.RequestHeadersUriSpec uriSpecMock = Mockito.mock(WebClient.RequestHeadersUriSpec.class);
         WebClient.RequestHeadersSpec headersSpecMock = Mockito.mock(WebClient.RequestHeadersSpec.class);
         WebClient.ResponseSpec responseSpecMock = Mockito.mock(WebClient.ResponseSpec.class);
-
         // Simulamos respuesta de la API
-        GeorefUbicacion ubicacion = new GeorefUbicacion(
-                new GeorefProvincia("Buenos Aires"),
-                new GeorefMunicipio("Morón"),
-                null
-        );
+        GeorefUbicacion ubicacion = new GeorefUbicacion( new GeorefProvincia("Buenos Aires"),
+                new GeorefMunicipio("Morón"), null );
         GeorefUbicacionResponse fakeResponse = new GeorefUbicacionResponse(ubicacion);
+        // Cadena de mocks
+        when(mockWebClient.get()).thenReturn(uriSpecMock);
+        when(uriSpecMock.uri(any(Function.class))).thenReturn(headersSpecMock);
+        when(headersSpecMock.retrieve()).thenReturn(responseSpecMock);
+        when(responseSpecMock.bodyToMono(GeorefUbicacionResponse.class))
+                .thenReturn(Mono.just(fakeResponse));
 
         // Cadena de mocks
         when(mockWebClient.get()).thenReturn(uriSpecMock);
@@ -144,7 +148,7 @@ public class GeorefAdapterTest {
 
         GeorefAdapter georefAdapter = new GeorefAdapter(mockProperties) {
             @Override
-            public Ubicacion obtenerUbicacion(String latitud, String longitud) {
+            public Mono<Ubicacion> locationNormalizer(Ubicacion ubicacionEntrada) {
                 GeorefUbicacionResponse response = fakeResponse;
 
                 Pais pais = new Pais();
@@ -154,12 +158,19 @@ public class GeorefAdapterTest {
                 Municipio municipio = createMunicipio(response, provincia);
                 Localidad localidad = createLocalidad(response, municipio);
 
-                return new Ubicacion(null, "Sin especificar", latitud, longitud, localidad);
+                ubicacionEntrada.setLocalidad(localidad);
+                return Mono.just(ubicacionEntrada);
             }
         };
 
-        // Ejecutamos
-        Ubicacion ubicacionResult = georefAdapter.obtenerUbicacion("-34.6", "-58.4");
+        // Creamos la ubicación base con lat/lon seteadas
+        Ubicacion ubicacionEntrada = new Ubicacion();
+        ubicacionEntrada.setLatitud("-34.6");
+        ubicacionEntrada.setLongitud("-58.4");
+        ubicacionEntrada.setCalleAltura("Sin especificar");
+
+        // Ejecutamos (bloqueamos el Mono para obtener el resultado)
+        Ubicacion ubicacionResult = georefAdapter.locationNormalizer(ubicacionEntrada).block();
 
         // Verificaciones
         assertNotNull(ubicacionResult);
@@ -171,14 +182,22 @@ public class GeorefAdapterTest {
     }
 
     @Test
-    @DisplayName("Debe devolver null si la API devuelve null")
-    void testObtenerUbicacionNull() {
+    @DisplayName("Debe devolver null si la normalización devuelve Mono vacío")
+    void testLocationNormalizerNull() {
         georefAdapter = new GeorefAdapter(mockProperties) {
             @Override
-            public Ubicacion obtenerUbicacion(String lat, String lon) {
-                return null;
+            public Mono<Ubicacion> locationNormalizer(Ubicacion ubicacion) {
+                return Mono.empty();
             }
         };
-        assertNull(georefAdapter.obtenerUbicacion("0", "0"));
+
+        Ubicacion ubicacion = new Ubicacion();
+        ubicacion.setLatitud("0");
+        ubicacion.setLongitud("0");
+
+        // .block() devuelve null si el Mono está vacío
+        Ubicacion result = georefAdapter.locationNormalizer(ubicacion).block();
+
+        assertNull(result);
     }
 }
