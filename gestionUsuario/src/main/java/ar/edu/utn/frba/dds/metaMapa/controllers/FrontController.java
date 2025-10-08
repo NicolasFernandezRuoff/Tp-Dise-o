@@ -26,7 +26,10 @@ public class FrontController {
     private final IColeccionesService coleccionesService;
     private final IHechoService hechosService;
     private final ICategoriaService categoriaService;
+    private final ISolicitudesService solicitudesService;
 
+
+    // Menu principla Incompleto por agregador
     @GetMapping("/")
     public Mono<String> home(Model model) {
         return coleccionesService.obtenerColecciones()
@@ -39,6 +42,11 @@ public class FrontController {
                 })
                 .then(Mono.just("homePage"));
     }
+
+    //======================================
+    // Adminsitrador
+    //=====================================
+
     @GetMapping("/administrador")
     public String administrador() {
         return "administrador";
@@ -51,16 +59,21 @@ public class FrontController {
     public String SolicitudesEliminacion() {
         return "SolicitudesEliminadas";
     }
-    @GetMapping("/login")
-    public String login() {
-        return "login";
-    }
+
+
+    //============================
+    // Noc si hay que hacer algo siento que esta mas de facha que otra cosa
+    //=============================
     @GetMapping("/coleccion")
     public String coleccion() {
         return "coleccion";
     }
 
 
+
+    //=================================
+    // CARGA DE HECHOS
+    //================================
     // Muestra la vista al usuario
     @GetMapping("/cargaDeHechos")
     public Mono<String> mostrarFormularioCarga(Model model) {
@@ -85,8 +98,10 @@ public class FrontController {
             @RequestPart("imagenes") Flux<FilePart> fotos
     ) {
         return hechosService.guardarHecho(hechoInputDTO, fotos)
-                .then(Mono.just("redirect:/hechos"));
+                .then(Mono.just("redirect:/hechos")); // Falta agregar el id pero para eso neceisto de agregador
     }
+
+
 
 
 
@@ -102,5 +117,9 @@ public class FrontController {
     @GetMapping("/hechosPorColeccion")
     public String hechosPorColeccion() {
         return "hechosPorColeccion";
+    }
+    @GetMapping("/login")
+    public String login() {
+        return "login";
     }
 }
