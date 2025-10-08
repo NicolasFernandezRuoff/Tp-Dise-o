@@ -16,4 +16,5 @@ public interface JpaColeccionRepository extends JpaRepository<Coleccion, Long>{
             "JOIN c.fuentes f " +  // Asumiendo que tienes un campo "fuentes" en Coleccion
             "WHERE c.id = :coleccionId")
     List<Fuente> findFuentesByColeccionId(@Param("coleccionId") Long coleccionId);
+
 }

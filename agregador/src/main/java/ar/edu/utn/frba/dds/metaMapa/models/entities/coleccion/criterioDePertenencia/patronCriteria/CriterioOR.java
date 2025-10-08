@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertene
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 @Entity
 @Table(name="criterio_or")
@@ -12,10 +13,12 @@ public class CriterioOR extends CriterioDePertenencia {
         this.criterio2 = criterio2;
     }
 
-    @OneToOne(fetch = FetchType.LAZY) // , cascade = CascadeType.ALL)
+    @Getter
+    @OneToOne(fetch = FetchType.LAZY)
     private CriterioDePertenencia criterio1;
 
-    @OneToOne(fetch = FetchType.LAZY) // , cascade = CascadeType.ALL
+    @Getter
+    @OneToOne(fetch = FetchType.LAZY)
     private CriterioDePertenencia criterio2;
 
 

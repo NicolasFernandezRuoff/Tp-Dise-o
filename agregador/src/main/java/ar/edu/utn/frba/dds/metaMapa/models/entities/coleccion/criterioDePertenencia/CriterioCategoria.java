@@ -11,7 +11,7 @@ public class CriterioCategoria extends CriterioDePertenencia {
         this.categoria = categoria;
     }
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "id", nullable = false)
     private Categoria categoria;
 

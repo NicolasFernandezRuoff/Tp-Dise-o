@@ -3,6 +3,10 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteConflictError;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioAND;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioNOT;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioOR;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
@@ -10,15 +14,19 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.criterios.JpaCriterioDePertenenciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
+import jakarta.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 @Service
 public class ColeccionService implements IColeccionService {
@@ -27,25 +35,71 @@ public class ColeccionService implements IColeccionService {
 
     private final IColeccionRepository coleccionRepository;
     private final IFuenteRepository fuenteRepository;
+    private final JpaCriterioDePertenenciaRepository criterioDePertenenciaRepository;
 
     public ColeccionService(IColeccionRepository coleccionRepository,
-                            IFuenteRepository fuenteRepository) {
+                            IFuenteRepository fuenteRepository,
+                            JpaCriterioDePertenenciaRepository criterioDePertenenciaRepository) {
         this.coleccionRepository = coleccionRepository;
         this.fuenteRepository = fuenteRepository;
+        this.criterioDePertenenciaRepository = criterioDePertenenciaRepository;
     }
 
     @Override
+    @Transactional
     public Mono<ColeccionOutputDTO> createColeccion(ColeccionInputDTO coleccionInput) {
         logger.info("Creando nueva colección: {}", coleccionInput.getTitulo());
 
         Coleccion coleccion = ColeccionMapper.toDomainSinFuentes(coleccionInput);
         System.out.println(coleccionInput);
+        System.out.println(coleccionInput.getFuentes());
+
+        System.out.println(coleccion);
+    
+        this.persistirCriterioRecursivo(coleccion.getCriterioDePertenencia());
+
         return Flux.fromIterable(coleccionInput.getFuentes())
-                .concatMap(f -> this.verificarYAgregarFuente(coleccion, f)) // ← Cambiado a concatMap
-                .then(this.coleccionRepository.save(coleccion))
-                .map(ColeccionMapper::toDTO)
-                .doOnSuccess(dto -> logger.info("Colección creada exitosamente: {}", dto.getId()));
+                    .flatMap(f -> this.verificarFuente(f)
+                        .map(fuente -> {
+                            tieneFuente(coleccion, fuente);
+                            if (!tieneFuente(coleccion, fuente)) {
+                                coleccion.agregarFuente(fuente);
+                            }
+                            return coleccion;
+                        })
+                    )
+                    .then(Mono.defer(() -> coleccionRepository.save(coleccion)))
+                    .map(ColeccionMapper::toDTO)
+                    .doOnSuccess(dto -> logger.info("Colección creada exitosamente: {}", dto.getId()))
+                    .doOnError(e -> logger.error("Error al crear colección", e));
     }
+
+    public Boolean tieneFuente(Coleccion coleccion, Fuente fuente) {
+        return coleccion.getFuentes().stream()
+                .anyMatch(fuenteExistente ->
+                        fuenteExistente.getIdFuenteExterna().equals(fuente.getIdFuenteExterna()) &&
+                                fuenteExistente.getTipoFuente().equals(fuente.getTipoFuente()));
+    }
+
+    private void persistirCriterioRecursivo(CriterioDePertenencia criterio) {
+        if (criterio == null) return;
+
+        if (criterio instanceof CriterioAND c) {
+            persistirCriterioRecursivo(c.getCriterio1());
+            persistirCriterioRecursivo(c.getCriterio2());
+        } else if (criterio instanceof CriterioOR c) {
+            persistirCriterioRecursivo(c.getCriterio1());
+            persistirCriterioRecursivo(c.getCriterio2());
+        } else if (criterio instanceof CriterioNOT c) {
+            persistirCriterioRecursivo(c.getCriterio());
+        }
+
+        // Guardar solo si aún no tiene ID
+        if (criterio.getCrite_id() == null) {
+            criterioDePertenenciaRepository.save(criterio);
+        }
+    }
+
 
     @Override
     public Mono<ColeccionOutputDTO> getColeccion(Long id) {
@@ -54,7 +108,7 @@ public class ColeccionService implements IColeccionService {
         return coleccionRepository.findById(id)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
                 .map(ColeccionMapper::toDTO)
-                .doOnSuccess(dto -> logger.debug("Colección encontrada: {}", dto.getTitulo()));
+                .doOnSuccess(dto -> logger.info("Colección encontrada: {}", dto.getId()));
     }
 
     @Override
@@ -84,30 +138,40 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<ColeccionOutputDTO> agregarFuente(Long idColeccion, FuenteInputDTO fuenteDTO) {
-        logger.info("Agregando fuente {} a colección: {}", fuenteDTO, idColeccion);
+    logger.info("Agregando fuente {} a colección: {}", fuenteDTO, idColeccion);
 
-        return this.coleccionRepository.findById(idColeccion)
-                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
-                .flatMap(coleccion -> this.verificarYAgregarFuente(coleccion, fuenteDTO))
-                .map(ColeccionMapper::toDTO)
-                .doOnSuccess(dto -> logger.info("Fuente agregada exitosamente a colección: {}", dto.getId()));
+        return coleccionRepository.findById(idColeccion)
+            .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
+            .flatMap(coleccion ->
+                verificarFuente(fuenteDTO)
+                    .map(fuente -> {
+                        if (!tieneFuente(coleccion, fuente)) {
+                            coleccion.agregarFuente(fuente);
+                        }
+                        return coleccion;
+                    })
+            )
+            .flatMap(coleccionRepository::save)
+            .map(ColeccionMapper::toDTO)
+            .doOnSuccess(dto -> logger.info("Fuente agregada exitosamente a colección: {}", dto.getId()));
     }
 
     @Override
     public Mono<ColeccionOutputDTO> quitarFuente(Long idColeccion, FuenteInputDTO fuenteDTO) {
         logger.info("Quitando fuente {} de colección: {}", fuenteDTO, idColeccion);
 
-        return this.coleccionRepository.findById(idColeccion)
-                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
-                .flatMap(coleccion ->
-                        this.verificarFuente(fuenteDTO)
-                                .flatMap(fuente -> {
-                                    coleccion.deleteFuente(fuente);
-                                    return coleccionRepository.save(coleccion);
-                                })
-                )
-                .map(ColeccionMapper::toDTO)
-                .doOnSuccess(dto -> logger.info("Fuente quitada exitosamente de colección: {}", dto.getId()));
+        return coleccionRepository.findById(idColeccion)
+            .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
+            .flatMap(coleccion ->
+                verificarFuente(fuenteDTO)
+                    .map(fuente -> {
+                        coleccion.deleteFuente(fuente);
+                        return coleccion;
+                    })
+            )
+            .flatMap(coleccionRepository::save)
+            .map(ColeccionMapper::toDTO)
+            .doOnSuccess(dto -> logger.info("Fuente quitada exitosamente de colección: {}", dto.getId()));
     }
 
     private Mono<Fuente> verificarFuente(FuenteInputDTO fuenteDTO) {
@@ -116,23 +180,6 @@ public class ColeccionService implements IColeccionService {
                 .switchIfEmpty(Mono.error(new FuenteNotFoundException(fuenteDTO.getIdExterno(), fuenteDTO.getTipoFuente())));
     }
 
-    private Mono<Coleccion> verificarYAgregarFuente(Coleccion coleccion, FuenteInputDTO fuenteDTO) {
-        return this.verificarFuente(fuenteDTO)
-                .flatMap(fuente -> {
-                    // Verificar si ya existe en la colección
-                    boolean existe = coleccion.getFuentes().stream()
-                            .anyMatch(f ->
-                                    f.getIdFuenteExterna().equals(fuenteDTO.getIdExterno()) &&
-                                            f.getTipoFuente().equals(fuenteDTO.getTipoFuente()));
-                    if (existe) {
-                        return Mono.error(new FuenteConflictError(
-                                fuenteDTO.getIdExterno(), fuenteDTO.getTipoFuente()));
-                    }
-                    System.out.println("Verificando fuente " + fuenteDTO.getIdExterno());
-                    coleccion.agregarFuente(fuente);
-                    return coleccionRepository.save(coleccion);
-                });
-    }
 
     @Override
     public Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(Long id, AlgoritmoConsensoInputDTO algoritmoInput) {

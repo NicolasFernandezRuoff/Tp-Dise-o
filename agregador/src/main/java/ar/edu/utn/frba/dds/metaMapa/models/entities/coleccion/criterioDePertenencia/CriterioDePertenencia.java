@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenen
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioOR;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 
 @Entity
@@ -13,6 +14,7 @@ import jakarta.persistence.*;
 @Table(name = "criterio_pertenencia")
 public abstract class CriterioDePertenencia {
 
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long crite_id;

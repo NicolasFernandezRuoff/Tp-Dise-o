@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertene
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 @Entity
 @Table(name="criterio_and")
@@ -10,10 +11,12 @@ public class CriterioAND extends CriterioDePertenencia {
 
     // Lo que hace el cascada es que si se está insertando este nuevo criterio y no tiene sus hijos criterio1 y criterio2
     // instanciados que los persista a continuación
-    @OneToOne(fetch = FetchType.LAZY) // CascadeType.ALL
+    @Getter
+    @OneToOne(fetch = FetchType.LAZY) 
     private CriterioDePertenencia criterio1;
 
-    @OneToOne(fetch = FetchType.LAZY) // cascade = CascadeType.ALL
+    @Getter
+    @OneToOne(fetch = FetchType.LAZY)
     private CriterioDePertenencia criterio2;
 
     public CriterioAND(CriterioDePertenencia criterio1, CriterioDePertenencia criterio2) {

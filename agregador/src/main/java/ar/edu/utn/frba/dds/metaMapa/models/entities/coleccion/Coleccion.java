@@ -34,7 +34,7 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "crite_id")
     private CriterioDePertenencia criterioDePertenencia;
 
@@ -51,6 +51,9 @@ public class Coleccion {
             inverseJoinColumns = @JoinColumn(name="fuente_id", referencedColumnName = "id")
     )
     private List<Fuente> fuentes;
+
+    @Column(name="algoritmo_consenso")
+    private String nombreAlgoritmoConsenso;
 
     @Transient
     private IAlgoritmoConsenso algoritmoConsenso; // Converter
