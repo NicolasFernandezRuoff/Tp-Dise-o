@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.*;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.ColeccionesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,12 +53,17 @@ public class FrontController {
         return "administrador";
     }
 
-    @PostMapping("/crearFuente")
-    public Mono<Void> crearFuente(
+    @PostMapping(value = "/crearFuente", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Mono<String> crearFuente(
             @ModelAttribute FuenteDTO fuenteDTO,
-            @RequestPart("archivo") FilePart archivo
+            @RequestPart(name = "archivo", required = false) FilePart archivo
     ){
-        return this.fuenteService.crearFuente(fuenteDTO, archivo);
+        System.out.println("Fuentes" + fuenteDTO);
+        System.out.println("Archivo" + archivo);
+        this.fuenteService.crearFuente(fuenteDTO, archivo);
+
+        return fuenteService.crearFuente(fuenteDTO, archivo)
+                .then(Mono.just("redirect:/administrador"));
     }
 
     @GetMapping("/solicitudes/pendientes")

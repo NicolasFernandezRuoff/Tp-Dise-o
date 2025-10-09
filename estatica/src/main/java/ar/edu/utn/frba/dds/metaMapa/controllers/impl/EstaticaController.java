@@ -52,7 +52,11 @@ public class EstaticaController implements IEstaticaController {
 
 
     @Override
-    @PostMapping(value = "/path", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(
+            value = "/path",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<Long> agregarPath(
             @RequestPart("file") FilePart file,

@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteOutputAgregador;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteProxy;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.TipoFuente;
 import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -37,10 +39,13 @@ public class FuenteService implements IFuenteService {
         if (archivo != null) {
             fuentePrincipal = crearFuenteEstatica(fuenteDTO, archivo);
             fuenteDTO.setTipoFuente("ESTATICA");
+            fuenteDTO.setPath("/api/estaticas/fuentes");
         } else {
             fuentePrincipal = crearFuenteProxy(fuenteDTO);
+            fuenteDTO.setTipoFuente("PROXY");
+            fuenteDTO.setPath("/api/proxies/fuentes");
         }
-        return fuentePrincipal.flatMap(fuenteResultado -> crearFuenteAgregador(fuenteResultado));
+        return fuentePrincipal.flatMap(this::crearFuenteAgregador);
     }
 
     private Mono<FuenteDTO> crearFuenteEstatica(FuenteDTO fuenteDTO, FilePart archivo){
@@ -62,12 +67,12 @@ public class FuenteService implements IFuenteService {
     }
     private Mono<FuenteDTO> crearFuenteProxy(FuenteDTO fuenteDTO){
         FuenteProxy input = new FuenteProxy();
-        input.setTipoFuente("METAMAPA");
+        input.setTipoFuente(TipoFuente.METAMAPA);
         input.setUrl(fuenteDTO.getPath());
         input.setApiKey(fuenteDTO.getApiKey()); // cuando la tengas, la agregás acá
 
         return webClientProxy.post()
-                .uri("/fuentes")
+                .uri("")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(input)
                 .retrieve()
@@ -78,11 +83,17 @@ public class FuenteService implements IFuenteService {
                 });
     }
     private Mono<Void> crearFuenteAgregador(FuenteDTO fuenteDTO) {
+        FuenteOutputAgregador body = FuenteOutputAgregador.builder()
+                .idFuente(fuenteDTO.getIdExterno())
+                .origen(fuenteDTO.getTipoFuente().toUpperCase())
+                .path(fuenteDTO.getPath())
+                .build();
+
         return webClientAgregador.post()
                 .uri("/fuentes")
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(fuenteDTO) // usamos directamente tu FuenteDTO
+                .bodyValue(body)
                 .retrieve()
-                .bodyToMono(Void.class); // aunque no nos interese el resultado
+                .bodyToMono(Void.class);
     }
 }

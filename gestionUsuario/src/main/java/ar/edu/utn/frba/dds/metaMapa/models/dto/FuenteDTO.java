@@ -1,15 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Builder
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class FuenteDTO {
     private Long idExterno;
     private String tipoFuente;
