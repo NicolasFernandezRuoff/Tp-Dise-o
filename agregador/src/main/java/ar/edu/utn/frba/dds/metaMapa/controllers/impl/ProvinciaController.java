@@ -42,8 +42,11 @@ public class ProvinciaController implements IProvinciaController {
                     return prov;
                 })
                 .collectList()
-                .flatMapMany(pp -> this.provinciaRepository.saveAll(pp))
-                .flatMap(p -> this.provinciaSearchService.indexProvince(p))
-                .map(p -> )
+                .flatMapMany(provinciaRepository::saveAll)
+                .map(prov -> new ProvinciaOutputDTO(prov.getId(), prov.getNombre()))
+                .flatMap(provDTO ->
+                        provinciaSearchService.indexProvince(provDTO)
+                                .thenReturn(provDTO) // ← devolvemos el mismo objeto al flujo
+                );
     }
 }

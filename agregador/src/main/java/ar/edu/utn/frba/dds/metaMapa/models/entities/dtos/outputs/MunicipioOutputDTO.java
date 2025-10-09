@@ -4,8 +4,12 @@ import lombok.Builder;
 import lombok.Data;
 
 @Data
-@Builder
 public class MunicipioOutputDTO {
     public String nombre;
     public Long id;
+
+    public MunicipioOutputDTO(String nombre, Long id) {
+        this.nombre = nombre;
+        this.id = id;
+    }
 }

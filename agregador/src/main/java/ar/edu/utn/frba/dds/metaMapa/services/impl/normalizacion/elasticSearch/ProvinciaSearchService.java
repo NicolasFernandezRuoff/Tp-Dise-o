@@ -34,7 +34,7 @@ public class ProvinciaSearchService {
                     .id(provOutputDTO.getId().toString())
                     .document(provOutputDTO)
             );
-            System.out.println("Category indexed: " + response.id());
+            System.out.println("Province indexed: " + response.id());
             return response;
         });
     }

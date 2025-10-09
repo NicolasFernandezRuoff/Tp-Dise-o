@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.MunicipioOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IMunicipioRepository;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
@@ -31,7 +32,7 @@ public class MunicipioSearchService {
                     .id(munDTO.getId().toString())
                     .document(munDTO)
             );
-            System.out.println("Category indexed: " + response.id());
+            System.out.println("Municipality indexed: " + response.id());
             return response;
         });
     }
@@ -43,7 +44,7 @@ public class MunicipioSearchService {
                                         .query(q -> q
                                                 .match(m -> m
                                                         .field("nombre")
-                                                        .query(categoryName)
+                                                        .query(munName)
                                                 )
                                         ),
                                 MunicipioOutputDTO.class
@@ -53,4 +54,5 @@ public class MunicipioSearchService {
                 .map(Hit::source) // El source es el campo que contiene la categoria
                 .next(); // Agarra el primero, que por Elasticsearch, el primero es el que más score o más parecido sea
     }
+
 }

@@ -13,7 +13,7 @@ public class GeorefProperty  {
 
     private String baseUrl;
     private String urlUbicacion;
-    private String urlProvincia;
-    private String urlMunicipio;
+    private String urlProvincias;
+    private String urlMunicipios;
 
 }
