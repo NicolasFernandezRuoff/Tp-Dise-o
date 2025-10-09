@@ -51,7 +51,7 @@ public class CategorySearchService {
         return this.categoryRepository.findAll()
                 .flatMapMany(Flux::fromIterable)
                 .map(c -> CategoriaOutputDTO.builder()
-                        .categoria(c.getNombre())
+                        .categoria(c.getDescripcion())
                         .id(c.getId())
                         .build())
                 .collectList()
@@ -65,15 +65,15 @@ public class CategorySearchService {
                                         .index("categories")
                                         .query(q -> q
                                                 .match(m -> m
-                                                        .field("nombre")
+                                                        .field("categoria")
                                                         .query(categoryName)
                                                 )
                                         ),
                                 CategoriaOutputDTO.class
                         )
                 )
-                .flatMapMany(resp -> Flux.fromIterable(resp.hits().hits())) // hits.hits devuelve todas las categorias
-                .map(Hit::source) // El source es el campo que contiene la categoria
-                .next(); // Agarra el primero, que por Elasticsearch, el primero es el que más score o más parecido sea
+                .flatMapMany(resp -> Flux.fromIterable(resp.hits().hits()))
+                .map(Hit::source)
+                .next();
     }
 }
