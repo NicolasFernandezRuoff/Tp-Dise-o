@@ -1,19 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
-import ar.edu.utn.frba.dds.metaMapa.service.impl.ColeccionesService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -66,20 +62,44 @@ public class FrontController {
                 .then(Mono.just("redirect:/administrador"));
     }
 
+
     @GetMapping("/solicitudes/pendientes")
-    public String SolicitudesPendientes() {
-        return "SolicitudesPendientes";
+    public Mono<String> mostrarPaginaDeSolicitudes(
+            @RequestParam(name = "id", required = false) Long idSeleccionado,
+            Model model) {
+        System.out.println("Solicitudes Pendientes" + idSeleccionado);
+        return solicitudesService.obtenerSolicitudesPendientes()
+                .collectList()
+                .flatMap(listaCompleta -> {
+                    System.out.println(listaCompleta);
+                    model.addAttribute("SolicitudesModificacion", listaCompleta);
+                    if (idSeleccionado != null) {
+                        return solicitudesService.buscarSolicitudPorId(idSeleccionado)
+                                .doOnSuccess(solicitud -> {
+                                    System.out.println(solicitud);
+                                    model.addAttribute("solicitudSeleccionada", solicitud);
+                                })
+                                .thenReturn("SolicitudesPendientes");
+                    } else {
+                        model.addAttribute("solicitudSeleccionada", null);
+                        return Mono.just("SolicitudesPendientes");
+                    }
+                });
     }
+
+
+
+
 
     @GetMapping("/solicitudes/eliminacion")
     public Mono<String> SolicitudesEliminacion(Model model) {
-//        return solicitudesService.obtenerSolicitudesEliminacion()
-//                .collectList()
-//                .doOnNext(colecciones -> {
-//                    model.addAttribute("colecciones", solicitudesEliminadas);
-//                })
-//                .then(Mono.just("SolicitudesEliminadas"));
-        return Mono.just("SolicitudesEliminacion");
+        return solicitudesService.obtenerSolicitudesEliminacion()
+                .collectList()
+                .doOnNext(solicitudes -> {
+                    System.out.println("SolicitudesEliminacion" + solicitudes);
+                   // model.addAttribute("colecciones", solicitudesEliminadas);
+                })
+                .then(Mono.just("SolicitudesEliminadas"));
     }
 
 

@@ -317,4 +317,10 @@ public class DinamicaService implements IDinamicaService {
         return Mono.justOrEmpty(contribuyentesRespository.save(contribuyente)); // devolvés Mono<Void>
     }
 
+    @Override
+    public Contribuyente obtenerContribnuyentePorId(Long idContribuyente){
+        Contribuyente contribuyente = contribuyentesRespository.findById(idContribuyente).orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));;
+        return contribuyente;
+    }
+
 }

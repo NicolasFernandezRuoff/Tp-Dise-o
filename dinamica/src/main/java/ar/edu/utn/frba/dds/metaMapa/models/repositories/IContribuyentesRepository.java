@@ -18,4 +18,5 @@ public interface IContribuyentesRepository extends JpaRepository<Contribuyente, 
     Optional<Boolean> esAdministrador(@Param("idContribuyente") Long idContribuyente);
 
     Contribuyente save(Contribuyente c);
+
 }

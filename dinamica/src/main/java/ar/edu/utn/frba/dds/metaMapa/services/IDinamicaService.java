@@ -30,5 +30,6 @@ public interface IDinamicaService {
     Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitud);
 
     Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO);
+    Contribuyente obtenerContribnuyentePorId(Long idContribuyente);
 }
 

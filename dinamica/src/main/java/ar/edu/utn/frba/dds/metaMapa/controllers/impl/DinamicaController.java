@@ -143,5 +143,12 @@ public class DinamicaController implements IDinamicaController {
             ){
         return this.dinamicaService.crearContribuyente(contribuyenteDTO);
     }
+    @Override
+    @GetMapping("contribuyentes/{idContribuyente}")
+    public Contribuyente obtenerContrinuyentePorId(
+            @PathVariable Long idContribuyente
+    ){
+        return this.dinamicaService.obtenerContribnuyentePorId(idContribuyente);
+    }
 
 }

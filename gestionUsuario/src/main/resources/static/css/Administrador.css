@@ -51,4 +51,5 @@
 .btn-verdeAgua { background-color: var(--verdeAgua); color: #fff; }
 .btn-bordo { background-color: var(--bordoSuave); color: #fff; }
 .btn-azul-personalizado { background-color: var(--azulMarino) !important;color: #fff !important;}
+.btn-azul-personalizado:hover {background-color: #fff !important;color: black}
 

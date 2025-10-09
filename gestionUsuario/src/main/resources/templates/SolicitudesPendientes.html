@@ -5,54 +5,86 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solicitudes Pendientes - MetaMapa</title>
 
-    <!-- Bootstrap y Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- CSS propio -->
     <link th:href="@{/css/variables.css}" rel="stylesheet">
     <link th:href="@{/css/navbar.css}" rel="stylesheet">
     <link th:href="@{/css/footer.css}" rel="stylesheet">
     <link th:href="@{/css/SolicitudesPendientes.css}" rel="stylesheet">
 
-    <!-- JS propio -->
-    <script th:src="@{/js/SolicitudesPendientes.js}" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-<!-- Navbar -->
 <div th:replace="~{layout/navbar :: navbar}"></div>
 
-<!-- Contenido Principal -->
 <div class="container-fluid flex-grow-1">
     <div class="row">
 
-        <!-- MENU LATERAL -->
         <aside class="col-3 col-md-2 bg-light border-end p-3 sidebar">
             <h5 class="mb-3">Notificaciones</h5>
-            <ul class="list-group" id="listaNotificaciones">
-                <!-- Las notificaciones se cargarán dinámicamente -->
-            </ul>
+            <div class="list-group" id="listaNotificacionesPendientes">
+                <a th:each="solicitud : ${SolicitudesModificacion}"
+                   th:href="@{/solicitudes/pendientes(id=${solicitud.idModificacion})}"
+                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                   th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? 'active'">
+                    <span>
+                        <i class="bi bi-envelope me-2 text-primary"></i>
+                        <strong th:text="${solicitud.idModificacion}">ID</strong> -
+                        <span th:text="${solicitud.solicitudDehecho.titulo}">Título del hecho</span>
+                    </span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
         </aside>
 
-        <!-- CONTENIDO PRINCIPAL -->
         <main class="col p-4" id="contenidoPrincipal">
-            <div class="placeholder-detalle text-center p-5">
+
+            <div class="placeholder-detalle text-center p-5" id="menu-trasero"
+                 th:if="${solicitudSeleccionada == null}">
                 <i class="bi bi-inbox display-1 text-muted mb-3"></i>
                 <h4 class="text-secondary">Seleccione una solicitud</h4>
                 <p class="text-muted fs-5">
                     Cuando hagas clic en una notificación, aquí se mostrará el detalle.
                 </p>
             </div>
-        </main>
 
+            <div th:if="${solicitudSeleccionada != null}" class="card shadow-sm">
+                <div class="card-body fs-5">
+                    <h3 class="card-title mb-3 text-primary"
+                        th:text="'Solicitud N°' + ${solicitudSeleccionada.idModificacion}">Solicitud N°1</h3>
+                    <p><strong>Hecho:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho.titulo}">Título del hecho</span></p>
+                    <p><strong>Motivo de eliminación:</strong> <span th:text="${solicitudSeleccionada.motivoDeEliminacion}">Motivo</span></p>
+
+                    <div class="card mt-3 shadow-sm border-0 bg-light">
+                        <div class="card-body">
+                            <h5 class="mb-3 text-primary"><i class="bi bi-person-circle me-2"></i>Contribuyente</h5>
+                            <p><strong>Nombre:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho.contribuyente.nombre}">Nombre</span></p>
+                            <p><strong>Apellido:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho.contribuyente.apellido}">Apellido</span></p>
+                            <p><strong>Email:</strong>
+                                <a th:href="'mailto:' + ${solicitudSeleccionada.solicitudDehecho.contribuyente.email}"
+                                   th:text="${solicitudSeleccionada.solicitudDehecho.contribuyente.email}"
+                                   class="text-decoration-none">email&#64;ejemplo.com</a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 justify-content-end mt-4">
+                        <button class="btn btn-aprobar btn-lg">
+                            <i class="bi bi-check-circle"></i> Aprobar
+                        </button>
+                        <button class="btn btn-eliminar btn-lg">
+                            <i class="bi bi-x-circle"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 </div>
 
-<!-- Footer -->
 <div th:replace="~{layout/footer :: footer}"></div>
 
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

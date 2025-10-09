@@ -7,6 +7,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import org.springframework.http.codec.multipart.FilePart;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -23,4 +25,5 @@ public interface IDinamicaController {
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idFuente,Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);
     Mono<HechoDTO> eliminarHecho(Long idFuente, Long idHecho);
     Mono<Contribuyente> crearUsuario(ContribuyenteDTO contribuyente);
+    Contribuyente obtenerContrinuyentePorId (Long idContribuyente);
 }

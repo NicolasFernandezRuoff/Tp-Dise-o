@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto;
 
+import ar.edu.utn.frba.dds.metaMapa.models.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
 import lombok.*;
 
@@ -14,5 +15,6 @@ public class HechoInputDTO {
     private CategoriaDTO categoria;
     private UbicacionDTO ubicacion;
     private Long idContribuyente;
+    private ContribuyenteDTO contribuyente;
     private String fechaAcontecimiento;
 }
