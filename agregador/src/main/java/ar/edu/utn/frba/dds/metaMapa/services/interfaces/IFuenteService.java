@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteHashCode;
@@ -40,6 +41,9 @@ public interface IFuenteService {
      * @return Mono<List<Fuente>> con la lista de todas las fuentes.
      */
     Mono<List<Fuente>> findAllFuentes();
+
+
+    Mono<List<HechoInputDTO>> findHechosByFuente(Long id);
 
 }
 

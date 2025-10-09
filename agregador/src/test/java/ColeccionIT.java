@@ -6,6 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -18,8 +21,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.Algoritmo
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 
@@ -68,6 +73,102 @@ public class ColeccionIT {
         return List.of(fuenteResponse);
     }
 
+    @Test 
+    public void crearFuente(){
+        FuenteInputDTO fuente = FuenteInputDTO.builder()
+            .idExterno(1L)
+            .tipoFuente(OrigenHecho.ESTATICA)
+            .path("/api/estaticas/fuentes")
+            .build();
+        
+
+        FuenteInputDTO fuente2 = FuenteInputDTO.builder()
+            .idExterno(2L)
+            .tipoFuente(OrigenHecho.ESTATICA)
+            .path("/api/estaticas/fuentes")
+            .build();
+        
+
+        FuenteInputDTO fuente3 = FuenteInputDTO.builder()
+            .idExterno(3L)
+            .tipoFuente(OrigenHecho.ESTATICA)
+            .path("/api/estaticas/fuentes")
+            .build();
+        
+        FuenteInputDTO fuente4 = FuenteInputDTO.builder()
+            .idExterno(4L)
+            .tipoFuente(OrigenHecho.ESTATICA)
+            .path("/api/estaticas/fuentes")
+            .build();
+        
+
+        FuenteOutputDTO fuenteResponse = restTemplate.postForObject(
+            "http://localhost:" + port + "/api/agregacion/fuentes", 
+            fuente, 
+            FuenteOutputDTO.class);
+
+
+        FuenteOutputDTO fuenteResponse2 = restTemplate.postForObject(
+            "http://localhost:" + port + "/api/agregacion/fuentes", 
+            fuente2, 
+            FuenteOutputDTO.class);
+
+        FuenteOutputDTO fuenteResponse3 = restTemplate.postForObject(
+            "http://localhost:" + port + "/api/agregacion/fuentes", 
+            fuente3, 
+            FuenteOutputDTO.class);
+
+        FuenteOutputDTO fuenteResponse4 = restTemplate.postForObject(
+            "http://localhost:" + port + "/api/agregacion/fuentes", 
+            fuente4, 
+            FuenteOutputDTO.class);
+
+        
+        List<HechoInputDTO> hechos = restTemplate.exchange(
+            "http://localhost:" + port + "/api/agregacion/fuentes" + "/" + fuenteResponse.getId(), 
+            HttpMethod.GET,
+            null,
+            new ParameterizedTypeReference<List<HechoInputDTO>>(){}).getBody();
+
+
+        FiltrosDTO filtros = FiltrosDTO.builder()
+            .categoria("INCENDIO")
+            .build();
+            
+
+        ColeccionInputDTO coleccionInput = ColeccionInputDTO.builder()
+            .titulo("Colección de Prueba")
+            .descripcion("Descripción de la colección de prueba")
+            .criterioDePertenencia(filtros)
+            .algoritmoConsenso(AlgoritmoConsenso.MAYORIA_SIMPLE)
+            .fuentes(List.of(fuente2, fuente3, fuente4))
+            .build();
+
+        // ======= Creamos la coleccion =======
+        ColeccionOutputDTO coleccionResponse = restTemplate.postForObject(
+            "http://localhost:" + port + "/api/agregacion/colecciones", 
+            coleccionInput, 
+            ColeccionOutputDTO.class);
+
+     List<HechoOutputDTO> hechosDeLaColeccion = restTemplate.exchange(
+            "http://localhost:" + port + "/api/agregacion/navegacion/colecciones/" + coleccionResponse.getId() + "/hechos/irrestrictos",
+            HttpMethod.GET,
+            null,
+            new ParameterizedTypeReference<List<HechoOutputDTO>>() {}
+            ).getBody();
+
+        System.out.println("Hechos obtenidos: " + hechosDeLaColeccion);
+        System.out.println("Fuente guardada: " + fuenteResponse);
+        System.out.println("Cantidad de hechos de la coleccion: " + hechosDeLaColeccion.size());
+
+        assert fuenteResponse != null : "Error: fuente guardada es null";
+
+        // assert fuenteResponse.getIdExterno().equals(fuente.getIdExterno());
+        // assert fuenteResponse.getTipoFuente().equals(fuente.getTipoFuente());
+        // assert fuenteResponse.getPath().equals(fuente.getPath());
+
+    }
+
 
     @Test
     public void crearColeccion(){
@@ -77,11 +178,11 @@ public class ColeccionIT {
             .build();
             
         FuenteInputDTO fuenteInput = FuenteInputDTO.builder()
-                .idExterno(1L)
-                .tipoFuente(OrigenHecho.ESTATICA)
-                .path("/api/data")
-                .build();
-        
+        .idExterno(1L)
+        .tipoFuente(OrigenHecho.ESTATICA)
+        .path("/api/estaticas/fuentes")
+        .build();
+            
         // ======= Guardamos la fuente =======
         FuenteOutputDTO fuenteResponse = restTemplate.postForObject(
             "http://localhost:" + port + "/api/agregacion/fuentes", 
