@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import org.springframework.web.bind.annotation.*;
+
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 
@@ -33,7 +35,7 @@ public class NavegacionController implements INavegacionController {
 
     @GetMapping("/{idColeccion}/hechos/irrestrictos")
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
+    public Flux<HechoOutputDTO> findHechosIrrestrictos(@PathVariable Long idColeccion,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
 

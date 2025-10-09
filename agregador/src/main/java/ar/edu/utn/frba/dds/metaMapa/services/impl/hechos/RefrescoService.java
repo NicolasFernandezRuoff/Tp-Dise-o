@@ -32,17 +32,30 @@ public class RefrescoService implements IRefrescoService {
     public Mono<Void> refreshAllHechos() {
         logger.info("Refrescando...");
 
-        return this.fuenteRepository.findAll()
-                .switchIfEmpty(Mono.error(new FuentesNotFound()))
-                .flatMapMany(Flux::fromIterable)
+        // System.out.println("Refrescando las fuentes: " + fuenteRepository.findAll());
+
+        // fuenteRepository.findAll()
+        // .collectList() // convertir a lista para poder imprimir
+        // .doOnNext(lista -> System.out.println("Fuentes en repo antes del refresh: " + lista))
+        // .block(); // bloquear para debugging, solo en tests o dev
+
+        return fuenteRepository.findAll()
+                .doOnNext(lista -> System.out.println("Fuentes en repo antes del refresh: " + lista))
+                .flatMapMany(Flux::fromIterable) // convertimos la lista a un flujo de fuentes
+                .doOnNext(f -> System.out.println("Fuente encontrada: " + f.getId() + ", tipo: " + f.getTipoFuente()))
                 .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
+                .doOnNext(f -> System.out.println("Fuente filtrada (no dinámica): " + f.getId()))
                 .flatMap(f -> Flux.fromIterable(f.getHechos())
+                        .doOnNext(h -> System.out.println("Hecho obtenido de la fuente " + f.getId() + ": " + h))
                         .collectList()
-                        .flatMap(hechoDTOs -> this.hechoService.saveAll(hechoDTOs)
-                                .then(Mono.just(f)) // devolvemos la fuente
-                        )
+                        .flatMap(hechoDTOs -> {
+                        System.out.println("Guardando hechos de la fuente " + f.getId() + ": " + hechoDTOs.size());
+                        return hechoService.saveAll(hechoDTOs).then(Mono.just(f));
+                        })
                 )
-                .flatMap(fuenteRepository::save) // guardamos la fuente para actualizar su lastUpdate
+                .flatMap(fuenteRepository::save)
+                .doOnNext(f -> System.out.println("Fuente: " + f.getId() + " con hechos ACA EN REFRESCANDO: " + f.getHechos()))
+                .doOnNext(f -> System.out.println("Fuente actualizada con lastUpdate: " + f.getLastUpdate()))
                 .then();
     }
 }
