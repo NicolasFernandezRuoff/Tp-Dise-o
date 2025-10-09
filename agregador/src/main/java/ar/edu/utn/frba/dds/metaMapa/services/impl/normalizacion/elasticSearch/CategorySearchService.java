@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Service
 public class CategorySearchService {
     private final ElasticsearchClient esClient;
@@ -24,16 +26,25 @@ public class CategorySearchService {
         this.categoryRepository = categoryRepository;
     }
 
-    public Mono<IndexResponse> indexCategory(CategoriaOutputDTO category) throws ElasticsearchException {
-        return Mono.fromCallable(() -> {
-            IndexResponse response = esClient.index(i -> i
-                    .index("categories")
-                    .id(category.getId().toString())
-                    .document(category)
-            );
-            System.out.println("Category indexed: " + response.id());
-            return response;
-        });
+    public Mono<Void> indexAllCategories(List<CategoriaOutputDTO> categories) {
+        if(categories.isEmpty())
+            return Mono.empty();
+
+        return Mono.fromCallable(() ->
+                        esClient.bulk(b -> {
+                            categories.forEach(category -> b.operations(op -> op
+                                    .index(idx -> idx
+                                            .index("categories")
+                                            .id(category.getId().toString())
+                                            .document(category)
+                                    )
+                            ));
+                            return b;
+                        })
+                )
+                .doOnSuccess(response ->
+                        logger.info("{} categorías indexadas en ElasticSearch", response.items().size()))
+                .then();
     }
 
     public Mono<Void> syncCategories() {
@@ -43,7 +54,8 @@ public class CategorySearchService {
                         .categoria(c.getNombre())
                         .id(c.getId())
                         .build())
-                .flatMap(this::indexCategory)
+                .collectList()
+                .flatMap(this::indexAllCategories)
                 .then();
     }
 

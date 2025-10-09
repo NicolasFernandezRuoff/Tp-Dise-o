@@ -43,8 +43,9 @@ public class HechoService implements IHechoService {
                 .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                 .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
                         .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
-                        .flatMap(f -> this.hechoRepository.saveHecho(
-                                HechoMapper.toDomain(hechoDTO, f, c))))
+                        .flatMap(f ->
+                                this.normalizacionService.normalizar(hechoDTO, f, c)
+                                        .flatMap(this.hechoRepository::saveHecho)))
                 .map(HechoMapper::toDTO);
     }
     

@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Service
 public class MunicipioSearchService {
     private final ElasticsearchClient esClient;
@@ -25,18 +27,29 @@ public class MunicipioSearchService {
         this.esClient = esClient;
     }
 
-    // Usar Bulk!!!
+    public Mono<Void> indexAllMunicipalities(List<MunicipioOutputDTO> municipalities) {
+        if (municipalities.isEmpty()) {
+            logger.info("No municipalities to index");
+            return Mono.empty();
+        }
 
-    public Mono<IndexResponse> indexMunicipality(MunicipioOutputDTO munDTO) {
-        return Mono.fromCallable(() -> {
-            IndexResponse response = esClient.index(i -> i
-                    .index("municipalities")
-                    .id(munDTO.getId().toString())
-                    .document(munDTO)
-            );
-            System.out.println("Municipality indexed: " + response.id());
-            return response;
-        });
+        return Mono.fromCallable(() ->
+                        esClient.bulk(b -> {
+                            municipalities.forEach(mun -> b.operations(op -> op
+                                    .index(idx -> idx
+                                            .index("municipalities")
+                                            .id(mun.getId().toString())
+                                            .document(mun)
+                                    )
+                            ));
+                            return b;
+                        })
+                )
+                .doOnSuccess(response ->
+                        logger.info("{} municipalidades indexadas", response.items().size()))
+                .doOnError(error ->
+                        logger.error("Error al indexar municipalidades", error))
+                .then();
     }
 
     public Mono<MunicipioOutputDTO> searchMunicipality(String munName) {

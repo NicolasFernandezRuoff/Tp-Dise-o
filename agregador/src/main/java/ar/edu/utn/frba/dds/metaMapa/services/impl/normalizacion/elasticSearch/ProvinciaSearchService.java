@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Service
 public class ProvinciaSearchService {
     private final ElasticsearchClient esClient;
@@ -27,16 +29,28 @@ public class ProvinciaSearchService {
         this.provinciaRepository = provinciaRepository;
     }
 
-    public Mono<IndexResponse> indexProvince(ProvinciaOutputDTO provOutputDTO) {
-        return Mono.fromCallable(() -> {
-            IndexResponse response = esClient.index(i -> i
-                    .index("provinces")
-                    .id(provOutputDTO.getId().toString())
-                    .document(provOutputDTO)
-            );
-            System.out.println("Province indexed: " + response.id());
-            return response;
-        });
+    public Mono<Void> indexProvince(List<ProvinciaOutputDTO> provOutputDTOs) {
+        if(provOutputDTOs.isEmpty()) {
+            logger.error("Provincias no encontradas");
+            return Mono.empty();
+        }
+        return Mono.fromCallable(() ->
+                        esClient.bulk(b -> {
+                            provOutputDTOs.forEach(p -> b.operations(o -> o
+                                    .index(i -> i
+                                            .index("provincies")
+                                            .id(p.getId().toString())
+                                            .document(p)
+                                    )
+                            ));
+                            return b;
+                        })
+        )
+                .doOnSuccess(response ->
+                        logger.info("{} provincias indexadas", response.items().size()))
+                .doOnError(error ->
+                        logger.error("Error al indexar provincias", error))
+                .then();
     }
 
     public Mono<ProvinciaOutputDTO> searchProvince(String provName) {
