@@ -22,7 +22,10 @@ public class MunicipiosAdapterGeoref {
 
     public Flux<GeorefMunicipio> buscarMunicipios(){
         return webClient.get()
-                .uri(properties.getUrlMunicipios())
+                .uri(uriBuilder -> uriBuilder
+                        .path(properties.getUrlMunicipios())
+                        .queryParam("max", 5000)
+                        .build())
                 .retrieve()
                 .bodyToFlux(GeorefMunicipiosResponse.class)
                 .flatMap(GM -> Flux.fromIterable(GM.municipios()));

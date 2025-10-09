@@ -34,18 +34,21 @@ public class NormalizacionService implements INormalizacionService {
 
         Hecho hechoInicial = HechoMapper.toDomain(hechoInput, fuente, null);
 
+        // Categoria buscada semánticamente similar en Elastic
         Mono<Categoria> categoriaMono = Mono.justOrEmpty(categoria.getDescripcion())
             .flatMap(categoryName ->
                 categorySearchService.searchCategory(categoryName)
                     .map(CategoriaMapper::outputToDomain)
             );
 
+        // Ubicacion completa dada por latitud y longitud
         Mono<Ubicacion> ubicacionMono = Mono.justOrEmpty(hechoInput.getUbicacion())
             .flatMap(originalUbicacion ->
                 georefAdapter.locationNormalizer(originalUbicacion)
                     .defaultIfEmpty(originalUbicacion)
             );
 
+        // Se setean los valores normalizados
         Mono<Hecho> hechoConCategoria = categoriaMono
             .map(cat -> {
                 hechoInicial.setCategoria(cat);
@@ -62,6 +65,7 @@ public class NormalizacionService implements INormalizacionService {
                 .defaultIfEmpty(hecho)
         );
 
+        // Normalizar formato de fecha
         return hechoConUbicacion.map(hecho -> {
             if (hecho.getFechaAcontecimiento() != null) {
                 LocalDateTime fechaNormalizada =

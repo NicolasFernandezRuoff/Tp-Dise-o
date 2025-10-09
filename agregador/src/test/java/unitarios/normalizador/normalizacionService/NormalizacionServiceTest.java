@@ -1,4 +1,4 @@
-package normalizador.normalizacionService;
+package unitarios.normalizador.normalizacionService;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
@@ -63,7 +63,7 @@ class NormalizacionServiceTest {
                 .idHechoExterno(99L)
                 .build();
 
-        cat = new Categoria("soy una categoria");
+        cat = new Categoria("Terremoto");
 
         fuente = new Fuente();
     }
@@ -73,7 +73,7 @@ class NormalizacionServiceTest {
         // Arrange
         CategoriaOutputDTO categoriaOutput = CategoriaOutputDTO.builder()
                 .id(1L)
-                .categoria("Incidente vial normalizada")
+                .categoria("Terremoto destructivo")
                 .build();
 
         Ubicacion ubicacionNormalizada = new Ubicacion();
@@ -90,7 +90,7 @@ class NormalizacionServiceTest {
         // Assert
         StepVerifier.create(resultadoMono)
                 .assertNext(hecho -> {
-                    verify(categorySearchService, times(1)).searchCategory("Incidente vial");
+                    verify(categorySearchService, times(1)).searchCategory("Terremoto");
                     verify(georefAdapter, times(1)).locationNormalizer(hechoInput.getUbicacion());
                     verify(dateNormalizer, times(1)).normalizeDateTime(hechoInput.getFechaAcontecimiento().toString());
 

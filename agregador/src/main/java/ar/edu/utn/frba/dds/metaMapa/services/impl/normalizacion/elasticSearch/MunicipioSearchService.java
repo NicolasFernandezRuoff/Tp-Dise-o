@@ -25,6 +25,8 @@ public class MunicipioSearchService {
         this.esClient = esClient;
     }
 
+    // Usar Bulk!!!
+
     public Mono<IndexResponse> indexMunicipality(MunicipioOutputDTO munDTO) {
         return Mono.fromCallable(() -> {
             IndexResponse response = esClient.index(i -> i

@@ -1,4 +1,4 @@
-package normalizador.georef;
+package unitarios.normalizador.georef;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefAdapter;

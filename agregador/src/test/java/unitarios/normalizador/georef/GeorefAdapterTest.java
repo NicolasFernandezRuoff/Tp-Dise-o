@@ -1,4 +1,4 @@
-package normalizador.georef;
+package unitarios.normalizador.georef;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.GeorefException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.*;

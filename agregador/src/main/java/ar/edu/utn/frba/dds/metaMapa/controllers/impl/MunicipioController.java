@@ -36,10 +36,7 @@ public class MunicipioController implements IMunicipioController {
                 })
                 .collectList()
                 .flatMapMany(municipioRepository::saveAll)
-                .map(mun -> new MunicipioOutputDTO(mun.getNombre(), mun.getId()))
-                .flatMap(dto ->
-                        this.municipioSearchService.indexMunicipality(dto)
-                        .thenReturn(dto));
+                .map(mun -> new MunicipioOutputDTO(mun.getNombre(), mun.getId()));
     }
 
 }
