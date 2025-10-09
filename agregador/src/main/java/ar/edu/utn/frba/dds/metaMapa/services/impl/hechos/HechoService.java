@@ -55,7 +55,7 @@ public class HechoService implements IHechoService {
                 .flatMap(hechoDTO -> {
                     OrigenHecho origen = hechoDTO.getOrigen();
                     Long idExterno = hechoDTO.getIdFuente();
-
+                    // ToDo: Tanto acá como en Save único, pasa esto de q se busca la categoria y si no se encuentra tira error
                     return this.categoriaRepository.findByDescripcion(hechoDTO.getCategoria())
                             .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                             .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
