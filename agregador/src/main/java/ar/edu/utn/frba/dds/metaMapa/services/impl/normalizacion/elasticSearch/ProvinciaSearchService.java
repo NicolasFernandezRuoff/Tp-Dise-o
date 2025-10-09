@@ -29,7 +29,7 @@ public class ProvinciaSearchService {
         this.provinciaRepository = provinciaRepository;
     }
 
-    public Mono<Void> indexProvince(List<ProvinciaOutputDTO> provOutputDTOs) {
+    public Mono<Void> indexAllProvinces(List<ProvinciaOutputDTO> provOutputDTOs) {
         if(provOutputDTOs.isEmpty()) {
             logger.error("Provincias no encontradas");
             return Mono.empty();

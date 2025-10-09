@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("api/agregacion/municipios")
 public class MunicipioController implements IMunicipioController {
@@ -35,8 +38,19 @@ public class MunicipioController implements IMunicipioController {
                     return mun;
                 })
                 .collectList()
-                .flatMapMany(municipioRepository::saveAll)
-                .map(mun -> new MunicipioOutputDTO(mun.getNombre(), mun.getId()));
+                .flatMapMany(municipios ->
+                        this.municipioRepository.saveAll(municipios)
+                                .collectList()
+                                .flatMapMany(municipiosGuardados -> {
+
+                                    List<MunicipioOutputDTO> municipiosOutput = municipiosGuardados.stream()
+                                            .map(mun -> new MunicipioOutputDTO(mun.getNombre(), mun.getId()))
+                                            .collect(Collectors.toList());
+
+                                    return municipioSearchService.indexAllMunicipalities(municipiosOutput)
+                                            .thenMany(Flux.fromIterable(municipiosOutput));
+                                })
+                );
     }
 
 }

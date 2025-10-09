@@ -17,6 +17,8 @@ public class MunicipiosAdapterGeoref {
         this.properties = properties;
         this.webClient = WebClient.builder()
                 .baseUrl(properties.getBaseUrl())
+                .codecs(configurer -> configurer.defaultCodecs()
+                        .maxInMemorySize(10 * 1024 * 1024)) // ToDo: ahora aumenté los MB que maneja el webClient, pero hay q hacer paginación
                 .build();
     }
 
@@ -24,7 +26,7 @@ public class MunicipiosAdapterGeoref {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(properties.getUrlMunicipios())
-                        .queryParam("max", 5000)
+                        .queryParam("max", 2082) // Máx
                         .build())
                 .retrieve()
                 .bodyToFlux(GeorefMunicipiosResponse.class)

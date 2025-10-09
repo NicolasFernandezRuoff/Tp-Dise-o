@@ -15,6 +15,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("api/agregacion/provincias")
@@ -42,11 +43,18 @@ public class ProvinciaController implements IProvinciaController {
                     return prov;
                 })
                 .collectList()
-                .flatMapMany(provinciaRepository::saveAll)
-                .map(prov -> new ProvinciaOutputDTO(prov.getId(), prov.getNombre()))
-                .flatMap(provDTO ->
-                        provinciaSearchService.indexProvince(provDTO)
-                                .thenReturn(provDTO) // ← devolvemos el mismo objeto al flujo
+                .flatMapMany(provincias ->
+                        this.provinciaRepository.saveAll(provincias)
+                                .collectList()
+                                .flatMapMany(provinciasGuardadas -> {
+
+                                    List<ProvinciaOutputDTO> provinciasOutput = provinciasGuardadas.stream()
+                                            .map(p -> new ProvinciaOutputDTO(p.getId(), p.getNombre()))
+                                            .collect(Collectors.toList());
+
+                                    return this.provinciaSearchService.indexAllProvinces(provinciasOutput)
+                                            .thenMany(Flux.fromIterable(provinciasOutput));
+                                })
                 );
     }
 }
