@@ -9,4 +9,6 @@ public interface ISolicitudesService {
     Flux<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacion();
     Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes();
     Mono<SolicitudDeModificacionDTO> buscarSolicitudPorId(Long idSolicitud);
+    Mono<SolicitudDeModificacionDTO> aprobarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador);
+    Mono<SolicitudDeModificacionDTO> rechazarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador);
 }

@@ -87,4 +87,23 @@ public class SolicitudesService implements ISolicitudesService {
                 .doOnError(e -> System.err.println("Error al buscar solicitud: " + e.getMessage()));
     }
 
+
+    public Mono<SolicitudDeModificacionDTO> aprobarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador) {
+        return webClientDinamica.post()
+                .uri("/{idFuente}/solicitudes/{idSolicitud}/aceptacion?idAdministrador={idAdministrador}",
+                        idFuente, idSolicitud, idAdministrador)
+                .retrieve()
+                .bodyToMono(SolicitudDeModificacionDTO.class)
+                .doOnError(e -> System.err.println("Error al aprobar solicitud: " + e.getMessage()));
+    }
+
+    public Mono<SolicitudDeModificacionDTO> rechazarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador) {
+        return webClientDinamica.post()
+                .uri("/{idFuente}/solicitudes/{idSolicitud}/rechazo?idAdministrador={idAdministrador}",
+                        idFuente, idSolicitud, idAdministrador)
+                .retrieve()
+                .bodyToMono(SolicitudDeModificacionDTO.class)
+                .doOnError(e -> System.err.println("Error al rechazar solicitud: " + e.getMessage()));
+    }
+
 }

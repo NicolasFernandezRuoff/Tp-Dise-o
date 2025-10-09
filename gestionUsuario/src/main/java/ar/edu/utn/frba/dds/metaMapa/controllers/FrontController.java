@@ -67,11 +67,9 @@ public class FrontController {
     public Mono<String> mostrarPaginaDeSolicitudes(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
             Model model) {
-        System.out.println("Solicitudes Pendientes" + idSeleccionado);
         return solicitudesService.obtenerSolicitudesPendientes()
                 .collectList()
                 .flatMap(listaCompleta -> {
-                    System.out.println(listaCompleta);
                     model.addAttribute("SolicitudesModificacion", listaCompleta);
                     if (idSeleccionado != null) {
                         return solicitudesService.buscarSolicitudPorId(idSeleccionado)
@@ -87,6 +85,17 @@ public class FrontController {
                 });
     }
 
+    @PostMapping("/solicitudes/{idSolicitud}/aprobar")
+    public Mono<String> aprobar(@PathVariable Long idSolicitud) {
+        return solicitudesService.aprobarSolicitud(1L, idSolicitud, 1L)
+                .then(Mono.just("redirect:/solicitudes/pendientes"));
+    }
+
+    @PostMapping("/solicitudes/{idSolicitud}/rechazar")
+    public Mono<String> rechazar(@PathVariable Long idSolicitud) {
+        return solicitudesService.rechazarSolicitud(1L, idSolicitud, 1L)
+                .then(Mono.just("redirect:/solicitudes/pendientes"));
+    }
 
 
 
