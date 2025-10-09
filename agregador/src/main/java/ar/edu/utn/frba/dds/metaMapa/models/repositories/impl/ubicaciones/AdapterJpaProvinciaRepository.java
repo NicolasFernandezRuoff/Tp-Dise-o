@@ -1,0 +1,27 @@
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.ubicaciones;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IProvinciaRepository;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
+import java.util.List;
+
+@Repository
+@Profile("dev")
+public class AdapterJpaProvinciaRepository implements IProvinciaRepository {
+    public final JpaProvinciaRepository provinciaRepository;
+
+    public AdapterJpaProvinciaRepository(JpaProvinciaRepository provinciaRepository) {
+        this.provinciaRepository = provinciaRepository;
+    }
+
+    public Flux<Provincia> saveAll(List<Provincia> provincias) {
+        return Mono.fromCallable(() -> this.provinciaRepository.saveAll(provincias))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+}

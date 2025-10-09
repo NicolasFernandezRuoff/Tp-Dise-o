@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias.AdapterJpaCategoriaRepository;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch.core.IndexResponse;
@@ -14,10 +15,13 @@ import reactor.core.publisher.Mono;
 @Service
 public class CategorySearchService {
     private final ElasticsearchClient esClient;
+    private final AdapterJpaCategoriaRepository categoryRepository;
     private static final Logger logger = LoggerFactory.getLogger(CategorySearchService.class);
 
-    public CategorySearchService(ElasticsearchClient esClient) {
+    public CategorySearchService(ElasticsearchClient esClient,
+                                 AdapterJpaCategoriaRepository categoryRepository) {
         this.esClient = esClient;
+        this.categoryRepository = categoryRepository;
     }
 
     public Mono<IndexResponse> indexCategory(CategoriaOutputDTO category) throws ElasticsearchException {
@@ -30,6 +34,17 @@ public class CategorySearchService {
             System.out.println("Category indexed: " + response.id());
             return response;
         });
+    }
+
+    public Mono<Void> syncCategories() {
+        return this.categoryRepository.findAll()
+                .flatMapMany(Flux::fromIterable)
+                .map(c -> CategoriaOutputDTO.builder()
+                        .categoria(c.getNombre())
+                        .id(c.getId())
+                        .build())
+                .flatMap(this::indexCategory)
+                .then();
     }
 
     public Mono<CategoriaOutputDTO> searchCategory(String categoryName) {

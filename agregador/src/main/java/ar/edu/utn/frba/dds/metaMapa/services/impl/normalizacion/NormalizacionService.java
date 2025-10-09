@@ -29,11 +29,12 @@ public class NormalizacionService implements INormalizacionService {
         this.georefAdapter = georefAdapter;
     }
 
-    public Mono<Hecho> normalizar(HechoInputDTO hechoInput, Fuente fuente) {
+    @Override
+    public Mono<Hecho> normalizar(HechoInputDTO hechoInput, Fuente fuente, Categoria categoria) {
 
         Hecho hechoInicial = HechoMapper.toDomain(hechoInput, fuente, null);
 
-        Mono<Categoria> categoriaMono = Mono.justOrEmpty(hechoInput.getCategoria())
+        Mono<Categoria> categoriaMono = Mono.justOrEmpty(categoria.getDescripcion())
             .flatMap(categoryName ->
                 categorySearchService.searchCategory(categoryName)
                     .map(CategoriaMapper::outputToDomain)
@@ -46,8 +47,8 @@ public class NormalizacionService implements INormalizacionService {
             );
 
         Mono<Hecho> hechoConCategoria = categoriaMono
-            .map(categoria -> {
-                hechoInicial.setCategoria(categoria);
+            .map(cat -> {
+                hechoInicial.setCategoria(cat);
                 return hechoInicial;
             })
             .defaultIfEmpty(hechoInicial);

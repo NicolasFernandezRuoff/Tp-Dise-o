@@ -3,6 +3,7 @@ package normalizador.normalizacionService;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.DateNormalizer;
@@ -41,6 +42,7 @@ class NormalizacionServiceTest {
 
     private HechoInputDTO hechoInput;
     private Fuente fuente;
+    private Categoria cat;
     private Ubicacion ubicacionMock;
     private LocalDateTime fechaOriginal;
 
@@ -60,6 +62,8 @@ class NormalizacionServiceTest {
                 .idFuente(1L)
                 .idHechoExterno(99L)
                 .build();
+
+        cat = new Categoria("soy una categoria");
 
         fuente = new Fuente();
     }
@@ -81,7 +85,7 @@ class NormalizacionServiceTest {
         when(dateNormalizer.normalizeDateTime(any(String.class))).thenReturn(fechaNormalizada);
 
         // Act
-        Mono<Hecho> resultadoMono = normalizacionService.normalizar(hechoInput, fuente);
+        Mono<Hecho> resultadoMono = normalizacionService.normalizar(hechoInput, fuente, cat);
 
         // Assert
         StepVerifier.create(resultadoMono)
@@ -176,7 +180,7 @@ class NormalizacionServiceTest {
         when(dateNormalizer.normalizeDateTime(any(String.class))).thenReturn(fechaOriginal);
 
         // Act
-        Mono<Hecho> resultadoMono = normalizacionService.normalizar(hechoInput, fuente);
+        Mono<Hecho> resultadoMono = normalizacionService.normalizar(hechoInput, fuente, cat);
 
         // Assert
         StepVerifier.create(resultadoMono)
@@ -212,7 +216,7 @@ class NormalizacionServiceTest {
         when(dateNormalizer.normalizeDateTime(any(String.class))).thenReturn(fechaOriginal);
 
         // Act
-        Mono<Hecho> resultadoMono = normalizacionService.normalizar(hechoInput, fuente);
+        Mono<Hecho> resultadoMono = normalizacionService.normalizar(hechoInput, fuente, cat);
 
         // Assert
         StepVerifier.create(resultadoMono)

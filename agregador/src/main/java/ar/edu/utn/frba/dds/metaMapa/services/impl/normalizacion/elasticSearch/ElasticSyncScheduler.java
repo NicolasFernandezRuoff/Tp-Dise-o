@@ -8,17 +8,17 @@ import reactor.core.publisher.Mono;
 
 @Component
 public class ElasticSyncScheduler {
-    private final ElasticSyncService elasticSyncService;
+    private final CategorySearchService categorySearchService;
     private static final Logger logger = LoggerFactory.getLogger(ElasticSyncScheduler.class);
 
-    public ElasticSyncScheduler(ElasticSyncService elasticSyncService) {
-        this.elasticSyncService = elasticSyncService;
+    public ElasticSyncScheduler(CategorySearchService categorySearchService) {
+        this.categorySearchService = categorySearchService;
     }
 
     // @Scheduled(cron = "0 0 4 */1 * *")
     @Scheduled(fixedRate = 30000)
     public Mono<Void> elasticSync() {
         logger.info("ElasticSyncScheduler iniciado");
-        return this.elasticSyncService.syncCategories();
+        return this.categorySearchService.syncCategories();
     }
 }

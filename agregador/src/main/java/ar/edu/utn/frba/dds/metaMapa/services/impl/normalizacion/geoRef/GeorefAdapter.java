@@ -38,7 +38,7 @@ public class GeorefAdapter {
                 .onErrorResume(e -> Mono.empty())
                 .flatMap(response -> {
                     if (response == null || response.ubicacion() == null) {
-                        return Mono.empty();
+                        return Mono.just(ubicacion);
                     }
 
                     Pais pais = new Pais();

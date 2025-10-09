@@ -23,14 +23,14 @@ public class HechoService implements IHechoService {
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
     private final ICategoriaRepository categoriaRepository;
-    // private final INormalizacionService normalizacionService;
+    private final INormalizacionService normalizacionService;
 
     public HechoService(IHechoRepository hechoRepository,
                         IFuenteRepository fuenteRepository,
                         ICategoriaRepository categoriaRepository,
                         INormalizacionService normalizacionService) {
         this.hechoRepository = hechoRepository;
-        // this.normalizacionService = normalizacionService;
+        this.normalizacionService = normalizacionService;
         this.categoriaRepository = categoriaRepository;
         this.fuenteRepository = fuenteRepository;
     }
@@ -47,9 +47,7 @@ public class HechoService implements IHechoService {
                                 HechoMapper.toDomain(hechoDTO, f, c))))
                 .map(HechoMapper::toDTO);
     }
-
-
-
+    
     @Override
     public Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs) {
         return Flux.fromIterable(hechoDTOs)
@@ -61,11 +59,10 @@ public class HechoService implements IHechoService {
                             .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                             .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
                                     .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
-                                    .map(f -> HechoMapper.toDomain(hechoDTO, f, c))
+                                    .flatMap(f -> this.normalizacionService.normalizar(hechoDTO, f, c))
                             );
                 })
                 .collectList()
-                //.map(h -> h.stream().map(this.normalizacionService::normalizar).toList())
                 .flatMapMany(this.hechoRepository::saveAll) // saveAll de JPA
                 .map(HechoMapper::toDTO);
     }
