@@ -77,7 +77,7 @@ public class DinamicaService implements IDinamicaService {
             hechoDTO.setMultimedia(urls);
             webClientAgregacionAdapter.enviarHecho(hechoDTO);
 
-            Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO);
+            Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO, contribuyente);
             return this.hechosRepository.guardar(hecho).thenReturn(hechoDTO);
         });
     }

@@ -35,6 +35,7 @@ public class HechoService implements IHechoService {
         ObjectMapper mapper = new ObjectMapper();
         hecho.setIdContribuyente(1L); // Temporal
 
+        System.out.println("Hechooo" + hecho);
         inicializarObjetosAnidados(hecho);
 
         return Mono.fromCallable(() -> mapper.writeValueAsString(hecho))
@@ -73,8 +74,6 @@ public class HechoService implements IHechoService {
                                 .then()
                 ).then();
     }
-
-    // ya que Sprinboot no sabe incializar las ubicaciones solo paraz no romper todo
     private void inicializarObjetosAnidados(HechoInputDTO hecho) {
         if (hecho.getUbicacion() == null) hecho.setUbicacion(new UbicacionDTO());
         UbicacionDTO ubicacion = hecho.getUbicacion();

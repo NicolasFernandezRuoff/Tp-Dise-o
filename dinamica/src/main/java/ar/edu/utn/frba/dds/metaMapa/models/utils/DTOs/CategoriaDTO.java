@@ -6,9 +6,9 @@ import lombok.Data;
 @Data
 @Builder
 public class CategoriaDTO {
-    private String descripcion;
+    private String categoria;
 
-    public CategoriaDTO(String descripcion) {
-        this.descripcion = descripcion;
+    public CategoriaDTO(String categoria) {
+        this.categoria = categoria;
     }
 }

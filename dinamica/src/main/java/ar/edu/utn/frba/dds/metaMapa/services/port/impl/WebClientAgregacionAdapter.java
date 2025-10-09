@@ -1,13 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.services.port.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.utils.MapperDinamica;
 import ar.edu.utn.frba.dds.metaMapa.services.port.AgregacionPort;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 
 @Component
@@ -29,14 +27,30 @@ public class WebClientAgregacionAdapter implements AgregacionPort {
     }
 
     @Override
-    public Void enviarHecho(HechoDTO hecho) {
+    public void enviarHecho(HechoDTO hecho) { // Cambiar el tipo de retorno a void es más idiomático aquí
+        System.out.println("Enviando hecho: " + hecho);
         this.webClient.post()
                 .uri(uriBuilder -> uriBuilder.path(urlHechos).build())
                 .bodyValue(hecho)
                 .retrieve()
                 .bodyToMono(Void.class)
-                .subscribe();
-        return null;
+                .doOnError(error -> System.err.println("Falló la llamada al enviar el hecho: " + error.getMessage())) // Opcional: para loguear
+                .subscribe(
+                        result -> {
+                            // Acción en caso de éxito (el Mono<Void> completó)
+                            System.out.println("Hecho enviado exitosamente.");
+                        },
+                        error -> {
+                            // Acción en caso de error
+                            System.err.println("Error al enviar el hecho: " + error.getMessage());
+                            // Aquí puedes lanzar una excepción personalizada, reintentar, etc.
+                            if (error instanceof WebClientResponseException) {
+                                WebClientResponseException ex = (WebClientResponseException) error;
+                                System.err.println("Status Code: " + ex.getStatusCode());
+                                System.err.println("Response Body: " + ex.getResponseBodyAsString());
+                            }
+                        }
+                );
     }
 
     @Override

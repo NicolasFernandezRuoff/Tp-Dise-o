@@ -19,4 +19,7 @@ public class Categoria {
     @Column
     private String descripcion;
 
+    public Categoria(String descripcion) {
+        this.descripcion = descripcion;
+    }
 }

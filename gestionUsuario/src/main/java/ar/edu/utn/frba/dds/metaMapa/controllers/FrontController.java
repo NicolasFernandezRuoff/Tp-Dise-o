@@ -70,9 +70,16 @@ public class FrontController {
     public String SolicitudesPendientes() {
         return "SolicitudesPendientes";
     }
+
     @GetMapping("/solicitudes/eliminacion")
-    public String SolicitudesEliminacion() {
-        return "SolicitudesEliminadas";
+    public Mono<String> SolicitudesEliminacion(Model model) {
+//        return solicitudesService.obtenerSolicitudesEliminacion()
+//                .collectList()
+//                .doOnNext(colecciones -> {
+//                    model.addAttribute("colecciones", solicitudesEliminadas);
+//                })
+//                .then(Mono.just("SolicitudesEliminadas"));
+        return Mono.just("SolicitudesEliminacion");
     }
 
 
