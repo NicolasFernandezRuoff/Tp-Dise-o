@@ -21,6 +21,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import jakarta.transaction.Transactional;
 
+import org.hibernate.Hibernate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -59,19 +60,16 @@ public class ColeccionService implements IColeccionService {
         this.persistirCriterioRecursivo(coleccion.getCriterioDePertenencia());
 
         return Flux.fromIterable(coleccionInput.getFuentes())
-                    .flatMap(f -> this.verificarFuente(f)
-                        .map(fuente -> {
-                            tieneFuente(coleccion, fuente);
-                            if (!tieneFuente(coleccion, fuente)) {
-                                coleccion.agregarFuente(fuente);
-                            }
-                            return coleccion;
-                        })
-                    )
-                    .then(Mono.defer(() -> coleccionRepository.save(coleccion)))
-                    .map(ColeccionMapper::toDTO)
-                    .doOnSuccess(dto -> logger.info("Colección creada exitosamente: {}", dto.getId()))
-                    .doOnError(e -> logger.error("Error al crear colección", e));
+                .flatMap(this::verificarFuente)
+                .filter(fuente -> !tieneFuente(coleccion, fuente))
+                .collectList() 
+                .flatMap(fuentesValidas -> {
+                    fuentesValidas.forEach(coleccion::agregarFuente);
+                    return coleccionRepository.save(coleccion);
+                })
+                .map(ColeccionMapper::toDTO)
+                .doOnSuccess(dto -> logger.info("Colección creada exitosamente: {}", dto.getId()))
+                .doOnError(e -> logger.error("Error al crear colección", e));
     }
 
     public Boolean tieneFuente(Coleccion coleccion, Fuente fuente) {
@@ -100,15 +98,36 @@ public class ColeccionService implements IColeccionService {
         }
     }
 
+    private void inicializarCriterioRecursivo(CriterioDePertenencia criterio) {
+        if (criterio == null) return;
+
+        if (criterio instanceof CriterioAND c) {
+            inicializarCriterioRecursivo(c.getCriterio1());
+            inicializarCriterioRecursivo(c.getCriterio2());
+        } else if (criterio instanceof CriterioOR c) {
+            inicializarCriterioRecursivo(c.getCriterio1());
+            inicializarCriterioRecursivo(c.getCriterio2());
+        } else if (criterio instanceof CriterioNOT c) {
+            inicializarCriterioRecursivo(c.getCriterio());
+        }
+
+        // Esto fuerza la carga del proxy
+        Hibernate.initialize(criterio);
+    }
+
+    @Transactional
+    public Mono<Coleccion> inicializarCriterios(Coleccion coleccion) {
+        inicializarCriterioRecursivo(coleccion.getCriterioDePertenencia());
+        return Mono.just(coleccion);
+    }
 
     @Override
+    @Transactional
     public Mono<ColeccionOutputDTO> getColeccion(Long id) {
-        logger.debug("Buscando colección con ID: {}", id);
-
         return coleccionRepository.findById(id)
-                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-                .map(ColeccionMapper::toDTO)
-                .doOnSuccess(dto -> logger.info("Colección encontrada: {}", dto.getId()));
+            .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
+            .doOnNext(coleccion -> inicializarCriterioRecursivo(coleccion.getCriterioDePertenencia()))
+            .map(ColeccionMapper::toDTO);
     }
 
     @Override
@@ -191,6 +210,9 @@ public class ColeccionService implements IColeccionService {
                     IAlgoritmoConsenso nuevoAlgoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoInput.getAlgoritmoConsenso());
 
                     coleccion.setAlgoritmoConsenso(nuevoAlgoritmo);
+                    logger.info("Algoritmo de consenso seteado en la colección: " + coleccion.getAlgoritmoConsenso().getClass().getSimpleName());
+                    coleccion.setNombreAlgoritmoConsenso(algoritmoInput.getAlgoritmoConsenso().name());
+                    logger.info("Seteamos el algoritmo de consenso: " + coleccion.getNombreAlgoritmoConsenso());
 
                     return coleccionRepository.save(coleccion);
                 })

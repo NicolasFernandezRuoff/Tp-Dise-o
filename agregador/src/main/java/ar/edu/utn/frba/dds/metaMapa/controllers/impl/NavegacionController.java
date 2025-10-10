@@ -35,7 +35,7 @@ public class NavegacionController implements INavegacionController {
 
     @GetMapping("/{idColeccion}/hechos/irrestrictos")
     @Override
-    public Flux<HechoOutputDTO> findHechosIrrestrictos(@PathVariable Long idColeccion,
+    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
                                                        FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
 

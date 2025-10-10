@@ -28,9 +28,15 @@ public class CategoriaController implements ICategoriaController {
 
     @PostMapping("/many")
     public Flux<CategoriaOutputDTO> createAll(@RequestBody List<CategoriaInputDTO> data) {
+        System.out.println("Categorías a crear: " + data);
         return this.categoriaRepository
                 .saveAll(data.stream().map(CategoriaMapper::toDomain).toList())
                 .map(CategoriaMapper::toDTO);
+    }
+
+    @DeleteMapping("/many")
+    public Mono<Void> deleteAll() {
+        return this.categoriaRepository.deleteAll();
     }
 
     @DeleteMapping

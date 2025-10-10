@@ -25,5 +25,5 @@ public interface INavegacionService {
      * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Flux<HechoOutputDTO> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros);
+    Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros);
 }

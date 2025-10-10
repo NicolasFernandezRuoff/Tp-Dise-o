@@ -40,22 +40,22 @@ public class RefrescoService implements IRefrescoService {
         // .block(); // bloquear para debugging, solo en tests o dev
 
         return fuenteRepository.findAll()
-                .doOnNext(lista -> System.out.println("Fuentes en repo antes del refresh: " + lista))
+                //.doOnNext(lista -> System.out.println("Fuentes en repo antes del refresh: " + lista))
                 .flatMapMany(Flux::fromIterable) // convertimos la lista a un flujo de fuentes
-                .doOnNext(f -> System.out.println("Fuente encontrada: " + f.getId() + ", tipo: " + f.getTipoFuente()))
+                //.doOnNext(f -> System.out.println("Fuente encontrada: " + f.getId() + ", tipo: " + f.getTipoFuente()))
                 .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
-                .doOnNext(f -> System.out.println("Fuente filtrada (no dinámica): " + f.getId()))
+                //.doOnNext(f -> System.out.println("Fuente filtrada (no dinámica): " + f.getId()))
                 .flatMap(f -> Flux.fromIterable(f.getHechos())
-                        .doOnNext(h -> System.out.println("Hecho obtenido de la fuente " + f.getId() + ": " + h))
+                        //.doOnNext(h -> System.out.println("Hecho obtenido de la fuente " + f.getId() + ": " + h))
                         .collectList()
                         .flatMap(hechoDTOs -> {
-                        System.out.println("Guardando hechos de la fuente " + f.getId() + ": " + hechoDTOs.size());
+                        //System.out.println("Guardando hechos de la fuente " + f.getId() + ": " + hechoDTOs.size());
                         return hechoService.saveAll(hechoDTOs).then(Mono.just(f));
                         })
                 )
                 .flatMap(fuenteRepository::save)
-                .doOnNext(f -> System.out.println("Fuente: " + f.getId() + " con hechos ACA EN REFRESCANDO: " + f.getHechos()))
-                .doOnNext(f -> System.out.println("Fuente actualizada con lastUpdate: " + f.getLastUpdate()))
+//                .doOnNext(f -> System.out.println("Fuente: " + f.getId() + " con hechos ACA EN REFRESCANDO: " + f.getHechos()))
+//                .doOnNext(f -> System.out.println("Fuente actualizada con lastUpdate: " + f.getLastUpdate()))
                 .then();
     }
 }

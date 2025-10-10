@@ -45,6 +45,8 @@ public class CategoriaRepository implements ICategoriaRepository {
         return Mono.empty();
     }
 
+
+
     @Override
     public Mono<Categoria> findByDescripcion(String descripcion) {
         return null;
@@ -52,6 +54,11 @@ public class CategoriaRepository implements ICategoriaRepository {
 
     @Override
     public Flux<Categoria> saveAll(List<Categoria> categorias) {
+        return null;
+    }
+
+    @Override
+    public Mono<Void> deleteAll() {
         return null;
     }
 

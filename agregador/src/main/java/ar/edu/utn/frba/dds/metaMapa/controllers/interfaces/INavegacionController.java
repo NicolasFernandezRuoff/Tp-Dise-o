@@ -18,7 +18,7 @@ public interface INavegacionController {
      * @param filtrosDTO Objeto FiltrosDTO con los criterios de filtrado.
      * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
      */
-    Flux<HechoOutputDTO> findHechosIrrestrictos(@PathVariable Long coleccionId,
+    Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long coleccionId,
                                                      FiltrosDTO filtrosDTO);
 
     /**
