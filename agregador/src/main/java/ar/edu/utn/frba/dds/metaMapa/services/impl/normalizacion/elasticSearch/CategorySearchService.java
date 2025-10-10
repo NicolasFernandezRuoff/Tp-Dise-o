@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias.AdapterJpaCategoriaRepository;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
@@ -59,7 +60,7 @@ public class CategorySearchService {
                 .then();
     }
 
-    public Mono<CategoriaOutputDTO> searchCategory(String categoryName) {
+    public Mono<CategoriaInputDTO> searchCategory(String categoryName) {
         return Mono.fromCallable(() ->
                         esClient.search(s -> s
                                         .index("categories")
@@ -74,6 +75,10 @@ public class CategorySearchService {
                 )
                 .flatMapMany(resp -> Flux.fromIterable(resp.hits().hits()))
                 .map(Hit::source)
+                .map(c -> CategoriaInputDTO.builder()
+                        .id(c.getId())
+                        .categoria(c.getCategoria())
+                        .build())
                 .next();
     }
 }

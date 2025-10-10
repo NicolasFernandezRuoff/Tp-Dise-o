@@ -39,12 +39,12 @@ public class HechoService implements IHechoService {
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
-        return this.categoriaRepository.findByDescripcion(hechoDTO.getCategoria())
+        return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
                 .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                 .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
                         .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                         .flatMap(f ->
-                                this.normalizacionService.normalizar(hechoDTO, f, c)
+                                this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c)
                                         .flatMap(this.hechoRepository::saveHecho)))
                 .map(HechoMapper::toDTO);
     }
@@ -55,12 +55,11 @@ public class HechoService implements IHechoService {
                 .flatMap(hechoDTO -> {
                     OrigenHecho origen = hechoDTO.getOrigen();
                     Long idExterno = hechoDTO.getIdFuente();
-                    // ToDo: Tanto acá como en Save único, pasa esto de q se busca la categoria y si no se encuentra tira error
-                    return this.categoriaRepository.findByDescripcion(hechoDTO.getCategoria())
+                    return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
                             .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                             .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
                                     .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
-                                    .flatMap(f -> this.normalizacionService.normalizar(hechoDTO, f, c))
+                                    .flatMap(f -> this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c))
                             );
                 })
                 .collectList()

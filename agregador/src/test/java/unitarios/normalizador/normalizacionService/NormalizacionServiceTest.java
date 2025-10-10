@@ -1,5 +1,6 @@
 package unitarios.normalizador.normalizacionService;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
@@ -71,7 +72,7 @@ class NormalizacionServiceTest {
     @Test
     void normalizar_deberiaNormalizarCategoriaUbicacionYFecha() {
         // Arrange
-        CategoriaOutputDTO categoriaOutput = CategoriaOutputDTO.builder()
+        CategoriaInputDTO categoriaOutput = CategoriaInputDTO.builder()
                 .id(1L)
                 .categoria("Terremoto destructivo")
                 .build();
@@ -212,7 +213,9 @@ class NormalizacionServiceTest {
                 .categoria("Robo")
                 .build();
 
-        when(categorySearchService.searchCategory("Robo")).thenReturn(Mono.just(categoriaOutput));
+
+
+        // when(categorySearchService.searchCategory("Robo")).thenReturn(Mono.just(categoriaOutput));
         when(dateNormalizer.normalizeDateTime(any(String.class))).thenReturn(fechaOriginal);
 
         // Act

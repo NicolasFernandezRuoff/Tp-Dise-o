@@ -14,5 +14,7 @@ public interface INormalizacionService {
      * @param categoria
      * @return Hecho
      */
-    Mono<Hecho> normalizar(HechoInputDTO hecho, Fuente fuente, Categoria categoria);
+    Mono<Hecho> normalizarUbiYFecha(HechoInputDTO hecho, Fuente fuente, Categoria categoria);
+
+    Mono<Categoria> normalizarCategoria(String nombreCategoria);
 }

@@ -30,49 +30,48 @@ public class NormalizacionService implements INormalizacionService {
     }
 
     @Override
-    public Mono<Hecho> normalizar(HechoInputDTO hechoInput, Fuente fuente, Categoria categoria) {
+    public Mono<Hecho> normalizarUbiYFecha(HechoInputDTO hechoInput, Fuente fuente, Categoria categoria) {
 
-        Hecho hechoInicial = HechoMapper.toDomain(hechoInput, fuente, null);
-
-        // Categoria buscada semánticamente similar en Elastic
-        Mono<Categoria> categoriaMono = Mono.justOrEmpty(categoria.getDescripcion())
-            .flatMap(categoryName ->
-                categorySearchService.searchCategory(categoryName)
-                    .map(CategoriaMapper::outputToDomain)
-            );
+        Hecho hechoInicial = HechoMapper.toDomain(hechoInput, fuente, categoria);
 
         // Ubicacion completa dada por latitud y longitud
         Mono<Ubicacion> ubicacionMono = Mono.justOrEmpty(hechoInput.getUbicacion())
-            .flatMap(originalUbicacion ->
-                georefAdapter.locationNormalizer(originalUbicacion)
-                    .defaultIfEmpty(originalUbicacion)
-            );
+                .flatMap(originalUbicacion ->
+                        georefAdapter.locationNormalizer(originalUbicacion)
+                                .defaultIfEmpty(originalUbicacion)
+                );
 
         // Se setean los valores normalizados
         Mono<Hecho> hechoConCategoria = categoriaMono
-            .map(cat -> {
-                hechoInicial.setCategoria(cat);
-                return hechoInicial;
-            })
-            .defaultIfEmpty(hechoInicial);
+                .map(cat -> {
+                    hechoInicial.setCategoria(cat);
+                    return hechoInicial;
+                })
+                .defaultIfEmpty(hechoInicial);
 
         Mono<Hecho> hechoConUbicacion = hechoConCategoria.flatMap(hecho ->
-            ubicacionMono
-                .map(ubicacion -> {
-                    hecho.setUbicacion(ubicacion);
-                    return hecho;
-                })
-                .defaultIfEmpty(hecho)
+                ubicacionMono
+                        .map(ubicacion -> {
+                            hecho.setUbicacion(ubicacion);
+                            return hecho;
+                        })
+                        .defaultIfEmpty(hecho)
         );
 
         // Normalizar formato de fecha
         return hechoConUbicacion.map(hecho -> {
             if (hecho.getFechaAcontecimiento() != null) {
                 LocalDateTime fechaNormalizada =
-                    dateNormalizer.normalizeDateTime(hecho.getFechaAcontecimiento().toString());
+                        dateNormalizer.normalizeDateTime(hecho.getFechaAcontecimiento().toString());
                 hecho.setFechaAcontecimiento(fechaNormalizada);
             }
             return hecho;
         });
+    }
+
+    @Override
+    public Mono<Categoria> normalizarCategoria(String nombreCategoria) {
+        return this.categorySearchService.searchCategory(nombreCategoria)
+                .map(CategoriaMapper::toDomain);
     }
 }
