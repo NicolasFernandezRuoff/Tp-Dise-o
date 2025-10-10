@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
+import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -17,13 +17,13 @@ import java.util.List;
 public class CategoriaService implements ICategoriaService {
     private final WebClient webClient;
 
+
     public CategoriaService(
             @Value("${APIAgregacion.api.base-url}") String baseUrl
     ) {
         System.out.println("Base URL: " + baseUrl + "/categorias");
-        this.webClient = WebClient.builder()
-                .baseUrl(baseUrl)
-                .build();
+        this.webClient = WebClient.builder().baseUrl(baseUrl).build();
+
     }
 
     @Override

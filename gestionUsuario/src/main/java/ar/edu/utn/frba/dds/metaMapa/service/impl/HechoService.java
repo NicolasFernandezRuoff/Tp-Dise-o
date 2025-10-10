@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.*;
 import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -16,18 +19,21 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class HechoService implements IHechoService {
 
-    private final WebClient webClient;
+    private final WebClient webClientDinamica;
+    private final WebClient webClientAgregador;
+
+
     public HechoService(
-            @Value("${APIDinamica.api.base-url}") String baseUrl
-    ) {
-        System.out.println("Base URL: " + baseUrl + "/hechos");
-        this.webClient = WebClient.builder()
-                .baseUrl(baseUrl)
-                .build();
+            @Value("${APIDinamica.api.base-url}") String baseUrldinamica,
+            @Value("${APIAgregacion.api.base-url}") String baseUrlAgregador) {
+        System.out.println("Base URL: " + baseUrldinamica + "/hechos");
+        this.webClientDinamica = WebClient.builder().baseUrl(baseUrldinamica).build();
+        this.webClientAgregador = WebClient.builder().baseUrl(baseUrlAgregador).build();
     }
 
     @Override
@@ -64,7 +70,7 @@ public class HechoService implements IHechoService {
                     }
                 })
                 .flatMap(parts ->
-                        webClient.post()
+                        webClientDinamica.post()
                                 .uri("/1/hechos")
                                 .contentType(MediaType.MULTIPART_FORM_DATA)
                                 .body(BodyInserters.fromMultipartData(parts))
@@ -74,6 +80,7 @@ public class HechoService implements IHechoService {
                                 .then()
                 ).then();
     }
+    // TODO creo qeu ya se puede sacar esto
     private void inicializarObjetosAnidados(HechoInputDTO hecho) {
         if (hecho.getUbicacion() == null) hecho.setUbicacion(new UbicacionDTO());
         UbicacionDTO ubicacion = hecho.getUbicacion();
@@ -90,4 +97,22 @@ public class HechoService implements IHechoService {
         if (provincia.getPais() == null) provincia.setPais(new PaisDTO());
     }
 
+
+    @Override
+    public Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosDTO filtrosDTO) {
+        return webClientAgregador.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/navegacion/colecciones/{idColeccion}/hechos/irrestrictos")
+                        .queryParamIfPresent("categoria", Optional.ofNullable(filtrosDTO.getCategoria()))
+                        .queryParamIfPresent("titulo", Optional.ofNullable(filtrosDTO.getTitulo()))
+                        .queryParamIfPresent("fechaInicio", Optional.ofNullable(filtrosDTO.getFechaInicio()))
+                        .queryParamIfPresent("fechaFin", Optional.ofNullable(filtrosDTO.getFechaFin()))
+                        .queryParamIfPresent("latitud", Optional.ofNullable(filtrosDTO.getLatitud()))
+                        .queryParamIfPresent("longitud", Optional.ofNullable(filtrosDTO.getLongitud()))
+                        .build(idColeccion)
+                )
+                .retrieve()
+                .bodyToFlux(HechoInputDTO.class)
+                .doOnError(e -> System.err.println("Error al solicitar hechos: " + e.getMessage()));
+    }
 }

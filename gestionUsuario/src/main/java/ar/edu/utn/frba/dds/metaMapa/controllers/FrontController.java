@@ -32,6 +32,7 @@ public class FrontController {
         return coleccionesService.obtenerColecciones()
                 .collectList() // juntamos el Flux en una lista para pasarlo al modelo
                 .doOnNext(colecciones -> {
+                    System.out.println(colecciones);
                     model.addAttribute("colecciones", colecciones);
                     if (!colecciones.isEmpty()) {
                         model.addAttribute("coleccionDestacada", colecciones.get(0));
@@ -183,20 +184,24 @@ public class FrontController {
 
 
 
-
-
     @GetMapping("/contactenos")
     public String contactenos() {
         return "contactenos";
     }
+
+
     @GetMapping("/mapa")
     public String mapa() {
         return "mapa";
     }
+
+
     @GetMapping("/hechosPorColeccion")
     public String hechosPorColeccion() {
         return "hechosPorColeccion";
     }
+
+
     @GetMapping("/login")
     public String login() {
         return "login";

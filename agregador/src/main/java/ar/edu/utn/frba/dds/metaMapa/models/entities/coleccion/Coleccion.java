@@ -60,6 +60,7 @@ public class Coleccion {
     }
 
     public boolean hechoCumpleCriterio(Hecho hecho) {
+        if (criterioDePertenencia == null) return true;
         return criterioDePertenencia.cumpleCriterio(hecho);
     }
 
