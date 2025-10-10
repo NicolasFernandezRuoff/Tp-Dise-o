@@ -246,12 +246,12 @@ public class DinamicaService implements IDinamicaService {
                 );
     }
 
-    private Mono<List<String>> mapearImagenAUrl(List<FilePart> imagenes){
+    private Mono<List<String>> mapearImagenAUrl(List<FilePart> imagenes) {
         Path pathProyecto = Paths.get("").toAbsolutePath();
-        Path directorioImagenes = pathProyecto.resolve("dinamica/src/main/resources/imagenes");
+        Path directorioImagenes = pathProyecto.resolve("gestionUsuario/src/main/resources/static/img");
 
         try {
-            Files.createDirectories(directorioImagenes); // Asegura que exista el directorio
+            Files.createDirectories(directorioImagenes); // Asegura que exista
         } catch (IOException e) {
             return Mono.error(new RuntimeException("No se pudo crear el directorio de imágenes", e));
         }
@@ -271,7 +271,8 @@ public class DinamicaService implements IDinamicaService {
                     Path destino = directorioImagenes.resolve(nuevoNombre);
 
                     return imagen.transferTo(destino)
-                            .thenReturn("/2025-tpa-mi-no-grupo-20/dinamica/src/main/resources/imagenes/" + nuevoNombre);
+                            // Devolvemos la URL pública
+                            .thenReturn("/img/" + nuevoNombre);
                 })
                 .collectList();
     }

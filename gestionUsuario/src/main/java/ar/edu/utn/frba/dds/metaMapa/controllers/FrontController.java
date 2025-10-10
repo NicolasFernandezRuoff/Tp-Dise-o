@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
@@ -30,17 +31,25 @@ public class FrontController {
     @GetMapping("/")
     public Mono<String> home(Model model) {
         return coleccionesService.obtenerColecciones()
-                .collectList() // juntamos el Flux en una lista para pasarlo al modelo
+                .collectList()
                 .doOnNext(colecciones -> {
-                    System.out.println(colecciones);
                     model.addAttribute("colecciones", colecciones);
+
                     if (!colecciones.isEmpty()) {
-                        model.addAttribute("coleccionDestacada", colecciones.get(0));
+                        // Buscar la primera colección que SÍ tenga imagen
+                        ColeccionDTO destacada = colecciones.stream()
+                                .filter(c -> c.getImagen() != null && !c.getImagen().isEmpty())
+                                .findFirst()
+                                .orElse(colecciones.get(0)); // si ninguna tiene imagen, uso la primera
+
+                        model.addAttribute("coleccionDestacada", destacada);
+
+
+                        System.out.println("Imagen destacada: " + destacada.getImagen());
                     }
                 })
                 .then(Mono.just("homePage"));
     }
-
     //======================================
     // Adminsitrador
     //=====================================
@@ -55,8 +64,6 @@ public class FrontController {
             @ModelAttribute FuenteDTO fuenteDTO,
             @RequestPart(name = "archivo", required = false) FilePart archivo
     ){
-        System.out.println("Fuentes" + fuenteDTO);
-        System.out.println("Archivo" + archivo);
         this.fuenteService.crearFuente(fuenteDTO, archivo);
 
         return fuenteService.crearFuente(fuenteDTO, archivo)
@@ -76,7 +83,6 @@ public class FrontController {
                     if (idSeleccionado != null) {
                         return solicitudesService.buscarSolicitudPorId(idSeleccionado)
                                 .doOnSuccess(solicitud -> {
-                                    System.out.println(solicitud);
                                     model.addAttribute("solicitudSeleccionada", solicitud);
                                 })
                                 .thenReturn("SolicitudesPendientes");

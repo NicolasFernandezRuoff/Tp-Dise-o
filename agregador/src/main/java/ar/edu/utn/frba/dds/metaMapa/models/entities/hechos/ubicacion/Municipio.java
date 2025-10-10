@@ -20,7 +20,7 @@ public class Municipio {
     @Column(name="nombre", columnDefinition = "TEXT")
     private String nombre;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name="prov_id", referencedColumnName = "id")
     private Provincia provincia;
 

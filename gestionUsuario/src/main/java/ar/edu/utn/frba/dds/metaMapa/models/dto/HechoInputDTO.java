@@ -4,6 +4,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
 import lombok.*;
 
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -17,4 +19,5 @@ public class HechoInputDTO {
     private Long idContribuyente;
     private ContribuyenteDTO contribuyente;
     private String fechaAcontecimiento;
+    private List<String> multimedia;
 }

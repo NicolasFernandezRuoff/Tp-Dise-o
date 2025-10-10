@@ -1,7 +1,6 @@
 
 .card-banner {
     position: relative;
-    background-image: url('https://picsum.photos/1200/400'); 
     background-size: cover;
     background-position: center;
     border-radius: 10px;

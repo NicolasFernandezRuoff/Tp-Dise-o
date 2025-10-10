@@ -20,7 +20,7 @@ public class Provincia {
     @Column(name="nombre", columnDefinition = "TEXT")
     private String nombre;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name="id_pais", referencedColumnName = "id")
     private Pais pais;
 }

@@ -1,4 +1,78 @@
 
+
+
+// /js/homePage.js
+
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("DOM cargado. Inicializando mapas..."); // Agregamos un log para depurar
+
+  // Configurar icono por defecto de Leaflet (evita que los pins no se vean)
+  const DefaultIcon = L.icon({
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41]
+  });
+  L.Marker.prototype.options.icon = DefaultIcon;
+
+  // Recorremos todos los divs con mapas
+  const mapas = document.querySelectorAll(".mapa-coleccion");
+  console.log(`Se encontraron ${mapas.length} mapas para inicializar.`); // Otro log útil
+
+  mapas.forEach(div => {
+    try {
+      const ubicacionesRaw = div.dataset.ubicaciones;
+      if (!ubicacionesRaw) {
+        console.error("El div del mapa no tiene el atributo data-ubicaciones:", div);
+        return; // Saltar al siguiente si no hay datos
+      }
+
+      const ubicaciones = JSON.parse(ubicacionesRaw);
+
+      // Inicializamos el mapa
+      const map = L.map(div.id, { zoomControl: false });
+
+      // Capa base
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(map);
+
+      const bounds = [];
+
+      // Agregamos marcadores
+      ubicaciones.forEach(u => {
+        const lat = parseFloat(u.latitud);
+        const lon = parseFloat(u.longitud);
+        const titulo = u.titulo || '';
+
+        if (!isNaN(lat) && !isNaN(lon)) {
+          L.marker([lat, lon]).addTo(map)
+              .bindPopup(titulo ? `<strong>${titulo}</strong>` : '');
+          bounds.push([lat, lon]);
+        }
+      });
+
+      // Ajustamos la vista
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [10, 10] });
+      } else {
+        // Si no hay ubicaciones, centramos en una vista genérica
+        map.setView([20, 0], 2);
+      }
+
+      map.scrollWheelZoom.disable();
+      console.log(`Mapa ${div.id} inicializado correctamente.`);
+
+    } catch (error) {
+      console.error(`Error al inicializar el mapa ${div.id}:`, error);
+    }
+  });
+});
+
 const itemsPorPagina = 4;
 let paginaActual = 1;
 
@@ -7,58 +81,6 @@ const containerPaginas = document.querySelector('#cantidad-paginas');
 const prevBtn = document.getElementById("prev-btn");
 const nextBtn = document.getElementById("next-btn");
 
-function renderMiniMapa(mapId, lat, lon, lugar) {
-  const map = L.map(mapId, { zoomControl: false }).setView([lat, lon], 5);
-
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
-    maxZoom: 19
-  }).addTo(map);
-
-  L.marker([lat, lon]).addTo(map)
-    .bindPopup(`<strong>${lugar}</strong>`);
-
-  map.setView([lat, lon], 6);
-  map.scrollWheelZoom.disable();
-}
-
-// function renderCards() {
-//   container.innerHTML = "";
-//   const start = (paginaActual - 1) * itemsPorPagina;
-//   const end = start + itemsPorPagina;
-//   const items = data.slice(start, end);
-//
-//   items.forEach((item, index) => {
-//     const mapId = `map-${start + index}-${Math.random().toString(36).substr(2, 9)}`;
-//
-//     const card = `
-//       <div class="col-md-6 mb-4">
-//         <div class="fact-card border rounded shadow-sm p-2 h-100">
-//           <img src="${item.img}" class="card-img-top" alt="Imagen de ${item.titulo}">
-//           <div class="card-body">
-//             <span class="categoria-item card-categoria-center">${item.categoria}</span>
-//             <h5 class="card-title mt-2">${item.titulo}</h5>
-//             <p class="card-text">${item.descripcion}</p>
-//             <div class="map-preview mt-3">
-//               <div class="container-md mapa-personalizado">
-//                 <div id="${mapId}" style="height:120px;" class="rounded shadow-sm"></div>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//     `;
-//
-//     container.innerHTML += card;
-//
-//     if (item.lat !== 0 || item.lon !== 0) {
-//       requestAnimationFrame(() => {
-//         renderMiniMapa(mapId, item.lat, item.lon, item.lugar);
-//       });
-//     }
-//   });
-// }
 
 function renderPaginacion() {
   const totalPaginas = Math.ceil(data.length / itemsPorPagina);
@@ -103,13 +125,3 @@ nextBtn.addEventListener("click", (e) => {
 renderCards();
 renderPaginacion();
 
-// Categorías
-const categorias = ["Historia", "Ciencia", "Cultura", "Naturaleza", "Tecnología", "Arte"];
-const categoriaContainer = document.getElementById("TodasLasCategorias");
-
-categorias.forEach(categoria => {
-  const catego = document.createElement("span");
-  catego.className = "categoria-item separado-paginas btn btn-outline-secondary";
-  catego.textContent = categoria;
-  categoriaContainer.appendChild(catego);
-});
