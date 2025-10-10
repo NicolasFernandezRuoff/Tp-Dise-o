@@ -89,6 +89,7 @@ public class SolicitudesService implements ISolicitudesService {
 
 
     public Mono<SolicitudDeModificacionDTO> aprobarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador) {
+        System.out.println("Rechazar solicitud " + idSolicitud + " " + idAdministrador + " " + idFuente);
         return webClientDinamica.post()
                 .uri("/{idFuente}/solicitudes/{idSolicitud}/aceptacion?idAdministrador={idAdministrador}",
                         idFuente, idSolicitud, idAdministrador)
@@ -98,6 +99,7 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
     public Mono<SolicitudDeModificacionDTO> rechazarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador) {
+        System.out.println("Rechazar solicitud " + idSolicitud + " " + idAdministrador + " " + idFuente);
         return webClientDinamica.post()
                 .uri("/{idFuente}/solicitudes/{idSolicitud}/rechazo?idAdministrador={idAdministrador}",
                         idFuente, idSolicitud, idAdministrador)
