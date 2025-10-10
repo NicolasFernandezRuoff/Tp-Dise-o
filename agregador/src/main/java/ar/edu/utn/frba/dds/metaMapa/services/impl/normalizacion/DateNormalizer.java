@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
+import java.time.temporal.Temporal;
 import java.util.List;
 
 @Component
@@ -78,24 +79,18 @@ public class DateNormalizer {
             DateTimeFormatter.ofPattern("MM.dd.yyyy")
     );
 
-    public LocalDateTime normalizeDateTime(String date) {
+    public Temporal normalizeFactDate(String date) {
         for (DateTimeFormatter formatter : dateFormatters) {
             try {
                 return LocalDateTime.parse(date, formatter);
             } catch (Exception ignored) {
+                try {
+                    return LocalDate.parse(date, formatter);
+                } catch (Exception ignored2) {
+                }
             }
         }
         throw new InvalidDateException(date);
     }
 
-    // Para los que no tienen horas y minutos --> usar regex para detectar esto
-    public LocalDate normalizeDate(String date) {
-        for (DateTimeFormatter formatter : dateFormatters) {
-            try {
-                return LocalDate.parse(date, formatter);
-            } catch (Exception ignored) {
-            }
-        }
-        throw new InvalidDateException(date);
-    }
 }

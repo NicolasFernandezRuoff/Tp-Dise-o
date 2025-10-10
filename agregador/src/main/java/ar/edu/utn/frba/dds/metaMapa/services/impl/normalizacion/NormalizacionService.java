@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.DateCannotBeNullException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
@@ -31,46 +32,26 @@ public class NormalizacionService implements INormalizacionService {
 
     @Override
     public Mono<Hecho> normalizarUbiYFecha(HechoInputDTO hechoInput, Fuente fuente, Categoria categoria) {
+        System.out.println("Nombre post normalizar" + categoria.getDescripcion());
+        Hecho hechoInicial = Hecho.builder()
+                .categoria(categoria)
+                .fuente(fuente)
+                .build();
 
-        Hecho hechoInicial = HechoMapper.toDomain(hechoInput, fuente, categoria);
+        // Normalizamos fecha
+        if(hechoInput.getFechaAcontecimiento() == null)
+            return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno()));
+        hechoInicial.setFechaAcontecimiento((LocalDateTime) dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
 
-        // Ubicacion completa dada por latitud y longitud
-        Mono<Ubicacion> ubicacionMono = Mono.justOrEmpty(hechoInput.getUbicacion())
-                .flatMap(originalUbicacion ->
-                        georefAdapter.locationNormalizer(originalUbicacion)
-                                .defaultIfEmpty(originalUbicacion)
-                );
+        // Normalizamos ubi
 
-        // Se setean los valores normalizados
-        Mono<Hecho> hechoConCategoria = categoriaMono
-                .map(cat -> {
-                    hechoInicial.setCategoria(cat);
-                    return hechoInicial;
-                })
-                .defaultIfEmpty(hechoInicial);
 
-        Mono<Hecho> hechoConUbicacion = hechoConCategoria.flatMap(hecho ->
-                ubicacionMono
-                        .map(ubicacion -> {
-                            hecho.setUbicacion(ubicacion);
-                            return hecho;
-                        })
-                        .defaultIfEmpty(hecho)
-        );
 
-        // Normalizar formato de fecha
-        return hechoConUbicacion.map(hecho -> {
-            if (hecho.getFechaAcontecimiento() != null) {
-                LocalDateTime fechaNormalizada =
-                        dateNormalizer.normalizeDateTime(hecho.getFechaAcontecimiento().toString());
-                hecho.setFechaAcontecimiento(fechaNormalizada);
-            }
-            return hecho;
-        });
     }
 
     @Override
     public Mono<Categoria> normalizarCategoria(String nombreCategoria) {
+        System.out.println("Nombre pre normalizar" + nombreCategoria);
         return this.categorySearchService.searchCategory(nombreCategoria)
                 .map(CategoriaMapper::toDomain);
     }

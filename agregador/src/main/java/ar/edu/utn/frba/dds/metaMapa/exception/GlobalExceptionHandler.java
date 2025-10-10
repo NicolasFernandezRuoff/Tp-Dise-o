@@ -142,4 +142,11 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body("La fecha ingresada tiene un formato inválido");
     }
+
+    @ExceptionHandler(DateCannotBeNullException.class)
+    public ResponseEntity<String> handleDateCannotBeNullException(DateCannotBeNullException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("La fecha ingresada es nula");
+    }
 }
