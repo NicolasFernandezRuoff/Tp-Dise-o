@@ -88,8 +88,8 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
 
-    public Mono<SolicitudDeModificacionDTO> aprobarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador) {
-        System.out.println("Rechazar solicitud " + idSolicitud + " " + idAdministrador + " " + idFuente);
+    @Override
+    public Mono<SolicitudDeModificacionDTO> aprobarSolicitudPendiente(Long idFuente, Long idSolicitud, Long idAdministrador) {
         return webClientDinamica.post()
                 .uri("/{idFuente}/solicitudes/{idSolicitud}/aceptacion?idAdministrador={idAdministrador}",
                         idFuente, idSolicitud, idAdministrador)
@@ -98,11 +98,47 @@ public class SolicitudesService implements ISolicitudesService {
                 .doOnError(e -> System.err.println("Error al aprobar solicitud: " + e.getMessage()));
     }
 
-    public Mono<SolicitudDeModificacionDTO> rechazarSolicitud(Long idFuente, Long idSolicitud, Long idAdministrador) {
-        System.out.println("Rechazar solicitud " + idSolicitud + " " + idAdministrador + " " + idFuente);
+    @Override
+    public Mono<SolicitudDeModificacionDTO> rechazarSolicitudPendiente(Long idFuente, Long idSolicitud, Long idAdministrador) {
         return webClientDinamica.post()
                 .uri("/{idFuente}/solicitudes/{idSolicitud}/rechazo?idAdministrador={idAdministrador}",
                         idFuente, idSolicitud, idAdministrador)
+                .retrieve()
+                .bodyToMono(SolicitudDeModificacionDTO.class)
+                .doOnError(e -> System.err.println("Error al rechazar solicitud: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<SolicitudDeEliminacionDTO> buscarSolicitudPorIdEliminacion(Long idSolicitud){
+        return webClientAgregador.get()
+                .uri("/solicitudes/{id}", idSolicitud) // reemplaza con la ruta correcta de tu API
+                .retrieve()
+                .bodyToMono(SolicitudDeEliminacionDTO.class)
+                .flatMap(solicitud -> {
+                    Long idContribuyente = solicitud.getIdContribuyente();
+                    return contribuyenteService.obtenerContribuyente(idContribuyente)
+                            .map(contribuyente -> {
+                                solicitud.setContribuyente(contribuyente);
+                                return solicitud;
+                            })
+                            .defaultIfEmpty(solicitud);
+                })
+                .doOnError(e -> System.err.println("Error al buscar solicitud: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<SolicitudDeModificacionDTO> aprobarSolicitudEliminacion( Long idSolicitud) {
+        return webClientDinamica.patch()
+                .uri("/solicitudes/{idSolicitud}/aceptacion", idSolicitud)
+                .retrieve()
+                .bodyToMono(SolicitudDeModificacionDTO.class)
+                .doOnError(e -> System.err.println("Error al aprobar solicitud: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<SolicitudDeModificacionDTO> rechazarSolicitudEliminacion( Long idSolicitud) {
+        return webClientDinamica.patch()
+                .uri("/solicitudes/{idSolicitud}/cancelacion", idSolicitud)
                 .retrieve()
                 .bodyToMono(SolicitudDeModificacionDTO.class)
                 .doOnError(e -> System.err.println("Error al rechazar solicitud: " + e.getMessage()));

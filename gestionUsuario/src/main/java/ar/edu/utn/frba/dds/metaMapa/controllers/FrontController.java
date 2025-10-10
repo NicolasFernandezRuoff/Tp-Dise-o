@@ -66,7 +66,8 @@ public class FrontController {
     @GetMapping("/solicitudes/pendientes")
     public Mono<String> mostrarPaginaDeSolicitudes(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
-            Model model) {
+            Model model
+    ) {
         return solicitudesService.obtenerSolicitudesPendientes()
                 .collectList()
                 .flatMap(listaCompleta -> {
@@ -85,15 +86,15 @@ public class FrontController {
                 });
     }
 
-    @PostMapping("/solicitudes/{idSolicitud}/aprobar")
-    public Mono<String> aprobar(@PathVariable Long idSolicitud) {
-        return solicitudesService.aprobarSolicitud(1L, idSolicitud, 1L)
+    @PostMapping("/solicitudesPendientes/{idSolicitud}/aprobar")
+    public Mono<String> aprobarSolicitudPendiente(@PathVariable Long idSolicitud) {
+        return solicitudesService.aprobarSolicitudPendiente(1L, idSolicitud, 1L)
                 .then(Mono.just("redirect:/solicitudes/pendientes"));
     }
 
-    @PostMapping("/solicitudes/{idSolicitud}/rechazar")
-    public Mono<String> rechazar(@PathVariable Long idSolicitud) {
-        return solicitudesService.rechazarSolicitud(1L, idSolicitud, 1L)
+    @PostMapping("/solicitudesPendientes/{idSolicitud}/rechazar")
+    public Mono<String> rechazarSolicitudPendiente(@PathVariable Long idSolicitud) {
+        return solicitudesService.rechazarSolicitudPendiente(1L, idSolicitud, 1L)
                 .then(Mono.just("redirect:/solicitudes/pendientes"));
     }
 
@@ -101,16 +102,43 @@ public class FrontController {
 
 
     @GetMapping("/solicitudes/eliminacion")
-    public Mono<String> SolicitudesEliminacion(Model model) {
+    public Mono<String> solicitudesEliminacion(
+            @RequestParam(name = "id", required = false) Long idSeleccionado,
+            Model model
+    ) {
         return solicitudesService.obtenerSolicitudesEliminacion()
                 .collectList()
-                .doOnNext(solicitudes -> {
-                    System.out.println("SolicitudesEliminacion" + solicitudes);
-                   // model.addAttribute("colecciones", solicitudesEliminadas);
+                .flatMap(listaCompleta -> {
+                    model.addAttribute("SolicitudesEliminacion", listaCompleta);
+
+                    if (idSeleccionado != null) {
+                        return solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado)
+                                .doOnSuccess(solicitud -> {
+                                    System.out.println("Solicitud seleccionada: " + solicitud);
+                                    model.addAttribute("solicitudSeleccionadaEliminacion", solicitud);
+                                })
+                                .thenReturn("SolicitudesEliminadas");
+                    } else {
+                        model.addAttribute("solicitudSeleccionadaEliminacion", null);
+                        return Mono.just("SolicitudesEliminadas");
+                    }
                 })
-                .then(Mono.just("SolicitudesEliminadas"));
+                .doOnError(error -> {
+                    System.err.println("Error obteniendo solicitudes de eliminación: " + error.getMessage());
+                });
     }
 
+    @PostMapping("/solicitudesEliminacion/{idSolicitud}/aprobar")
+    public Mono<String> aprobarSolicitudEliminacion(@PathVariable Long idSolicitud) {
+        return solicitudesService.aprobarSolicitudEliminacion(idSolicitud)
+                .then(Mono.just("redirect:/solicitudes/eliminacion"));
+    }
+
+    @PostMapping("/solicitudesEliminacion/{idSolicitud}/rechazar")
+    public Mono<String> rechazarSolicituEliminacion(@PathVariable Long idSolicitud) {
+        return solicitudesService.rechazarSolicitudEliminacion(idSolicitud)
+                .then(Mono.just("redirect:/solicitudes/eliminacion"));
+    }
 
     //============================
     // Noc si hay que hacer algo siento que esta mas de facha que otra cosa

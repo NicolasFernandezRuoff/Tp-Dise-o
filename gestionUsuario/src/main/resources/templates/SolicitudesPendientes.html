@@ -160,13 +160,13 @@
                     <!-- Acciones: sólo si está PENDIENTE -->
                     <div class="d-flex gap-3 justify-content-end mt-4">
                         <div th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() == 'PENDIENTE'}">
-                            <form th:action="@{/solicitudes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
+                            <form th:action="@{/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
                                 <button class="btn btn-aprobar btn-lg" type="submit">
                                     <i class="bi bi-check-circle"></i> Aprobar
                                 </button>
                             </form>
 
-                            <form th:action="@{/solicitudes/{idSolicitud}/rechazar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
+                            <form th:action="@{/solicitudesPendientes/{idSolicitud}/rechazar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
                                 <button class="btn btn-eliminar btn-lg" type="submit">
                                     <i class="bi bi-x-circle"></i> Eliminar
                                 </button>
