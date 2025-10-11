@@ -2,8 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.GeorefException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefLocalidadesResponse;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefUbicacionResponse;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -107,5 +106,30 @@ public class GeorefAdapter {
                             .build();
                     return Mono.just(localidad);
                 });
+    }
+
+
+    public Mono<Centroide> centroideMunicipio(String nombre){
+        return webClient.get()
+                .uri(properties.getUrlProvincias())
+                .retrieve()
+                .bodyToMono(GeorefMunicipiosResponse.class)
+                .map(m -> m.municipios().get(0).centroide());
+    }
+
+    public Mono<Centroide> centroideProvincia(String nombre){
+        return webClient.get()
+                .uri(properties.getUrlProvincias())
+                .retrieve()
+                .bodyToMono(GeorefProvinciasResponse.class)
+                .map(p -> p.provincias().get(0).centroide());
+    }
+
+    public Mono<Centroide> centroideLocalidad(String nombre){
+        return webClient.get()
+                .uri(properties.getUrlProvincias())
+                .retrieve()
+                .bodyToMono(GeorefLocalidadesResponse.class)
+                .map(l -> l.localidades().get(0).centroide());
     }
 }
