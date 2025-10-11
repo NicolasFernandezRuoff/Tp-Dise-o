@@ -98,35 +98,12 @@ public class ColeccionService implements IColeccionService {
         }
     }
 
-    private void inicializarCriterioRecursivo(CriterioDePertenencia criterio) {
-        if (criterio == null) return;
-
-        if (criterio instanceof CriterioAND c) {
-            inicializarCriterioRecursivo(c.getCriterio1());
-            inicializarCriterioRecursivo(c.getCriterio2());
-        } else if (criterio instanceof CriterioOR c) {
-            inicializarCriterioRecursivo(c.getCriterio1());
-            inicializarCriterioRecursivo(c.getCriterio2());
-        } else if (criterio instanceof CriterioNOT c) {
-            inicializarCriterioRecursivo(c.getCriterio());
-        }
-
-        // Esto fuerza la carga del proxy
-        Hibernate.initialize(criterio);
-    }
-
-    @Transactional
-    public Mono<Coleccion> inicializarCriterios(Coleccion coleccion) {
-        inicializarCriterioRecursivo(coleccion.getCriterioDePertenencia());
-        return Mono.just(coleccion);
-    }
 
     @Override
     @Transactional
     public Mono<ColeccionOutputDTO> getColeccion(Long id) {
         return coleccionRepository.findById(id)
             .switchIfEmpty(Mono.error(new ColeccionNotFoundException(id)))
-            .doOnNext(coleccion -> inicializarCriterioRecursivo(coleccion.getCriterioDePertenencia()))
             .map(ColeccionMapper::toDTO);
     }
 

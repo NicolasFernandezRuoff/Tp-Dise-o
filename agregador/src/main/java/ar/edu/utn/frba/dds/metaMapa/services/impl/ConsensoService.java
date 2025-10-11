@@ -126,7 +126,6 @@ public class ConsensoService implements IConsensoService {
 
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
         return this.coleccionRepository.findById(coleccion.getId())
-                .flatMap(coleccionService::inicializarCriterios)
                 .flatMap(this.hechosProvider::findAllHechos)
                 .flatMapMany(Flux::fromIterable);
     //             .flatMapMany(hechos -> Flux.fromIterable(hechos)

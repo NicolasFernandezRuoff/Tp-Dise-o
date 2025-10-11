@@ -30,23 +30,14 @@ public class NavegacionService implements INavegacionService {
     @Override
     public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros) {
         CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
+
+
+
         return this.hechosProvider.findHechosConsensuados(idColeccion)
                 .filter(criterioConjunto::cumpleCriterio)
                 .map(HechoMapper::toDTO)
                 .collectList();
     }
-
-    // @Override
-    // public Flux<HechoOutputDTO>  findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {
-    //     CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
-    //      return this.coleccionRepository.findById(idColeccion)
-    //         .flatMapMany(c -> this.hechosProvider.findAllHechos(c) 
-    //                 .flatMapMany(Flux::fromIterable)                 
-    //                 .filter(c::hechoCumpleCriterio)                 
-    //                 .map(HechoMapper::toDTO)                       
-    //         );
-
-    // }
 
 
     @Override
@@ -55,7 +46,7 @@ public class NavegacionService implements INavegacionService {
 
         return this.coleccionRepository.findById(idColeccion)
                 .flatMap(c -> {
-                    c.setCriterioDePertenencia(criterioConjunto);
+                    //c.setCriterioDePertenencia(criterioConjunto);
                     return this.hechosProvider.findAllHechos(c)
                             .flatMapMany(Flux::fromIterable)
                             .filter(c::hechoCumpleCriterio)
