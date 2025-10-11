@@ -1,18 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IProvinciaController;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ProvinciaOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefProvincia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.ProvinciaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch.ProvinciaSearchService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.ProvinciasAdapterGeoref;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.stream.Collectors;

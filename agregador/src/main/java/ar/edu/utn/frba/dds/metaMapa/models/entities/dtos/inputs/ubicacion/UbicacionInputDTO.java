@@ -13,4 +13,23 @@ public class UbicacionInputDTO {
     private Long id;
     private LocalidadInputDTO localidad;
 
+    public String getCalleYAltura() {
+        return calleYAltura;
+    }
+
+    public String getLat() {
+        return lat;
+    }
+
+    public String getLon() {
+        return lon;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public LocalidadInputDTO getLocalidad() {
+        return localidad;
+    }
 }

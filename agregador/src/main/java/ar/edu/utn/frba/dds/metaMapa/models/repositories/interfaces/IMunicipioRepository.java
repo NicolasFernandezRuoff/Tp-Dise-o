@@ -9,4 +9,6 @@ import java.util.List;
 
 public interface IMunicipioRepository {
     Flux<Municipio> saveAll(List<Municipio> municipios);
+
+    Mono<Municipio> findByNombre(String nombre);
 }

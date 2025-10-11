@@ -7,5 +7,6 @@ import lombok.Data;
 @Data
 public class ProvinciaInputDTO {
     private String nombre;
+    private PaisInputDTO pais;
     private Long id;
 }

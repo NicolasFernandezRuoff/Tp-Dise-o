@@ -9,6 +9,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Profile("dev")
@@ -23,5 +24,9 @@ public class AdapterJpaProvinciaRepository implements IProvinciaRepository {
         return Mono.fromCallable(() -> this.provinciaRepository.saveAll(provincias))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
+    }
+
+    public Mono<Provincia> findByNombre(String nombre) {
+        return Mono.fromCallable(() -> this.provinciaRepository.findByNombre(nombre)).subscribeOn(Schedulers.boundedElastic()).map(Optional::get);
     }
 }

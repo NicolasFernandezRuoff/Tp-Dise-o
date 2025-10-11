@@ -9,20 +9,20 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
 public class HechoMapper {
-    public static Hecho toDomain(HechoInputDTO hechoDTO, Fuente fuente, Categoria categoria) {
-        return Hecho.builder()
-                .idPorFuente(hechoDTO.getIdHechoExterno())
-                .fuente(fuente)
-                .descripcion(hechoDTO.getDescripcion())
-                .titulo(hechoDTO.getTitulo())
-                .categoria(categoria)
-                .etiquetas(hechoDTO.getEtiquetas())
-                .multimedia(hechoDTO.getMultimedia())
-                .ubicacion(hechoDTO.getUbicacion())
-                .fechaAcontecimiento(hechoDTO.getFechaAcontecimiento())
-                .fechaAlta(hechoDTO.getFechaAlta())
-                .build();
-    }
+//    public static Hecho toDomain(HechoInputDTO hechoDTO, Fuente fuente, Categoria categoria) {
+//        return Hecho.builder()
+//                .idPorFuente(hechoDTO.getIdHechoExterno())
+//                .fuente(fuente)
+//                .descripcion(hechoDTO.getDescripcion())
+//                .titulo(hechoDTO.getTitulo())
+//                .categoria(categoria)
+//                .etiquetas(hechoDTO.getEtiquetas())
+//                .multimedia(hechoDTO.getMultimedia())
+//                .ubicacion(UbicacionMapper.toDomain(hechoDTO.getUbicacion()))
+//                .fechaAcontecimiento(hechoDTO.getFechaAcontecimiento())
+//                .fechaAlta(hechoDTO.getFechaAlta())
+//                .build();
+//    }
 
     public static HechoOutputDTO toDTO(Hecho hecho) {
         return HechoOutputDTO.builder()

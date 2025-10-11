@@ -1,0 +1,35 @@
+package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefLocalidad;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefLocalidadesResponse;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefProperty;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
+
+@Component
+public class LocalidadAdapterGeoref {
+    private final WebClient webClient;
+    private final GeorefProperty properties;
+
+    public LocalidadAdapterGeoref(GeorefProperty properties) {
+        this.properties = properties;
+        this.webClient = WebClient.builder()
+                .baseUrl(properties.getBaseUrl())
+                .codecs(configurer -> configurer.defaultCodecs()
+                        .maxInMemorySize(10 * 1024 * 1024)) // ToDo: ahora aumenté los MB que maneja el webClient, pero hay q hacer paginación
+                .build();
+    }
+
+    public Flux<GeorefLocalidad> buscarLocalidades() {
+        return webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(properties.getUrlLocalidades())
+                        .queryParam("max", 5000) // Máx
+                        .build())
+                .retrieve()
+                .bodyToFlux(GeorefLocalidadesResponse.class)
+                .flatMap(GL -> Flux.fromIterable(GL.localidades()));
+    }
+
+}

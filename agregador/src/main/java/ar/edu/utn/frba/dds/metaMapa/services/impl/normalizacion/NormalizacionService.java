@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.DateCannotBeNullException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -20,14 +21,14 @@ import java.time.LocalDateTime;
 public class NormalizacionService implements INormalizacionService {
     private final DateNormalizer dateNormalizer;
     private final CategorySearchService categorySearchService;
-    private final GeorefAdapter georefAdapter;
+    private final UbicacionNormalizer ubicacionNormalizer;
 
     public NormalizacionService(DateNormalizer dateNormalizer,
                                 CategorySearchService categorySearchService,
-                                GeorefAdapter georefAdapter) {
+                                UbicacionNormalizer ubicacionNormalizer) {
         this.dateNormalizer = dateNormalizer;
         this.categorySearchService = categorySearchService;
-        this.georefAdapter = georefAdapter;
+        this.ubicacionNormalizer = ubicacionNormalizer;
     }
 
     @Override
@@ -43,9 +44,9 @@ public class NormalizacionService implements INormalizacionService {
             return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno()));
         hechoInicial.setFechaAcontecimiento((LocalDateTime) dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
 
-        // Normalizamos ubi
 
 
+        return null;
 
     }
 
@@ -55,4 +56,5 @@ public class NormalizacionService implements INormalizacionService {
         return this.categorySearchService.searchCategory(nombreCategoria)
                 .map(CategoriaMapper::toDomain);
     }
+
 }

@@ -22,16 +22,13 @@ import java.util.List;
 public class HechoService implements IHechoService {
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
-    private final ICategoriaRepository categoriaRepository;
     private final INormalizacionService normalizacionService;
 
     public HechoService(IHechoRepository hechoRepository,
                         IFuenteRepository fuenteRepository,
-                        ICategoriaRepository categoriaRepository,
                         INormalizacionService normalizacionService) {
         this.hechoRepository = hechoRepository;
         this.normalizacionService = normalizacionService;
-        this.categoriaRepository = categoriaRepository;
         this.fuenteRepository = fuenteRepository;
     }
 

@@ -37,7 +37,7 @@ public class FactoryHecho {
                             partesHecho[LONGITUD]
                     ))
                     .fechaAlta(LocalDateTime.now())
-                    .fechaAcontecimiento(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
+                    .fechaAcontecimiento(partesHecho[FECHA_HECHO])
                     .origen(OrigenHecho.ESTATICA)
                     .updateAt(LocalDateTime.now())
                     .consensuado(true) // Por defecto Esta consensuado ???????

@@ -65,7 +65,6 @@ public class ApiHechoRepository implements IApiHechoRepository {
         int hasta = Math.min(desde + tamañoRealDiccionario, hechos.size());
 
         return Flux.fromIterable(hechos.subList(desde, hasta));
-
     }
 
     private  List<Hecho> filtrarPorFecha(List<Hecho> hechos, LocalDateTime updatedAt) {

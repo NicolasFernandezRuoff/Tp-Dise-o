@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IMunicipioController;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.MunicipioOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.MunicipioOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Municipio;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IMunicipioRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch.MunicipioSearchService;

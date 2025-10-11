@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface IProvinciaRepository {
     Flux<Provincia> saveAll(List<Provincia> provincias);
+    Mono<Provincia> findByNombre(String nombre);
 }

@@ -15,5 +15,6 @@ public class GeorefProperty  {
     private String urlUbicacion;
     private String urlProvincias;
     private String urlMunicipios;
+    private String urlLocalidades;
 
 }

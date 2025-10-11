@@ -1,13 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ProvinciaOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias.AdapterJpaCategoriaRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.ubicaciones.AdapterJpaProvinciaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.ProvinciaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IProvinciaRepository;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
-import co.elastic.clients.elasticsearch._types.ElasticsearchException;
-import co.elastic.clients.elasticsearch.core.IndexResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

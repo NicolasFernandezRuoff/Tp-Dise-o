@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.GeorefException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefLocalidadesResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.GeorefUbicacionResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
 import org.springframework.stereotype.Component;
@@ -23,9 +25,9 @@ public class GeorefAdapter {
                 .build();
     }
 
-    public Mono<Ubicacion> locationNormalizer(Ubicacion ubicacion) {
-        String latitud = ubicacion.getLatitud();
-        String longitud = ubicacion.getLongitud();
+    public Mono<Ubicacion> locationNormalizer(UbicacionInputDTO ubicacion) {
+        String latitud = ubicacion.getLat();
+        String longitud = ubicacion.getLon();
 
         return this.webClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -37,9 +39,9 @@ public class GeorefAdapter {
                 .bodyToMono(GeorefUbicacionResponse.class)
                 .onErrorResume(e -> Mono.empty())
                 .flatMap(response -> {
-                    if (response == null || response.ubicacion() == null) {
-                        return Mono.just(ubicacion);
-                    }
+                    //if (response == null || response.ubicacion() == null) {
+                    //    return Mono.just(ubicacion);
+                    //}
 
                     Pais pais = new Pais();
                     pais.setNombre(DEFAULT_PAIS);
@@ -60,7 +62,7 @@ public class GeorefAdapter {
                 });
     }
 
-    public Provincia createProvincia(GeorefUbicacionResponse response, Pais pais) {
+    private Provincia createProvincia(GeorefUbicacionResponse response, Pais pais) {
         Provincia provincia = new Provincia();
         if (response.ubicacion().provincia().nombre() == null){
             throw new GeorefException("La provincia es obligatoria");
@@ -70,17 +72,40 @@ public class GeorefAdapter {
         return provincia;
     }
 
-    public Municipio createMunicipio(GeorefUbicacionResponse response, Provincia provincia) {
+    private Municipio createMunicipio(GeorefUbicacionResponse response, Provincia provincia) {
         Municipio municipio = new Municipio();
         municipio.setNombre(response.ubicacion().municipio() != null ? response.ubicacion().municipio().nombre() : DEFAULT);
         municipio.setProvincia(provincia);
         return municipio;
     }
 
-    public Localidad createLocalidad(GeorefUbicacionResponse response, Municipio municipio) {
+    private Localidad createLocalidad(GeorefUbicacionResponse response, Municipio municipio) {
         Localidad localidad = new Localidad();
         localidad.setNombre(DEFAULT); // la api no te da esto
         localidad.setMunicipio(municipio);
         return localidad;
+    }
+
+    public Mono<Localidad> searchLocalidad(String nombreLocalidad) {
+        return webClient.get()
+                .uri(uriBuilder ->
+                        uriBuilder
+                                .path(properties.getUrlLocalidades())
+                                .queryParam("nombre", nombreLocalidad)
+                                .queryParam("max", 1) // solo queremos la primera coincidencia
+                                .build())
+                .retrieve()
+                .bodyToMono(GeorefLocalidadesResponse.class)
+                .onErrorResume(e -> Mono.empty())
+                .flatMap(response -> {
+                    if (response.localidades() == null || response.localidades().isEmpty()) {
+                        // no se encontró nada
+                        return Mono.empty();
+                    }
+                    Localidad localidad = Localidad.builder()
+                            .nombre(response.localidades().get(0).nombre())
+                            .build();
+                    return Mono.just(localidad);
+                });
     }
 }

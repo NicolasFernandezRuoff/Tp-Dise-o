@@ -33,4 +33,11 @@ public class Ubicacion {
         this.longitud = longitud;
     }
 
+    public Ubicacion(String latitud, String longitud, String calleAltura, Localidad localidad) {
+        this.latitud = latitud;
+        this.longitud = longitud;
+        this.calleAltura = calleAltura;
+        this.localidad = localidad;
+    }
+
 }

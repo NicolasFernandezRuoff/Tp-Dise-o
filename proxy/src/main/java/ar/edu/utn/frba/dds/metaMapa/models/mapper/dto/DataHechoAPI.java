@@ -27,7 +27,7 @@ public class DataHechoAPI {
     @JsonProperty("longitud")
     private String longitud; //: -67.533537,
     @JsonProperty("fecha_hecho")
-    private LocalDateTime fecha_hecho; //: "2020-10-10T00:00:00.000000Z",
+    private String fecha_hecho; //: "2020-10-10T00:00:00.000000Z",
     @JsonProperty("created_at")
     private LocalDateTime created_at; //: "2025-05-06T19:14:14.000000Z",
     @JsonProperty("updated_at")

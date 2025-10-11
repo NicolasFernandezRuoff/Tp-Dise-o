@@ -149,4 +149,11 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body("La fecha ingresada es nula");
     }
+
+    @ExceptionHandler(LocalidadNotFound.class)
+    public ResponseEntity<String> handleLocalidadNotFound(LocalidadNotFound ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("La localidad no se encontró");
+    }
 }
