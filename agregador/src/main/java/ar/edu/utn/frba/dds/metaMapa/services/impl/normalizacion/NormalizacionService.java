@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.DateCannotBeNullException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.UbicacionCannotBeNullException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
@@ -41,13 +42,17 @@ public class NormalizacionService implements INormalizacionService {
 
         // Normalizamos fecha
         if(hechoInput.getFechaAcontecimiento() == null)
-            return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno()));
+            return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
         hechoInicial.setFechaAcontecimiento((LocalDateTime) dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
 
-
-
-        return null;
-
+        // Normalizamos ubicación
+        if(hechoInput.getUbicacion() == null)
+            return Mono.error(new UbicacionCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
+        return this.ubicacionNormalizer.normalizarUbicacion(hechoInput)
+                .map(u -> {
+                    hechoInicial.setUbicacion(u);
+                    return hechoInicial;
+                });
     }
 
     @Override

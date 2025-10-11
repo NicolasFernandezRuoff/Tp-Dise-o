@@ -37,7 +37,7 @@ public class UbicacionNormalizer {
 
     public Mono<Ubicacion> normalizarUbicacion(HechoInputDTO hechoInputDTO) {
         UbicacionInputDTO ubiInputDTO = hechoInputDTO.getUbicacion();
-        
+
         // Solo tiene lat y long --> caso de csv o proxy catedra
         if (this.tieneLatLon(ubiInputDTO)) {
             if (tieneLocalidad(ubiInputDTO)) {
@@ -67,7 +67,7 @@ public class UbicacionNormalizer {
 
     private Mono<Ubicacion> armarUbicacionPorLocalidad(UbicacionInputDTO ubiInputDTO) {
         Pais pais = Pais.builder().nombre(defaultPais).build();
-        // Sabemos de por sí que localidad hay si entra acá
+        // Sabemos de por sí que localidad existe si entra acá
         String nombreLocalidad = ubiInputDTO.getLocalidad().getNombre();
         String nombreMunicipio = tieneMunicipio(ubiInputDTO) ? ubiInputDTO.getLocalidad().getMunicipio().getNombre() : null;
         String nombreProvincia = tieneProvincia(ubiInputDTO) ? ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre() : null;

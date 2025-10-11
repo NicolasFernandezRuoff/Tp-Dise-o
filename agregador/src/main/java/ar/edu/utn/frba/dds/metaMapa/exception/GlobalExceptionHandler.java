@@ -156,4 +156,11 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body("La localidad no se encontró");
     }
+
+    @ExceptionHandler(UbicacionCannotBeNullException.class)
+    public ResponseEntity<String> handleUbicacionCannotBeNullException(UbicacionCannotBeNullException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("La ubicacion no puede ser nula");
+    }
 }
