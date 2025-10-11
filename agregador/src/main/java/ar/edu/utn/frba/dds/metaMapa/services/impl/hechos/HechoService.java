@@ -57,6 +57,7 @@ public class HechoService implements IHechoService {
                             .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
                                     .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                                     .flatMap(f -> this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c))
+                                    .doOnError(err -> System.err.println("Error normalizando: " + err.getMessage()))
                             );
                 })
                 .collectList()

@@ -40,10 +40,9 @@ public class UbicacionNormalizer {
 
         // Solo tiene lat y long --> caso de csv o proxy catedra
         if (this.tieneLatLon(ubiInputDTO)) {
-            if (tieneLocalidad(ubiInputDTO)) {
+            if (tieneLocalidad(ubiInputDTO))
                 return this.armarUbicacionPorLocalidad(ubiInputDTO);
-            }
-
+            System.out.println("Llegué");
             return georefAdapter.locationNormalizer(ubiInputDTO)
                     .map(u -> {
                         u.setCalleAltura(ubiInputDTO.getCalleYAltura() != null ? ubiInputDTO.getCalleYAltura() : "DESCONOCIDO");
@@ -51,7 +50,7 @@ public class UbicacionNormalizer {
                     }
             );
         }
-
+        System.out.println("La cagué?");
         if (this.tieneLocalidad(ubiInputDTO))
             return this.crearUbicacionConLocalidad(ubiInputDTO.getLocalidad());
         else if (this.tieneMunicipio(ubiInputDTO))
@@ -151,12 +150,15 @@ public class UbicacionNormalizer {
     }
 
     private boolean tieneMunicipio(UbicacionInputDTO ubiInputDTO) {
-        return ubiInputDTO.getLocalidad().getMunicipio() != null &&
+        return ubiInputDTO.getLocalidad() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio() != null &&
                 ubiInputDTO.getLocalidad().getMunicipio().getNombre() != null;
     }
 
     private boolean tieneProvincia(UbicacionInputDTO ubiInputDTO) {
-        return ubiInputDTO.getLocalidad().getMunicipio().getProvincia() != null &&
+        return ubiInputDTO.getLocalidad() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio().getProvincia() != null &&
                 ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre() != null;
     }
 

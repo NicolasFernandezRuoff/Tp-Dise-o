@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias.AdapterJpaCategoriaRepository;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
@@ -80,5 +81,9 @@ public class CategorySearchService {
                         .categoria(c.getCategoria())
                         .build())
                 .next();
+    }
+
+    public Mono<Categoria> findByDescripcionInDB(String desc) {
+        return this.categoryRepository.findByDescripcion(desc);
     }
 }

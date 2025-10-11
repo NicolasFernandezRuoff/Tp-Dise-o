@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.InvalidDateException;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -79,13 +80,14 @@ public class DateNormalizer {
             DateTimeFormatter.ofPattern("MM.dd.yyyy")
     );
 
-    public Temporal normalizeFactDate(String date) {
+    public LocalDateTime normalizeFactDate(String date) {
         for (DateTimeFormatter formatter : dateFormatters) {
             try {
                 return LocalDateTime.parse(date, formatter);
             } catch (Exception ignored) {
                 try {
-                    return LocalDate.parse(date, formatter);
+                    LocalDate localDate = LocalDate.parse(date, formatter);
+                    return localDate.atStartOfDay();
                 } catch (Exception ignored2) {
                 }
             }

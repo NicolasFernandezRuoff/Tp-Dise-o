@@ -34,7 +34,7 @@ public class NormalizacionService implements INormalizacionService {
 
     @Override
     public Mono<Hecho> normalizarUbiYFecha(HechoInputDTO hechoInput, Fuente fuente, Categoria categoria) {
-        System.out.println("Nombre post normalizar" + categoria.getDescripcion());
+        // System.out.println("Nombre post normalizar" + categoria.getDescripcion());
         Hecho hechoInicial = Hecho.builder()
                 .categoria(categoria)
                 .fuente(fuente)
@@ -43,7 +43,7 @@ public class NormalizacionService implements INormalizacionService {
         // Normalizamos fecha
         if(hechoInput.getFechaAcontecimiento() == null)
             return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
-        hechoInicial.setFechaAcontecimiento((LocalDateTime) dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
+        hechoInicial.setFechaAcontecimiento(dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
 
         // Normalizamos ubicación
         if(hechoInput.getUbicacion() == null)
@@ -57,9 +57,10 @@ public class NormalizacionService implements INormalizacionService {
 
     @Override
     public Mono<Categoria> normalizarCategoria(String nombreCategoria) {
-        System.out.println("Nombre pre normalizar" + nombreCategoria);
+        // System.out.println("Nombre pre normalizar" + nombreCategoria);
         return this.categorySearchService.searchCategory(nombreCategoria)
-                .map(CategoriaMapper::toDomain);
+                .map(CategoriaMapper::toDomain)
+                .flatMap(c -> this.categorySearchService.findByDescripcionInDB(c.getDescripcion()));
     }
 
 }

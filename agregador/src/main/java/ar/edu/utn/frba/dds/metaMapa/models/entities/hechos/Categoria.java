@@ -21,10 +21,6 @@ public class Categoria {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    @Transient
-    private String nombre;
-
-
     public Categoria(String descripcion) {
         this.descripcion = descripcion;
     }

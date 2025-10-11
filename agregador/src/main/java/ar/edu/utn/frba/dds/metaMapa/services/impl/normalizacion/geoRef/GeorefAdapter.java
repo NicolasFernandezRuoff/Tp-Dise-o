@@ -36,7 +36,10 @@ public class GeorefAdapter {
                         .build())
                 .retrieve()
                 .bodyToMono(GeorefUbicacionResponse.class)
-                .onErrorResume(e -> Mono.empty())
+                .onErrorResume(e -> {
+                    System.err.println("[GeorefAdapter] Error al llamar a GeoRef: " + e.getMessage());
+                    return Mono.error(new GeorefException("Error al comunicarse con GeoRef", e));
+                })
                 .flatMap(response -> {
                     //if (response == null || response.ubicacion() == null) {
                     //    return Mono.just(ubicacion);
@@ -56,7 +59,7 @@ public class GeorefAdapter {
                             longitud,
                             localidad
                     );
-
+                    System.out.println(ubicacionNormalizada.getLocalidad().getMunicipio().getNombre());
                     return Mono.just(ubicacionNormalizada);
                 });
     }

@@ -58,7 +58,7 @@ public class ElasticSemanticSearch {
                 .categoria("Terremoto destructivo")
                 .build();
 
-        categorySearchService.indexCategory(category).block();
+        // categorySearchService.indexCategory(category).block();
 
         CategoriaOutputDTO resultado = categorySearchService.searchCategory("Terremoto").block();
         // NO LO PUEDO HACER ANDAAAAAAAAAAAAAAAAR Y SOLO ES EL INICIO
