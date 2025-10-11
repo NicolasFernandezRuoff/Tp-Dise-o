@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.ubicacion.ILocalidadC
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.LocalidadOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Localidad;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILocalidadRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.LocalidadAdapterGeoref;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,11 +17,14 @@ public class LocalidadController implements ILocalidadController {
 
     private final ILocalidadRepository localidadRepository;
     private final LocalidadAdapterGeoref localidadesAdapterGeoref;
+    private final IMunicipioRepository municipioRepository;
 
     public LocalidadController(ILocalidadRepository localidadRepository,
-                               LocalidadAdapterGeoref localidadesAdapterGeoref) {
+                               LocalidadAdapterGeoref localidadesAdapterGeoref,
+                               IMunicipioRepository municipioRepository) {
         this.localidadRepository = localidadRepository;
         this.localidadesAdapterGeoref = localidadesAdapterGeoref;
+        this.municipioRepository = municipioRepository;
     }
 
     @Override
@@ -31,11 +35,13 @@ public class LocalidadController implements ILocalidadController {
         defaultLocalidad.setNombre("DESCONOCIDO");
 
         return this.localidadesAdapterGeoref.buscarLocalidades()
-                .map(l -> {
-                    Localidad loc = new Localidad();
-                    loc.setNombre(l.nombre());
-                    return loc;
-                })
+                .flatMap(l -> this.municipioRepository.findByNombre(l.municipio().nombre())
+                        .map(m -> {
+                            Localidad loc = new Localidad();
+                            loc.setNombre(l.nombre());
+                            loc.setMunicipio(m);
+                            return loc;
+                        }))
                 .collectList()
                 .flatMapMany(localidades -> {
                     // Agregamos la default al inicio
@@ -44,6 +50,12 @@ public class LocalidadController implements ILocalidadController {
                     return this.localidadRepository.saveAll(localidades)
                             .map(loc -> new LocalidadOutputDTO(loc.getNombre(), loc.getId()));
                 });
+    }
+
+    @Override
+    public Flux<LocalidadOutputDTO> findAllLocalidades() {
+        return this.localidadRepository.findAll()
+                .map(l -> new LocalidadOutputDTO(l.getNombre(), l.getId()));
     }
 
 }
