@@ -54,8 +54,17 @@ public class UbicacionNormalizer {
                 .nombre(defaultPais)
                 .build();
 
+        if (ubiInputDTO.getLocalidad() == null) {
+            return Mono.empty();
+        }
         final String nombreLocalidad = ubiInputDTO.getLocalidad().getNombre();
+        if (ubiInputDTO.getLocalidad().getMunicipio() == null) {
+            return Mono.empty();
+        }
         final String nombreMunicipio = ubiInputDTO.getLocalidad().getMunicipio().getNombre();
+        if (ubiInputDTO.getLocalidad().getMunicipio().getProvincia() == null) {
+            return Mono.empty();
+        }
         final String nombreProvincia = ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre();
 
         // Encadenar las búsquedas reactivas usando Mono.zip y flatMap
