@@ -33,6 +33,9 @@ public class ProvinciaController implements IProvinciaController {
     @Override
     @PostMapping
     public Flux<ProvinciaOutputDTO> uploadProvincias() {
+        Provincia defaultProv = new Provincia();
+        defaultProv.setNombre("DESCONOCIDO");
+
         return this.provinciasAdapterGeoref.buscarProvincias()
                 .map(p -> {
                     Provincia prov = new Provincia();
@@ -40,18 +43,11 @@ public class ProvinciaController implements IProvinciaController {
                     return prov;
                 })
                 .collectList()
-                .flatMapMany(provincias ->
-                        this.provinciaRepository.saveAll(provincias)
-                                .collectList()
-                                .flatMapMany(provinciasGuardadas -> {
+                .flatMapMany(pp -> {
+                    pp.add(0, defaultProv);
 
-                                    List<ProvinciaOutputDTO> provinciasOutput = provinciasGuardadas.stream()
-                                            .map(p -> new ProvinciaOutputDTO(p.getId(), p.getNombre()))
-                                            .collect(Collectors.toList());
-
-                                    return this.provinciaSearchService.indexAllProvinces(provinciasOutput)
-                                            .thenMany(Flux.fromIterable(provinciasOutput));
-                                })
-                );
+                    return this.provinciaRepository.saveAll(pp)
+                            .map(p -> new ProvinciaOutputDTO(p.getId(), p.getNombre()));
+                });
     }
 }

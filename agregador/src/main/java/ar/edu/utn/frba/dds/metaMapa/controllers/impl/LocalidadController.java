@@ -31,6 +31,10 @@ public class LocalidadController implements ILocalidadController {
     @Override
     @PostMapping
     public Flux<LocalidadOutputDTO> uploadLocalidades() {
+        // Creamos la default
+        Localidad defaultLocalidad = new Localidad();
+        defaultLocalidad.setNombre("DESCONOCIDO");
+
         return this.localidadesAdapterGeoref.buscarLocalidades()
                 .map(l -> {
                     Localidad loc = new Localidad();
@@ -38,19 +42,13 @@ public class LocalidadController implements ILocalidadController {
                     return loc;
                 })
                 .collectList()
-                .flatMapMany(localidades ->
-                        this.localidadRepository.saveAll(localidades)
-                                .collectList()
-                                .flatMapMany(localidadesGuardadas -> {
+                .flatMapMany(localidades -> {
+                    // Agregamos la default al inicio
+                    localidades.add(0, defaultLocalidad);
 
-                                    List<LocalidadOutputDTO> localidadesOutput = localidadesGuardadas.stream()
-                                            .map(loc -> new LocalidadOutputDTO(loc.getNombre(), loc.getId()))
-                                            .collect(Collectors.toList());
-
-                                    return localidadSearchService.indexAllLocalities(localidadesOutput)
-                                            .thenMany(Flux.fromIterable(localidadesOutput));
-                                })
-                );
+                    return this.localidadRepository.saveAll(localidades)
+                            .map(loc -> new LocalidadOutputDTO(loc.getNombre(), loc.getId()));
+                });
     }
 
 }

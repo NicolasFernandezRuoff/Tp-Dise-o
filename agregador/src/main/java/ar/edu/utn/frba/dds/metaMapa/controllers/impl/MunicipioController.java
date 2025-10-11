@@ -31,6 +31,9 @@ public class MunicipioController implements IMunicipioController {
     @Override
     @PostMapping
     public Flux<MunicipioOutputDTO> uploadMunicipios() {
+        Municipio defaultMunicipio = new Municipio();
+        defaultMunicipio.setNombre("DESCONOCIDO");
+
         return this.municipiosAdapterGeoref.buscarMunicipios()
                 .map(m -> {
                     Municipio mun = new Municipio();
@@ -38,18 +41,12 @@ public class MunicipioController implements IMunicipioController {
                     return mun;
                 })
                 .collectList()
-                .flatMapMany(municipios ->
-                        this.municipioRepository.saveAll(municipios)
-                                .collectList()
-                                .flatMapMany(municipiosGuardados -> {
+                .flatMapMany(municipios -> {
+                    municipios.add(0, defaultMunicipio);
 
-                                    List<MunicipioOutputDTO> municipiosOutput = municipiosGuardados.stream()
-                                            .map(mun -> new MunicipioOutputDTO(mun.getNombre(), mun.getId()))
-                                            .collect(Collectors.toList());
-
-                                    return municipioSearchService.indexAllMunicipalities(municipiosOutput)
-                                            .thenMany(Flux.fromIterable(municipiosOutput));
-                                })
+                    return this.municipioRepository.saveAll(municipios)
+                            .map(m -> new MunicipioOutputDTO(m.getNombre(), m.getId()));
+                    }
                 );
     }
 
