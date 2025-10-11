@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.ProvinciaOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IProvinciaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import org.slf4j.Logger;

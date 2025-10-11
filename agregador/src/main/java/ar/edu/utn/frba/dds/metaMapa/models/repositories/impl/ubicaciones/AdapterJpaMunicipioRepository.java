@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.ubicaciones;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Municipio;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IMunicipioRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -22,6 +23,12 @@ public class AdapterJpaMunicipioRepository implements IMunicipioRepository {
 
     public Flux<Municipio> saveAll(List<Municipio> municipios) {
         return Mono.fromCallable(() -> this.jpaMunicipioRepository.saveAll(municipios))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+
+    public Flux<Municipio> findAll() {
+        return Mono.fromCallable(this.jpaMunicipioRepository::findAll)
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
     }

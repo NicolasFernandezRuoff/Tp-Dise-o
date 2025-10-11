@@ -48,7 +48,7 @@ public class HechoService implements IHechoService {
     
     @Override
     public Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs) {
-        return Flux.fromIterable(hechoDTOs)
+        return Flux.fromIterable(hechoDTOs )
                 .flatMap(hechoDTO -> {
                     OrigenHecho origen = hechoDTO.getOrigen();
                     Long idExterno = hechoDTO.getIdFuente();

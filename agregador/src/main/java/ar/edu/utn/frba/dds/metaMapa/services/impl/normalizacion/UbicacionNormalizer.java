@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CampoObligatorioException;
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.LocalidadNotFound;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.LocalidadInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.MunicipioInputDTO;
@@ -9,9 +8,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.Provin
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.Centroide;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ILocalidadRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IMunicipioRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IProvinciaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILocalidadRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefAdapter;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
