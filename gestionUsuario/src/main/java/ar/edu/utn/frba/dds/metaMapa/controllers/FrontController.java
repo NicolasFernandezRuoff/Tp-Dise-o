@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -29,27 +26,74 @@ public class FrontController {
 
     // Menu principla Incompleto por agregador
     @GetMapping("/")
-    public Mono<String> home(Model model) {
+    public Mono<String> home(@RequestParam(name = "startIndex", defaultValue = "0") int startIndex,
+                             Model model) {
+        int pageSize = 4; // !cantidad de colecciones por página!
+
         return coleccionesService.obtenerColecciones()
                 .collectList()
                 .doOnNext(colecciones -> {
-                    model.addAttribute("colecciones", colecciones);
+                    int total = colecciones.size();
+                    int fromIndex = Math.max(0, startIndex);
+                    int toIndex = Math.min(fromIndex + pageSize, total);
+
+                    List<ColeccionDTO> pagina = colecciones.subList(fromIndex, toIndex);
+
+                    model.addAttribute("colecciones", pagina);
+                    model.addAttribute("startIndex", fromIndex);
+                    model.addAttribute("hasPrevious", fromIndex > 0);
+                    model.addAttribute("hasNext", toIndex < total);
 
                     if (!colecciones.isEmpty()) {
-                        // Buscar la primera colección que SÍ tenga imagen
                         ColeccionDTO destacada = colecciones.stream()
                                 .filter(c -> c.getImagen() != null && !c.getImagen().isEmpty())
                                 .findFirst()
-                                .orElse(colecciones.get(0)); // si ninguna tiene imagen, uso la primera
+                                .orElse(colecciones.get(0));
 
                         model.addAttribute("coleccionDestacada", destacada);
-
-
-                        System.out.println("Imagen destacada: " + destacada.getImagen());
                     }
                 })
                 .then(Mono.just("homePage"));
     }
+
+    @GetMapping("/colecciones/{id}")
+    public Mono<String> verColeccion(
+            @PathVariable Long id,
+            @RequestParam(required = false) String categoria,
+            @RequestParam(required = false) String titulo,
+            @RequestParam(required = false) String fechaInicio,
+            @RequestParam(required = false) String fechaFin,
+            @RequestParam(required = false) String latitud,
+            @RequestParam(required = false) String longitud,
+            Model model) {
+
+        FiltrosDTO filtros = new FiltrosDTO();
+        filtros.setCategoria(categoria);
+        filtros.setTitulo(titulo);
+        filtros.setFechaInicio(fechaInicio);
+        filtros.setFechaFin(fechaFin);
+        filtros.setLatitud(latitud);
+        filtros.setLongitud(longitud);
+
+        return categoriaService.obtenerCategorias()
+                .collectList()
+                .flatMap(categorias ->
+                        coleccionesService.obtenerColeccionPorIdConFiltro(id, filtros)
+                                .doOnNext(coleccion -> {
+                                    model.addAttribute("coleccion", coleccion);
+                                    model.addAttribute("categorias", categorias);
+                                    model.addAttribute("param", filtros);
+                                })
+                                .then(Mono.just("coleccion"))
+                );
+    }
+
+
+    @GetMapping("/colecciones/{idColeccion}/hechos/{idHecho}")
+    public Mono<String> verHecho(@PathVariable Long idColeccion, @PathVariable Long idHecho, Model model) {
+        return null;
+    }
+
     //======================================
     // Adminsitrador
     //=====================================

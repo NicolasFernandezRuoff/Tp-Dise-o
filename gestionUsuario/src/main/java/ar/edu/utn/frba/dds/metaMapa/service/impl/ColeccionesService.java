@@ -22,14 +22,16 @@ import java.util.*;
 public class ColeccionesService implements IColeccionesService {
     private final WebClient webClient;
     private final IHechoService hechoService;
+    private final ObjectMapper objectMapper;
 
     public ColeccionesService(
             @Value("${APIAgregacion.api.base-url}") String baseUrl,
-            IHechoService hechoService
-    ) {
+            IHechoService hechoService,
+            ObjectMapper objectMapper) {
         System.out.println("Base URL: " + baseUrl + "/colecciones");
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.hechoService = hechoService;
+        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -44,54 +46,72 @@ public class ColeccionesService implements IColeccionesService {
                     return Mono.error(new RuntimeException("Error al obtener colecciones: " + response.statusCode()));
                 })
                 .bodyToFlux(ColeccionDTO.class)
-                .flatMap(coleccion -> {
-                    Long idColeccion = coleccion.getId();
-                    FiltrosDTO filtro = new FiltrosDTO();
-                    return hechoService.solicitarHechosPorIdColeccion(idColeccion, filtro)
-                            .collectList()
-                            .map(hechos -> {
-                                coleccion.setHechosPorColeccion(hechos);
-
-
-
-                                if (hechos != null && !hechos.isEmpty()) {
-                                    coleccion.setImagen(
-                                            hechos.stream()
-                                                    .filter(h -> h.getMultimedia() != null && !h.getMultimedia().isEmpty())
-                                                    .map(h -> h.getMultimedia().get(0))
-                                                    .findFirst()
-                                                    .orElse(null)
-                                    );
-                                }
-                                if (hechos != null && !hechos.isEmpty()) {
-
-
-                                    List<Map<String, String>> ubicacionesSimples = hechos.stream()
-                                            .map(HechoInputDTO::getUbicacion)
-                                            .filter(Objects::nonNull)
-                                            .map(u -> {
-                                                Map<String, String> diccionario = new HashMap<>();
-                                                diccionario.put("latitud", u.getLatitud());
-                                                diccionario.put("longitud", u.getLongitud());
-                                                return diccionario;
-                                            })
-                                            .toList();
-
-                                    try {
-                                        String json = new ObjectMapper().writeValueAsString(ubicacionesSimples);
-                                        coleccion.setUbicacionesJson(json);
-                                    } catch (Exception e) {
-                                        coleccion.setUbicacionesJson("[]");
-                                    }
-
-                                } else {
-                                    coleccion.setUbicacionesJson("[]");
-                                }
-
-                                return coleccion;
-                            })
-                            .defaultIfEmpty(coleccion);
-                })
+                .flatMap(this::enriquecerColeccion)
                 .doOnError(e -> System.err.println("Error al obtener colecciones: " + e.getMessage()));
     }
+
+    @Override
+    public Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosDTO filtro) {
+        return webClient.get()
+                .uri("/colecciones/{idColeccion}", idColeccion)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, response -> {
+                    if (response.statusCode() == HttpStatus.NOT_FOUND) {
+                        return Mono.error(new RuntimeException("Endpoint /colecciones/id no encontrado"));
+                    }
+                    return Mono.error(new RuntimeException("Error al obtener coleccion: " + response.statusCode()));
+                })
+                .bodyToMono(ColeccionDTO.class)
+                .flatMap(coleccion -> enriquecerColeccion(coleccion, idColeccion, filtro))
+                .doOnError(e -> System.err.println("Error al obtener colección: " + e.getMessage()));
+    }
+
+    private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion) {
+        FiltrosDTO filtrosDTO = new FiltrosDTO();
+        return enriquecerColeccion(coleccion, coleccion.getId(), filtrosDTO);
+    }
+
+    private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion, Long idColeccion, FiltrosDTO filtro) {
+        return hechoService.solicitarHechosPorIdColeccion(idColeccion, filtro)
+                .collectList()
+                .map(hechos -> procesarColeccionConHechos(coleccion, hechos))
+                .defaultIfEmpty(coleccion);
+    }
+
+    private ColeccionDTO procesarColeccionConHechos(ColeccionDTO coleccion, List<HechoInputDTO> hechos) {
+        coleccion.setHechosPorColeccion(hechos);
+
+        if (hechos != null && !hechos.isEmpty()) {
+            // Imagen principal
+            coleccion.setImagen(
+                    hechos.stream()
+                            .filter(h -> h.getMultimedia() != null && !h.getMultimedia().isEmpty())
+                            .map(h -> h.getMultimedia().get(0))
+                            .findFirst()
+                            .orElse(null)
+            );
+
+            // Ubicaciones -> JSON
+            List<Map<String, String>> ubicacionesSimples = hechos.stream()
+                    .map(HechoInputDTO::getUbicacion)
+                    .filter(Objects::nonNull)
+                    .map(u -> Map.of(
+                            "latitud", u.getLatitud(),
+                            "longitud", u.getLongitud()
+                    ))
+                    .toList();
+
+            try {
+                coleccion.setUbicacionesJson(objectMapper.writeValueAsString(ubicacionesSimples));
+            } catch (Exception e) {
+                coleccion.setUbicacionesJson("[]");
+            }
+        } else {
+            coleccion.setUbicacionesJson("[]");
+        }
+
+        return coleccion;
+    }
+
+
 }

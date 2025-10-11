@@ -1,10 +1,4 @@
-
-
-
-// /js/homePage.js
-
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("DOM cargado. Inicializando mapas..."); // Agregamos un log para depurar
 
   // Configurar icono por defecto de Leaflet (evita que los pins no se vean)
   const DefaultIcon = L.icon({
@@ -19,7 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Recorremos todos los divs con mapas
   const mapas = document.querySelectorAll(".mapa-coleccion");
-  console.log(`Se encontraron ${mapas.length} mapas para inicializar.`); // Otro log útil
 
   mapas.forEach(div => {
     try {
@@ -33,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Inicializamos el mapa
       const map = L.map(div.id, { zoomControl: false });
+      window.mapaColeccion = map;
 
       // Capa base
       L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
@@ -72,56 +66,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-
-const itemsPorPagina = 4;
-let paginaActual = 1;
-
-const container = document.getElementById("cards-container");
-const containerPaginas = document.querySelector('#cantidad-paginas');
-const prevBtn = document.getElementById("prev-btn");
-const nextBtn = document.getElementById("next-btn");
-
-
-function renderPaginacion() {
-  const totalPaginas = Math.ceil(data.length / itemsPorPagina);
-  containerPaginas.innerHTML = "";
-
-  for (let i = 1; i <= totalPaginas; i++) {
-    const boton = document.createElement("button");
-    boton.className = `btn btn-pagina ${i === paginaActual ? 'btn-primary' : 'btn-outline-primary'}`;
-    boton.innerText = i;
-    boton.addEventListener("click", () => {
-      paginaActual = i;
-      renderCards();
-      renderPaginacion();
-    });
-    containerPaginas.appendChild(boton);
-  }
-
-  prevBtn.disabled = paginaActual === 1;
-  nextBtn.disabled = paginaActual === totalPaginas;
-}
-
-prevBtn.addEventListener("click", (e) => {
-  e.preventDefault();
-  if (paginaActual > 1) {
-    paginaActual--;
-    renderCards();
-    renderPaginacion();
-  }
-});
-
-nextBtn.addEventListener("click", (e) => {
-  e.preventDefault();
-  const totalPaginas = Math.ceil(data.length / itemsPorPagina);
-  if (paginaActual < totalPaginas) {
-    paginaActual++;
-    renderCards();
-    renderPaginacion();
-  }
-});
-
-// Inicializar
-renderCards();
-renderPaginacion();
-

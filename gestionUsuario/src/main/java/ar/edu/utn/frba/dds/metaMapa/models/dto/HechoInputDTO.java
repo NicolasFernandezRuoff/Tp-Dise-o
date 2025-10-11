@@ -12,6 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @ToString
 public class HechoInputDTO {
+    private Long id;
     private String titulo;
     private String descripcion;
     private CategoriaDTO categoria;

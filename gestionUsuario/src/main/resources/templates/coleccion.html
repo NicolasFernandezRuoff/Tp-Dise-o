@@ -8,9 +8,7 @@
     <!-- Bootstrap y Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
 
     <!-- CSS propio -->
     <link th:href="@{/css/variables.css}" rel="stylesheet">
@@ -18,8 +16,6 @@
     <link th:href="@{/css/footer.css}" rel="stylesheet">
     <link th:href="@{/css/coleccion.css}" rel="stylesheet">
 
-    <!-- JS propio -->
-    <script th:src="@{/js/coleccion.js}" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -30,47 +26,124 @@
 <main class="flex-grow-1">
     <!-- Buscador -->
     <div class="container-xxl buscador-principal py-4">
-        <h4>Buscador de colecciones</h4>
-        <form class="buscador-personalizado">
-            <div class="input-group">
-                <input class="form-control" type="search" placeholder="Buscar hechos por categoría, tags, nombre..." aria-label="Buscar">
-                <span class="input-group-text">
-                    <i class="bi bi-search"></i>
-                </span>
+        <h4>Buscador de Hechos por colecciones</h4>
+        <form th:action="@{'/colecciones/' + ${coleccion.id}}" method="get" class="buscador-personalizado">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Categoría</label>
+                    <select class="form-select" name="categoria">
+                        <option value=""
+                                th:selected="${param.categoria == null or param.categoria == ''}">
+                            Todas
+                        </option>
+                        <option th:each="cat : ${categorias}"
+                                th:value="${cat.categoria}"
+                                th:text="${cat.categoria}"
+                                th:selected="${param.categoria != null and param.categoria == cat.categoria}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-control" name="titulo" placeholder="Buscar por título" th:value="${param.titulo}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Fecha desde</label>
+                    <input type="date" class="form-control" name="fechaInicio" th:value="${param.fechaInicio}">
+                </div>
+                <div class="col-md-4 mt-2">
+                    <label class="form-label">Fecha hasta</label>
+                    <input type="date" class="form-control" name="fechaFin" th:value="${param.fechaFin}">
+                </div>
+<!--                Se que en un futuro se va a cambiar-->
+                <div class="col-md-4 mt-2">
+                    <label class="form-label">Latitud</label>
+                    <input type="number" step="any" class="form-control" name="latitud" placeholder="-34.6037" th:value="${param.latitud}">
+                </div>
+                <div class="col-md-4 mt-2">
+                    <label class="form-label">Longitud</label>
+                    <input type="number" step="any" class="form-control" name="longitud" placeholder="-58.3816" th:value="${param.longitud}">
+                </div>
+
+                <div class="col-12 mt-3 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a th:href="@{'/colecciones/' + ${coleccion.id}}" class="btn btn-secondary ms-2">
+                        Limpiar
+                    </a>
+                </div>
             </div>
         </form>
     </div>
-
     <!-- Carousel de Hechos -->
-    <div id="hechosCarousel" class="carousel slide container my-4" data-bs-ride="carousel">
-        <div class="carousel-inner" id="hechos-container"></div>
+    <div th:if="${coleccion}" id="hechosCarousel" class="carousel slide container my-4" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            <div th:each="i : ${#numbers.sequence(0, coleccion.hechosPorColeccion.size() - 1, 3)}"
+                 th:class="'carousel-item ' + (${i == 0} ? 'active' : '')">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <div th:each="hecho : ${coleccion.hechosPorColeccion.subList(i, (i + 3 > coleccion.hechosPorColeccion.size()) ? coleccion.hechosPorColeccion.size() : i + 3)}"
+                         class="card shadow-sm border-0 rounded"
+                         style="width: 22rem;">
+                        <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"
+                             class="card-img-top rounded-top" th:alt="${hecho.titulo}">
+                        <div class="card-body">
+                            <h5 th:text="${hecho.titulo}"></h5>
+                            <p class="text-muted" th:text="${hecho.descripcion}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <button class="carousel-control-prev flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
 
-        <!-- Controles -->
-        <button class="carousel-control-prev flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon"></span>
-        </button>
-        <button class="carousel-control-next flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
-            <span class="carousel-control-next-icon"></span>
-        </button>
-    </div>
+        </div>
+
+
 
     <!-- Lista de Hechos y Mapa -->
     <div class="container my-4 buscador-principal">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="tituloColeccion mb-0">Hechos</h3>
+            <h3 class="tituloColeccion mb-0" th:text="${coleccion.titulo}">Hechos</h3>
             <button id="toggleMapBtn" class="btn btn-outline-primary">
                 <i class="bi bi-map"></i> Ver Mapa
             </button>
         </div>
 
         <div id="mainRow" class="row g-3">
-            <div id="hechosColumna" class="col-12">
-                <div id="hechosPorColeccion" class="row g-3"></div>
+            <div id="hechosColumna" class="col-12 col-lg-8">
+                <div class="row g-3">
+
+                    <div class="col-md-6" th:each="hecho : ${coleccion.hechosPorColeccion}">
+                        <form th:action="@{'/colecciones/' + ${coleccion.id} + '/hechos/' + ${hecho.id}}" method="get">
+                            <button type="submit" class="card h-100 shadow-sm border-0 w-100 text-start p-0"
+                                    style="background:none; border:none; cursor:pointer;">
+                                <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"
+                                     class="card-img-top" th:alt="${hecho.titulo}">
+                                <div class="card-body">
+                                    <h5 class="card-title" th:text="${hecho.titulo}"></h5>
+                                    <p class="card-text text-muted" th:text="${hecho.descripcion}"></p>
+                                    <small class="text-secondary" th:text="${hecho.fechaAcontecimiento}"></small>
+                                </div>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
             </div>
 
             <div id="mapaColumna" class="col-12 col-lg-4 d-none">
                 <div class="mapa-personalizado p-3">
-                    <div id="map-container" style="height:600px;" class="rounded shadow-sm"></div>
+                    <div id="map-container"
+                         class="mapa-coleccion rounded shadow-sm"
+                         th:attr="data-ubicaciones=${coleccion.ubicacionesJson}"
+                         style="height:600px;">
+                    </div>
                 </div>
             </div>
         </div>
@@ -82,9 +155,9 @@
 <!-- Footer -->
 <div th:replace="~{layout/footer :: footer}"></div>
 
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script th:src="@{/js/homePage.js}"></script>
+<script th:src="@{/js/coleccion.js}" defer></script>
 </body>
 </html>
