@@ -6,5 +6,5 @@ import reactor.core.publisher.Mono;
 
 public interface IPaisController {
     Mono<PaisOutputDTO> uploadPais();
-    Mono<PaisOutputDTO> getPais();
+    Mono<PaisOutputDTO> findPais(Long id);
 }

@@ -49,6 +49,7 @@ public class ProvinciaController implements IProvinciaController {
     @GetMapping
     public Flux<ProvinciaOutputDTO> findAllProvincias() {
         return this.provinciaRepository.findAll()
+                .map(p -> new ProvinciaOutputDTO(p.getId(), p.getNombre()));
 
     }
 }
