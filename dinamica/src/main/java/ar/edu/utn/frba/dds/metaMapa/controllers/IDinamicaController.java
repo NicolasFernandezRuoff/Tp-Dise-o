@@ -26,4 +26,5 @@ public interface IDinamicaController {
     Mono<HechoDTO> eliminarHecho(Long idFuente, Long idHecho);
     Mono<Contribuyente> crearUsuario(ContribuyenteDTO contribuyente);
     Contribuyente obtenerContrinuyentePorId (Long idContribuyente);
+    Contribuyente obtenerContrinuyentePorEmail (String email);
 }

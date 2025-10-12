@@ -1,23 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.ContribuyenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.List;
 
 @Service
 public class SolicitudesService implements ISolicitudesService {

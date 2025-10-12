@@ -138,17 +138,27 @@ public class DinamicaController implements IDinamicaController {
 
     @Override
     @PostMapping("contribuyentes")
+    @ResponseStatus(HttpStatus.CREATED)
     public Mono<Contribuyente> crearUsuario(
             @RequestBody ContribuyenteDTO contribuyenteDTO
             ){
         return this.dinamicaService.crearContribuyente(contribuyenteDTO);
     }
     @Override
-    @GetMapping("contribuyentes/{idContribuyente}")
+    @GetMapping("contribuyentes/id/{idContribuyente}")
     public Contribuyente obtenerContrinuyentePorId(
             @PathVariable Long idContribuyente
-    ){
+    ) {
         return this.dinamicaService.obtenerContribnuyentePorId(idContribuyente);
     }
+
+    @Override
+    @GetMapping("contribuyentes/email/{email}")
+    public Contribuyente obtenerContrinuyentePorEmail(
+            @PathVariable String email
+    ) {
+        return this.dinamicaService.obtenerContribnuyentePorEmail(email);
+    }
+
 
 }

@@ -227,9 +227,11 @@ public class MapperDinamica {
                 .apellido(contribuyenteDTO.getApellido())
                 .email(contribuyenteDTO.getEmail())
                 .contraseña(contribuyenteDTO.getContraseña())
-                .esAdmin(contribuyenteDTO.isEsAdmin())
+                .rol(contribuyenteDTO.getRol())
+                .permisos(contribuyenteDTO.getPermisos())
                 .build();
     }
+
 }
 
 

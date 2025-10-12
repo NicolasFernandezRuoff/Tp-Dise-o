@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto;
 
-import ar.edu.utn.frba.dds.metaMapa.models.ContribuyenteDTO;
 import lombok.*;
 
 import java.util.List;

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.ContribuyenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -25,6 +25,32 @@ public class ContribuyenteService implements IContribuyenteService {
                 .bodyToMono(ContribuyenteDTO.class)
                 .onErrorResume(e -> {
                     System.err.println("Error al obtener contribuyente: " + e.getMessage());
+                    return Mono.empty(); // o Mono.just(ContribuyenteDTO.builder().id(idContribuyente).build());
+                });
+    }
+
+    @Override
+    public Mono<ContribuyenteDTO> obtenerContribuyentePorEmail(String email) {
+        return webClientDinamica.get()
+                .uri("/contribuyentes/email/{email}", email)
+                .retrieve()
+                .bodyToMono(ContribuyenteDTO.class)
+                .onErrorResume(e -> {
+                    System.err.println("Error al obtener contribuyente: " + e.getMessage());
+                    return Mono.empty(); // o Mono.just(ContribuyenteDTO.builder().id(idContribuyente).build());
+                });
+    }
+
+    @Override
+    public Mono<ContribuyenteDTO> crearUsuario(ContribuyenteDTO contribuyente) {
+        System.out.println("Creando contribuyente: " + contribuyente);
+        return webClientDinamica.post()
+                .uri("/contribuyentes")
+                .bodyValue(contribuyente)
+                .retrieve()
+                .bodyToMono(ContribuyenteDTO.class)
+                .onErrorResume(e -> {
+                    System.err.println("Error al crear contribuyente: " + e.getMessage());
                     return Mono.empty(); // o Mono.just(ContribuyenteDTO.builder().id(idContribuyente).build());
                 });
     }

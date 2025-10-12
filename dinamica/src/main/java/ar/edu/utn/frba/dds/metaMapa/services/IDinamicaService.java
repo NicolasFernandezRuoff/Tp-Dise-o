@@ -31,5 +31,6 @@ public interface IDinamicaService {
 
     Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO);
     Contribuyente obtenerContribnuyentePorId(Long idContribuyente);
+    Contribuyente obtenerContribnuyentePorEmail(String email);
 }
 
