@@ -21,7 +21,17 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Recomenacion
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/register", "/login", "/css/**", "/js/**", "/images/**", "/", "/colecciones/**", "/hechos/**").permitAll()
+                        .requestMatchers(
+                                "/register",
+                                "/login",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/",
+                                "/colecciones/**",
+                                "/hechos/**",
+                                "/error/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -40,7 +50,7 @@ public class SecurityConfig {
                                 res.sendRedirect("/login?unauthorized")
                         )
                         .accessDeniedHandler((req, res, accessDeniedException) ->
-                                res.sendRedirect("/403")
+                                res.sendRedirect("/error/403")
                         )
                 );
 

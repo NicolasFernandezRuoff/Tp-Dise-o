@@ -60,8 +60,7 @@ public class UsuarioService implements IUsuariosService, UserDetailsService {
 
     @Override
     public Mono<ContribuyenteDTO> crearUsuario(ContribuyenteDTO contribuyente, Boolean administrador) {
-        //Agregar que viaje encriptada ya
-
+        this.cifradoContribuyente(contribuyente);
         if (administrador) {
             contribuyente.setRol(Rol.ADMIN);
             contribuyente.setPermisos(List.of(
@@ -75,6 +74,12 @@ public class UsuarioService implements IUsuariosService, UserDetailsService {
         }
 
         return contribuyenteService.crearUsuario(contribuyente);
+    }
+
+    private ContribuyenteDTO cifradoContribuyente(ContribuyenteDTO contribuyenteDTO) {
+        var encouder = new BCryptPasswordEncoder();
+        contribuyenteDTO.setContraseña(encouder.encode(contribuyenteDTO.getContraseña()));
+        return contribuyenteDTO;
     }
 
 

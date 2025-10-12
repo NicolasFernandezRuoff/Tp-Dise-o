@@ -315,14 +315,8 @@ public class DinamicaService implements IDinamicaService {
     }
 
     public Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO) {
-        Contribuyente contribuyente = MapperDinamica.DTOToContribuyente(this.cifradoContribuyente(contribuyenteDTO));
+        Contribuyente contribuyente = MapperDinamica.DTOToContribuyente(contribuyenteDTO);
         return Mono.justOrEmpty(contribuyentesRespository.save(contribuyente)); // devolvés Mono<Void>
-    }
-
-    private ContribuyenteDTO cifradoContribuyente(ContribuyenteDTO contribuyenteDTO) {
-        var encouder = new BCryptPasswordEncoder();
-        contribuyenteDTO.setContraseña(encouder.encode(contribuyenteDTO.getContraseña()));
-        return contribuyenteDTO;
     }
 
     @Override
