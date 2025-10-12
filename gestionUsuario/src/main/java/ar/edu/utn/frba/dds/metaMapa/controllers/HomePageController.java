@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +20,12 @@ public class HomePageController {
 
     @GetMapping("/")
     public Mono<String> home(@RequestParam(name = "startIndex", defaultValue = "0") int startIndex,
-                             Model model) {
+                             Model model, Authentication authentication) {
+
+        if (authentication != null) {
+            model.addAttribute("usuario", authentication.getPrincipal());
+        }
+
         int pageSize = 4; // !cantidad de colecciones por página!
 
         return coleccionesService.obtenerColecciones()

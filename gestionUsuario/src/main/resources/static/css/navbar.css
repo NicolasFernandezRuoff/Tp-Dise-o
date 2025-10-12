@@ -1,4 +1,4 @@
-.custom-navbar {
+nav.navbar .custom-navbar {
     font-size: 25px;
     font-weight: 700;
     color: var(--primary500) !important;
@@ -27,6 +27,10 @@
     transition: width 0.3s ease;
 }
 
+nav.navbar .custom-navbar-center .nav-link {
+    color: var(--primary500) !important;
+}
+
 .custom-navbar-center .nav-link.active {
     font-weight: 700;
 }
@@ -36,12 +40,32 @@
 }
 
 .btn-login {
-    border-color: var(--borderColor);
-    color: var(--primary500) !important;
+    border: none;
     border-radius: 8px;
-    font-size: 18px;
-    font-weight: 600;
-    padding: 10px 20px;
+    padding: 0.5rem 1rem;
+    color: var(--primary500);
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.btn-login::after {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.btn-login:hover::after {
+    border-color: var(--primary500);
+    transform: scale(1.2);
+}
+
+.btn-login:hover {
+    color: white;
+    background-color: var(--primary500);
 }
 
 .buscador-personalizado input {

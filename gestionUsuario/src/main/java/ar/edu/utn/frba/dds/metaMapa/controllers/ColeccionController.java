@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import reactor.core.publisher.Mono;
 
 @Controller
-@RequestMapping("/coleccion")
+@RequestMapping("/colecciones")
 @RequiredArgsConstructor
 public class ColeccionController {
 
