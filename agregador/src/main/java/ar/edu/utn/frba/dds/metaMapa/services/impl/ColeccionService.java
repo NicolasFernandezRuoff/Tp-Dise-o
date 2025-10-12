@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteConflictError;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioAND;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioNOT;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.patronCriteria.CriterioOR;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.CriterioAND;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.CriterioNOT;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.CriterioOR;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
@@ -21,13 +20,11 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 import jakarta.transaction.Transactional;
 
-import org.hibernate.Hibernate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 @Service
 public class ColeccionService implements IColeccionService {

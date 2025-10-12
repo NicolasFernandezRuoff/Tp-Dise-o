@@ -19,10 +19,9 @@ public class ColeccionMapper {
                 .id(coleccion.getId())
                 .titulo(coleccion.getTitulo())
                 .descripcion(coleccion.getDescripcion())
-                // .algoritmoConsenso(coleccion.getAlgoritmoConsenso() != null ?
-                //         AlgoritmoConsenso.valueOf(coleccion.getAlgoritmoConsenso().getNombre()) :
-                //         AlgoritmoConsenso.SIN_CONSENSO)
-                        .nombreAlgoritmoConsenso(coleccion.getNombreAlgoritmoConsenso())
+                .algoritmoConsenso(coleccion.getAlgoritmoConsenso() != null ?
+                         AlgoritmoConsenso.valueOf(coleccion.getAlgoritmoConsenso().getNombre()) :
+                         AlgoritmoConsenso.SIN_CONSENSO)
                 .fuentes(coleccion.getFuentes().stream().map(FuenteMapper::toDTO).collect(Collectors.toList()))
                 //.criterioDePertenencia(coleccion.getCriterioDePertenencia().toTextoLegible())
                 .build();
@@ -34,9 +33,6 @@ public class ColeccionMapper {
                 .titulo(coleccionDTO.getTitulo())
                 //.criterioDePertenencia(FactoryCriterio.crear(coleccionDTO.getCriterioDePertenencia()))
                 .algoritmoConsenso(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
-                .nombreAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso() != null ?
-                        coleccionDTO.getAlgoritmoConsenso().name() :
-                        AlgoritmoConsenso.SIN_CONSENSO.name())
                 .fuentes(coleccionDTO.getFuentes().stream().map(FuenteMapper::toDomain).collect(Collectors.toList()))
                 .descripcion(coleccionDTO.getDescripcion())
                 .build();
@@ -46,11 +42,10 @@ public class ColeccionMapper {
 
         return Coleccion.builder()
                 .titulo(coleccionDTO.getTitulo())
-                .criterioDePertenencia(FactoryCriterio.crear(coleccionDTO.getCriterioDePertenencia()))
+                .criterios(coleccionDTO.getCriterioDePertenencia().stream()
+                        .map(FactoryCriterio::crearCriterio)
+                        .collect(Collectors.toList()))
                 .algoritmoConsenso(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
-                .nombreAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso() != null ?
-                        coleccionDTO.getAlgoritmoConsenso().name() :
-                        AlgoritmoConsenso.SIN_CONSENSO.name())
                 .descripcion(coleccionDTO.getDescripcion())
                 .fuentes(new ArrayList<>())
                 .build();

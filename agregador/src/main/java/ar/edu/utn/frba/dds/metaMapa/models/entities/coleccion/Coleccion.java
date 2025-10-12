@@ -34,9 +34,10 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "crite_id")
-    private CriterioDePertenencia criterioDePertenencia;
+
+    @OneToMany(mappedBy = "coleccion", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CriterioDePertenencia> criterios = new ArrayList<>();
+
 
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
@@ -52,10 +53,8 @@ public class Coleccion {
     )
     private List<Fuente> fuentes;
 
-    @Column(name="algoritmo_consenso")
-    private String nombreAlgoritmoConsenso;
-
-    @Transient
+    @Enumerated(EnumType.STRING)
+    @Column(name="algoritmo_consenso", nullable = false)
     private IAlgoritmoConsenso algoritmoConsenso; // Converter
 
     public void agregarFuente(Fuente fuente) {
@@ -63,7 +62,7 @@ public class Coleccion {
     }
 
     public boolean hechoCumpleCriterio(Hecho hecho) {
-        return criterioDePertenencia.cumpleCriterio(hecho);
+        return criterios.stream().allMatch(criterio -> criterio.cumpleCriterio(hecho));
     }
 
     public void deleteFuente(Fuente fuente) {

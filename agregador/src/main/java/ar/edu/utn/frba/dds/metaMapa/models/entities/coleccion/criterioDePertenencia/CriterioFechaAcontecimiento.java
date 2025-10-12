@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
 
 import java.time.LocalDateTime;
 
 @Entity
+@DiscriminatorColumn("FECHA_DE_ACONTECIMIENTO")
 public class CriterioFechaAcontecimiento extends CriterioDePertenencia {
 
     public CriterioFechaAcontecimiento(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {

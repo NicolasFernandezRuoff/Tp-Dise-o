@@ -1,12 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 
 import java.util.Map;
 
 @Entity
+@DiscriminatorColumn("TITULO")
 public class CriterioTitulo extends CriterioDePertenencia {
 
     @Column

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertene
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -9,6 +10,7 @@ import jakarta.persistence.ManyToOne;
 import java.util.Objects;
 
 @Entity
+@DiscriminatorColumn("UBICACION")
 public class CriterioUbicacion extends CriterioDePertenencia {
 
     @ManyToOne

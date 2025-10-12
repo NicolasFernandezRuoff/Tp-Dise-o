@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.*;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 
@@ -9,31 +9,28 @@ import java.time.LocalDateTime;
 
 public class FactoryCriterio {
 
+    public static CriterioDePertenencia crearCriterio(CriterioDTO criterioDTO) {
 
-    public static CriterioDePertenencia crear(FiltrosDTO filtros) {
-        CriterioDePertenencia c = new CriterioSmoke();
-
-        // Usamos isBlank porque puede ser que el usuario ya sea de malo o de tosco, pueda meter strings vacios, lo que
-        // provocaría que se filtren cosas igual por cosas vacias sin sentido y siendo carga en el programa
-        if (filtros.getCategoria() != null && !filtros.getCategoria().isBlank()) {
-            c = c.and(new CriterioCategoria(new Categoria(filtros.getCategoria())));
+        if(criterioDTO.getCategoria() != null && !criterioDTO.getCategoria().isBlank()){
+            return new CriterioCategoria(new Categoria(criterioDTO.getCategoria()));
         }
 
-        if (filtros.getTitulo() != null && !filtros.getTitulo().isBlank()) {
-            c = c.and(new CriterioTitulo(filtros.getTitulo()));
+        if(criterioDTO.getLatitud() != null && criterioDTO.getLongitud() != null){
+            Ubicacion ubi = new Ubicacion(criterioDTO.getLongitud(), criterioDTO.getLatitud());
+            return new CriterioUbicacion(ubi);
         }
 
-        if (filtros.getFechaInicio() != null && filtros.getFechaFin() != null) {
-            LocalDateTime inicio = LocalDateTime.parse(filtros.getFechaInicio());
-            LocalDateTime fin = LocalDateTime.parse(filtros.getFechaFin());
-            c = c.and(new CriterioFechaAcontecimiento(inicio, fin));
+        if(criterioDTO.getFechaFin() != null && criterioDTO.getFechaInicio() != null){
+            LocalDateTime inicio = LocalDateTime.parse(criterioDTO.getFechaInicio());
+            LocalDateTime fin = LocalDateTime.parse(criterioDTO.getFechaFin());
+            return new CriterioFechaAcontecimiento(inicio, fin);
         }
 
-        if (filtros.getLatitud() != null && filtros.getLongitud() != null) {
-            Ubicacion ubi = new Ubicacion(filtros.getLongitud(), filtros.getLatitud());
-            c = c.and(new CriterioUbicacion(ubi));
+        if(criterioDTO.getTitulo() != null && !criterioDTO.getTitulo().isBlank()){
+            return new CriterioTitulo(criterioDTO.getTitulo());
         }
 
-        return c;
+        return new CriterioSmoke();
     }
+
 }
