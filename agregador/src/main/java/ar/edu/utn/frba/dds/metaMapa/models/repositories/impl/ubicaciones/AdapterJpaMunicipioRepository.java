@@ -21,19 +21,29 @@ public class AdapterJpaMunicipioRepository implements IMunicipioRepository {
         this.jpaMunicipioRepository = jpaMunicipioRepository;
     }
 
+    @Override
     public Flux<Municipio> saveAll(List<Municipio> municipios) {
         return Mono.fromCallable(() -> this.jpaMunicipioRepository.saveAll(municipios))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
     }
 
+    @Override
     public Flux<Municipio> findAll() {
         return Mono.fromCallable(this.jpaMunicipioRepository::findAll)
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
     }
 
+    @Override
     public Mono<Municipio> findByNombre(String nombre){
         return Mono.fromCallable(() -> this.jpaMunicipioRepository.findByNombre(nombre)).subscribeOn(Schedulers.boundedElastic()).map(Optional::get);
+    }
+
+    @Override
+    public Mono<Municipio> findByNombreAndProvincia(String nombre, Provincia provincia) {
+        return Mono.fromCallable(() -> this.jpaMunicipioRepository.findByNombreAndProvincia(nombre, provincia))
+                .subscribeOn(Schedulers.boundedElastic())
+                .map(Optional::get);
     }
 }

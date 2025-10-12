@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("api/agregador/pais")
+@RequestMapping("api/agregacion/pais")
 public class PaisController implements IPaisController {
     private final IPaisRepository paisRepository;
     private final String PAIS = "Argentina";

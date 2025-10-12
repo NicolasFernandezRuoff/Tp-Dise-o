@@ -7,4 +7,5 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GeorefLocalidad (String nombre,
                                Centroide centroide,
-                               GeorefMunicipio municipio) {}
+                               GeorefMunicipio municipio,
+                               GeorefProvincia provincia) {}
