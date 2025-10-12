@@ -10,7 +10,7 @@ import jakarta.persistence.ManyToOne;
 import java.util.Objects;
 
 @Entity
-@DiscriminatorColumn("UBICACION")
+@DiscriminatorColumn(name="UBICACION")
 public class CriterioUbicacion extends CriterioDePertenencia {
 
     @ManyToOne

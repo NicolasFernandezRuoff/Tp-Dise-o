@@ -2,10 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.CriterioAND;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.CriterioNOT;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.CriterioOR;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
@@ -53,8 +49,7 @@ public class ColeccionService implements IColeccionService {
         System.out.println(coleccionInput.getFuentes());
 
         System.out.println(coleccion);
-    
-        this.persistirCriterioRecursivo(coleccion.getCriterioDePertenencia());
+
 
         return Flux.fromIterable(coleccionInput.getFuentes())
                 .flatMap(this::verificarFuente)
@@ -75,26 +70,6 @@ public class ColeccionService implements IColeccionService {
                         fuenteExistente.getIdFuenteExterna().equals(fuente.getIdFuenteExterna()) &&
                                 fuenteExistente.getTipoFuente().equals(fuente.getTipoFuente()));
     }
-
-    private void persistirCriterioRecursivo(CriterioDePertenencia criterio) {
-        if (criterio == null) return;
-
-        if (criterio instanceof CriterioAND c) {
-            persistirCriterioRecursivo(c.getCriterio1());
-            persistirCriterioRecursivo(c.getCriterio2());
-        } else if (criterio instanceof CriterioOR c) {
-            persistirCriterioRecursivo(c.getCriterio1());
-            persistirCriterioRecursivo(c.getCriterio2());
-        } else if (criterio instanceof CriterioNOT c) {
-            persistirCriterioRecursivo(c.getCriterio());
-        }
-
-        // Guardar solo si aún no tiene ID
-        if (criterio.getCrite_id() == null) {
-            criterioDePertenenciaRepository.save(criterio);
-        }
-    }
-
 
     @Override
     @Transactional
@@ -185,8 +160,6 @@ public class ColeccionService implements IColeccionService {
 
                     coleccion.setAlgoritmoConsenso(nuevoAlgoritmo);
                     logger.info("Algoritmo de consenso seteado en la colección: " + coleccion.getAlgoritmoConsenso().getClass().getSimpleName());
-                    coleccion.setNombreAlgoritmoConsenso(algoritmoInput.getAlgoritmoConsenso().name());
-                    logger.info("Seteamos el algoritmo de consenso: " + coleccion.getNombreAlgoritmoConsenso());
 
                     return coleccionRepository.save(coleccion);
                 })

@@ -53,8 +53,7 @@ public class ConsensoService implements IConsensoService {
     public Mono<Void> procesarConsensoDe(Coleccion coleccion) {
         logger.info("Ejecutando consenso para colección: {}", coleccion.getId());
 
-        String nombreAlgoritmo = coleccion.getNombreAlgoritmoConsenso();
-        IAlgoritmoConsenso algoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromString(nombreAlgoritmo);
+        IAlgoritmoConsenso algoritmo = coleccion.getAlgoritmoConsenso();
 
         if (algoritmo == null) {
             logger.warn("No se encontró algoritmo de consenso para colección: {}", coleccion.getId());

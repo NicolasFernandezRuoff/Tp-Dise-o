@@ -4,7 +4,7 @@ import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
 
 @Entity
-@DiscriminatorColumn("ELIMINADO")
+@DiscriminatorColumn(name="ELIMINADO")
 public class CriterioEliminado extends CriterioDePertenencia{
 
     @Override

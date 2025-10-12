@@ -55,7 +55,10 @@ public class Coleccion {
 
     @Enumerated(EnumType.STRING)
     @Column(name="algoritmo_consenso", nullable = false)
-    private IAlgoritmoConsenso algoritmoConsenso; // Converter
+    private AlgoritmoConsenso algoritmoConsenso;
+
+    @Transient
+    private IAlgoritmoConsenso algoritmoConsensoType; // Converter
 
     public void agregarFuente(Fuente fuente) {
         fuentes.add(fuente);

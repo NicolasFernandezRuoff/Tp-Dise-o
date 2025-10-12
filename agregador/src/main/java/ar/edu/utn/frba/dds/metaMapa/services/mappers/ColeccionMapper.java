@@ -13,14 +13,14 @@ public class ColeccionMapper {
 
     public static ColeccionOutputDTO toDTO(Coleccion coleccion) {
 
-        System.out.println("Mapper Coleccion a DTO algoritmo de consenso: " + coleccion.getNombreAlgoritmoConsenso());
+        //System.out.println("Mapper Coleccion a DTO algoritmo de consenso: " + coleccion.getNombreAlgoritmoConsenso());
 
         return ColeccionOutputDTO.builder()
                 .id(coleccion.getId())
                 .titulo(coleccion.getTitulo())
                 .descripcion(coleccion.getDescripcion())
                 .algoritmoConsenso(coleccion.getAlgoritmoConsenso() != null ?
-                         AlgoritmoConsenso.valueOf(coleccion.getAlgoritmoConsenso().getNombre()) :
+                         AlgoritmoConsenso.valueOf(coleccion.getAlgoritmoConsenso().getClass().getSimpleName().toUpperCase()) :
                          AlgoritmoConsenso.SIN_CONSENSO)
                 .fuentes(coleccion.getFuentes().stream().map(FuenteMapper::toDTO).collect(Collectors.toList()))
                 //.criterioDePertenencia(coleccion.getCriterioDePertenencia().toTextoLegible())
@@ -32,7 +32,8 @@ public class ColeccionMapper {
         return Coleccion.builder()
                 .titulo(coleccionDTO.getTitulo())
                 //.criterioDePertenencia(FactoryCriterio.crear(coleccionDTO.getCriterioDePertenencia()))
-                .algoritmoConsenso(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
+                //.algoritmoConsenso(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
+                .algoritmoConsenso(coleccionDTO.getAlgoritmoConsenso())
                 .fuentes(coleccionDTO.getFuentes().stream().map(FuenteMapper::toDomain).collect(Collectors.toList()))
                 .descripcion(coleccionDTO.getDescripcion())
                 .build();
@@ -45,7 +46,7 @@ public class ColeccionMapper {
                 .criterios(coleccionDTO.getCriterioDePertenencia().stream()
                         .map(FactoryCriterio::crearCriterio)
                         .collect(Collectors.toList()))
-                .algoritmoConsenso(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
+                .algoritmoConsenso(coleccionDTO.getAlgoritmoConsenso())
                 .descripcion(coleccionDTO.getDescripcion())
                 .fuentes(new ArrayList<>())
                 .build();

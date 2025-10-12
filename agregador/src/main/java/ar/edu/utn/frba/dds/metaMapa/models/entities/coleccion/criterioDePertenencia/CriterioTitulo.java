@@ -8,7 +8,7 @@ import jakarta.persistence.Entity;
 import java.util.Map;
 
 @Entity
-@DiscriminatorColumn("TITULO")
+@DiscriminatorColumn(name="TITULO")
 public class CriterioTitulo extends CriterioDePertenencia {
 
     @Column

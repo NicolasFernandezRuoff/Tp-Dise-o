@@ -4,7 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 
 @Entity
-@DiscriminatorColumn("CATEGORÍA")
+@DiscriminatorColumn(name = "CATEGORÍA")
 public class CriterioCategoria extends CriterioDePertenencia {
 
     public CriterioCategoria(Categoria categoria) {

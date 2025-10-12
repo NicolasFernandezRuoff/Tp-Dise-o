@@ -4,7 +4,7 @@ import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
 
 @Entity
-@DiscriminatorColumn("SMOKE")
+@DiscriminatorColumn(name="SMOKE")
 public class CriterioSmoke extends CriterioDePertenencia {
 
     @Override

@@ -7,7 +7,7 @@ import jakarta.persistence.Entity;
 import java.time.LocalDateTime;
 
 @Entity
-@DiscriminatorColumn("FECHA_DE_ACONTECIMIENTO")
+@DiscriminatorColumn(name="FECHA_DE_ACONTECIMIENTO")
 public class CriterioFechaAcontecimiento extends CriterioDePertenencia {
 
     public CriterioFechaAcontecimiento(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
