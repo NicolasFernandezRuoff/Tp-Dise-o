@@ -68,11 +68,12 @@ public class ConsensoService implements IConsensoService {
             return Mono.empty();
         }
 
-        hechoConsensuadoRepository.deleteAllByColeccion_Id(coleccion.getId());
-
-        return this.obtenerHechosDeColeccion(coleccion)
-                .collectList()
-                .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo))
+        return hechoConsensuadoRepository.deleteAllByColeccion_Id(coleccion.getId())
+                .then(Mono.defer(() -> {
+                    return this.obtenerHechosDeColeccion(coleccion)
+                            .collectList()
+                            .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo));
+                }))
                 .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
                 .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
     }
