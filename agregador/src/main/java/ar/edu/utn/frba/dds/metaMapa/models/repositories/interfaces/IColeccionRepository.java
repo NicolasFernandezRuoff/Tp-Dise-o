@@ -13,4 +13,5 @@ public interface IColeccionRepository {
     Mono<Coleccion> save(Coleccion coleccion);
     Mono<Void> delete(Long id);
     Flux<Coleccion> findAll();
+    Mono<Coleccion> findByIdWithCriterios(Long id);
 }

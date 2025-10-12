@@ -13,7 +13,7 @@ public interface IHechoConsensuadoRepository {
     /**
      * Elimina todos los hechos consensuados de una colección específica
      */
-    Mono<Void> deleteByColeccion(Long idColeccion);
+    Mono<Void> deleteAllByColeccion_Id(Long idColeccion);
 
     /**
      * Guarda múltiples hechos consensuados de una vez (operación batch)

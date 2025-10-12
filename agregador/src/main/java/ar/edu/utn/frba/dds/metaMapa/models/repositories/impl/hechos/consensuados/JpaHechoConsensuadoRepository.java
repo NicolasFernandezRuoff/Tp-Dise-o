@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.consensuado
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import jakarta.transaction.Transactional;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import reactor.core.publisher.Mono;
 
 import org.springframework.context.annotation.Profile;
@@ -19,6 +21,7 @@ public interface JpaHechoConsensuadoRepository extends JpaRepository<HechoConsen
      */
     List<HechoConsensuado> findAllByColeccion_Id(Long idColeccion);
 
+    @Query("DELETE FROM HechoConsensuado h WHERE h.coleccion.id = :idColeccion")
     @Transactional
-    void deleteAllByColeccion_Id(Long idColeccion);
+    void deleteAllByColeccion_Id(@Param("idColeccion") Long idColeccion);
 }

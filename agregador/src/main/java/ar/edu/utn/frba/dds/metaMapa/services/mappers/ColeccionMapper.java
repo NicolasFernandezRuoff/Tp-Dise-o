@@ -19,9 +19,7 @@ public class ColeccionMapper {
                 .id(coleccion.getId())
                 .titulo(coleccion.getTitulo())
                 .descripcion(coleccion.getDescripcion())
-                .algoritmoConsenso(coleccion.getAlgoritmoConsenso() != null ?
-                         AlgoritmoConsenso.valueOf(coleccion.getAlgoritmoConsenso().getClass().getSimpleName().toUpperCase()) :
-                         AlgoritmoConsenso.SIN_CONSENSO)
+                .algoritmoConsenso(coleccion.getAlgoritmoConsenso())
                 .fuentes(coleccion.getFuentes().stream().map(FuenteMapper::toDTO).collect(Collectors.toList()))
                 //.criterioDePertenencia(coleccion.getCriterioDePertenencia().toTextoLegible())
                 .build();
@@ -34,6 +32,7 @@ public class ColeccionMapper {
                 //.criterioDePertenencia(FactoryCriterio.crear(coleccionDTO.getCriterioDePertenencia()))
                 //.algoritmoConsenso(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
                 .algoritmoConsenso(coleccionDTO.getAlgoritmoConsenso())
+                .algoritmoConsensoType(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
                 .fuentes(coleccionDTO.getFuentes().stream().map(FuenteMapper::toDomain).collect(Collectors.toList()))
                 .descripcion(coleccionDTO.getDescripcion())
                 .build();
@@ -47,6 +46,7 @@ public class ColeccionMapper {
                         .map(FactoryCriterio::crearCriterio)
                         .collect(Collectors.toList()))
                 .algoritmoConsenso(coleccionDTO.getAlgoritmoConsenso())
+                .algoritmoConsensoType(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
                 .descripcion(coleccionDTO.getDescripcion())
                 .fuentes(new ArrayList<>())
                 .build();

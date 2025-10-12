@@ -158,7 +158,8 @@ public class ColeccionService implements IColeccionService {
                 .flatMap(coleccion -> {
                     IAlgoritmoConsenso nuevoAlgoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoInput.getAlgoritmoConsenso());
 
-                    coleccion.setAlgoritmoConsenso(nuevoAlgoritmo);
+                    coleccion.setAlgoritmoConsensoType(nuevoAlgoritmo);
+                    coleccion.setAlgoritmoConsenso(algoritmoInput.getAlgoritmoConsenso());
                     logger.info("Algoritmo de consenso seteado en la colección: " + coleccion.getAlgoritmoConsenso().getClass().getSimpleName());
 
                     return coleccionRepository.save(coleccion);

@@ -38,9 +38,8 @@ public class AdapterJpaHechoConsensuadoRepository implements IHechoConsensuadoRe
     }
 
    @Override
-    public Mono<Void> deleteByColeccion(Long idColeccion) {
+    public Mono<Void> deleteAllByColeccion_Id(Long idColeccion) {
         return Mono.fromRunnable(() -> jpaHechoConsensuadoRepository.deleteAllByColeccion_Id(idColeccion))
-               .subscribeOn(Schedulers.boundedElastic())
                .then();
     }
 }

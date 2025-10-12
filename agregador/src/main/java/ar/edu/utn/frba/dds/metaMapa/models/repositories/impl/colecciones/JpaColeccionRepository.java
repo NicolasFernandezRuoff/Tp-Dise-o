@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface JpaColeccionRepository extends JpaRepository<Coleccion, Long>{
@@ -17,4 +18,7 @@ public interface JpaColeccionRepository extends JpaRepository<Coleccion, Long>{
             "WHERE c.id = :coleccionId")
     List<Fuente> findFuentesByColeccionId(@Param("coleccionId") Long coleccionId);
 
+
+    @Query("SELECT c FROM Coleccion c LEFT JOIN FETCH c.criterios WHERE c.id = :id")
+    Optional<Coleccion> findByIdWithCriterios(@Param("id") Long id);
 }

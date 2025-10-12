@@ -35,7 +35,8 @@ public class Coleccion {
     private String descripcion;  // column, ver que tan largo puede ser
 
 
-    @OneToMany(mappedBy = "coleccion", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name="colecc_id", referencedColumnName = "id")
     private List<CriterioDePertenencia> criterios = new ArrayList<>();
 
 
@@ -71,4 +72,5 @@ public class Coleccion {
     public void deleteFuente(Fuente fuente) {
         fuentes.removeIf(f -> f.getId().equals(fuente.getId()) && f.getTipoFuente().equals(fuente.getTipoFuente()));
     }
+
 }

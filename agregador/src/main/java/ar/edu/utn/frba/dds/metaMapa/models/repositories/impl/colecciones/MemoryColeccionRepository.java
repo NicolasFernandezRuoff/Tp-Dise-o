@@ -51,4 +51,9 @@ public class MemoryColeccionRepository implements IColeccionRepository {
         return Flux.fromIterable(colecciones.values());
     }
 
+    @Override
+    public Mono<Coleccion> findByIdWithCriterios(Long id) {
+        return null;
+    }
+
 }

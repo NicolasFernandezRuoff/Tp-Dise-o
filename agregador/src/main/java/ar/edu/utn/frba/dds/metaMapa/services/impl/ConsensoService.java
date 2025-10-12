@@ -1,14 +1,18 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsensoFactory;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias.AdapterJpaCategoriaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.consensuados.AdapterJpaHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IConsensoService;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -28,14 +32,16 @@ public class ConsensoService implements IConsensoService {
     private final IHechoConsensuadoRepository hechoConsensuadoRepository;
     private final HechosProvider hechosProvider;
     private final ColeccionService coleccionService;
+    private final AdapterJpaCategoriaRepository adapterJpaCategoriaRepository;
 
     public ConsensoService(IColeccionRepository coleccionRepository,
                            IHechoConsensuadoRepository hechoConsensuadoRepository,
-                           HechosProvider hechosProvider, ColeccionService coleccionService) {
+                           HechosProvider hechosProvider, ColeccionService coleccionService, AdapterJpaCategoriaRepository adapterJpaCategoriaRepository) {
         this.coleccionRepository = coleccionRepository;
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
         this.hechosProvider = hechosProvider;
         this.coleccionService = coleccionService;
+        this.adapterJpaCategoriaRepository = adapterJpaCategoriaRepository;
     }
 
     @Override
@@ -50,30 +56,25 @@ public class ConsensoService implements IConsensoService {
     }
 
     @Override
+    @Transactional
     public Mono<Void> procesarConsensoDe(Coleccion coleccion) {
         logger.info("Ejecutando consenso para colección: {}", coleccion.getId());
 
-        IAlgoritmoConsenso algoritmo = coleccion.getAlgoritmoConsenso();
+        AlgoritmoConsenso algoritmoEnum = coleccion.getAlgoritmoConsenso();
+        IAlgoritmoConsenso algoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoEnum);
 
         if (algoritmo == null) {
             logger.warn("No se encontró algoritmo de consenso para colección: {}", coleccion.getId());
             return Mono.empty();
         }
 
-        // return this.hechoConsensuadoRepository.deleteByColeccion(coleccion.getId())
-        //         .doOnSuccess(v -> logger.debug("Hechos consensuados previos eliminados para colección: {}", coleccion.getId()))
-        //         .then(this.obtenerHechosDeColeccion(coleccion)
-        //                 .collectList()
-        //                 .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo)))
-        //         .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
-        //         .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
+        hechoConsensuadoRepository.deleteAllByColeccion_Id(coleccion.getId());
 
-        return Mono.fromRunnable(() -> hechoConsensuadoRepository.deleteByColeccion(coleccion.getId()))
-            .then(this.obtenerHechosDeColeccion(coleccion)
-                    .collectList()
-                    .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo)))
-            .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
-            .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
+        return this.obtenerHechosDeColeccion(coleccion)
+                .collectList()
+                .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo))
+                .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
+                .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
     }
 
     private Mono<Void> procesarGruposDeHechos(List<Hecho> hechos,
@@ -124,7 +125,7 @@ public class ConsensoService implements IConsensoService {
     }
 
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
-        return this.coleccionRepository.findById(coleccion.getId())
+        return this.coleccionRepository.findByIdWithCriterios(coleccion.getId())
                 .flatMap(this.hechosProvider::findAllHechos)
                 .flatMapMany(Flux::fromIterable);
     //             .flatMapMany(hechos -> Flux.fromIterable(hechos)

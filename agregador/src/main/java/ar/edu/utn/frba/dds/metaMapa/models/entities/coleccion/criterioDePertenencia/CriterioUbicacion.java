@@ -2,19 +2,16 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertene
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
-import jakarta.persistence.DiscriminatorColumn;
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 
 import java.util.Objects;
 
 @Entity
-@DiscriminatorColumn(name="UBICACION")
+@DiscriminatorValue("UBICACION")
 public class CriterioUbicacion extends CriterioDePertenencia {
 
     @ManyToOne
-    @JoinColumn(name = "id", nullable = false)
+    @JoinColumn(name = "ubicacion_id", referencedColumnName = "id", nullable = true)
     private Ubicacion ubicacion;
 
 
