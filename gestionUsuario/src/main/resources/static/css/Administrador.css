@@ -25,6 +25,22 @@
     margin-bottom: 1rem;
   }
 
+  .alert-success {
+    background-color: var(--verdeAgua);
+    color: white;
+    border: none;
+  }
+
+  .alert-danger {
+    background-color: var(--bordoSuave);
+    color: white;
+    border: none;
+  }
+
+  .alert button.btn-close {
+    filter: invert(1); /* hace visible la X sobre fondo oscuro */
+  }
+
   .caja-principal{
     margin-top: 50px;
   }

@@ -69,7 +69,8 @@ public class FuenteService implements IFuenteService {
 
                     return builder.build();
                 })
-                .flatMap(parts -> webClientEstatica.post()
+                .flatMap(parts ->
+                        webClientEstatica.post()
                         .uri("/path")
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .body(BodyInserters.fromMultipartData(parts))

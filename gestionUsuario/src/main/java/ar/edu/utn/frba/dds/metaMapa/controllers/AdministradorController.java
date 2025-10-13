@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/administrador")
@@ -26,18 +27,24 @@ public class AdministradorController {
     @PostMapping(value = "/crearFuente", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String crearFuenteForm(
             @ModelAttribute FuenteDTO fuenteDTO,
-            @RequestParam("archivo") MultipartFile archivo,
-            Model model) {
+            @RequestParam(name = "archivo", required = false) MultipartFile archivo,
+            RedirectAttributes redirectAttributes) {
         try {
+            System.out.println("Archivo recibido: " + (archivo != null ? archivo.getOriginalFilename() : "null"));
 
             fuenteService.crearFuente(fuenteDTO, archivo).block();
+            // Los busque en interneto y estan re facheros
+            redirectAttributes.addFlashAttribute("alertaTipo", "success");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Fuente creada correctamente.");
             return "redirect:/administrador";
 
         } catch (Exception ex) {
             ex.printStackTrace();
-            model.addAttribute("mensaje", "Ocurrió un error al crear la fuente: " + ex.getMessage());
-            return "error/500"; // ← Thymeleaf buscará templates/error/500.html
-        }
+            // Los busque en interneto y estan re facheros
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al crear la fuente: " + ex.getMessage());
+            return "redirect:/administrador"; }
     }
-
 }
+
+

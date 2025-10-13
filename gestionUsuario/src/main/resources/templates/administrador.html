@@ -26,6 +26,13 @@
 <!-- Contenido -->
 <main class="flex-grow-1">
     <div class="container py-5">
+
+        <div th:if="${alertaMensaje}" class="alert alert-dismissible fade show"
+             th:classappend="' alert-' + ${alertaTipo}" role="alert">
+            <span th:text="${alertaMensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+
         <div class="row g-4">
 
             <!-- Tarjeta 1 -->
