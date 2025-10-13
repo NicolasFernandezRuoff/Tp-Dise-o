@@ -32,7 +32,8 @@ public abstract class FuenteHechosAdapter {
                     .collectList()
                     .block();
         } catch (Exception e) {
-            throw new RuntimeException("Error al obtener los hechos de la API", e);
+            System.err.println("⚠️ No se pudo conectar con la API externa (" + baseUrl + "): " + e.getMessage());
+            return List.of();
         }
     }
 }
