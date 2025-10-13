@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @ToString
 public class ContribuyenteDTO {
-    private Long id;
+    private Long idContribuyente;
     private String nombre;
     private String apellido;
     private String email;

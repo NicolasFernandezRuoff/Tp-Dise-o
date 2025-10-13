@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.*;
 import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.http.codec.multipart.FilePart;
@@ -18,6 +19,10 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,65 +42,47 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Mono<Void> guardarHecho(HechoInputDTO hecho, Flux<FilePart> imagenes) {
+    public Mono<Void> guardarHecho(HechoInputDTO hecho, List<MultipartFile> imagenes, Long idUsuario) {
         ObjectMapper mapper = new ObjectMapper();
-        hecho.setIdContribuyente(1L); // Temporal
 
-        System.out.println("Hechooo" + hecho);
-        inicializarObjetosAnidados(hecho);
+        hecho.setIdContribuyente(idUsuario);
+
 
         return Mono.fromCallable(() -> mapper.writeValueAsString(hecho))
-                .flatMapMany(hechoJson -> {
+                .flatMap(hechoJson -> {
                     MultipartBodyBuilder builder = new MultipartBodyBuilder();
-                    builder.part("hecho", hechoJson)
-                            .contentType(MediaType.APPLICATION_JSON);
+                    builder.part("hecho", hechoJson).contentType(MediaType.APPLICATION_JSON);
 
-                    if (imagenes != null) {
-                        return imagenes
-                                .flatMap(filePart ->
-                                        filePart.content()
-                                                .map(dataBuffer -> dataBuffer.readableByteCount())
-                                                .reduce(Integer::sum)
-                                                .thenReturn(filePart) // devuelve el FilePart para seguir construyendo el multipart
-                                )
-                                .collectList()
-                                .map(lista -> {
-                                    // Agregamos cada FilePart al builder sin imprimir nada
-                                    lista.forEach(fp -> builder.part("file", fp)
-                                            .contentType(fp.headers().getContentType()));
-                                    return builder.build();
-                                });
-                    } else {
-                        return Mono.just(builder.build());
+                    if (imagenes != null && !imagenes.isEmpty()) {
+                        imagenes.forEach(file -> {
+                            try {
+                                // Copiar archivo temporal a un path seguro
+                                Path tempFile = Files.createTempFile("upload-", file.getOriginalFilename());
+                                Files.copy(file.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
+
+                                builder.part("file", new FileSystemResource(tempFile.toFile()))
+                                        .filename(file.getOriginalFilename())
+                                        .contentType(MediaType.parseMediaType(file.getContentType()));
+                            } catch (IOException e) {
+                                throw new RuntimeException("Error copiando archivo temporal: " + e.getMessage(), e);
+                            }
+                        });
                     }
+
+                    return Mono.just(builder.build());
                 })
-                .flatMap(parts ->
-                        webClientDinamica.post()
-                                .uri("/1/hechos")
-                                .contentType(MediaType.MULTIPART_FORM_DATA)
-                                .body(BodyInserters.fromMultipartData(parts))
-                                .retrieve()
-                                .bodyToMono(HechoInputDTO.class)
-                                .doOnError(err -> System.err.println("Error al crear hecho: " + err.getMessage()))
-                                .then()
-                ).then();
+                .flatMap(parts -> webClientDinamica.post()
+                        .uri("/1/hechos")
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .body(BodyInserters.fromMultipartData(parts))
+                        .retrieve()
+                        .bodyToMono(Void.class)
+                        .doOnError(err -> System.err.println("Error al crear hecho: " + err.getMessage()))
+                )
+                .then();
     }
-    // TODO creo qeu ya se puede sacar esto
-    private void inicializarObjetosAnidados(HechoInputDTO hecho) {
-        if (hecho.getUbicacion() == null) hecho.setUbicacion(new UbicacionDTO());
-        UbicacionDTO ubicacion = hecho.getUbicacion();
 
-        if (ubicacion.getLocalidad() == null) ubicacion.setLocalidad(new LocalidadDTO());
-        LocalidadDTO localidad = ubicacion.getLocalidad();
 
-        if (localidad.getMunicipio() == null) localidad.setMunicipio(new MunicipioDTO());
-        MunicipioDTO municipio = localidad.getMunicipio();
-
-        if (municipio.getProvincia() == null) municipio.setProvincia(new ProvinciaDTO());
-        ProvinciaDTO provincia = municipio.getProvincia();
-
-        if (provincia.getPais() == null) provincia.setPais(new PaisDTO());
-    }
 
 
     @Override

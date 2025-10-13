@@ -1,19 +1,21 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
-import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.codec.multipart.FilePart;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 
 @Controller
@@ -24,6 +26,7 @@ public class HechosController {
     private final IColeccionesService coleccionesService;
     private final IHechoService hechosService;
     private final ICategoriaService categoriaService;
+    private final IContribuyenteService contribuyenteService;
 
     @GetMapping("/cargaDeHechos")
     public Mono<String> mostrarFormularioCarga(Model model) {
@@ -41,13 +44,46 @@ public class HechosController {
                 });
     }
 
-    // Se encarga de orquestar todos los llamados de guarda hechos y de redirigir al usuario
-    @PostMapping("")
-    public Mono<String> registrarNuevoHecho(
+//    @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+//    public ResponseEntity<String> registrarNuevoHecho(
+//            @ModelAttribute HechoInputDTO hechoInputDTO,
+//            @RequestParam("imagenes") List<MultipartFile> fotos,
+//            Authentication authentication
+//    ) {
+//        Long idUsuario = 1L;
+//        System.out.println("Hecho DTO recibido: " + hechoInputDTO);
+//        System.out.println("Cantidad de fotos: " + fotos.size());
+//
+//        hechosService.guardarHecho(hechoInputDTO, fotos, idUsuario).subscribe();
+//        return ResponseEntity.ok("Hecho registrado correctamente");
+//    }
+//
+    @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
-            @RequestPart("imagenes") Flux<FilePart> fotos
+            @RequestParam("imagenes") List<MultipartFile> fotos,
+            Authentication authentication
     ) {
-        return hechosService.guardarHecho(hechoInputDTO, fotos)
-                .then(Mono.just("redirect:/hechos")); // Falta agregar el id pero para eso neceisto de agregador
+        Mono<Void> guardarHechoMono;
+        try {
+            if (authentication != null && authentication.getName() != null) {
+
+                guardarHechoMono = contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                        .flatMap(contribuyenteDTO -> {
+                            return hechosService.guardarHecho(hechoInputDTO, fotos, contribuyenteDTO.getIdContribuyente());
+                        })
+                        .then();
+            } else {
+                guardarHechoMono = hechosService.guardarHecho(hechoInputDTO, fotos, null).then();
+            }
+
+            guardarHechoMono.block();
+            return ResponseEntity.ok("Hecho registrado correctamente"); // Va a ser una redireccion esto
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al registrar hecho: " + ex.getMessage());
+        }
     }
 }

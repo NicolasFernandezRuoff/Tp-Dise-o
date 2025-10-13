@@ -7,14 +7,19 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.time.LocalDateTime;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/dinamicas/fuentes")
 public class DinamicaController implements IDinamicaController {
@@ -50,19 +55,16 @@ public class DinamicaController implements IDinamicaController {
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<HechoDTO> crearHecho(
             @PathVariable Long idFuente,
-            @RequestPart("hecho") HechoInputDTO hecho,
+            @RequestPart("hecho") String hechoJson,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
-    ) {
-        System.out.println("HECHO INPUT" + hecho);
+    ) throws JsonProcessingException {
+        HechoInputDTO hecho = new ObjectMapper().readValue(hechoJson, HechoInputDTO.class);
         if (imagenes == null) {
             return this.dinamicaService.cargarHecho(hecho, null);
         }
-
-        return imagenes
-                .collectList()
-                .flatMap(lista -> this.dinamicaService.cargarHecho(hecho, lista));
+        return imagenes.collectList()
+                .flatMap(list -> this.dinamicaService.cargarHecho(hecho, list));
     }
-
     @Override
     @PostMapping( "{idFuente}/solicitudes") //TODO comvertirlo a patch cuando haya base de datos (poder pasarlke parametro esfecificos)
     @ResponseStatus(HttpStatus.CREATED)
@@ -141,9 +143,11 @@ public class DinamicaController implements IDinamicaController {
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<Contribuyente> crearUsuario(
             @RequestBody ContribuyenteDTO contribuyenteDTO
-            ){
+    ){
+        System.out.println("dto" + contribuyenteDTO);
         return this.dinamicaService.crearContribuyente(contribuyenteDTO);
     }
+
     @Override
     @GetMapping("contribuyentes/id/{idContribuyente}")
     public Contribuyente obtenerContrinuyentePorId(

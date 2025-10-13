@@ -10,6 +10,6 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IHechoService {
-    Mono<Void> guardarHecho(HechoInputDTO hecho, Flux<FilePart> fotos);
+    Mono<Void> guardarHecho(HechoInputDTO hecho, List<MultipartFile> fotos, Long idUsuario);
     Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosDTO filtrosDTO);
 }

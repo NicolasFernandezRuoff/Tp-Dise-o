@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
+import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +13,7 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/solicitudes")
 @RequiredArgsConstructor
 public class SolicitudesController {
+    private final IContribuyenteService contribuyenteService;
     private final ISolicitudesService solicitudesService;
 
     @GetMapping("/pendientes")
@@ -35,15 +38,32 @@ public class SolicitudesController {
                 });
     }
 
+    // Tengo que hacer esto ya que dinamica certifica las solicitudes segun el contribuyente
     @PostMapping("/solicitudesPendientes/{idSolicitud}/aprobar")
-    public Mono<String> aprobarSolicitudPendiente(@PathVariable Long idSolicitud) {
-        return solicitudesService.aprobarSolicitudPendiente(1L, idSolicitud, 1L)
+    public Mono<String> aprobarSolicitudPendiente(@PathVariable Long idSolicitud, Authentication authentication) {
+        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                .flatMap(contribuyenteDTO -> {
+                    return solicitudesService.aprobarSolicitudPendiente(
+                            1L,
+                            idSolicitud,
+                            contribuyenteDTO.getIdContribuyente()
+
+                    );
+                })
                 .then(Mono.just("redirect:/solicitudes/pendientes"));
     }
 
     @PostMapping("/solicitudesPendientes/{idSolicitud}/rechazar")
-    public Mono<String> rechazarSolicitudPendiente(@PathVariable Long idSolicitud) {
-        return solicitudesService.rechazarSolicitudPendiente(1L, idSolicitud, 1L)
+    public Mono<String> rechazarSolicitudPendiente(@PathVariable Long idSolicitud, Authentication authentication) {
+        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                .flatMap(contribuyenteDTO -> {
+                    return solicitudesService.rechazarSolicitudPendiente(
+                            1L,
+                            idSolicitud,
+                            contribuyenteDTO.getIdContribuyente()
+
+                    );
+                })
                 .then(Mono.just("redirect:/solicitudes/pendientes"));
     }
 

@@ -6,17 +6,21 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 
 public interface IDinamicaController {
     Flux<HechoDTO> obtenerHechos(Long idFuente, String updateAt);
     Mono<HechoDTO> obtenerHechosPorId(Long idFuente,Long idHechos);
-    Mono<HechoDTO> crearHecho(Long idFuente, HechoInputDTO hecho, Flux<FilePart> imagenes);
+    Mono<HechoDTO> crearHecho(Long idFuente, String hechoJson, Flux<FilePart> imagenes) throws JsonProcessingException;
     Mono<SolicitudDeModificacionDTO> crearSolicitud(Long idFuente, SolicitudDeModificacionDTO solicitud);
     Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idFuente,Long idAdministrador);
     Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorId(Long idFuente,Long idSolicitud, Long idAdministrador);
