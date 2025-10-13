@@ -1,17 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioEliminado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,7 +54,7 @@ public class Coleccion {
     @Enumerated(EnumType.STRING)
     @Column(name="algoritmo_consenso", nullable = false)
     private AlgoritmoConsenso algoritmoConsenso;
-
+    {}
     @Transient
     private IAlgoritmoConsenso algoritmoConsensoType; // Converter
 

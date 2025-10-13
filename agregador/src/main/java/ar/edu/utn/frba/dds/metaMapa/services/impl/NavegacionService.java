@@ -1,20 +1,16 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryCriterio;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryFiltros;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro.Filtro;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro.Filtro;
 import org.springframework.stereotype.Service;
-
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
-
 import java.util.List;
 
 @Service
@@ -38,7 +34,6 @@ public class NavegacionService implements INavegacionService {
                 .map(HechoMapper::toDTO)
                 .collectList();
     }
-
 
     @Override
     public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {

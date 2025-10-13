@@ -1,7 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

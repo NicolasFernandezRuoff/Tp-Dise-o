@@ -6,8 +6,6 @@ import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;
 import org.hibernate.tool.schema.spi.CommandAcceptanceException;
 import org.springframework.dao.DataIntegrityViolationException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -136,5 +134,33 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.FAILED_DEPENDENCY)
                 .body("algo salio mal en la API georef: " + ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidDateException.class)
+    public ResponseEntity<String> handleInvalidDateException(InvalidDateException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("La fecha ingresada tiene un formato inválido");
+    }
+
+    @ExceptionHandler(DateCannotBeNullException.class)
+    public ResponseEntity<String> handleDateCannotBeNullException(DateCannotBeNullException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("La fecha ingresada es nula");
+    }
+
+    @ExceptionHandler(LocalidadNotFound.class)
+    public ResponseEntity<String> handleLocalidadNotFound(LocalidadNotFound ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("La localidad no se encontró");
+    }
+
+    @ExceptionHandler(UbicacionCannotBeNullException.class)
+    public ResponseEntity<String> handleUbicacionCannotBeNullException(UbicacionCannotBeNullException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("La ubicacion no puede ser nula");
     }
 }

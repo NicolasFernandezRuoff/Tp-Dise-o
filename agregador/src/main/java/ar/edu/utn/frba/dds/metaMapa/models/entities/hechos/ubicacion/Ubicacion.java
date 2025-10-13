@@ -1,11 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -33,6 +31,13 @@ public class Ubicacion {
     public Ubicacion(String latitud, String longitud) {
         this.latitud = latitud;
         this.longitud = longitud;
+    }
+
+    public Ubicacion(String latitud, String longitud, String calleAltura, Localidad localidad) {
+        this.latitud = latitud;
+        this.longitud = longitud;
+        this.calleAltura = calleAltura;
+        this.localidad = localidad;
     }
 
 }

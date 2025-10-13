@@ -1,22 +1,20 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-
-import java.util.List;
-
+import reactor.core.publisher.Mono;
 
 public interface INormalizacionService {
-    
     /**
-     * Normaliza un hecho aplicando todos los normalizadores disponibles.
+     * Devuelve un hecho normalizado en caso de exito
+     * @param hecho
+     * @param fuente
+     * @param categoria
+     * @return Hecho
      */
-    Hecho normalizar(Hecho hecho);
-    
-    /**
-     * Normaliza una lista de hechos aplicando todos los normalizadores disponibles.
-     * 
-     * @param hechos Lista de hechos a normalizar
-     * @return Lista de hechos normalizados
-     */
-    List<Hecho> normalizar(List<Hecho> hechos);
+    Mono<Hecho> normalizarUbiYFecha(HechoInputDTO hecho, Fuente fuente, Categoria categoria);
+
+    Mono<Categoria> normalizarCategoria(String nombreCategoria);
 }

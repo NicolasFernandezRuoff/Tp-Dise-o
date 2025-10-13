@@ -1,11 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuentesNotFound;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
-import ar.edu.utn.frba.dds.metaMapa.services.impl.ColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRefrescoService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import org.slf4j.Logger;
@@ -13,8 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.ArrayList;
 
 @Service
 public class RefrescoService implements IRefrescoService {

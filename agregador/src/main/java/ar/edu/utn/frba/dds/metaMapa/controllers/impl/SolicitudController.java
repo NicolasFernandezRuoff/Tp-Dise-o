@@ -1,16 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.ISolicitudController;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ICambioDeEstadoService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.ISolicitudController;
-import reactor.core.publisher.Mono;
-import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 

@@ -60,13 +60,13 @@ public class ProxyService implements IProxyService {
                         Flux<Hecho> hechos = this.hechosRepository.obtenerHechosDeUnaPagina(id,filtros.getPagina(), filtros.getPageSize(), filtros.getLastUpdateAsDateTime());
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     } else {
-                        System.out.println(id);
                         Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtros)
                                 .filter(h -> h.getUpdateAt() == null || h.getUpdateAt().isAfter(filtros.getLastUpdateAsDateTime()));
                         return hechos.map(MapperProxy::hechoToHechoDTO);
                     }
                 });
     }
+
     @Override
     public Mono<Long> agregarFuente(FuenteDTOInput fuenteDTOInput){
         Fuente fuente = new Fuente(fuenteDTOInput.getTipoFuente(), fuenteDTOInput.getUrl(), fuenteDTOInput.getApiKey());

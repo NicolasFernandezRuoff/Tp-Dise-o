@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
-@Repository
+
 @Profile("memory")
 public class CategoriaRepository implements ICategoriaRepository {
     private Map<Long, Categoria> categorias = new HashMap<>();

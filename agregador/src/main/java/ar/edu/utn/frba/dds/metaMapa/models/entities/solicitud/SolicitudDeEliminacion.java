@@ -1,4 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
+
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CampoObligatorioException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
@@ -7,11 +8,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import smile.validation.metric.ContingencyTable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Setter
 @Getter

@@ -133,6 +133,6 @@ public class ConsensoService implements IConsensoService {
     //                     .filter(coleccion::hechoCumpleCriterio)   // aplica el criterio de la colección
     //             );
     }
-    
+
 
 } 

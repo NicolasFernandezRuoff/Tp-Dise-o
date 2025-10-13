@@ -43,18 +43,12 @@ public class ColeccionService implements IColeccionService {
     @Transactional
     public Mono<ColeccionOutputDTO> createColeccion(ColeccionInputDTO coleccionInput) {
         logger.info("Creando nueva colección: {}", coleccionInput.getTitulo());
-
         Coleccion coleccion = ColeccionMapper.toDomainSinFuentes(coleccionInput);
-        System.out.println(coleccionInput);
-        System.out.println(coleccionInput.getFuentes());
-
-        System.out.println(coleccion);
-
 
         return Flux.fromIterable(coleccionInput.getFuentes())
                 .flatMap(this::verificarFuente)
                 .filter(fuente -> !tieneFuente(coleccion, fuente))
-                .collectList() 
+                .collectList()
                 .flatMap(fuentesValidas -> {
                     fuentesValidas.forEach(coleccion::agregarFuente);
                     return coleccionRepository.save(coleccion);

@@ -2,8 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 

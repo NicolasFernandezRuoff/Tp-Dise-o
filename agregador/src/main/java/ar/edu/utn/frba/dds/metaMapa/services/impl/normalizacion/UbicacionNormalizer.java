@@ -1,0 +1,167 @@
+package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
+
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CampoObligatorioException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.LocalidadInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.MunicipioInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.ProvinciaInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.Centroide;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPaisRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefAdapter;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.normalizadoresUbicacion.LocalidadNormalizer;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.normalizadoresUbicacion.MunicipioNormalizer;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.normalizadoresUbicacion.ProvinciaNormalizer;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
+
+import java.util.Optional;
+
+@Component
+public class UbicacionNormalizer {
+    private final MunicipioNormalizer municipioNormalizer;
+    private final ProvinciaNormalizer provinciaNormalizer;
+    private final LocalidadNormalizer localidadNormalizer;
+    private final IPaisRepository paisRepository;
+    private final GeorefAdapter georefAdapter;
+    private final String DEFAULT = "DESCONOCIDO";
+    private final String defaultPais = "Argentina";
+
+    public UbicacionNormalizer(MunicipioNormalizer municipioNormalizer,
+                               ProvinciaNormalizer provinciaNormalizer,
+                               LocalidadNormalizer localidadNormalizer,
+                               IPaisRepository paisRepository,
+                               GeorefAdapter georefAdapter) {
+        this.municipioNormalizer = municipioNormalizer;
+        this.provinciaNormalizer = provinciaNormalizer;
+        this.localidadNormalizer = localidadNormalizer;
+        this.paisRepository = paisRepository;
+        this.georefAdapter = georefAdapter;
+    }
+
+    public Mono<Ubicacion> normalizarUbicacion(HechoInputDTO hechoInputDTO) {
+        UbicacionInputDTO ubiInputDTO = hechoInputDTO.getUbicacion();
+
+        // Solo tiene lat y long --> caso de csv o proxy catedra
+        if (this.tieneLatLon(ubiInputDTO)) {
+            if (tieneLocalidad(ubiInputDTO))
+                return this.armarUbicacionPorLocalidad(ubiInputDTO);
+
+            return georefAdapter.locationNormalizer(ubiInputDTO)
+                    .map(u -> {
+                                u.setCalleAltura(ubiInputDTO.getCalleYAltura() != null ? ubiInputDTO.getCalleYAltura() : "DESCONOCIDO");
+                                return u;
+                            }
+                    );
+        }
+        if (this.tieneLocalidad(ubiInputDTO))
+            return this.crearUbicacionConLocalidad(ubiInputDTO.getLocalidad());
+        else if (this.tieneMunicipio(ubiInputDTO))
+            return this.crearUbicacionConMunicipio(ubiInputDTO.getLocalidad().getMunicipio());
+        else if (this.tieneProvincia(ubiInputDTO))
+            return this.crearUbicacionConProvincia(ubiInputDTO.getLocalidad().getMunicipio().getProvincia());
+        else
+            return Mono.error(new CampoObligatorioException(
+                    "La ubicación para el Hecho: " + hechoInputDTO.getIdHechoExterno() +
+                            " de origen: " + hechoInputDTO.getOrigen() + "no existe. Se descarta"));
+
+    }
+
+    private Mono<Ubicacion> armarUbicacionPorLocalidad(UbicacionInputDTO ubiInputDTO) {
+        String nombreLocalidad = ubiInputDTO.getLocalidad().getNombre();
+        String nombreMunicipio = tieneMunicipio(ubiInputDTO) ?
+                ubiInputDTO.getLocalidad().getMunicipio().getNombre() : null;
+        String nombreProvincia = tieneProvincia(ubiInputDTO) ?
+                ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre() : null;
+
+        // Flujo en cadena: Provincia → Municipio → Localidad
+        return this.paisRepository.findById(1L)
+                .flatMap(pais ->
+                        provinciaNormalizer.obtenerProvincia(nombreProvincia, pais)
+                                .flatMap(provincia ->
+                                        municipioNormalizer.obtenerMunicipio(nombreMunicipio, provincia)
+                                                .flatMap(municipio ->
+                                                        localidadNormalizer.obtenerLocalidad(nombreLocalidad, municipio)
+                                                                .map(localidad -> Ubicacion.builder()
+                                                                        .calleAltura(Optional.ofNullable(
+                                                                                ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                                                                        .latitud(ubiInputDTO.getLat())
+                                                                        .longitud(ubiInputDTO.getLon())
+                                                                        .localidad(localidad)
+                                                                        .build()
+                                                                )
+                                                )
+                                ))
+                ;
+    }
+
+    private boolean tieneLocalidad(UbicacionInputDTO ubiInputDTO) {
+        return ubiInputDTO.getLocalidad() != null &&
+                ubiInputDTO.getLocalidad().getNombre() != null;
+    }
+
+    private boolean tieneMunicipio(UbicacionInputDTO ubiInputDTO) {
+        return ubiInputDTO.getLocalidad() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio().getNombre() != null;
+    }
+
+    private boolean tieneProvincia(UbicacionInputDTO ubiInputDTO) {
+        return ubiInputDTO.getLocalidad() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio().getProvincia() != null &&
+                ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre() != null;
+    }
+
+    private boolean tieneLatLon(UbicacionInputDTO ubiInputDTO) {
+        return ubiInputDTO.getLat() != null && ubiInputDTO.getLon() != null;
+    }
+
+    // ToDo: delegar y arreglar que se busque a la bdd
+    private Ubicacion crearUbicacionSegun(String nombreLocalidad,
+                                          String nombreMunicipio,
+                                          String nombreProvincia,
+                                          Centroide centroide) {
+        Provincia provincia = Provincia.builder()
+                .nombre(nombreProvincia)
+                .pais(Pais.builder().nombre(defaultPais).build())
+                .build();
+
+        Municipio municipio = Municipio.builder()
+                .nombre(nombreMunicipio)
+                .provincia(provincia)
+                .build();
+
+        Localidad localidad = Localidad.builder()
+                .nombre(nombreLocalidad)
+                .municipio(municipio)
+                .build();
+
+        return Ubicacion.builder()
+                .latitud(String.valueOf(centroide.lat()))
+                .longitud(String.valueOf(centroide.lon()))
+                .localidad(localidad)
+                .build();
+    }
+
+    private Mono<Ubicacion> crearUbicacionConLocalidad(LocalidadInputDTO localidadInputDTO) {
+        String localidad = localidadInputDTO.getNombre();
+        return this.georefAdapter.centroideLocalidad(localidad).map(
+                c -> crearUbicacionSegun(localidad, DEFAULT, DEFAULT, c));
+    }
+
+    private Mono<Ubicacion> crearUbicacionConMunicipio(MunicipioInputDTO municipioInputDTO) {
+        String municipio = municipioInputDTO.getNombre();
+        return this.georefAdapter.centroideMunicipio(municipio).map(
+                c -> crearUbicacionSegun(DEFAULT, municipio, DEFAULT, c));
+    }
+
+    private Mono<Ubicacion> crearUbicacionConProvincia(ProvinciaInputDTO provinciaInputDTO) {
+        String provincia = provinciaInputDTO.getNombre();
+        return this.georefAdapter.centroideProvincia(provincia).map(
+                c -> crearUbicacionSegun(DEFAULT, DEFAULT, provincia, c));
+    }
+
+
+}
