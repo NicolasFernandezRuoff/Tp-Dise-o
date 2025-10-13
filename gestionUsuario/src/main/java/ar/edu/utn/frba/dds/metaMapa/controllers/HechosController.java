@@ -44,20 +44,6 @@ public class HechosController {
                 });
     }
 
-//    @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-//    public ResponseEntity<String> registrarNuevoHecho(
-//            @ModelAttribute HechoInputDTO hechoInputDTO,
-//            @RequestParam("imagenes") List<MultipartFile> fotos,
-//            Authentication authentication
-//    ) {
-//        Long idUsuario = 1L;
-//        System.out.println("Hecho DTO recibido: " + hechoInputDTO);
-//        System.out.println("Cantidad de fotos: " + fotos.size());
-//
-//        hechosService.guardarHecho(hechoInputDTO, fotos, idUsuario).subscribe();
-//        return ResponseEntity.ok("Hecho registrado correctamente");
-//    }
-//
     @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
@@ -78,7 +64,7 @@ public class HechosController {
             }
 
             guardarHechoMono.block();
-            return ResponseEntity.ok("Hecho registrado correctamente"); // Va a ser una redireccion esto
+            return ResponseEntity.ok("Hecho registrado correctamente"); // Va a ser una redireccion esto al hecho
 
         } catch (Exception ex) {
             ex.printStackTrace();

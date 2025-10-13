@@ -6,13 +6,19 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteProxy;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.TipoFuente;
 import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 @Service
 public class FuenteService implements IFuenteService {
@@ -32,39 +38,57 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Mono<Void> crearFuente(FuenteDTO fuenteDTO, FilePart archivo){
-        // Si existe archivo es CSV sino es Proxy
+    public Mono<Void> crearFuente(FuenteDTO fuenteDTO, MultipartFile archivo) {
         Mono<FuenteDTO> fuentePrincipal;
 
-        if (archivo != null) {
-            fuentePrincipal = crearFuenteEstatica(fuenteDTO, archivo);
+        if (archivo != null && !archivo.isEmpty()) {
             fuenteDTO.setTipoFuente("ESTATICA");
             fuenteDTO.setPath("/api/estaticas/fuentes");
+            fuentePrincipal = crearFuenteEstatica(fuenteDTO, archivo);
         } else {
-            fuentePrincipal = crearFuenteProxy(fuenteDTO);
             fuenteDTO.setTipoFuente("PROXY");
             fuenteDTO.setPath("/api/proxies/fuentes");
+            fuentePrincipal = crearFuenteProxy(fuenteDTO);
         }
-        return fuentePrincipal.flatMap(this::crearFuenteAgregador);
+
+        return fuentePrincipal
+                .flatMap(this::crearFuenteAgregador)
+                .doOnError(err -> System.err.println("Error creando fuente: " + err.getMessage()));
     }
 
-    private Mono<FuenteDTO> crearFuenteEstatica(FuenteDTO fuenteDTO, FilePart archivo){
-        MultipartBodyBuilder builder = new MultipartBodyBuilder();
-        builder.part("file", archivo);
-        builder.part("tipoLector", "CSV");
+    private Mono<FuenteDTO> crearFuenteEstatica(FuenteDTO fuenteDTO, MultipartFile archivo) {
+        return Mono.fromCallable(() -> {
+                    Path tempFile = Files.createTempFile("fuente-", archivo.getOriginalFilename());
+                    Files.copy(archivo.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
 
-        return webClientEstatica.post()
-                .uri("/path")
-                .contentType(MediaType.MULTIPART_FORM_DATA)
-                .body(BodyInserters.fromMultipartData(builder.build()))
-                .retrieve()
-                .bodyToMono(Long.class)
-                .map(idFuente -> {
-                    fuenteDTO.setIdExterno(idFuente);
-                    return fuenteDTO;
+                    MultipartBodyBuilder builder = new MultipartBodyBuilder();
+                    builder.part("file", new FileSystemResource(tempFile.toFile()))
+                            .filename(archivo.getOriginalFilename())
+                            .contentType(MediaType.parseMediaType(archivo.getContentType() != null ? archivo.getContentType() : "text/csv"));
+                    builder.part("tipoLector", "CSV");
+
+                    return builder.build();
+                })
+                .flatMap(parts -> webClientEstatica.post()
+                        .uri("/path")
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .body(BodyInserters.fromMultipartData(parts))
+                        .retrieve()
+                        .bodyToMono(Long.class)
+                        .map(idFuente -> {
+                            fuenteDTO.setIdExterno(idFuente);
+                            return fuenteDTO;
+                        })
+                )
+                .doFinally(signal -> {
+                    try {
+                        Files.deleteIfExists(Path.of("fuente-" + archivo.getOriginalFilename()));
+                    } catch (Exception e) {
+                        System.err.println("No se pudo eliminar el archivo temporal: " + e.getMessage());
+                    }
                 });
-
     }
+
     private Mono<FuenteDTO> crearFuenteProxy(FuenteDTO fuenteDTO){
         FuenteProxy input = new FuenteProxy();
         input.setTipoFuente(TipoFuente.METAMAPA);
