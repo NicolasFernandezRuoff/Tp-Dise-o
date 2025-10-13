@@ -53,8 +53,7 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
                 .flatMap(s ->
                         this.cambioEstadoRepository.findTopBySolicitud_IdOrderByFechaCambioDesc(idSolicitud)
                                 .flatMap(c -> {
-                                    if(c.getEstado().equals(EstadoSolicitud.CANCELADO) ||
-                                            c.getEstado().equals(EstadoSolicitud.RECHAZADO_SPAM)) {
+                                    if(c.getEstado().equals(EstadoSolicitud.CANCELADO)) {
                                         return Mono.error(new AlreadyCancelled("¡La solicitud: " + idSolicitud + " ya ha sido cancelada o rechazada"));
                                     }
                                     System.out.println("Solicitud: " + idSolicitud);

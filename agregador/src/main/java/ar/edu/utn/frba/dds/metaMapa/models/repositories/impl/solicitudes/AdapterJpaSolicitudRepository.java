@@ -42,4 +42,6 @@ public class AdapterJpaSolicitudRepository implements ISolicitudRepository {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
+    public Mono<SolicitudDeEliminacion> findByHecho_IdOrderBy
+
 }
