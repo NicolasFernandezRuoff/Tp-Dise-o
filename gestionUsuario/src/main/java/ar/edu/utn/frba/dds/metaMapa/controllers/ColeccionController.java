@@ -1,16 +1,22 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.AlgoritmoConsensoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.IAlgoritmoDeConsensoService;
 import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
+import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/colecciones")
@@ -19,6 +25,8 @@ public class ColeccionController {
 
     private final IColeccionesService coleccionesService;
     private final ICategoriaService categoriaService;
+    private final IAlgoritmoDeConsensoService algoritmoDeConsensoService;
+    private final IFuenteService fuenteService;
 
 
     @GetMapping("/{id}")
@@ -63,5 +71,47 @@ public class ColeccionController {
         model.addAttribute("idColeccion", idColeccion);
         model.addAttribute("idHecho", idHecho);
         return Mono.just("hechoDetalle");
+    }
+
+    @GetMapping("/nuevaColeccion")
+    public Mono<String> nuevaColeccion(Model model) {
+        return algoritmoDeConsensoService.obtenerAlgorimoDeConsenso()
+                .collectList()
+                .flatMap(algoritmos -> {
+                    model.addAttribute("algoritmosConsenso", algoritmos);
+                    return fuenteService.obtenerTodasLasFuentes()
+                            .collectList()
+                            .flatMap(fuentes -> {
+                                model.addAttribute("fuentes", fuentes);
+                                model.addAttribute("coleccion", new Object());
+                                return Mono.just("nuevaColeccion");
+                            });
+                });
+    }
+
+    @PostMapping("/crear")
+    public Mono<String> crearColeccion(
+            @RequestParam String titulo,
+            @RequestParam String descripcion,
+            @RequestParam String algoritmoConsenso,
+            @RequestParam List<Long> fuentesSeleccionadas
+    ) {
+        return fuenteService.obtenerTodasLasFuentes()
+                .collectList()
+                .flatMap(fuentes -> {
+                    List<FuenteDTO> fuentesSeleccionadasDTO = fuentes.stream()
+                            .filter(f -> fuentesSeleccionadas.contains(f.getIdExterno()))
+                            .toList();
+
+
+                    ColeccionDTO nuevaColeccion = new ColeccionDTO();
+                    nuevaColeccion.setTitulo(titulo);
+                    nuevaColeccion.setDescripcion(descripcion);
+                    nuevaColeccion.setAlgoritmoConsenso(algoritmoConsenso);
+
+
+                    return coleccionesService.crearColeccion(nuevaColeccion)
+                            .thenReturn("redirect:/administrador?success=coleccionCreada");
+                });
     }
 }

@@ -1,5 +1,18 @@
+    .text-magenta {
+      color: #d63384; /* Magenta Bootstrap */
+    }
 
-  
+    .btn-magenta {
+      background-color: #d63384; /* Magenta principal */
+      color: #fff;
+      border: none;
+    }
+
+    .btn-magenta:hover {
+      background-color: #b52b70; /* Magenta más oscuro */
+      color: #fff;
+    }
+
   .card-panel {
     border-radius: 1rem;
     border: 1px solid var(--borderColor);

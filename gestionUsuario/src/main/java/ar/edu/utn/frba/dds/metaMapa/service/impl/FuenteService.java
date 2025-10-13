@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteOutputAgregador;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteProxy;
@@ -7,6 +8,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.enums.TipoFuente;
 import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.http.codec.multipart.FilePart;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.nio.file.Files;
@@ -121,4 +125,20 @@ public class FuenteService implements IFuenteService {
                 .retrieve()
                 .bodyToMono(Void.class);
     }
+
+    @Override
+    public Flux<FuenteDTO> obtenerTodasLasFuentes(){
+        return webClientAgregador.get()
+                .uri("/fuentes")
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, response -> {
+                    if (response.statusCode() == HttpStatus.NOT_FOUND) {
+                        return Mono.error(new RuntimeException("Endpoint /fuentes no encontrado"));
+                    }
+                    return Mono.error(new RuntimeException("Error al obtener fuentes: " + response.statusCode()));
+                })
+                .bodyToFlux(FuenteDTO.class)
+                .doOnError(e -> System.err.println("Error al obtener fuentes: " + e.getMessage()));
+    }
 }
+

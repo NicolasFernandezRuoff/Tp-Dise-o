@@ -1,0 +1,47 @@
+.formulario-card {
+    background-color: white;
+    border: 1px solid var(--borderColor);
+}
+
+.text-primary500 {
+    color: var(--primary500);
+}
+
+.btn-personalizado {
+    background-color: var(--primary500);
+    color: white;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.5rem 1.25rem;
+}
+
+.btn-personalizado:hover {
+    background-color: white;
+    color: var(--primary500);
+    border: 2px solid var(--primary500);
+    box-shadow: 0 0 8px rgba(0, 31, 63, 0.2);
+}
+
+.fuentes-lista {
+    border: 1px solid var(--borderColor);
+    border-radius: 10px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.fuente-item {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    transition: background-color 0.2s ease;
+}
+
+.fuente-item:hover {
+    background-color: var(--magenta-claro);
+}
+
+.form-label {
+    color: var(--neutral600);
+}

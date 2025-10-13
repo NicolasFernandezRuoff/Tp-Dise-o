@@ -2,9 +2,12 @@ package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
+import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,7 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -22,16 +24,20 @@ import java.util.*;
 public class ColeccionesService implements IColeccionesService {
     private final WebClient webClient;
     private final IHechoService hechoService;
+    private final IFuenteService fuenteService;
     private final ObjectMapper objectMapper;
 
     public ColeccionesService(
             @Value("${APIAgregacion.api.base-url}") String baseUrl,
             IHechoService hechoService,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            IFuenteService fuenteService ) {
         System.out.println("Base URL: " + baseUrl + "/colecciones");
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.hechoService = hechoService;
         this.objectMapper = objectMapper;
+        this.fuenteService = fuenteService;
+
     }
 
     @Override
@@ -131,6 +137,12 @@ public class ColeccionesService implements IColeccionesService {
             return null;
         }
     }
+
+    @Override
+    public Mono<Void> crearColeccion(ColeccionDTO coleccion) {
+        return Mono.empty();
+    }
+
 
 
 }

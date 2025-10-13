@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
+import org.springframework.web.bind.annotation.RequestParam;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -10,4 +11,6 @@ import java.util.List;
 public interface IColeccionesService {
     Flux<ColeccionDTO> obtenerColecciones();
     Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosDTO filtro);
+
+    Mono<Void> crearColeccion(ColeccionDTO nuevaColeccion);
 }

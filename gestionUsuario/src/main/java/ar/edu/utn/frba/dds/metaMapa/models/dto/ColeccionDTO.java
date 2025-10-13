@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.OrigenHecho;
 import lombok.*;
 
 import java.util.List;
