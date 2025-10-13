@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+
     @ExceptionHandler(CategoriaNotFound.class)
     public ResponseEntity<ExceptionDTO> CategoriaNotFound(CategoriaNotFound ex) {
         ExceptionDTO exDTO = new ExceptionDTO(
@@ -130,37 +131,42 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(GeorefException.class)
-    public ResponseEntity<String> handleGeorefException(GeorefException ex) {
-        return ResponseEntity
-                .status(HttpStatus.FAILED_DEPENDENCY)
-                .body("algo salio mal en la API georef: " + ex.getMessage());
+    public ResponseEntity<ExceptionDTO> handleGeorefException(GeorefException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(InvalidDateException.class)
-    public ResponseEntity<String> handleInvalidDateException(InvalidDateException ex) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("La fecha ingresada tiene un formato inválido");
+    public ResponseEntity<ExceptionDTO> handleInvalidDateException(InvalidDateException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(DateCannotBeNullException.class)
-    public ResponseEntity<String> handleDateCannotBeNullException(DateCannotBeNullException ex) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("La fecha ingresada es nula");
+    public ResponseEntity<ExceptionDTO> handleDateCannotBeNullException(DateCannotBeNullException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(LocalidadNotFound.class)
-    public ResponseEntity<String> handleLocalidadNotFound(LocalidadNotFound ex) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("La localidad no se encontró");
+    public ResponseEntity<ExceptionDTO> handleLocalidadNotFound(LocalidadNotFound ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(UbicacionCannotBeNullException.class)
-    public ResponseEntity<String> handleUbicacionCannotBeNullException(UbicacionCannotBeNullException ex) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("La ubicacion no puede ser nula");
+    public ResponseEntity<ExceptionDTO> handleUbicacionCannotBeNullException(UbicacionCannotBeNullException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
     }
 }

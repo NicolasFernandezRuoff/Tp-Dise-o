@@ -10,7 +10,6 @@ public class SolicitudMapper {
     public static SolicitudDeEliminacion toDomain(SolicitudDeEliminacionInputDTO solicitudInput,
                                                   Hecho hecho)
         throws CampoObligatorioException {
-
         return new SolicitudDeEliminacion(
                 hecho,
                 solicitudInput.getMotivoDeEliminacion(),
@@ -20,7 +19,7 @@ public class SolicitudMapper {
 
     public static SolicitudDeEliminacionOutputDTO toDTO(SolicitudDeEliminacion solicitud) {
         return SolicitudDeEliminacionOutputDTO.builder()
-                .idContribuyente(solicitud.getContribuyente().getContr_id())
+                // .idContribuyente(solicitud.getContribuyente().getContr_id())
                 .idSolicitud(solicitud.getId())
                 .idHecho(solicitud.getHecho().getId())
                 .estadoReciente(solicitud.estadoReciente())

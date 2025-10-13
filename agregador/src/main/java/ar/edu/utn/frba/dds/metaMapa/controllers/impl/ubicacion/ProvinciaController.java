@@ -50,7 +50,7 @@ public class ProvinciaController implements IProvinciaController {
                             .flatMapMany(provincias -> {
                                 provincias.add(0, defaultProv); // agregamos la default
                                 return this.provinciaRepository.saveAll(provincias)
-                                        .map(p -> new ProvinciaOutputDTO(p.getId(), p.getNombre()));
+                                        .map(p -> new ProvinciaOutputDTO(p.getNombre(), p.getId(), p.getPais().getId()));
                             });
                 });
     }

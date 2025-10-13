@@ -47,7 +47,9 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
 
     @Override
     public Mono<Hecho> findById(Long id) {
+        System.out.println(id);
         return Mono.fromCallable(() -> jpaHechoRepository.findById(id).orElse(null))
+                .doOnNext(h -> System.out.println("Hecho repositeado: " + h.getId()))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 

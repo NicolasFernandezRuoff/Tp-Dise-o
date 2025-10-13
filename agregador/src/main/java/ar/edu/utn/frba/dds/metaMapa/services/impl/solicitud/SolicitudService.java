@@ -55,8 +55,8 @@ public class SolicitudService implements ISolicitudService {
 
     private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
         return this.solicitudRepository.findByHecho_Id(hecho.getId())
-                .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId()))
-                .switchIfEmpty(Mono.just(hecho)));
+                .flatMap(s -> Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId())))
+                .switchIfEmpty(Mono.just(hecho));
     }
 
     private Mono<SolicitudDeEliminacion> checkIfSpam(SolicitudDeEliminacion solicitud) {
