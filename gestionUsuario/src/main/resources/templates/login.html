@@ -31,6 +31,14 @@
             <form th:action="@{/login}" method="post" id="loginForm">
                 <h2 class="text-center mb-4 custom-navbar">Iniciar Sesión</h2>
 
+                <div th:if="${param.error}" class="alert alert-danger text-center py-2">
+                    Usuario o contraseña incorrectos.
+                </div>
+                <div th:if="${param.logout}" class="alert alert-success text-center py-2">
+                    Sesión cerrada correctamente.
+                </div>
+
+
                 <!-- Email -->
                 <div class="mb-3">
                     <label for="loginEmail" class="form-label">Email</label>
