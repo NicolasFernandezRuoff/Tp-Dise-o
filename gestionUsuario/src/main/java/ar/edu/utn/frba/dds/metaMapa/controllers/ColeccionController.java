@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.AlgoritmoConsensoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
 import ar.edu.utn.frba.dds.metaMapa.service.IAlgoritmoDeConsensoService;
 import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
@@ -94,13 +91,14 @@ public class ColeccionController {
             @RequestParam String titulo,
             @RequestParam String descripcion,
             @RequestParam String algoritmoConsenso,
+            @RequestParam(required = false) String criterioPertenencia,
             @RequestParam List<Long> fuentesSeleccionadas
     ) {
         return fuenteService.obtenerTodasLasFuentes()
                 .collectList()
                 .flatMap(fuentes -> {
-                    List<FuenteDTO> fuentesSeleccionadasDTO = fuentes.stream()
-                            .filter(f -> fuentesSeleccionadas.contains(f.getIdExterno()))
+                    List<FuenteOutputAgregador> fuentesSeleccionadasDTO = fuentes.stream()
+                            .filter(f -> fuentesSeleccionadas.contains(f.getIdFuente()))
                             .toList();
 
 
@@ -108,6 +106,8 @@ public class ColeccionController {
                     nuevaColeccion.setTitulo(titulo);
                     nuevaColeccion.setDescripcion(descripcion);
                     nuevaColeccion.setAlgoritmoConsenso(algoritmoConsenso);
+                    nuevaColeccion.setCategoria(criterioPertenencia);
+                    nuevaColeccion.setFuentes(fuentesSeleccionadasDTO);
 
 
                     return coleccionesService.crearColeccion(nuevaColeccion)

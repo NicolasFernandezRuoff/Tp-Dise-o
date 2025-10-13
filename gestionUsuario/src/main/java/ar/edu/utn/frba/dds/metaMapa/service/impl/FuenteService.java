@@ -127,7 +127,7 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Flux<FuenteDTO> obtenerTodasLasFuentes(){
+    public Flux<FuenteOutputAgregador> obtenerTodasLasFuentes(){
         return webClientAgregador.get()
                 .uri("/fuentes")
                 .retrieve()
@@ -137,7 +137,7 @@ public class FuenteService implements IFuenteService {
                     }
                     return Mono.error(new RuntimeException("Error al obtener fuentes: " + response.statusCode()));
                 })
-                .bodyToFlux(FuenteDTO.class)
+                .bodyToFlux(FuenteOutputAgregador.class)
                 .doOnError(e -> System.err.println("Error al obtener fuentes: " + e.getMessage()));
     }
 }

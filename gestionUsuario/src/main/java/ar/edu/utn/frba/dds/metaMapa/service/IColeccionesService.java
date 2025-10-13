@@ -12,5 +12,5 @@ public interface IColeccionesService {
     Flux<ColeccionDTO> obtenerColecciones();
     Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosDTO filtro);
 
-    Mono<Void> crearColeccion(ColeccionDTO nuevaColeccion);
+    Mono<ColeccionDTO> crearColeccion(ColeccionDTO nuevaColeccion);
 }

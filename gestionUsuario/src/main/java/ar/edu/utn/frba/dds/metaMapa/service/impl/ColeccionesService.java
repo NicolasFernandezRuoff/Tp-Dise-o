@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.AlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
@@ -139,8 +136,12 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     @Override
-    public Mono<Void> crearColeccion(ColeccionDTO coleccion) {
-        return Mono.empty();
+    public Mono<ColeccionDTO> crearColeccion(ColeccionDTO coleccion) {
+        return webClient.post()
+                .uri("/colecciones}")
+                .retrieve()
+                .bodyToMono(ColeccionDTO.class)
+                .doOnError(e -> System.err.println("Error al crear la fuente: " + e.getMessage()));
     }
 
 

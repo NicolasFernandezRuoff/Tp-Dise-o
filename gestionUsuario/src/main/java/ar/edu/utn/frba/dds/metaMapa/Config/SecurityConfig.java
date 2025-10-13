@@ -30,7 +30,8 @@ public class SecurityConfig {
                                 "/",
                                 "/colecciones/**",
                                 "/hechos/**",
-                                "/error/**"
+                                "/error/**",
+                                "/mapa/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

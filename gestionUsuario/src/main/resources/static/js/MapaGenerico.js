@@ -10,25 +10,17 @@ document.addEventListener("DOMContentLoaded", () => {
   L.Marker.prototype.options.icon = DefaultIcon;
 
   const mapas = document.querySelectorAll(".mapa-coleccion");
-  const instanciasMapas = {}; // guardamos cada mapa por ID
+  const instanciasMapas = {};
 
   mapas.forEach(div => {
     try {
       const ubicacionesRaw = div.dataset.ubicaciones;
-      if (!ubicacionesRaw) {
-        console.warn("Mapa sin data-ubicaciones:", div);
-        return;
-      }
+      if (!ubicacionesRaw) return console.warn("Mapa sin data-ubicaciones:", div);
 
       const ubicaciones = JSON.parse(ubicacionesRaw);
       const mapId = div.id;
 
-      console.log(ubicacionesRaw);
-
-      // Si el mapa ya existe, lo eliminamos (previene error "already initialized")
-      if (instanciasMapas[mapId]) {
-        instanciasMapas[mapId].remove();
-      }
+      if (instanciasMapas[mapId]) instanciasMapas[mapId].remove();
 
       const map = L.map(mapId, { zoomControl: false });
 
@@ -43,14 +35,36 @@ document.addEventListener("DOMContentLoaded", () => {
       ubicaciones.forEach(u => {
         const lat = parseFloat(u.latitud);
         const lon = parseFloat(u.longitud);
-        const titulo = u.titulo || '';
+        if (isNaN(lat) || isNaN(lon)) return;
 
-        if (!isNaN(lat) && !isNaN(lon)) {
-          L.marker([lat, lon])
-              .addTo(map)
-              .bindPopup(titulo ? `<strong>${titulo}</strong>` : '');
-          bounds.push([lat, lon]);
-        }
+        const titulo = u.titulo || '';
+        const descripcion = u.descripcion || '';
+        const imagen = u.imagen || '/img/no-image.png';
+        const idHecho = u.idHecho;
+        const idColeccion = u.idColeccion;
+
+        const popupContent = `
+          <div class="popup-mapa">
+            <h4 class="popup-titulo">${titulo}</h4>
+            <div class="popup-imagen">
+              <img src="${imagen}" 
+                   alt="imagen"
+                   onclick="window.open('${imagen}', '_blank')" />
+            </div>
+            <p class="popup-descripcion">${descripcion}</p>
+            <a class="popup-boton leter-btn-mapa" 
+               href="/coleccion/${idColeccion}/hechos/${idHecho}" 
+               target="_blank">
+               Ver detalle
+            </a>
+          </div>
+        `;
+
+        L.marker([lat, lon])
+            .addTo(map)
+            .bindPopup(popupContent);
+
+        bounds.push([lat, lon]);
       });
 
       if (bounds.length > 0) {
@@ -61,9 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       map.scrollWheelZoom.disable();
       instanciasMapas[mapId] = map;
-
       console.log(`Mapa ${mapId} inicializado correctamente.`);
-
     } catch (error) {
       console.error("Error al inicializar mapa:", error);
     }
