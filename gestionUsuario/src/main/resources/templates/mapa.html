@@ -76,11 +76,13 @@
                     <!-- Filtro por categoría -->
                     <div class="mb-3">
                         <label class="form-label">Categorías</label>
-                        <div th:each="cat : ${categorias}">
-                            <div class="form-check">
+
+                        <!-- Contenedor con scroll -->
+                        <div id="listaCategorias" class="categoria-lista border rounded p-2">
+                            <div th:each="cat : ${categorias}" class="form-check">
                                 <input class="form-check-input" type="checkbox" name="categoria"
-                                       th:value="${cat.categoria}">
-                                <label class="form-check-label" th:text="${cat.categoria}">Categoría</label>
+                                       th:value="${cat.categoria}" id="cat-${cat.categoria}">
+                                <label class="form-check-label" th:for="'cat-' + ${cat.categoria}" th:text="${cat.categoria}"></label>
                             </div>
                         </div>
                     </div>
@@ -119,5 +121,6 @@
 
 
 <script th:src="@{/js/homePage.js}" defer></script>
+<script th:src="@{/js/mapa.js}" defer></script>
 </body>
 </html>

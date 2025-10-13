@@ -7,3 +7,33 @@
     margin-top: 40px;
     background-color: var(--grisClaro);
 }
+
+.categoria-lista {
+    max-height: 250px;
+    overflow-y: auto;
+    background-color: #fff;
+    transition: all 0.3s ease;
+}
+
+/* Estilo del scrollbar */
+.categoria-lista::-webkit-scrollbar {
+    width: 6px;
+}
+.categoria-lista::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+/* Animación sutil al hover */
+.categoria-lista:hover {
+    box-shadow: 0 0 6px rgba(0,0,0,0.1);
+}
+
+/* Input buscador más limpio */
+#buscarCategoria {
+    border: 1px solid #dee2e6;
+}
+#buscarCategoria:focus {
+    border-color: var(--primary500);
+    box-shadow: 0 0 0 0.15rem rgba(13,110,253,.25);
+}
