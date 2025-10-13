@@ -1,0 +1,63 @@
+
+.sidebar {
+    height: calc(100vh - 56px - 48px); /* Altura total menos navbar y footer */
+    overflow-y: auto;
+  }
+  
+  .list-group-item {
+    cursor: pointer;
+  }
+  
+  .list-group-item:hover {
+    background-color: var(--borderColor);
+  }
+  #listaNotificaciones .list-group-item.active {
+    background-color: var(--primary500);
+    color: white;
+    font-weight: bold;
+  }
+  
+  #listaNotificaciones .list-group-item.active i {
+    color: white !important;
+  }
+
+#listaNotificaciones .list-group-item {
+    font-size: 1.1rem;
+    padding: 0.8rem 1rem;
+  }
+  
+.btn-aprobar {
+    background-color: #d3a42e;
+    color: white;
+    border: none;
+    font-weight: 600;
+    transition: 0.3s ease;
+  }
+  .btn-aprobar:hover {
+    color: white;
+    background-color: #c59826;
+  }
+  
+
+  .btn-eliminar {
+    background-color: #b3515d;
+    color: white;
+    border: none;
+    font-weight: 600;
+    transition: 0.3s ease;
+  }
+  .btn-eliminar:hover {
+    color: white;
+    background-color: #933642;
+  }
+  
+  .btn-aprobar,
+  .btn-eliminar {
+    border-radius: 10px;
+    padding: 0.6rem 1.4rem;
+  }
+  
+#contenidoPrincipal .card-body .card {
+    border-left: 5px solid var(--primary500);
+  }
+  

@@ -3,8 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.factoryHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Ubicacion;
-import ar.edu.utn.frba.dds.metaMapa.models.exceptions.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.validadores.Validador;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
 
@@ -24,6 +24,7 @@ public class FactoryHecho {
         int LONGITUD = CabeceraArchivo.LONGITUD.ordinal();
         int FECHA_HECHO = CabeceraArchivo.FECHA_HECHO.ordinal();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
         try {
             return Hecho.builder()
                     .idFuente(idFuente)
@@ -36,7 +37,7 @@ public class FactoryHecho {
                             partesHecho[LONGITUD]
                     ))
                     .fechaAlta(LocalDateTime.now())
-                    .fechaAcontecimiento(LocalDate.parse(partesHecho[FECHA_HECHO], formatter).atStartOfDay())
+                    .fechaAcontecimiento(partesHecho[FECHA_HECHO])
                     .origen(OrigenHecho.ESTATICA)
                     .updateAt(LocalDateTime.now())
                     .consensuado(true) // Por defecto Esta consensuado ???????

@@ -1,15 +1,25 @@
-package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
+package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 public interface ISolicitudService {
 
-    Mono<SolicitudDeEliminacionDTO> create(SolicitudDeEliminacionDTO solicitudDTO);
+    /**
+     * Crea una nueva solicitud de eliminación.
+     *
+     * @param solicitudDTO DTO con los datos de la solicitud.
+     * @return Mono<SolicitudDeEliminacionOutputDTO> con la solicitud creada.
+     */
+    Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO);
 
-    Mono<SolicitudDeEliminacionDTO> accept(Long id);
-    Mono<SolicitudDeEliminacionDTO> decline(Long id);
-    Mono<List<SolicitudDeEliminacionDTO>> findAll();
+    /**
+     * Obtiene todas las solicitudes de eliminación.
+     *
+     * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con la lista de solicitudes.
+     */
+    Mono<List<SolicitudDeEliminacionOutputDTO>> findAll();
 }

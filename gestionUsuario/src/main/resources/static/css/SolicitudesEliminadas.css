@@ -1,0 +1,33 @@
+
+.sidebar {
+    height: calc(100vh - 56px - 48px); /* Altura total menos navbar y footer */
+    overflow-y: auto;
+  }
+  
+  .list-group-item {
+    cursor: pointer;
+  }
+  
+  .list-group-item:hover {
+    background-color: var(--borderColor);
+  }
+  #listaNotificaciones .list-group-item.active {
+    background-color: var(--primary500);
+    color: white;
+    font-weight: bold;
+  }
+  
+  #listaNotificaciones .list-group-item.active i {
+    color: white !important;
+  }
+
+#listaNotificaciones .list-group-item {
+    font-size: 1.1rem;
+    padding: 0.8rem 1rem;
+  }
+  
+  
+#contenidoPrincipal .card-body .card {
+    border-left: 5px solid var(--primary500);
+  }
+  

@@ -1,0 +1,9 @@
+
+.sidebar {
+    height: calc(100vh - 56px - 48px); /* Altura total menos navbar y footer */
+    overflow-y: auto;
+  }
+.mapa-personalizado{
+    margin-top: 40px;
+    background-color: var(--grisClaro);
+}

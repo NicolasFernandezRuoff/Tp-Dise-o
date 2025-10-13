@@ -1,0 +1,122 @@
+@startuml
+
+
+class Hecho {
+    - Long id
+    - String titulo
+    - String descripcion
+    - Categoria categoria
+    - Ubicacion ubicacion
+    - LocalDateTime fechaAcontecimiento
+    - List<Etiqueta> etiquetas
+    - LocalDateTime fechaAlta
+    - OrigenHecho origen
+    - Contribuyente Contribuyente
+    - boolean eliminado
+    - List<String> multimedia
+    - Long idFuente
+    - LocalDateTime updateAt
+}
+
+class Categoria{
+    - Long idCategoria
+    - String descripcion
+}
+
+
+enum OrigenHecho{
+    ESTATICA,
+    DINAMICA,
+    INTERMEDIARIA,
+    PROXY
+}
+
+
+class SolicitudDeModificacion{
+    - Long idHecho
+    - Long idContribuyente
+    - Hecho solicitudDeHecho
+    - EstadoModificacion estado
+}
+
+enum EstadoModificacion{
+    PENDIENTE,
+    ACEPTADO,
+    RECHAZADO,
+    ACEPTADO_CON_SUGERENCIA
+}
+
+class HechoPropuesto{
+    - Long id
+    - String titulo
+    - String descripcion
+    - Categoria categoria
+    - Ubicacion ubicacion
+    - LocalDateTime fechaAcontecimiento
+    - LocalDateTime fechaAlta
+    - OrigenHecho origen
+    - Contribuyente contribuyente
+    - boolean eliminado
+    - Long idFuente
+    - LocalDateTime updateAt
+}
+
+class Contribuyente {
+    - Long idContribuyente
+    - String nombre
+    - String apellido
+    - String email
+    - String contraseña
+    - boolean esAdmin
+}
+
+class Ubicacion {
+    - Long idUbicacion
+    - String latitud
+    - String longitud
+    - Long altura
+    - String calle
+    - Localidad localidad
+}
+
+
+class Localidad {
+    - Long idLocalidad
+    - String nombre
+    - Municipio municipio
+}
+
+
+class Municipio {
+    - Long idMunicipio
+    - String nombre
+    - Provincia provincia
+}
+
+class Provincia {
+    - Long idProvincia
+    - String nombre
+    - Pais pais
+}
+
+class Pais{
+    - Long idPais
+    - String nombre
+}
+
+
+Hecho --> Categoria
+Hecho --> OrigenHecho
+Hecho --> Contribuyente
+Hecho --> Ubicacion
+Ubicacion --> Localidad
+Localidad --> Municipio
+Municipio --> Provincia
+Provincia --> Pais
+
+SolicitudDeModificacion --> EstadoModificacion
+SolicitudDeModificacion --> HechoPropuesto
+SolicitudDeModificacion --> Contribuyente
+
+@enduml
+

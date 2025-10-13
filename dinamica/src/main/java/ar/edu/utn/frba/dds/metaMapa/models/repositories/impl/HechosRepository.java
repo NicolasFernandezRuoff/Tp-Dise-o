@@ -1,0 +1,69 @@
+package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.JpaHechoRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Repository
+public class HechosRepository implements IHechosRepository {
+
+    private final JpaHechoRepository jpaRepo;
+
+
+    public HechosRepository(JpaHechoRepository jpaRepository) {
+        this.jpaRepo = jpaRepository;
+    }
+
+
+    @Override
+    public Flux<Hecho> BuscarHechos(LocalDateTime lastUpdate) {
+        if (lastUpdate == null) {
+            return Flux.fromIterable(jpaRepo.findAll());
+        }
+        List<Hecho> hechos = jpaRepo.findByUpdateAtAfter(lastUpdate);
+        return Flux.fromIterable(hechos);
+    }
+
+
+    @Override
+    public Mono<Hecho> buscarHechoPorId(Long idHecho) {
+        return Mono.justOrEmpty(jpaRepo.findById(idHecho));
+    }
+
+    @Override
+    public Mono<Hecho> guardar(Hecho hecho) {
+        System.out.println("Hecho dentro del repository" + hecho);
+        return Mono.fromCallable(() -> jpaRepo.save(hecho))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public void actualizarHecho(Hecho hechoActualizado) {
+        jpaRepo.save(hechoActualizado);
+    }
+
+
+    @Override
+    public Boolean existeUnHechoConId(Long idHecho) {
+        return jpaRepo.existsById(idHecho);
+    }
+
+    @Override
+    public Mono<Hecho> marcarComoEliminado(Long idHecho) {
+        return Mono.justOrEmpty(
+                jpaRepo.findById(idHecho).map(hecho -> {
+                    hecho.setEliminado(true);
+                    return jpaRepo.save(hecho);
+                })
+        );
+    }
+}

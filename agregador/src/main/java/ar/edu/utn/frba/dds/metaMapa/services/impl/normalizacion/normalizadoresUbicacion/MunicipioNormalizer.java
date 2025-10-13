@@ -1,0 +1,43 @@
+package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.normalizadoresUbicacion;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Municipio;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.MunicipiosAdapterGeoref;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
+
+@Component
+public class MunicipioNormalizer {
+    private final IMunicipioRepository municipioRepository;
+    private final MunicipiosAdapterGeoref municipiosAdapter;
+    private final String DEFAULT = "DESCONOCIDO";
+
+    public MunicipioNormalizer(IMunicipioRepository municipioRepository,
+                               MunicipiosAdapterGeoref municipiosAdapter) {
+        this.municipioRepository = municipioRepository;
+        this.municipiosAdapter = municipiosAdapter;
+    }
+
+    public Mono<Municipio> obtenerMunicipio(String nombreMunicipio, Provincia provincia) {
+        if (nombreMunicipio == null) {
+            return municipioRepository.findByNombre(DEFAULT)
+                    .switchIfEmpty(Mono.defer(() -> municipioRepository.save(
+                            Municipio.builder().nombre(DEFAULT).provincia(provincia).build()
+                    )));
+        }
+
+        return municipioRepository.findByNombreAndProvincia(nombreMunicipio, provincia)
+                .switchIfEmpty(
+                        municipiosAdapter.searchMunicipio(nombreMunicipio)
+                                .flatMap(m -> municipioRepository.findByNombre(m.getNombre()))
+                                .switchIfEmpty(municipioRepository.save(
+                                        Municipio.builder().nombre(DEFAULT).provincia(provincia).build()
+                                ))
+                )
+                .onErrorResume(e -> municipioRepository.findByNombre(DEFAULT)
+                        .switchIfEmpty(municipioRepository.save(
+                                Municipio.builder().nombre(DEFAULT).provincia(provincia).build()
+                        )));
+    }
+}

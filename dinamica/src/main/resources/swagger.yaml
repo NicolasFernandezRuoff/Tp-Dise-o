@@ -1,0 +1,258 @@
+openapi: 3.0.1
+info:
+  title: API Dinámica
+  description: Documentación de la API del módulo Dinámica
+  version: 1.0.0
+servers:
+  - url: /dinamica
+paths:
+  /{idFuente}/solicitudes/{idSolicitud}/aceptacion:
+    post:
+      summary: Aceptar una solicitud de modificación
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idSolicitud
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idAdministrador
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Solicitud aceptada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+  /{idFuente}/solicitudes/{idSolicitud}/rechazo:
+    post:
+      summary: Rechazar una solicitud de modificación
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idSolicitud
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idAdministrador
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Solicitud rechazada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+  /{idFuente}/solicitudes/{idSolicitud}/sugerencia:
+    post:
+      summary: Aceptar una solicitud con sugerencia
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idSolicitud
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idAdministrador
+          in: query
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+      responses:
+        '201':
+          description: Solicitud aceptada con sugerencia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+  /{idFuente}/hechos/{idHecho}/eliminacion:
+    patch:
+      summary: Eliminar un hecho
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idHecho
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Hecho eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HechoDTO'
+  /{idFuente}/hechos:
+    get:
+      summary: Obtener hechos de una fuente
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: lastUpdate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Lista de hechos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HechoDTO'
+    post:
+      summary: Crear un hecho
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                hecho:
+                  $ref: '#/components/schemas/HechoDTO'
+                file:
+                  type: string
+                  format: binary
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Hecho creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HechoDTO'
+  /{idFuente}/solicitudes:
+    post:
+      summary: Crear una solicitud de modificación
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+      responses:
+        '201':
+          description: Solicitud creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+    get:
+      summary: Obtener solicitudes de modificación
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idAdministrador
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lista de solicitudes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+  /{idFuente}/solicitudes/{idsolicitud}:
+    get:
+      summary: Obtener una solicitud por ID
+      parameters:
+        - name: idFuente
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idsolicitud
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: idAdministrador
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Solicitud encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudDeModificacionDTO'
+components:
+  schemas:
+    SolicitudDeModificacionDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+        estado:
+          type: string
+        descripcion:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+    HechoDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+        descripcion:
+          type: string
+        fecha:
+          type: string
+          format: date-time

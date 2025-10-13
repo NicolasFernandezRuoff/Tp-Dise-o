@@ -1,14 +1,13 @@
-package ar.edu.utn.frba.dds.metaMapa.controller.impl;
+package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import ar.edu.utn.frba.dds.metaMapa.controller.ISolicitudController;
-import reactor.core.publisher.Mono;
-import org.springframework.web.bind.annotation.*;
+import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.ISolicitudController;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ICambioDeEstadoService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -17,40 +16,39 @@ import java.util.List;
 public class SolicitudController implements ISolicitudController {
     private final String PATH_SOLICITUDES = "/solicitudes";
     private final ISolicitudService solicitudService;
+    private final ICambioDeEstadoService cambioEstadoService;
 
-    public SolicitudController(ISolicitudService solicitudService) {
+    public SolicitudController(ISolicitudService solicitudService, ICambioDeEstadoService cambioEstadoService) {
         this.solicitudService = solicitudService;
+        this.cambioEstadoService = cambioEstadoService;
     }
 
-    //TODO al momento que se cree una nueva solicitud habría que considerar que un mismo usuario no pueda solicitar
-    // la eliminacion de un mismo hecho
     @Override
     @PostMapping(PATH_SOLICITUDES)
-    public Mono<SolicitudDeEliminacionDTO> create(@Valid @RequestBody SolicitudDeEliminacionDTO solicitud) {
+    public Mono<SolicitudDeEliminacionOutputDTO> create(@Valid @RequestBody SolicitudDeEliminacionInputDTO solicitud) {
         return solicitudService.create(solicitud);
     }
 
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/aceptacion")
-    public Mono<SolicitudDeEliminacionDTO> accept(@PathVariable Long id) {
-        return solicitudService.accept(id);
+    public Mono<SolicitudDeEliminacionOutputDTO> accept(@PathVariable Long id) {
+        return cambioEstadoService.accept(id);
     }
 
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/cancelacion")
-        public Mono<SolicitudDeEliminacionDTO> decline(@PathVariable Long id){
-        return solicitudService.decline(id);
+        public Mono<SolicitudDeEliminacionOutputDTO> decline(@PathVariable Long id){
+        return cambioEstadoService.decline(id);
     }
 
     @Override
-    public Mono<SolicitudDeEliminacionDTO> findById(@PathVariable Long id) {
+    public Mono<SolicitudDeEliminacionOutputDTO> findById(@PathVariable Long id) {
         return null;
     }
 
     @Override
     @GetMapping(PATH_SOLICITUDES)
-    public Mono<List<SolicitudDeEliminacionDTO>> findAll() {
+    public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {
         return solicitudService.findAll();
     }
-
 }

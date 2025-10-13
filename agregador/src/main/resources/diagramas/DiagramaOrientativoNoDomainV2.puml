@@ -1,0 +1,100 @@
+@startuml
+
+RefrescoScheduler --> RefrescoService
+
+RefrescoService --> FuenteService
+RefrescoService --> HechoService
+
+ColeccionService --> ColeccionRepository
+
+ColeccionController --> ColeccionService
+ColeccionController --> ColeccionConsensoFacade
+
+ColeccionRepository -->"*" Coleccion
+
+ColeccionConsensoFacade --> ColeccionService
+ColeccionConsensoFacade --> ConsensoService
+ColeccionConsensoFacade --> HechoService
+
+Coleccion -->"*" Fuente
+
+ConsensoScheduler --> ConsensoService
+
+ConsensoService ..> Hecho
+ConsensoService ..> Coleccion
+'---------------------------------------------'
+
+FuenteRepository -->"*" Fuente
+FuenteService -->"*" FuenteRepository
+
+HechoRepository -->"*" Hecho
+HechoService --> HechoRepository
+HechoController --> HechoService
+
+'---------------------------------------------'
+
+SolicitudEliminacionController --> SolicitudEliminacionService
+SolicitudEliminacionController --> SolicitudHechoFacade
+
+SolicitudEliminacionService --> SolicitudEliminacionRepository
+
+SolicitudEliminacionRepository -->"*" SolicitudEliminacion
+
+SolicitudHechoFacade --> SolicitudEliminacionService
+SolicitudHechoFacade --> HechoService
+
+'---------------------------------------------'
+
+class RefrescoScheduler {
+    -refrescoService: RefrescoService
+    +refrescarColecciones(): Mono<Void>
+}
+
+class Fuente {}
+
+class Coleccion {}
+
+class ColeccionConsensoFacade {
+    -coleccionService
+    -consensoService
+    -hechoService
+}
+
+class Hecho {}
+
+class SolicitudEliminacion {}
+
+class FuenteRepository {
+    -fuentes: HashMap<Long, Fuente>
+}
+
+class HechoRepository {
+    -hechos: HashMap<Long, List<Hecho>>
+}
+
+class ColeccionRepository {
+    -colecciones: hashMap<Alfanumérico, Coleccion>
+}
+
+class ConsensoService {}
+class ConsensoScheduler {
+    -consensoService
+}
+
+class ColeccionService {}
+class ColeccionController {}
+
+class SolicitudEliminacionService {}
+class SolicitudEliminacionController {}
+class SolicitudEliminacionRepository {}
+class SolicitudHechoFacade {}
+
+
+class HechoService {}
+class HechoController {
+    'Por el push-based'
+}
+
+
+
+@enduml

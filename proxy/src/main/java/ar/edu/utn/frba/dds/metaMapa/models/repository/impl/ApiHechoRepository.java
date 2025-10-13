@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+
+import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -64,7 +65,6 @@ public class ApiHechoRepository implements IApiHechoRepository {
         int hasta = Math.min(desde + tamañoRealDiccionario, hechos.size());
 
         return Flux.fromIterable(hechos.subList(desde, hasta));
-
     }
 
     private  List<Hecho> filtrarPorFecha(List<Hecho> hechos, LocalDateTime updatedAt) {
