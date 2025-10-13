@@ -25,7 +25,7 @@ public class HechoDTO {
     @NotNull(message = "¡La ubicación es obligatoria para la creación de un hecho!")
     private Ubicacion ubicacion;
     @NotNull(message = "¡La fecha del acontecimiento es obligatoria para la creación de un hecho!")
-    private LocalDateTime fechaAcontecimiento;
+    private String fechaAcontecimiento;
     @NotNull(message = "¡La fecha de alta es obligatoria para la creación de un hecho!")
     private LocalDateTime fechaAlta;
     @NotNull(message = "¡El tipo de servicio es obligatorio para la creación de un hecho!")

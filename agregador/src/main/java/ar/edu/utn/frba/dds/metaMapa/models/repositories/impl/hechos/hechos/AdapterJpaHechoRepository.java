@@ -26,6 +26,11 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
+    public Mono<Void> delete(Long id) {
+        return null;
+    }
+
+    @Override
     public Flux<Hecho> saveAll(List<Hecho> hechos) {
         return Mono.fromCallable(() -> jpaHechoRepository.saveAll(hechos))
                 .subscribeOn(Schedulers.boundedElastic())
@@ -33,8 +38,8 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<Void> delete(Long id) {
-        return Mono.fromRunnable(() -> jpaHechoRepository.deleteById(id))
+    public Mono<Void> setEliminadoTrue(Long id) {
+        return Mono.fromRunnable(() -> jpaHechoRepository.setEliminadoTrue(id))
                 .subscribeOn(Schedulers.boundedElastic())
                 .then();
     }
@@ -47,7 +52,9 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
 
     @Override
     public Mono<Hecho> findById(Long id) {
+        System.out.println(id);
         return Mono.fromCallable(() -> jpaHechoRepository.findById(id).orElse(null))
+                .doOnNext(h -> System.out.println("Hecho repositeado: " + h.getId()))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 

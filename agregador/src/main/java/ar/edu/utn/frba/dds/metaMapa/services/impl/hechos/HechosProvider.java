@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.consensuados.AdapterJpaHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.stereotype.Service;
@@ -15,10 +16,10 @@ import java.util.List;
 @Service
 public class HechosProvider {
     private final IHechoRepository hechoRepository;
-    private final IHechoConsensuadoRepository hechoConsensuadoRepository;
+    private final AdapterJpaHechoConsensuadoRepository hechoConsensuadoRepository;
 
     public HechosProvider(IHechoRepository hechoRepository,
-                          IHechoConsensuadoRepository hechoConsensuadoRepository) {
+                          AdapterJpaHechoConsensuadoRepository hechoConsensuadoRepository) {
         this.hechoRepository = hechoRepository;
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
     }
@@ -39,6 +40,7 @@ public class HechosProvider {
     }
 
     public Flux<Hecho> findHechosConsensuados(Long idColeccion) {
+
         return this.hechoConsensuadoRepository.findAllByColeccion_Id(idColeccion)
                 .flatMapMany(Flux::fromIterable)
                 .flatMap(h ->

@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsensoFactory;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -8,12 +10,12 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRep
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IConsensoService;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -47,21 +49,22 @@ public class ConsensoService implements IConsensoService {
     }
 
     @Override
+    @Transactional
     public Mono<Void> procesarConsensoDe(Coleccion coleccion) {
         logger.info("Ejecutando consenso para colección: {}", coleccion.getId());
 
-        IAlgoritmoConsenso algoritmo = coleccion.getAlgoritmoConsenso();
+        AlgoritmoConsenso algoritmoEnum = coleccion.getAlgoritmoConsenso();
+        IAlgoritmoConsenso algoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoEnum);
+
         if (algoritmo == null) {
             logger.warn("No se encontró algoritmo de consenso para colección: {}", coleccion.getId());
             return Mono.empty();
         }
 
-        // ✨ SOLUCIÓN: Limpiar hechos consensuados previos de esta colección
-        return this.hechoConsensuadoRepository.deleteByColeccion(coleccion.getId())
-                .doOnSuccess(v -> logger.debug("Hechos consensuados previos eliminados para colección: {}", coleccion.getId()))
-                .then(this.obtenerHechosDeColeccion(coleccion)
+        return hechoConsensuadoRepository.deleteAllByColeccion_Id(coleccion.getId())
+                .then(Mono.defer(() -> this.obtenerHechosDeColeccion(coleccion)
                         .collectList()
-                        .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo)))
+                        .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo))))
                 .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
                 .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
     }
@@ -74,13 +77,12 @@ public class ConsensoService implements IConsensoService {
 
         return Flux.fromIterable(hechosPorTitulo.entrySet())
                 .flatMap(entry -> evaluarConsensoPorGrupo(entry.getKey(), entry.getValue(), coleccion, algoritmo))
-                .collectList() // Recolectar todos los hechos consensuados
+                .collectList()
                 .flatMap(hechosConsensuados -> {
                     if (hechosConsensuados.isEmpty()) {
                         logger.info("No hay hechos consensuados para guardar en colección: {}", coleccion.getId());
                         return Mono.empty();
                     }
-                    // Guardar todos de una vez (operación batch)
                     return hechoConsensuadoRepository.saveAll(hechosConsensuados)
                             .doOnSuccess(v -> logger.info("Guardados {} hechos consensuados en batch para colección: {}",
                                     hechosConsensuados.size(), coleccion.getId()));
@@ -114,11 +116,10 @@ public class ConsensoService implements IConsensoService {
     }
 
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
-        return this.coleccionRepository.findById(coleccion.getId())
+        return this.coleccionRepository.findByIdWithCriterios(coleccion.getId())
                 .flatMap(this.hechosProvider::findAllHechos)
-                .flatMapMany(hechos -> Flux.fromIterable(hechos)
-                        .filter(coleccion::hechoCumpleCriterio)   // aplica el criterio de la colección
-                );
+                .flatMapMany(Flux::fromIterable);
     }
+
 
 } 

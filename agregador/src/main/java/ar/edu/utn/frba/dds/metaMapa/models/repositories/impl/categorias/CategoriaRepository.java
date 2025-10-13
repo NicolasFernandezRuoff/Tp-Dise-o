@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
-@Repository
+
 @Profile("memory")
 public class CategoriaRepository implements ICategoriaRepository {
     private Map<Long, Categoria> categorias = new HashMap<>();
@@ -45,6 +45,8 @@ public class CategoriaRepository implements ICategoriaRepository {
         return Mono.empty();
     }
 
+
+
     @Override
     public Mono<Categoria> findByDescripcion(String descripcion) {
         return null;
@@ -52,6 +54,11 @@ public class CategoriaRepository implements ICategoriaRepository {
 
     @Override
     public Flux<Categoria> saveAll(List<Categoria> categorias) {
+        return null;
+    }
+
+    @Override
+    public Mono<Void> deleteAll() {
         return null;
     }
 

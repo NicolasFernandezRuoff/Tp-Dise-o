@@ -1,8 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
+@DiscriminatorValue("ELIMINADO")
 public class CriterioEliminado extends CriterioDePertenencia{
 
     @Override

@@ -11,4 +11,6 @@ import lombok.Setter;
 public class CategoriaInputDTO {
     @NotNull
     private String categoria;
+
+    private Long id;
 }

@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.converters.AdapterConverter;
 import com.fasterxml.jackson.annotation.JsonIgnore;

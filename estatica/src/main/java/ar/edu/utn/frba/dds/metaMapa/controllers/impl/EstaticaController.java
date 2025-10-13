@@ -19,14 +19,17 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/estaticas/fuentes")
+@RequestMapping("/api/estaticas")
 public class EstaticaController implements IEstaticaController {
 
-    @Autowired
     private EstaticaService estaticaService;
 
+    public EstaticaController(EstaticaService estaticaService) {
+        this.estaticaService = estaticaService;
+    }
+
     @Override
-    @GetMapping("/hechos")
+    @GetMapping("/fuentes/hechos")
     public List<HechoDTO> obternerTodosHechosDeEstatica(
             @RequestParam(name = "lastUpdate", required = false) String updateAt
     ){
@@ -39,7 +42,7 @@ public class EstaticaController implements IEstaticaController {
     }
 
     @Override
-    @GetMapping("/{id}/hechos")
+    @GetMapping("/fuentes/{id}/hechos")
     public List<HechoDTO> obternerHechosDestatica(
             @PathVariable Long id,
             @RequestParam(name = "lastUpdate", required = false) String updateAt
@@ -58,7 +61,6 @@ public class EstaticaController implements IEstaticaController {
     public Mono<String> agregarPath(
             @RequestPart("file") FilePart file,
             @RequestPart("tipoLector") String tipoLectorStr) {
-
 
         TipoLector tipoLector;
         try {

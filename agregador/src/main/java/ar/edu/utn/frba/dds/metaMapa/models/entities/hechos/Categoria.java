@@ -18,12 +18,8 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "descripcion", columnDefinition = "TEXT")
+    @Column(name = "descripcion", columnDefinition = "TEXT", unique = true)
     private String descripcion;
-
-    @Transient
-    private String nombre;
-
 
     public Categoria(String descripcion) {
         this.descripcion = descripcion;

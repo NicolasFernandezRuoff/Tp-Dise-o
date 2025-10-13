@@ -18,7 +18,7 @@ public class SolicitudDeEliminacionOutputDTO {
     @Size(min = 20, message = "El motivo de eliminación debe tener al menos 500 caracteres")
     private String motivoDeEliminacion;
 
-    private CambioDeEstado estadoReciente;
+    private CambioDeEstadoOutputDTO estadoReciente;
 
     private Long idSolicitud;
 }

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

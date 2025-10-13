@@ -61,4 +61,10 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
         return Mono.fromCallable(() -> this.jpaCategoriaRepository.findAllByDescripcionIn(descripciones))
                 .subscribeOn(Schedulers.boundedElastic());
     }
+
+    public Mono<Void> deleteAll() {
+        return Mono.fromRunnable(jpaCategoriaRepository::deleteAll)
+                .subscribeOn(Schedulers.boundedElastic())
+                .then();
+    }
 }
