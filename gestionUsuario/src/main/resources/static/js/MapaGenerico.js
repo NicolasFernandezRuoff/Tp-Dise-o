@@ -75,6 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       map.scrollWheelZoom.disable();
       instanciasMapas[mapId] = map;
+      document.dispatchEvent(new CustomEvent("mapaInicializado", { detail: { id: mapId, map } }));
       console.log(`Mapa ${mapId} inicializado correctamente.`);
     } catch (error) {
       console.error("Error al inicializar mapa:", error);

@@ -15,8 +15,12 @@
                 <li class="nav-item"><a class="nav-link" th:href="@{/hechos/cargaDeHechos}">Cargar Hecho</a></li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/mapa}">Mapa</a></li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/contactenos}">Contacto / Soporte</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/administrador}">Administrador</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/estadisticas}">Estadisticas</a></li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/administrador}">Administrador</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/estadisticas}">Estadísticas</a>
+                </li>
             </ul>
 
             <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-login">
