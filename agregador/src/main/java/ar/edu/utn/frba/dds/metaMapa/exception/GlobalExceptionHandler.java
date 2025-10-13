@@ -23,7 +23,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
     }
 
-
     @ExceptionHandler(AlreadyCancelled.class)
     public ResponseEntity<ExceptionDTO> handleAlreadyCancelled(AlreadyCancelled ex) {
         ExceptionDTO exDTO = new ExceptionDTO(
@@ -100,7 +99,6 @@ public class GlobalExceptionHandler {
                 .badRequest()
                 .body("Violación de integridad en la base de datos: " + ex.getMostSpecificCause().getMessage());
     }
-
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<String> handleEntityNotFound(EntityNotFoundException ex) {

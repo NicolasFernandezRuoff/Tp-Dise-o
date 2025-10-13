@@ -9,7 +9,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.criterios.JpaCriterioDePertenenciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
@@ -29,14 +28,11 @@ public class ColeccionService implements IColeccionService {
 
     private final IColeccionRepository coleccionRepository;
     private final IFuenteRepository fuenteRepository;
-    private final JpaCriterioDePertenenciaRepository criterioDePertenenciaRepository;
 
     public ColeccionService(IColeccionRepository coleccionRepository,
-                            IFuenteRepository fuenteRepository,
-                            JpaCriterioDePertenenciaRepository criterioDePertenenciaRepository) {
+                            IFuenteRepository fuenteRepository) {
         this.coleccionRepository = coleccionRepository;
         this.fuenteRepository = fuenteRepository;
-        this.criterioDePertenenciaRepository = criterioDePertenenciaRepository;
     }
 
     @Override

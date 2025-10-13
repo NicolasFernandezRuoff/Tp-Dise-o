@@ -19,7 +19,6 @@ public class ConsensoAbsoluto implements IAlgoritmoConsenso {
         }
         
         // Contar fuentes únicas que tienen este hecho
-
         System.out.println("Estramos a la logica de consenso absoluto, el titulo del hecho es" + hecho.getTitulo());
         hechosSimilares.forEach(h -> System.out.println("Estramos a la logica de consenso absoluto, el titulo del hecho PARECIDO ES" + h.getTitulo()));
         long fuentesConHecho = hechosSimilares.stream()

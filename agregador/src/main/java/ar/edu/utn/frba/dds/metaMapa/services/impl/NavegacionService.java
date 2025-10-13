@@ -24,7 +24,6 @@ public class NavegacionService implements INavegacionService {
         this.coleccionRepository = coleccionRepository;
     }
 
-    // ToDo: ver de arreglar logica repetida
     @Override
     public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros) {
         Filtro filtroConjunto = FactoryFiltros.crear(filtros);
@@ -37,7 +36,7 @@ public class NavegacionService implements INavegacionService {
 
     @Override
     public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {
-        //CriterioDePertenencia criterioConjunto = FactoryCriterio.crear(filtros);
+        Filtro filtroCojunto = FactoryFiltros.crear(filtros);
 
         return this.coleccionRepository.findByIdWithCriterios(idColeccion)
                 .flatMap(c -> {
@@ -45,11 +44,11 @@ public class NavegacionService implements INavegacionService {
                     return this.hechosProvider.findAllHechos(c)
                             .flatMapMany(Flux::fromIterable)
                             .filter(c::hechoCumpleCriterio)
+                            .filter(filtroCojunto::cumpleFiltro)
                             .map(HechoMapper::toDTO)
                             .collectList();
                 });
     }
-
 }
 
 

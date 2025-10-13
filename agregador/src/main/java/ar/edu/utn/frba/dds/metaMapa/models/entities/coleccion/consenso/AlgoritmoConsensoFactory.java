@@ -9,14 +9,4 @@ public class AlgoritmoConsensoFactory {
             case SIN_CONSENSO -> new SinConsenso();
         };
     }
-
-    public static IAlgoritmoConsenso getAlgoritmoFromString(String nombreAlgoritmo) {
-        try {
-            AlgoritmoConsenso algoritmoEnum = AlgoritmoConsenso.valueOf(nombreAlgoritmo);
-            return getAlgoritmoFromEnum(algoritmoEnum);
-        } catch (IllegalArgumentException e) {
-            return null; 
-        }
-    }
-
 }

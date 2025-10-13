@@ -9,13 +9,16 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICambioEstadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -24,13 +27,16 @@ public class SolicitudService implements ISolicitudService {
     private final ISolicitudRepository solicitudRepository;
     private final IHechoRepository hechoRepository;
     private final ISpamDetector spamDetector;
+    private final ICambioEstadoRepository cambioEstadoRepository;
 
     public SolicitudService(ISolicitudRepository solicitudRepository,
                             IHechoRepository hechoRepository,
-                            ISpamDetector spamDetector) {
+                            ISpamDetector spamDetector,
+                            ICambioEstadoRepository cambioEstadoRepository) {
         this.solicitudRepository = solicitudRepository;
         this.hechoRepository = hechoRepository;
         this.spamDetector = spamDetector;
+        this.cambioEstadoRepository = cambioEstadoRepository;
         SolicitudDeEliminacion.caracteresMinimos = 20; // Solo de chequeo en pruebas
     }
 
@@ -40,15 +46,13 @@ public class SolicitudService implements ISolicitudService {
                     .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
                     .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
                     .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
-                    .flatMap(this::checkIfSpam)           // delego chequeo de spam
-                    .flatMap(solicitudRepository::save)   // guardar
-                    .map(SolicitudMapper::toDTO);         // mapear a DTO
+                    .flatMap(this::applyInitialEstadoAndReturnDTO);
     }
 
-    public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll(){
+    public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {
         return solicitudRepository.findAll()
                 .map(lista -> lista.stream()
-                        .map(SolicitudMapper::toDTO)
+                        .map(solicitud -> SolicitudMapper.toDTO(solicitud, solicitud.estadoReciente()))
                         .toList()
                 );
     }
@@ -59,15 +63,22 @@ public class SolicitudService implements ISolicitudService {
                 .switchIfEmpty(Mono.just(hecho));
     }
 
-    private Mono<SolicitudDeEliminacion> checkIfSpam(SolicitudDeEliminacion solicitud) {
-        String motivo = solicitud.getMotivoDeEliminacion();
-        if(spamDetector.esSpam(motivo)) {
-            CambioDeEstado rechazado = CambioDeEstado.builder()
-                    .estado(EstadoSolicitud.RECHAZADO_SPAM)
-                    .build();
-            solicitud.agregarCambioDeEstado(rechazado);
-        }
-        return Mono.just(solicitud);
+    private Mono<SolicitudDeEliminacionOutputDTO> applyInitialEstadoAndReturnDTO(SolicitudDeEliminacion solicitud) {
+        EstadoSolicitud estado = spamDetector.esSpam(solicitud.getMotivoDeEliminacion())
+                ? EstadoSolicitud.RECHAZADO_SPAM
+                : EstadoSolicitud.PENDIENTE;
+
+        CambioDeEstado cambio = CambioDeEstado.builder()
+                .fechaCambio(LocalDateTime.now())
+                .estado(estado)
+                .solicitud(solicitud)
+                .build();
+
+        solicitud.agregarCambioDeEstado(cambio);
+
+        // Guardamos la solicitud junto con el cambio persistido (se puede asi gracias al CASCADE)
+        return solicitudRepository.save(solicitud)
+                .map(s -> SolicitudMapper.toDTO(s, cambio));
     }
 
 }

@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
@@ -24,7 +21,7 @@ public class CambioDeEstado {
     private EstadoSolicitud estado;
 
     @Column(name="fecha_cambio")
-    private LocalDateTime tiempoDeEstado;
+    private LocalDateTime fechaCambio;
 
     @Column(name="id_admin")
     private Long idAdmin;
@@ -35,8 +32,9 @@ public class CambioDeEstado {
 
     private CambioDeEstado(Builder builder) {
         this.estado = builder.estado;
-        this.tiempoDeEstado = LocalDateTime.now();
+        this.fechaCambio = builder.fechaCambio != null ? builder.fechaCambio : LocalDateTime.now();
         this.idAdmin = builder.idAdmin;
+        this.solicitud = builder.solicitud;
     }
 
     public static Builder builder() {
@@ -46,9 +44,21 @@ public class CambioDeEstado {
     public static class Builder {
         private EstadoSolicitud estado;
         private Long idAdmin;
+        private SolicitudDeEliminacion solicitud;
+        private LocalDateTime fechaCambio;
 
         public Builder estado(EstadoSolicitud estado) {
             this.estado = estado;
+            return this;
+        }
+
+        public Builder fechaCambio(LocalDateTime fechaCambio) {
+            this.fechaCambio = fechaCambio;
+            return this;
+        }
+
+        public Builder solicitud(SolicitudDeEliminacion solicitud) {
+            this.solicitud = solicitud;
             return this;
         }
 

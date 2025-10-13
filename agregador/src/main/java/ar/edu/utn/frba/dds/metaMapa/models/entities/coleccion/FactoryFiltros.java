@@ -14,8 +14,6 @@ public class FactoryFiltros {
     public static Filtro crear(FiltrosDTO filtros) {
         Filtro c = new FiltroSmoke();
 
-        // Usamos isBlank porque puede ser que el usuario ya sea de malo o de tosco, pueda meter strings vacios, lo que
-        // provocaría que se filtren cosas igual por cosas vacias sin sentido y siendo carga en el programa
         if (filtros.getCategoria() != null && !filtros.getCategoria().isBlank()) {
             c = c.and(new FiltroCategoria(new Categoria(filtros.getCategoria())));
         }

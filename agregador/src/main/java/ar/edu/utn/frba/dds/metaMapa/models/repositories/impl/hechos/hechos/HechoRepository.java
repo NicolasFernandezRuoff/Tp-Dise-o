@@ -40,6 +40,11 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
+    public Mono<Void> setEliminadoTrue(Long id) {
+        return null;
+    }
+
+    @Override
     public Mono<Hecho> findById(Long id) {
         return Mono.justOrEmpty(hechosPorClave.get(id));
     }

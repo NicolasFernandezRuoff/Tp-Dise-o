@@ -2,12 +2,10 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionURIsConfig;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteConflictError;
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.FuenteAdapterFactory;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl.DinamicaAdapter;
@@ -15,14 +13,11 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteReposi
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
-import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
 import java.util.List;
 
 @Service
@@ -82,9 +77,9 @@ public class FuenteService implements IFuenteService {
 
     @Override
     public Mono<List<Fuente>> findAllFuentes() {
-        return this.fuenteRepository.findAll()       // Mono<List<Fuente>>
-                .flatMapMany(Flux::fromIterable)     // Flux<Fuente>
-                .collectList();                      // Mono<List<FuenteDTO>>
+        return this.fuenteRepository.findAll()
+                .flatMapMany(Flux::fromIterable)
+                .collectList();
     }
 
     private void setBaseUrl(Fuente f) {
@@ -100,9 +95,7 @@ public class FuenteService implements IFuenteService {
     public Mono<List<HechoInputDTO>> findHechosByFuente(Long id) {
 
         return this.fuenteRepository.findById(id)
-                //.switchIfEmpty(Mono.error(new FuenteNotFoundException(fuenteMono, id)))
                 .flatMapMany(fuente -> Flux.fromIterable(fuente.getHechos()))
                 .collectList();
     }
-
 }
