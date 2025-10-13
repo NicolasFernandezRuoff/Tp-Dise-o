@@ -41,12 +41,11 @@ nav.navbar .custom-navbar-center .nav-link {
 
 .btn-login {
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 0.5rem 1rem;
     color: var(--primary500);
-    background-color: transparent;
-    cursor: pointer;
-    position: relative;
+    background-color: white;
+    box-shadow: 0 0 0 2px var(--primary500);
     transition: all 0.3s ease;
 }
 
@@ -58,16 +57,59 @@ nav.navbar .custom-navbar-center .nav-link {
     pointer-events: none;
 }
 
+
 .btn-login:hover::after {
     border-color: var(--primary500);
     transform: scale(1.2);
 }
 
 .btn-login:hover {
-    color: white;
     background-color: var(--primary500);
+    color: white;
 }
 
 .buscador-personalizado input {
     color: var(--borderColor);
+}
+
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--primary500);
+    color: white;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.btn-login:hover .user-avatar {
+    background-color: white;
+    color: var(--primary500);
+}
+
+
+.user-dropdown {
+    min-width: 200px;
+    padding: 0.5rem 0;
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.user-dropdown .dropdown-item {
+    font-weight: 500;
+    color: var(--primary500);
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.user-dropdown .dropdown-item:hover {
+    background-color: var(--primary500);
+    color: white;
+    border-radius: 8px;
+}
+
+
+/* ---------- Título pequeño ---------- */
+.user-dropdown .text-muted {
+    font-size: 0.8rem;
 }

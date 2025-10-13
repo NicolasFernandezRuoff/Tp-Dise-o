@@ -91,13 +91,13 @@ public class ColeccionesService implements IColeccionesService {
                             .orElse(null)
             );
 
-            // Ubicaciones -> JSON
+
             List<Map<String, String>> ubicacionesSimples = hechos.stream()
                     .map(HechoInputDTO::getUbicacion)
                     .filter(Objects::nonNull)
                     .map(u -> Map.of(
-                            "latitud", u.getLatitud(),
-                            "longitud", u.getLongitud()
+                            "latitud", normalizarCoordenada(u.getLatitud()),
+                            "longitud", normalizarCoordenada(u.getLongitud())
                     ))
                     .toList();
 
@@ -111,6 +111,25 @@ public class ColeccionesService implements IColeccionesService {
         }
 
         return coleccion;
+    }
+
+    private String normalizarCoordenada(String valor) {
+        if (valor == null || valor.isBlank()) return null;
+
+        // Si ya es un número válido, no lo toques
+        if (valor.matches("-?\\d+(\\.\\d+)?")) {
+            return valor;
+        }
+
+        // Elimina todos los puntos menos el último (por si viniera tipo -36.868.375)
+        String fixed = valor.replaceAll("\\.(?=.*\\.)", "");
+        try {
+            double numero = Double.parseDouble(fixed);
+            return String.valueOf(numero);
+        } catch (NumberFormatException e) {
+            System.err.println("Coordenada inválida: " + valor);
+            return null;
+        }
     }
 
 

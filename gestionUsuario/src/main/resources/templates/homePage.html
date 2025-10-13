@@ -45,7 +45,8 @@
                     <button type="submit" class="fact-card border rounded shadow-sm p-2 h-100 w-100 text-start" style="background:none; border:none; padding:0;">
                         <!-- Imagen -->
                         <img th:src="${coleccion.imagen != null ? coleccion.imagen : '/img/NoHayFoto.jpg'}"
-                             class="img-fluid w-100 rounded-top" />
+                             class="img-fluid w-100 rounded-top object-fit-cover"
+                             style="height: 220px;" />
 
                         <div class="card-body p-3">
                     <span class="categoria-item card-categoria-center"
