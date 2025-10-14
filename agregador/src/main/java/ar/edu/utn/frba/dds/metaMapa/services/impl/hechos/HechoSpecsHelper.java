@@ -9,7 +9,7 @@ import java.util.List;
 
 public class HechoSpecsHelper {
 
-    public static Specification<Hecho> isEliminado(){
+    public static Specification<Hecho> isNotEliminado(){
         return (root, query, criteriaBuilder) ->
                 criteriaBuilder.equal(root.get("eliminado"), false);
     }

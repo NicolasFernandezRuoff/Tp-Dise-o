@@ -57,20 +57,12 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna) {
-        List<Hecho> hechos = hechosPorClave.values()
-                .stream()
-                .filter(h ->
-                        h.getFuente().getId().equals(idFuenteInterna)
-                        )
-                .collect(Collectors.toList());
-        return Mono.just(hechos);
-    }
-
-    @Override
     public Flux<Hecho> saveAll(List<Hecho> hechos) {
         return null;
     }
+
+    @Override
+    public Mono<List<Hecho>> findAll() { return null; }
 
 
 }

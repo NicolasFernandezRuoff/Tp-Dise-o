@@ -8,11 +8,13 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechoSpecsHelper;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IConsensoService;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -116,8 +118,9 @@ public class ConsensoService implements IConsensoService {
     }
 
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
+        Specification<Hecho> specs = HechoSpecsHelper.isNotEliminado();
         return this.coleccionRepository.findByIdWithCriterios(coleccion.getId())
-                .flatMap(this.hechosProvider::findAllHechos)
+                .flatMap(c -> this.hechosProvider.findAllHechos(c, specs))
                 .flatMapMany(Flux::fromIterable);
     }
 

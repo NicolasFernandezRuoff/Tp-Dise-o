@@ -14,7 +14,6 @@ public interface IHechoRepository {
     Mono<Void> setEliminadoTrue(Long id);
     Mono<List<Hecho>> findAll(Specification<Hecho> specs);
     Mono<Hecho> findById(Long id);
-    Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna);
     Flux<Hecho> saveAll(List<Hecho> hechos);
-    ;
+    Mono<List<Hecho>> findAll();
 }

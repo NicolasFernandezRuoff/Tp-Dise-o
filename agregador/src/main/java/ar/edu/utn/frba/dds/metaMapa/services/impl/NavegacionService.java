@@ -31,7 +31,6 @@ public class NavegacionService implements INavegacionService {
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
         return this.hechosProvider.findHechosConsensuados(idColeccion, specs)
-                .filter(filtroConjunto::cumpleFiltro)
                 .map(HechoMapper::toDTO)
                 .collectList();
     }
@@ -42,7 +41,6 @@ public class NavegacionService implements INavegacionService {
 
         return this.coleccionRepository.findByIdWithCriterios(idColeccion)
                 .flatMap(c -> {
-                    //c.setCriterioDePertenencia(criterioConjunto);
                     return this.hechosProvider.findAllHechos(c, specs)
                             .flatMapMany(Flux::fromIterable)
                             .filter(c::hechoCumpleCriterio)

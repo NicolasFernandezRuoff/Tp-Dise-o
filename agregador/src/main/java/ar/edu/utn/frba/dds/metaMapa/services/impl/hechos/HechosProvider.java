@@ -35,9 +35,22 @@ public class HechosProvider {
     }
 
     public Mono<List<Hecho>> findHechosPerFuente(List<Fuente> fuentes, Specification<Hecho> specs) {
+        if (fuentes == null || fuentes.isEmpty()) {
+            return Mono.just(List.of());
+        }
+
+        List<Long> ids = fuentes.stream()
+                .map(Fuente::getId)
+                .toList();
+
+        Specification<Hecho> specFuentes = (root, query, cb) -> cb
+                .equal(root.get("fuente"), ids);
+
+        Specification<Hecho> specFinal = specs.and(specFuentes);
+
         return Flux.fromIterable(fuentes)
                 .flatMap(f -> this.hechoRepository
-                        .findByFuente_Id(f.getId())
+                        .findAll(specFinal)
                         .flatMapMany(Flux::fromIterable))
                 .collectList();
     }

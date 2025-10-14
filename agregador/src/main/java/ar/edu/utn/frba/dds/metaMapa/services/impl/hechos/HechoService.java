@@ -67,7 +67,7 @@ public class HechoService implements IHechoService {
 
 
     @Override
-    public Mono<List<HechoOutputDTO>> findAll(){
+    public Mono<List<HechoOutputDTO>> findAll() {
         return this.hechoRepository.findAll()
                 .map(lista -> lista.stream()
                                 .map(HechoMapper::toDTO)

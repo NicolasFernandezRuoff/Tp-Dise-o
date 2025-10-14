@@ -22,7 +22,6 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
 
     @Override
     public Mono<Hecho> saveHecho(Hecho hecho) {
-        System.out.println("SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSsaveHecho" + hecho);
         return Mono.fromCallable(() -> jpaHechoRepository.save(hecho))
                 .subscribeOn(Schedulers.boundedElastic());
     }
@@ -52,6 +51,11 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
+    public Mono<List<Hecho>> findAll() {
+        return Mono.fromCallable(jpaHechoRepository::findAll)
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
     @Override
     public Mono<Hecho> findById(Long id) {
         System.out.println(id);
@@ -60,9 +64,4 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
-    @Override
-    public Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna) {
-        return Mono.fromCallable(() -> jpaHechoRepository.findByFuente_Id(idFuenteInterna))
-                .subscribeOn(Schedulers.boundedElastic());
-    }
 }

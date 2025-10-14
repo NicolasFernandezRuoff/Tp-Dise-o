@@ -14,7 +14,7 @@ public class FactoryFiltros {
     public static Specification<Hecho> crearFiltro(FiltrosDTO filtros) {
 
 
-        Specification<Hecho> filtroBase = Specification.where(HechoSpecsHelper.isEliminado());
+        Specification<Hecho> filtroBase = Specification.where(HechoSpecsHelper.isNotEliminado());
 
         if (!filtros.getProvincias().isEmpty()) {
             Specification<Hecho> specProv = filtros.getProvincias()
@@ -80,7 +80,7 @@ public class FactoryFiltros {
         Optional<String> fechaFinOpt = filtros.getFechaFin();
 
         if (fechaInicioOpt.isPresent() && fechaFinOpt.isPresent()) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
             LocalDateTime inicio = LocalDateTime.parse(fechaInicioOpt.get(), formatter);
             LocalDateTime fin = LocalDateTime.parse(fechaFinOpt.get(), formatter);
             Specification<Hecho> specFecha = HechoSpecsHelper.ocurredBetween(inicio, fin);
