@@ -7,10 +7,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
+import java.util.HashMap;
+import java.util.List;
 
-import java.util.*;
 
-@Repository
 public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {
     private static final Logger logger = LoggerFactory.getLogger(HechoConsensuadoRepository.class);
     private HashMap<String, List<HechoConsensuado>> hechosConsensuadosPorColeccion = new HashMap<>();
@@ -28,7 +28,7 @@ public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {
     }
 
     @Override
-    public Mono<Void> deleteByColeccion(Long idColeccion){
+    public Mono<Void> deleteAllByColeccion_Id(Long idColeccion){
         return null;
     }
 

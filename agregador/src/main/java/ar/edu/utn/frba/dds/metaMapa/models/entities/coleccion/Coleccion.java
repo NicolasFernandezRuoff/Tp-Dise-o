@@ -1,17 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioEliminado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.IAlgoritmoConsenso;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,9 +31,11 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "crite_id")
-    private CriterioDePertenencia criterioDePertenencia;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name="colecc_id", referencedColumnName = "id")
+    private List<CriterioDePertenencia> criterios = new ArrayList<>();
+
 
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
@@ -52,19 +51,23 @@ public class Coleccion {
     )
     private List<Fuente> fuentes;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name="algoritmo_consenso", nullable = false)
+    private AlgoritmoConsenso algoritmoConsenso;
+    {}
     @Transient
-    private IAlgoritmoConsenso algoritmoConsenso; // Converter
+    private IAlgoritmoConsenso algoritmoConsensoType; // Converter
 
     public void agregarFuente(Fuente fuente) {
         fuentes.add(fuente);
     }
 
     public boolean hechoCumpleCriterio(Hecho hecho) {
-        if (criterioDePertenencia == null) return true;
-        return criterioDePertenencia.cumpleCriterio(hecho);
+        return criterios.stream().allMatch(criterio -> criterio.cumpleCriterio(hecho));
     }
 
     public void deleteFuente(Fuente fuente) {
         fuentes.removeIf(f -> f.getId().equals(fuente.getId()) && f.getTipoFuente().equals(fuente.getTipoFuente()));
     }
+
 }

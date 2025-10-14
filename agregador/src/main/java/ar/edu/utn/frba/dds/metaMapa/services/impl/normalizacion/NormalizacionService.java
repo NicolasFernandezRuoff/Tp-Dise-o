@@ -1,72 +1,73 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.DateCannotBeNullException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.UbicacionCannotBeNullException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch.CategorySearchService;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefAdapter;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INormalizacionService;
-import ar.edu.utn.frba.dds.metaMapa.services.normalizacion.INormalizadorHecho;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.CategoriaMapper;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
-/**
- * Servicio encargado de normalizar hechos aplicando todos los normalizadores disponibles.
- * Centraliza la lógica de normalización y proporciona una interfaz limpia.
- */
 @Service
 public class NormalizacionService implements INormalizacionService {
-    
-    private final List<INormalizadorHecho> normalizadores;
-    
-    public NormalizacionService(List<INormalizadorHecho> normalizadores) {
-        this.normalizadores = normalizadores;
+    private final DateNormalizer dateNormalizer;
+    private final CategorySearchService categorySearchService;
+    private final UbicacionNormalizer ubicacionNormalizer;
+
+    public NormalizacionService(DateNormalizer dateNormalizer,
+                                CategorySearchService categorySearchService,
+                                UbicacionNormalizer ubicacionNormalizer) {
+        this.dateNormalizer = dateNormalizer;
+        this.categorySearchService = categorySearchService;
+        this.ubicacionNormalizer = ubicacionNormalizer;
     }
-    
+
     @Override
-    public Hecho normalizar(Hecho hecho) {
-        if (hecho == null) {
-            return null;
-        }
-        
-        Hecho hechoNormalizado = hecho;
-        
-        // Aplicar cada normalizador secuencialmente
-        for (INormalizadorHecho normalizador : normalizadores) {
-            try {
-                hechoNormalizado = normalizador.normalizar(hechoNormalizado);
-            } catch (Exception e) {
-                // Log del error pero continuar con otros normalizadores
-                System.err.println("Error al normalizar hecho con " + 
-                                 normalizador.getClass().getSimpleName() + ": " + e.getMessage());
-                e.printStackTrace();
-            }
-        }
-        
-        return hechoNormalizado;
+    public Mono<Hecho> normalizarUbiYFecha(HechoInputDTO hechoInput, Fuente fuente, Categoria categoria) {
+        // System.out.println("Nombre post normalizar" + categoria.getDescripcion());
+        Hecho hechoInicial = Hecho.builder()
+                .descripcion(hechoInput.getDescripcion())
+                .titulo(hechoInput.getTitulo())
+                .etiquetas(hechoInput.getEtiquetas())
+                .multimedia(hechoInput.getMultimedia()) //todo ir a buscar el contribuyente al nuevo modulo e inyectarlo a esta funcion
+                .fechaAlta(LocalDateTime.now())
+                .categoria(categoria)
+                .fuente(fuente)
+                .build();
+
+        // Normalizamos fecha
+        if(hechoInput.getFechaAcontecimiento() == null)
+            return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
+        hechoInicial.setFechaAcontecimiento(dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
+
+        // Normalizamos ubicación
+        if(hechoInput.getUbicacion() == null)
+            return Mono.error(new UbicacionCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
+        return this.ubicacionNormalizer.normalizarUbicacion(hechoInput)
+                .map(u -> {
+                    hechoInicial.setUbicacion(u);
+                    return hechoInicial;
+                });
     }
-    
+
     @Override
-    public List<Hecho> normalizar(List<Hecho> hechos) {
-        if (hechos == null || hechos.isEmpty()) {
-            return hechos;
-        }
-        
-        return hechos.stream()
-                .map(this::normalizar)
-                .toList();
+    public Mono<Categoria> normalizarCategoria(String nombreCategoria) {
+        return this.categorySearchService.searchCategory(nombreCategoria)
+                .map(CategoriaMapper::toDomain)
+                .flatMap(c -> this.categorySearchService.findByDescripcionInDB(c.getDescripcion())
+                        .switchIfEmpty(this.categorySearchService.findByDescripcionInDB("Sin categoría"))
+                )
+                .switchIfEmpty(this.categorySearchService.findByDescripcionInDB("Sin categoría"));
     }
-    
-    /**
-     * Obtiene información sobre los normalizadores activos.
-     */
-    public String getEstadoNormalizadores() {
-        StringBuilder estado = new StringBuilder();
-        estado.append("Normalizadores activos (").append(normalizadores.size()).append("):\n");
-        
-        for (int i = 0; i < normalizadores.size(); i++) {
-            estado.append(String.format("%d. %s\n", 
-                i + 1, 
-                normalizadores.get(i).getClass().getSimpleName()));
-        }
-        
-        return estado.toString();
-    }
+
 }

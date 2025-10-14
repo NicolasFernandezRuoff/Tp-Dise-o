@@ -4,15 +4,15 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name="criterio_categoria")
+@DiscriminatorValue("CATEGORÍA")
 public class CriterioCategoria extends CriterioDePertenencia {
 
     public CriterioCategoria(Categoria categoria) {
         this.categoria = categoria;
     }
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "categoria_id", referencedColumnName = "id")
     private Categoria categoria;
 
     public CriterioCategoria() {}

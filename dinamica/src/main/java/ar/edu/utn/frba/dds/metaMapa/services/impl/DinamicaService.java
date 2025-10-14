@@ -32,6 +32,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 
 @Service
@@ -99,10 +100,10 @@ public class DinamicaService implements IDinamicaService {
                     Contribuyente contribuyente = contribuyentesRespository.findById(
                                                     solicitudDeModificacionDTO.getSolicitudDehecho().getIdContribuyente()
                                                     ).orElseThrow(() -> new RuntimeException("contribuyente no enconrsado"));
-                    if (contribuyente.getIdContribuyente() != hecho.getContribuyente().getIdContribuyente()) {
-                        throw new ErrorDeAcceso("no se puede solicitar una modificacion del hecho con id: "
+                    if (!contribuyente.getIdContribuyente().equals(hecho.getContribuyente().getIdContribuyente())) {
+                        return Mono.error(new ErrorDeAcceso("no se puede solicitar una modificacion del hecho con id: "
                                 + hecho.getId() + "dado que el contribuyente con id: "
-                                + solicitudDeModificacionDTO.getSolicitudDehecho().getIdContribuyente() + "no es el creador del mismo");
+                                + solicitudDeModificacionDTO.getSolicitudDehecho().getIdContribuyente() + "no es el creador del mismo"));
                     }
 
                     return this.validadModificacion(solicitudDeModificacionDTO)
@@ -127,7 +128,7 @@ public class DinamicaService implements IDinamicaService {
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador) {
         if (this.esAdministrador(idAdministrador)) {
             Flux<SolicitudDeModificacion> solicitud = this.solicitudesRepository.obtenerSolicitudes();
-            return solicitud.map(solitud -> MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud));
+            return solicitud.map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
         } else {
             throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
         }

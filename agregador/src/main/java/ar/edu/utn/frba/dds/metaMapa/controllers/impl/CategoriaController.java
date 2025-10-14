@@ -33,6 +33,11 @@ public class CategoriaController implements ICategoriaController {
                 .map(CategoriaMapper::toDTO);
     }
 
+    @DeleteMapping("/many")
+    public Mono<Void> deleteAll() {
+        return this.categoriaRepository.deleteAll();
+    }
+
     @DeleteMapping
     public Mono<Void> delete(@RequestBody Long id) {
         return this.categoriaRepository.deleteById(id);

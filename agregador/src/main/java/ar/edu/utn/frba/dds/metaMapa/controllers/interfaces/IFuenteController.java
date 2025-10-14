@@ -1,7 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+
+import java.util.List;
+
 import org.springframework.web.bind.annotation.PathVariable;
 import reactor.core.publisher.Mono;
 
@@ -22,5 +27,8 @@ public interface IFuenteController {
      * @return Mono<Void> indicando la finalización de la operación.
      */
     Mono<Void> delete(@PathVariable Long id);
+
+
+    Mono<List<HechoInputDTO>> findHechosByFuente(@PathVariable Long id);
 
 }

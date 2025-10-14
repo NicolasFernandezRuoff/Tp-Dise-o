@@ -27,6 +27,12 @@ public class AdapterJpaColeccionRepository implements IColeccionRepository {
     }
 
     @Override
+    public Mono<Coleccion> findByIdWithCriterios(Long id) {
+        return Mono.fromCallable(() -> jpaColeccionRepository.findByIdWithCriterios(id).orElse(null))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
     public Mono<List<Fuente>> getFuentesById(Long id) {
         return Mono.fromCallable(() -> jpaColeccionRepository.findFuentesByColeccionId(id))
                 .subscribeOn(Schedulers.boundedElastic());

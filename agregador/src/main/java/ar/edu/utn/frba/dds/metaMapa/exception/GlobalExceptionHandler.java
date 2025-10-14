@@ -6,8 +6,6 @@ import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;
 import org.hibernate.tool.schema.spi.CommandAcceptanceException;
 import org.springframework.dao.DataIntegrityViolationException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+
     @ExceptionHandler(CategoriaNotFound.class)
     public ResponseEntity<ExceptionDTO> CategoriaNotFound(CategoriaNotFound ex) {
         ExceptionDTO exDTO = new ExceptionDTO(
@@ -23,7 +22,6 @@ public class GlobalExceptionHandler {
                 ex.getMessage());
         return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
     }
-
 
     @ExceptionHandler(AlreadyCancelled.class)
     public ResponseEntity<ExceptionDTO> handleAlreadyCancelled(AlreadyCancelled ex) {
@@ -102,7 +100,6 @@ public class GlobalExceptionHandler {
                 .body("Violación de integridad en la base de datos: " + ex.getMostSpecificCause().getMessage());
     }
 
-
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<String> handleEntityNotFound(EntityNotFoundException ex) {
         return ResponseEntity
@@ -132,9 +129,42 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(GeorefException.class)
-    public ResponseEntity<String> handleGeorefException(GeorefException ex) {
-        return ResponseEntity
-                .status(HttpStatus.FAILED_DEPENDENCY)
-                .body("algo salio mal en la API georef: " + ex.getMessage());
+    public ResponseEntity<ExceptionDTO> handleGeorefException(GeorefException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InvalidDateException.class)
+    public ResponseEntity<ExceptionDTO> handleInvalidDateException(InvalidDateException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(DateCannotBeNullException.class)
+    public ResponseEntity<ExceptionDTO> handleDateCannotBeNullException(DateCannotBeNullException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(LocalidadNotFound.class)
+    public ResponseEntity<ExceptionDTO> handleLocalidadNotFound(LocalidadNotFound ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(UbicacionCannotBeNullException.class)
+    public ResponseEntity<ExceptionDTO> handleUbicacionCannotBeNullException(UbicacionCannotBeNullException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
     }
 }

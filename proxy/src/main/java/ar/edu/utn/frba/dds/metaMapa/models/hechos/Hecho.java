@@ -16,7 +16,7 @@ public class Hecho {
     private String descripcion;
     private Categoria categoria;
     private Ubicacion ubicacion;
-    private LocalDateTime fechaAcontecimiento;
+    private String fechaAcontecimiento;
     private List<Etiqueta> etiquetas;
     private LocalDateTime fechaAlta;
     private OrigenHecho origen;
@@ -64,7 +64,7 @@ public class Hecho {
         private String descripcion;
         private Categoria categoria;
         private Ubicacion ubicacion;
-        private LocalDateTime fechaAcontecimiento;
+        private String fechaAcontecimiento;
         private OrigenHecho origen;
         private List<Etiqueta> etiquetas;
         private List<String> multimedia;
@@ -98,7 +98,7 @@ public class Hecho {
             this.ubicacion = ubicacion;
             return this;
         }
-        public Builder fechaAcontecimiento(LocalDateTime fechaAcontecimiento) {
+        public Builder fechaAcontecimiento(String fechaAcontecimiento) {
             this.fechaAcontecimiento = fechaAcontecimiento;
             return this;
         }

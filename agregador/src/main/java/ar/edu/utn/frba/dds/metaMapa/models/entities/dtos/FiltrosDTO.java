@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
+import lombok.Builder;
 import lombok.Data;
 
+@Builder
 @Data
 public class FiltrosDTO {
     private String categoria;
