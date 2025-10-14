@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hechos por Colección - MetaMapa</title>
+
+    <!-- Bootstrap y Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- CSS propio -->
+    <link th:href="@{/css/variables.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+    <link th:href="@{/css/footer.css}" rel="stylesheet">
+    <link th:href="@{/css/hechosPorColeccion.css}" rel="stylesheet">
+
+    <!-- JS propio -->
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<!-- Topbar personalizado (sin navbar estándar) -->
+<div class="topbar">
+    <a th:href="@{/login}" class="btn btn-login">
+        <i class="bi bi-person"></i> Login / Perfil
+    </a>
+</div>
+
+<!-- Layout principal con sidebar -->
+<div class="Organizacion flex-grow-1">
+    <div class="sidebar">
+        <h4><i class="bi bi-compass"></i> MetaMapa</h4>
+        <ul class="list-unstyled">
+            <li><a th:href="@{/}"><i class="bi bi-house-door items-sidebar"></i> Inicio</a></li>
+        </ul>
+
+        <div class="section-title">Hechos</div>
+        <ul class="list-unstyled">
+            <li><a href="#"><i class="bi bi-info-circle"></i> Ver Detalles</a></li>
+            <li><a th:href="@{/cargar-hecho}"><i class="bi bi-upload"></i> Cargar Hecho</a></li>
+        </ul>
+
+        <div class="section-title">Explorar</div>
+        <ul class="list-unstyled">
+            <li><a th:href="@{/mapa}"><i class="bi bi-map"></i> Mapa</a></li>
+            <li><a th:href="@{/contacto}"><i class="bi bi-envelope"></i> Contacto / Soporte</a></li>
+        </ul>
+
+        <div class="section-title">Tus Hechos</div>
+        <ul class="list-unstyled">
+            <li><a th:href="@{/administrador}"><i class="bi bi-gear"></i> Administrar hechos</a></li>
+        </ul>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="main-content container-fluid estructura">
+                <div class="mb-5 p-4 border rounded shadow-sm bg-white">
+
+                    <h2 class="mb-2" th:text="${hecho.titulo}">Título del hecho</h2>
+
+                    <p class="text-muted mb-3" th:text="${hecho.categoria.categoria}">Categoría del hecho</p>
+
+                    <div class="text-descripcion mb-4">
+                        <h4 class="fw-bold mb-2">Descripción</h4>
+                        <p th:text="${hecho.descripcion}">Aquí va la descripción del hecho.</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-2"><i class="bi bi-geo-alt"></i> Ubicación</h5>
+                        <p class="mb-1">
+                            <strong th:text="${hecho.ubicacion.calle}">Calle</strong>
+                            <span th:text="${hecho.ubicacion.altura}">Altura</span>
+                        </p>
+                        <p class="mb-1">
+                            <span th:text="${hecho.ubicacion.localidad.nombre}">Localidad</span>,
+                            <span th:text="${hecho.ubicacion.localidad.municipio.nombre}">Municipio</span>
+                        </p>
+                        <p class="mb-1">
+                            <span th:text="${hecho.ubicacion.localidad.municipio.provincia.nombre}">Provincia</span>,
+                            <span th:text="${hecho.ubicacion.localidad.municipio.provincia.pais.nombre}">País</span>
+                        </p>
+                        <p class="text-secondary small">
+                            <i class="bi bi-compass"></i>
+                            <span th:text="'Latitud: ' + ${hecho.ubicacion.latitud} + ' | Longitud: ' + ${hecho.ubicacion.longitud}">Coordenadas</span>
+                        </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-2"><i class="bi bi-calendar-event"></i> Fecha del acontecimiento</h5>
+                        <p th:text="${hecho.fechaAcontecimiento}">2025-10-13T23:53:03</p>
+                    </div>
+
+                    <div class="mb-4" th:if="${hecho.contribuyente != null}">
+                        <h5 class="fw-bold mb-2"><i class="bi bi-person"></i> Contribuyente</h5>
+                        <p>
+                            <strong th:text="${hecho.contribuyente.nombre}">Nombre</strong>
+                            <span th:text="${hecho.contribuyente.apellido}">Apellido</span><br>
+                            <small th:text="${hecho.contribuyente.email}">correo&#64;ejemplo.com</small>
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-2 mb-4 botones-hecho">
+                        <button class="btn btn-modidificaion">
+                            <i class="bi bi-pencil"></i> Solicitar Modificación
+                        </button>
+                        <button class="btn btn-eliminacion">
+                            <i class="bi bi-trash"></i> Solicitar Eliminación
+                        </button>
+                        <button class="btn btn-compartir">
+                            <i class="bi bi-share"></i> Compartir
+                        </button>
+                    </div>
+
+                    <div class="galeria mt-3" th:if="${hecho.multimedia != null}">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-images"></i> Galería de Imágenes</h5>
+                        <div class="row g-3">
+                            <div class="col-md-3" th:each="img : ${hecho.multimedia}">
+                                <img th:src="${img}"
+                                     class="img-fluid rounded w-100 object-fit-cover border"
+                                     alt="Imagen del hecho">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -57,6 +57,11 @@ public class SolicitudService implements ISolicitudService {
                 );
     }
 
+    @Override
+    public Mono<SolicitudDeEliminacionOutputDTO> findById(Long id){
+        return this.solicitudRepository.findById(id).map(s -> SolicitudMapper.toDTO(s, s.estadoReciente()));
+    }
+
     private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
         return this.solicitudRepository.findByHecho_Id(hecho.getId())
                 .flatMap(s ->

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CategoriaNotFound;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
@@ -41,6 +42,7 @@ public class HechoService implements IHechoService {
                         .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                         .flatMap(f ->
                                 this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c)
+                                        .switchIfEmpty(Mono.error(new HechoNotFoundException(hechoDTO.getIdHechoExterno())))
                                         .flatMap(this.hechoRepository::saveHecho)))
                 .map(HechoMapper::toDTO);
     }
@@ -64,7 +66,7 @@ public class HechoService implements IHechoService {
     }
 
 
-        @Override
+    @Override
     public Mono<List<HechoOutputDTO>> findAll(){
         return this.hechoRepository.findAll()
                 .map(lista -> lista.stream()

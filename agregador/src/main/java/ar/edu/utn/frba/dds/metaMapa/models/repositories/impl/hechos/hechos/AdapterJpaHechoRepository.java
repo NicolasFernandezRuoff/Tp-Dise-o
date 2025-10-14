@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -21,6 +22,7 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
 
     @Override
     public Mono<Hecho> saveHecho(Hecho hecho) {
+        System.out.println("SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSsaveHecho" + hecho);
         return Mono.fromCallable(() -> jpaHechoRepository.save(hecho))
                 .subscribeOn(Schedulers.boundedElastic());
     }
@@ -45,8 +47,8 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findAll() {
-        return Mono.fromCallable(jpaHechoRepository::findAll)
+    public Mono<List<Hecho>> findAll(Specification<Hecho> specs) {
+        return Mono.fromCallable(() -> jpaHechoRepository.findAll(specs))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
@@ -59,16 +61,8 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<Hecho> findByTitle(String titulo) {
-        return Mono.fromCallable(() -> jpaHechoRepository.findByTitulo(titulo).orElse(null))
-                .subscribeOn(Schedulers.boundedElastic());
-    }
-
-    @Override
     public Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna) {
         return Mono.fromCallable(() -> jpaHechoRepository.findByFuente_Id(idFuenteInterna))
                 .subscribeOn(Schedulers.boundedElastic());
     }
-
-
 }

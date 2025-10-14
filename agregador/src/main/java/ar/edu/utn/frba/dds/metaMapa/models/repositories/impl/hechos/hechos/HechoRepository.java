@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -50,22 +51,9 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findAll() {
+    public Mono<List<Hecho>> findAll(Specification<Hecho> specs) {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
         return Mono.justOrEmpty(hechosBuscados);
-    }
-
-    @Override
-    public Mono<Hecho> findByTitle(String titulo) {
-        List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
-        Hecho hechoBuscado = hechosBuscados.stream()
-                .filter(h -> h.getTitulo().equals(titulo))
-                .findFirst()
-                .orElse(null);
-        if(hechoBuscado == null) {
-            return Mono.empty();
-        }
-        return Mono.justOrEmpty(hechoBuscado);
     }
 
     @Override
@@ -83,6 +71,7 @@ public class HechoRepository implements IHechoRepository {
     public Flux<Hecho> saveAll(List<Hecho> hechos) {
         return null;
     }
+
 
 }
 

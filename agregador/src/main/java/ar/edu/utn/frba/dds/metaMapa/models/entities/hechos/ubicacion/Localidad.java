@@ -18,7 +18,7 @@ public class Localidad {
     @Column(name="nombre", columnDefinition = "TEXT")
     private String nombre;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @ManyToOne
     @JoinColumn(name="municipio", referencedColumnName = "id")
     private Municipio municipio;
 }

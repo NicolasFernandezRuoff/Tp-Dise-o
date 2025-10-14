@@ -27,4 +27,11 @@ public interface JpaHechoConsensuadoRepository extends JpaRepository<HechoConsen
     @Query("DELETE FROM HechoConsensuado h WHERE h.coleccion.id = :idColeccion")
     @Transactional
     void deleteAllByColeccion_Id(@Param("idColeccion") Long idColeccion);
+
+    @Query("""
+        SELECT h.hecho
+        FROM HechoConsensuado h
+        WHERE h.coleccion.id = :idColeccion
+""")
+    List<Long> findAllIdsByColeccion_Id(Long idColeccion);
 }

@@ -43,7 +43,7 @@ public class Hecho {
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name="ubicacion_id", referencedColumnName = "id")
-    private Ubicacion ubicacion; // manyToOne
+    private Ubicacion ubicacion;
 
     @Column(name="fechaAcontecimiento")
     private LocalDateTime fechaAcontecimiento; // Column

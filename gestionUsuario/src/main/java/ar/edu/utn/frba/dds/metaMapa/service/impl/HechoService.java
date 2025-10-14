@@ -102,4 +102,17 @@ public class HechoService implements IHechoService {
                 .bodyToFlux(HechoInputDTO.class)
                 .doOnError(e -> System.err.println("Error al solicitar hechos: " + e.getMessage()));
     }
+
+    @Override
+    public Mono<HechoInputDTO> conseguirHechoPorColeccion(Long idHecho) {
+        return webClientAgregador.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/navegacion/hechos/{idHecho}")
+                        .build(idHecho)
+                )
+                .retrieve()
+                .bodyToMono(HechoInputDTO.class)
+                .doOnError(e -> System.err.println("Error al solicitar hecho: " + e.getMessage()));
+    }
+
 }

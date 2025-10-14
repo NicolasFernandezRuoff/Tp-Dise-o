@@ -49,6 +49,11 @@ public class FuenteService implements IFuenteService {
             fuenteDTO.setTipoFuente("ESTATICA");
             fuenteDTO.setPath("/api/estaticas/fuentes");
             fuentePrincipal = crearFuenteEstatica(fuenteDTO, archivo);
+        }else if ("dinamica".equalsIgnoreCase(fuenteDTO.getTipoFuente())) {
+            fuenteDTO.setTipoFuente("DINAMICA");
+            fuenteDTO.setPath("/api/dinamicas/fuentes");
+            fuentePrincipal = Mono.just(fuenteDTO);
+
         } else {
             fuenteDTO.setTipoFuente("PROXY");
             fuenteDTO.setPath("/api/proxies/fuentes");
@@ -111,6 +116,8 @@ public class FuenteService implements IFuenteService {
                     return fuenteDTO;
                 });
     }
+
+
     private Mono<Void> crearFuenteAgregador(FuenteDTO fuenteDTO) {
         FuenteOutputAgregador body = FuenteOutputAgregador.builder()
                 .idFuente(fuenteDTO.getIdExterno())

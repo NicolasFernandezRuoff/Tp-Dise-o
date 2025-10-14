@@ -316,9 +316,7 @@ public class DinamicaService implements IDinamicaService {
     }
 
     public Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO) {
-        System.out.println("dto" + contribuyenteDTO);
         Contribuyente contribuyente = MapperDinamica.DTOToContribuyente(contribuyenteDTO);
-        System.out.println("Contribuyente " + contribuyente);
         return Mono.justOrEmpty(contribuyentesRespository.save(contribuyente)); // devolvés Mono<Void>
     }
 

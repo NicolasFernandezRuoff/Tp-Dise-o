@@ -30,5 +30,7 @@ public interface INavegacionController {
      */
     Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long coleccionId,
                                           FiltrosDTO filtrosDTO);
+
+    Mono<HechoOutputDTO> findHechoById(@PathVariable Long idHecho);
 }
 

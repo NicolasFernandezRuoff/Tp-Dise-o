@@ -13,7 +13,7 @@ public interface IFuenteService {
     /**
      * Envía información de un hecho eliminado al sistema Dinámica.
      *
-     * @param idHecho ID del hecho eliminado.
+     * @param idHecho Id del hecho eliminado.
      * @return Mono<Void> que se completa cuando la operación finaliza.
      */
     Mono<Void> sendDeletedHechoToDinamica(Long idHecho);
@@ -39,9 +39,14 @@ public interface IFuenteService {
      *
      * @return Mono<List<Fuente>> con la lista de todas las fuentes.
      */
-    Mono<List<Fuente>> findAllFuentes();
+    Mono<List<FuenteOutputDTO>> findAllFuentes();
 
-
+    /**
+     * Obtiene un hecho de una fuente.
+     *
+     * @param id Fuente a en la que buscar.
+     * @return Mono<HechoInputDTO> los hechos de la fuente.
+     */
     Mono<List<HechoInputDTO>> findHechosByFuente(Long id);
 
 }

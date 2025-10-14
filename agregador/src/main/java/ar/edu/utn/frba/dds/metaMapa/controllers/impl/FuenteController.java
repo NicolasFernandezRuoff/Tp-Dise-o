@@ -44,4 +44,9 @@ public class FuenteController implements IFuenteController {
         return this.fuenteService.findHechosByFuente(id);
     }
 
+    @GetMapping
+    public Mono<List<FuenteOutputDTO>> findAllFuentes(){
+        return this.fuenteService.findAllFuentes();
+    }
+
 }

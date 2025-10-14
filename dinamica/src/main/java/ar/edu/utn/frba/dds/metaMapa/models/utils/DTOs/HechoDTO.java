@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.UbicacionDTO.UbicacionDTO;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
@@ -22,9 +21,9 @@ public class HechoDTO {
     @NotNull(message = "¡La categoría es obligatoria para la creación de un hecho!")
     private String categoria;
     @NotNull(message = "¡La ubicación es obligatoria para la creación de un hecho!")
-    private Ubicacion ubicacion;
+    private UbicacionDTO ubicacion;
     @NotNull(message = "¡La fecha del acontecimiento es obligatoria para la creación de un hecho!")
-    private LocalDateTime fechaAcontecimiento;
+    private String fechaAcontecimiento;
     @NotNull(message = "¡La fecha de alta es obligatoria para la creación de un hecho!")
     private LocalDateTime fechaAlta;
     @NotNull(message = "¡El tipo de servicio es obligatorio para la creación de un hecho!")

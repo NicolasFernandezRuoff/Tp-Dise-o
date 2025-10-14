@@ -13,9 +13,10 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/agregacion/navegacion/colecciones")
+@RequestMapping("/api/agregacion/navegacion")
 public class NavegacionController implements INavegacionController {
     private final INavegacionService navegacionService;
+    private final String PATH_COLECCIONES = "/colecciones";
 
     public NavegacionController(INavegacionService navegacionService) {
         this.navegacionService = navegacionService;
@@ -26,29 +27,23 @@ public class NavegacionController implements INavegacionController {
         return "OK!";
     }
 
-    @GetMapping("/{idColeccion}/hechos/consensuados")
+    @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/consensuados")
     @Override
     public Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
                                                              FiltrosDTO filtrosDTO) {
-        Mono<List<HechoOutputDTO>> hechosMono = this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
-        hechosMono
-                .doOnSuccess(hechos -> {
-                    System.out.println("CONSENSUADOS CANTIDAD: " + hechos.size());
-                })
-                .subscribe();
-        return hechosMono;
+        return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
     }
 
-    @GetMapping("/{idColeccion}/hechos/irrestrictos")
+    @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/irrestrictos")
     @Override
     public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
                                                              FiltrosDTO filtrosDTO) {
-        Mono<List<HechoOutputDTO>> hechosMono = this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
-        hechosMono
-                .doOnSuccess(hechos -> {
-                    System.out.println("IRRESTRICTOS CANTIDAD: " + hechos.size());
-                })
-                .subscribe();
-        return hechosMono;
+        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
+    }
+
+    @GetMapping("/hechos/{idHecho}")
+    @Override
+    public Mono<HechoOutputDTO> findHechoById(@PathVariable Long idHecho) {
+        return navegacionService.findHechoById(idHecho);
     }
 }

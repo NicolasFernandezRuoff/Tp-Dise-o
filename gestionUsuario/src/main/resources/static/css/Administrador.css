@@ -1,3 +1,19 @@
+    .btn-naranja {
+      background-color: #ff9800;
+      color: #fff;
+      border: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-naranja:hover {
+      background-color: #e68900;
+      color: #fff;
+    }
+
+    .text-naranja {
+      color: #ff9800;
+    }
+
     .text-magenta {
       color: #d63384; /* Magenta Bootstrap */
     }

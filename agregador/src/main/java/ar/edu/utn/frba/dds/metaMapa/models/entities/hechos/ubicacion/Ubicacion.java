@@ -24,7 +24,7 @@ public class Ubicacion {
     @Column
     private String longitud;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @ManyToOne
     @JoinColumn(name="localidad", referencedColumnName = "id")
     private Localidad localidad;
 

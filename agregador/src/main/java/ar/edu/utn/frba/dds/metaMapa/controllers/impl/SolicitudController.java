@@ -43,7 +43,7 @@ public class SolicitudController implements ISolicitudController {
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> findById(@PathVariable Long id) {
-        return null;
+        return solicitudService.findById(id);
     }
 
     @Override

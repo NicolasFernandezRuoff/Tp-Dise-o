@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
-import ar.edu.utn.frba.dds.metaMapa.service.IAlgoritmoDeConsensoService;
-import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
-import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,6 +21,7 @@ public class ColeccionController {
     private final ICategoriaService categoriaService;
     private final IAlgoritmoDeConsensoService algoritmoDeConsensoService;
     private final IFuenteService fuenteService;
+    private final IHechoService hechoService;
 
 
     @GetMapping("/{id}")
@@ -67,7 +65,16 @@ public class ColeccionController {
         // En el futuro: traer el hecho concreto
         model.addAttribute("idColeccion", idColeccion);
         model.addAttribute("idHecho", idHecho);
-        return Mono.just("hechoDetalle");
+
+
+        return this.hechoService.conseguirHechoPorColeccion(idHecho)
+                .flatMap(hecho -> {
+                    model.addAttribute("hecho", hecho);
+                    return Mono.just("hechoPorColeccion");
+                })
+                .switchIfEmpty(Mono.defer(() -> {
+                    return Mono.just("error/403");
+                }));
     }
 
     @GetMapping("/nuevaColeccion")

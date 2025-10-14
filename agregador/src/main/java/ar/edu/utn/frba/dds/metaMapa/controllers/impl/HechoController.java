@@ -12,7 +12,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/agregacion/hechos")
-public class HechoController implements IHechoController {
+public class
+HechoController implements IHechoController {
 
     private final IHechoService hechoService;
 

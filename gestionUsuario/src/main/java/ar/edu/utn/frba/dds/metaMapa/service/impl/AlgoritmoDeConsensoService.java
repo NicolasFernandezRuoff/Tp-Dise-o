@@ -26,7 +26,7 @@ public class AlgoritmoDeConsensoService implements IAlgoritmoDeConsensoService {
     @Override
     public Flux<AlgoritmoConsensoInputDTO> obtenerAlgorimoDeConsenso() {
         return webClient.get()
-                .uri("/algoritmosConsenso")
+                .uri("/algoritmos-consenso")
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, response -> {
                     if (response.statusCode() == HttpStatus.NOT_FOUND) {

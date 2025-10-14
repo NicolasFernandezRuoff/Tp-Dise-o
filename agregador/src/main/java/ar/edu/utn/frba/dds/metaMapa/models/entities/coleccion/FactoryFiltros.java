@@ -1,38 +1,92 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro.Filtro;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechoSpecsHelper;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 public class FactoryFiltros {
 
+    public static Specification<Hecho> crearFiltro(FiltrosDTO filtros) {
 
-    public static Filtro crear(FiltrosDTO filtros) {
-        Filtro c = new FiltroSmoke();
 
-        if (filtros.getCategoria() != null && !filtros.getCategoria().isBlank()) {
-            c = c.and(new FiltroCategoria(new Categoria(filtros.getCategoria())));
+        Specification<Hecho> filtroBase = Specification.where(HechoSpecsHelper.isEliminado());
+
+        if (!filtros.getProvincias().isEmpty()) {
+            Specification<Hecho> specProv = filtros.getProvincias()
+                    .stream()
+                    .map(HechoSpecsHelper::isFromProvincia)
+                    .reduce(Specification::or)
+                    .orElse(null);
+
+            if (specProv != null) {
+                filtroBase = filtroBase.and(specProv);
+            }
         }
 
-        if (filtros.getTitulo() != null && !filtros.getTitulo().isBlank()) {
-            c = c.and(new FiltroTitulo(filtros.getTitulo()));
+        if (!filtros.getLocalidades().isEmpty()) {
+            Specification<Hecho> specLoc = filtros.getLocalidades()
+                    .stream()
+                    .map(HechoSpecsHelper::isFromLocalidad)
+                    .reduce(Specification::or)
+                    .orElse(null);
+
+            if (specLoc != null) {
+                filtroBase = filtroBase.and(specLoc);
+            }
         }
 
-        if (filtros.getFechaInicio() != null && filtros.getFechaFin() != null) {
-            LocalDateTime inicio = LocalDateTime.parse(filtros.getFechaInicio());
-            LocalDateTime fin = LocalDateTime.parse(filtros.getFechaFin());
-            c = c.and(new FiltroFechaAcontecimiento(inicio, fin));
+        if (!filtros.getMunicipios().isEmpty()) {
+            Specification<Hecho> specMun = filtros.getMunicipios()
+                    .stream()
+                    .map(HechoSpecsHelper::isFromMunicipio)
+                    .reduce(Specification::or)
+                    .orElse(null);
+
+            if (specMun != null) {
+                filtroBase = filtroBase.and(specMun);
+            }
         }
 
-        if (filtros.getLatitud() != null && filtros.getLongitud() != null) {
-            Ubicacion ubi = new Ubicacion(filtros.getLongitud(), filtros.getLatitud());
-            c = c.and(new FiltroUbicacion(ubi));
+        if (!filtros.getCategorias().isEmpty()) {
+            Specification<Hecho> specCate = filtros.getCategorias()
+                    .stream()
+                    .map(HechoSpecsHelper::hasCategoria)
+                    .reduce(Specification::or)
+                    .orElse(null);
+
+            if (specCate != null) {
+                filtroBase = filtroBase.and(specCate);
+            }
         }
 
-        return c;
+        if (!filtros.getTitulos().isEmpty()) {
+            Specification<Hecho> specTitle = filtros.getTitulos()
+                    .stream()
+                    .map(HechoSpecsHelper::containsTitulo)
+                    .reduce(Specification::or)
+                    .orElse(null);
+
+            if (specTitle != null) {
+                filtroBase = filtroBase.and(specTitle);
+            }
+        }
+
+        Optional<String> fechaInicioOpt = filtros.getFechaInicio();
+        Optional<String> fechaFinOpt = filtros.getFechaFin();
+
+        if (fechaInicioOpt.isPresent() && fechaFinOpt.isPresent()) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDateTime inicio = LocalDateTime.parse(fechaInicioOpt.get(), formatter);
+            LocalDateTime fin = LocalDateTime.parse(fechaFinOpt.get(), formatter);
+            Specification<Hecho> specFecha = HechoSpecsHelper.ocurredBetween(inicio, fin);
+            filtroBase = filtroBase.and(specFecha);
+        }
+
+        return filtroBase;
     }
 }

@@ -41,7 +41,6 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public Mono<Hecho> guardar(Hecho hecho) {
-        System.out.println("Hecho dentro del repository" + hecho);
         return Mono.fromCallable(() -> jpaRepo.save(hecho))
                 .subscribeOn(Schedulers.boundedElastic());
     }

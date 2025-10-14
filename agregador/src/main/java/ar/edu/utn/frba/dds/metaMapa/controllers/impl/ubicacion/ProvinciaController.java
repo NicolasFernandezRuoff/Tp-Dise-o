@@ -34,12 +34,8 @@ public class ProvinciaController implements IProvinciaController {
     @PostMapping
     public Flux<ProvinciaOutputDTO> uploadProvincias() {
         return this.paisRepository.findById(1L) // traemos Argentina de la BD
-                .flatMapMany(pais -> {
-                    Provincia defaultProv = new Provincia();
-                    defaultProv.setNombre("DESCONOCIDO");
-                    defaultProv.setPais(pais);
-
-                    return this.provinciasAdapterGeoref.buscarProvincias()
+                .flatMapMany(pais ->
+                    this.provinciasAdapterGeoref.buscarProvincias()
                             .map(p -> {
                                 Provincia prov = new Provincia();
                                 prov.setNombre(p.nombre());
@@ -47,12 +43,10 @@ public class ProvinciaController implements IProvinciaController {
                                 return prov;
                             })
                             .collectList()
-                            .flatMapMany(provincias -> {
-                                provincias.add(0, defaultProv); // agregamos la default
-                                return this.provinciaRepository.saveAll(provincias)
-                                        .map(p -> new ProvinciaOutputDTO(p.getNombre(), p.getId(), p.getPais().getId()));
-                            });
-                });
+                            .flatMapMany(provincias ->this.provinciaRepository.saveAll(provincias)
+                                        .map(p -> new ProvinciaOutputDTO(p.getNombre(), p.getId(), p.getPais().getId()))
+                            )
+                );
     }
 
     @Override

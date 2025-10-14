@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsens
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
@@ -23,7 +24,7 @@ public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {
     }
 
     @Override
-    public Mono<List<HechoConsensuado>> findAllByColeccion_Id(Long idColeccion) {
+    public Flux<Long> findAllIdsByColeccion_Id(Long idColeccion) {
         return null;
     }
 

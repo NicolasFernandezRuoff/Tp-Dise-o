@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.HechoConsensuado;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
@@ -25,10 +26,11 @@ public class AdapterJpaHechoConsensuadoRepository implements IHechoConsensuadoRe
     }
 
     @Override
-    public Mono<List<HechoConsensuado>> findAllByColeccion_Id(Long idColeccion) {
+    public Flux<Long> findAllIdsByColeccion_Id(Long idColeccion) {
         return Mono.fromCallable(() -> this.jpaHechoConsensuadoRepository
-                .findAllByColeccion_Id(idColeccion))
-                .subscribeOn(Schedulers.boundedElastic());
+                .findAllIdsByColeccion_Id(idColeccion))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     @Override

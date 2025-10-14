@@ -17,6 +17,11 @@ public interface ICategoriaController {
      */
     Mono<CategoriaOutputDTO> create(CategoriaInputDTO categoria);
 
+    /**
+     * Crea categoria
+     * @param data lista de las categorias a crear
+     * @return Flux<CategoriaOutputDTO> lista de las categorias creadas
+     */
     Flux<CategoriaOutputDTO> createAll(@RequestBody List<CategoriaInputDTO> data);
 
     /**

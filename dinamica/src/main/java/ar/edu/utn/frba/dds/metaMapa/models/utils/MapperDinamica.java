@@ -20,31 +20,32 @@ public class MapperDinamica {
 
     public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Contribuyente contribuyente) {
         Categoria categoria = new Categoria(hechoDTO.getCategoria());
-        Ubicacion ubicacion = hechoDTO.getUbicacion();
+        Ubicacion ubicacion = factoryUbicacion(hechoDTO.getUbicacion());
 
         return Hecho.builder()
                 .titulo(hechoDTO.getTitulo())
                 .descripcion(hechoDTO.getDescripcion())
                 .categoria(categoria)
                 .ubicacion(ubicacion)
-                .fechaAcontecimiento(hechoDTO.getFechaAcontecimiento())
+                .fechaAcontecimiento(LocalDateTime.parse(hechoDTO.getFechaAcontecimiento()))
                 .fechaAlta(hechoDTO.getFechaAlta())
                 .origen(hechoDTO.getOrigen())
                 .idFuente(hechoDTO.getIdFuente())
                 .eliminado(hechoDTO.isEliminado())
                 .multimedia(hechoDTO.getMultimedia())
                 .contribuyente(contribuyente)
-                .updateAt(LocalDateTime.now()) // Se modifica cuadno se acepta
+                .updateAt(LocalDateTime.now()) // Se modifica cuando se acepta
                 .build();
     }
 
     public static HechoDTO hechoToHechoDTO(Hecho hecho) {
+        UbicacionDTO ubicacion = factoryUbicacionDTO(hecho.getUbicacion());
         return HechoDTO.builder()
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
                 .categoria(hecho.getCategoria().getDescripcion())
-                .ubicacion(hecho.getUbicacion())
-                .fechaAcontecimiento(hecho.getFechaAcontecimiento())
+                .ubicacion(ubicacion)
+                .fechaAcontecimiento(String.valueOf(hecho.getFechaAcontecimiento()))
                 .fechaAlta(hecho.getFechaAlta())
                 .origen(hecho.getOrigen())
                 .idFuente(hecho.getIdFuente())
@@ -61,17 +62,16 @@ public class MapperDinamica {
         LocalDateTime fechaActualizacion = LocalDateTime.now();
         Categoria categoria = new Categoria();
         categoria.setDescripcion(input.getCategoria().getCategoria());
-        Ubicacion ubicacion = factoryUbicacion(input.getUbicacion());
         return HechoDTO.builder()
                 .idFuente(1L)
                 .idHechoExterno(IdHechosGenerador.generarId())
                 .titulo(input.getTitulo())
                 .descripcion(input.getDescripcion())
                 .categoria(categoria.getDescripcion())
-                .ubicacion(ubicacion)
+                .ubicacion(input.getUbicacion())
                 .fechaAlta(LocalDateTime.now())
                 .origen(OrigenHecho.DINAMICA)
-                .fechaAcontecimiento(fechaActualizacion)
+                .fechaAcontecimiento(String.valueOf(fechaActualizacion))
                 .updateAt(LocalDateTime.now())
                 .eliminado(false)
                 .idContribuyente(contribuyente.getIdContribuyente())
@@ -104,7 +104,7 @@ public class MapperDinamica {
 
         MunicipioDTO municipioDTO = MunicipioDTO.builder()
                 .nombre(ubicacion.getLocalidad().getMunicipio().getNombre())
-                .Provincia(provinciaDTO)
+                .provincia(provinciaDTO)
                 .build();
 
         LocalidadDTO localidadDTO = LocalidadDTO.builder()
@@ -180,7 +180,6 @@ public class MapperDinamica {
     }
 
     public static HechoInputDTO hechoPropuestotoHechoInput(HechoPropuesto hechoPropuesto){
-        System.out.print("HECHO PROPUESTO " + hechoPropuesto.getUbicacion());
         UbicacionDTO ubicacionDTO = MapperDinamica.factoryUbicacionDTO(hechoPropuesto.getUbicacion());
         return HechoInputDTO.builder()
                 .titulo(hechoPropuesto.getTitulo())

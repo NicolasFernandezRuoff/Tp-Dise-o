@@ -76,9 +76,10 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Mono<List<Fuente>> findAllFuentes() {
+    public Mono<List<FuenteOutputDTO>> findAllFuentes() {
         return this.fuenteRepository.findAll()
                 .flatMapMany(Flux::fromIterable)
+                .map(FuenteMapper::toDTO)
                 .collectList();
     }
 

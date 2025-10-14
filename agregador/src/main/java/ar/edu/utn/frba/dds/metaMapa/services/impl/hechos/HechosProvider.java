@@ -1,11 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.consensuados.AdapterJpaHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoConsensuadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -24,14 +27,14 @@ public class HechosProvider {
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
     }
 
-    public Mono<List<Hecho>> findAllHechos(Coleccion c) {
-        return this.findHechosPerFuente(c.getFuentes())
+    public Mono<List<Hecho>> findAllHechos(Coleccion c, Specification<Hecho> specs) {
+        return this.findHechosPerFuente(c.getFuentes(), specs)
                     .flatMapMany(Flux::fromIterable)
                     .filter(c::hechoCumpleCriterio)
                     .collectList();
     }
 
-    public Mono<List<Hecho>> findHechosPerFuente(List<Fuente> fuentes) {
+    public Mono<List<Hecho>> findHechosPerFuente(List<Fuente> fuentes, Specification<Hecho> specs) {
         return Flux.fromIterable(fuentes)
                 .flatMap(f -> this.hechoRepository
                         .findByFuente_Id(f.getId())
@@ -39,12 +42,24 @@ public class HechosProvider {
                 .collectList();
     }
 
-    public Flux<Hecho> findHechosConsensuados(Long idColeccion) {
+    public Flux<Hecho> findHechosConsensuados(Long idColeccion, Specification<Hecho> specs) {
+        return hechoConsensuadoRepository.findAllIdsByColeccion_Id(idColeccion)
+                .collectList()
+                .flatMapMany(ids -> {
+                    if (ids.isEmpty())
+                        return Flux.empty();
 
-        return this.hechoConsensuadoRepository.findAllByColeccion_Id(idColeccion)
-                .flatMapMany(Flux::fromIterable)
-                .flatMap(h ->
-                        this.hechoRepository.findById(h.getHecho().getId()));
+                    Specification<Hecho> specIds = (root, query, cb) -> root.get("id").in(ids);
+                    Specification<Hecho> specFinal = specs.and(specIds);
+
+                    return hechoRepository.findAll(specFinal)
+                            .flatMapMany(Flux::fromIterable);
+                });
+    }
+
+    public Mono<HechoOutputDTO> findHechoById(Long idHecho) {
+        return hechoRepository.findById(idHecho)
+                .map(HechoMapper::toDTO);
     }
 
 }

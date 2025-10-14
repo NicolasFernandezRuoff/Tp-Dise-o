@@ -22,4 +22,12 @@ public interface ISolicitudService {
      * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con la lista de solicitudes.
      */
     Mono<List<SolicitudDeEliminacionOutputDTO>> findAll();
+
+    /**
+     * Crea una nueva solicitud de eliminación.
+     *
+     * @param id de la solicitud.
+     * @return Mono<SolicitudDeEliminacionOutputDTO> de la solicitud buscada.
+     */
+    Mono<SolicitudDeEliminacionOutputDTO> findById(Long id);
 }

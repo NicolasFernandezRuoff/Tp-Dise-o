@@ -28,7 +28,7 @@ public class WebClientAgregacionAdapter implements AgregacionPort {
 
     @Override
     public void enviarHecho(HechoDTO hecho) { // Cambiar el tipo de retorno a void es más idiomático aquí
-        System.out.println("Enviando hecho: " + hecho);
+        System.out.println("Enviando hecho ANTES DE AGREGACION: " + hecho);
         this.webClient.post()
                 .uri(uriBuilder -> uriBuilder.path(urlHechos).build())
                 .bodyValue(hecho)
