@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.AlreadyCancelled;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
@@ -43,8 +44,8 @@ public class HechosProvider {
                 .map(Fuente::getId)
                 .toList();
 
-        Specification<Hecho> specFuentes = (root, query, cb) -> cb
-                .equal(root.get("fuente"), ids);
+        Specification<Hecho> specFuentes = (root, query, cb) ->
+                root.get("fuente").get("id").in(ids);
 
         Specification<Hecho> specFinal = specs.and(specFuentes);
 
@@ -62,7 +63,8 @@ public class HechosProvider {
                     if (ids.isEmpty())
                         return Flux.empty();
 
-                    Specification<Hecho> specIds = (root, query, cb) -> root.get("id").in(ids);
+                    Specification<Hecho> specIds = (root, query, cb) ->
+                            root.get("id").in(ids);
                     Specification<Hecho> specFinal = specs.and(specIds);
 
                     return hechoRepository.findAll(specFinal)

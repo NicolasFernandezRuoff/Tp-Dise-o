@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import jakarta.persistence.criteria.Join;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
@@ -30,21 +29,24 @@ public class HechoSpecsHelper {
     }
 
     public static Specification<Hecho> isFromProvincia(String provincia) {
-        return (root, query, criteriaBuilder) -> {
-            Join<Object, Object> ubicacionJoin = root.join("ubicacion");
-            Join<Object, Object> provinciaJoin = ubicacionJoin.join("provincia");
-            return criteriaBuilder.equal(provinciaJoin.get(provincia), provincia);
-        };
-    }
+        return (root, query, criteriaBuilder) -> criteriaBuilder
+                .equal(root.get("ubicacion")
+                        .get("localidad")
+                        .get("municipio")
+                        .get("provincia").get("nombre"), provincia);
+    };
 
     public static Specification<Hecho> isFromLocalidad(String localidad) {
-        return (root, query, criteriaBuilder) -> criteriaBuilder.equal(
-                root.get("ubicacion").get("localidad").get("nombre"), localidad);
+        return (root, query, criteriaBuilder) -> criteriaBuilder
+                .equal(root.get("ubicacion")
+                        .get("localidad").get("nombre"), localidad);
     }
 
     public static Specification<Hecho> isFromMunicipio(String municipio) {
-        return (root, query, criteriaBuilder) -> criteriaBuilder.equal(
-                root.get("ubicacion").get("localidad").get("municipio").get("nombre"), municipio);
+        return (root, query, criteriaBuilder) -> criteriaBuilder
+                .equal(root.get("ubicacion")
+                        .get("localidad")
+                        .get("municipio").get("nombre"), municipio);
     }
 
     public static Specification<Hecho> hasIdIn(List<Long> ids) {

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechoSpecsHelper;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -79,13 +80,18 @@ public class FactoryFiltros {
         Optional<String> fechaInicioOpt = filtros.getFechaInicio();
         Optional<String> fechaFinOpt = filtros.getFechaFin();
 
-        if (fechaInicioOpt.isPresent() && fechaFinOpt.isPresent()) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            LocalDateTime inicio = LocalDateTime.parse(fechaInicioOpt.get(), formatter);
-            LocalDateTime fin = LocalDateTime.parse(fechaFinOpt.get(), formatter);
-            Specification<Hecho> specFecha = HechoSpecsHelper.ocurredBetween(inicio, fin);
-            filtroBase = filtroBase.and(specFecha);
-        }
+        if (fechaInicioOpt.isEmpty() || fechaFinOpt.isEmpty())
+            return filtroBase;
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        LocalDate inicio = LocalDate.parse(fechaInicioOpt.get(), formatter);
+        LocalDate fin = LocalDate.parse(fechaFinOpt.get(), formatter);
+        LocalDateTime fechaInicio = inicio.atStartOfDay();
+        LocalDateTime fechaFin = fin.atStartOfDay();
+
+        Specification<Hecho> specFecha = HechoSpecsHelper.ocurredBetween(fechaInicio, fechaFin);
+        filtroBase = filtroBase.and(specFecha);
+
 
         return filtroBase;
     }
