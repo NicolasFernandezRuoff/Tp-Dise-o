@@ -49,7 +49,7 @@ public class CategoriaRepository implements ICategoriaRepository {
 
     @Override
     public Mono<Categoria> findByDescripcion(String descripcion) {
-        return null;
+        return null; //todo
     }
 
     @Override

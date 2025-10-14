@@ -1,4 +1,4 @@
-.custom-navbar {
+nav.navbar .custom-navbar {
     font-size: 25px;
     font-weight: 700;
     color: var(--primary500) !important;
@@ -27,6 +27,10 @@
     transition: width 0.3s ease;
 }
 
+nav.navbar .custom-navbar-center .nav-link {
+    color: var(--primary500) !important;
+}
+
 .custom-navbar-center .nav-link.active {
     font-weight: 700;
 }
@@ -36,14 +40,76 @@
 }
 
 .btn-login {
-    border-color: var(--borderColor);
-    color: var(--primary500) !important;
-    border-radius: 8px;
-    font-size: 18px;
-    font-weight: 600;
-    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    padding: 0.5rem 1rem;
+    color: var(--primary500);
+    background-color: white;
+    box-shadow: 0 0 0 2px var(--primary500);
+    transition: all 0.3s ease;
+}
+
+.btn-login::after {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+
+.btn-login:hover::after {
+    border-color: var(--primary500);
+    transform: scale(1.2);
+}
+
+.btn-login:hover {
+    background-color: var(--primary500);
+    color: white;
 }
 
 .buscador-personalizado input {
     color: var(--borderColor);
+}
+
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--primary500);
+    color: white;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.btn-login:hover .user-avatar {
+    background-color: white;
+    color: var(--primary500);
+}
+
+
+.user-dropdown {
+    min-width: 200px;
+    padding: 0.5rem 0;
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.user-dropdown .dropdown-item {
+    font-weight: 500;
+    color: var(--primary500);
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.user-dropdown .dropdown-item:hover {
+    background-color: var(--primary500);
+    color: white;
+    border-radius: 8px;
+}
+
+
+/* ---------- Título pequeño ---------- */
+.user-dropdown .text-muted {
+    font-size: 0.8rem;
 }

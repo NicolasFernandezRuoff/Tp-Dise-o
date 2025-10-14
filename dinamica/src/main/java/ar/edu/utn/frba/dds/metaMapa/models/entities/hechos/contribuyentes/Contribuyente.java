@@ -1,7 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Permisos;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @ToString
 @Builder
@@ -28,8 +33,14 @@ public class Contribuyente {
     @Column
     private String contraseña;
 
-    @Column
-    private boolean esAdmin;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Rol rol;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    private List<Permisos> permisos = new ArrayList<>();
 
 
 }

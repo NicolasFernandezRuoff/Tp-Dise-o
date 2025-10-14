@@ -20,10 +20,13 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.MapperDinamica;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
 import ar.edu.utn.frba.dds.metaMapa.services.port.AgregacionPort;
 import org.springframework.http.codec.multipart.FilePart;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
@@ -66,7 +69,7 @@ public class DinamicaService implements IDinamicaService {
         } else {
             urlsMono = this.mapearImagenAUrl(imagenes);
         }
-
+        System.out.println(hechoInputDTO);
         Contribuyente contribuyente = contribuyentesRespository.findById(hechoInputDTO.getIdContribuyente())
                 .orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));
 
@@ -76,7 +79,7 @@ public class DinamicaService implements IDinamicaService {
             hechoDTO.setMultimedia(urls);
             webClientAgregacionAdapter.enviarHecho(hechoDTO);
 
-            Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO);
+            Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO, contribuyente);
             return this.hechosRepository.guardar(hecho).thenReturn(hechoDTO);
         });
     }
@@ -245,25 +248,35 @@ public class DinamicaService implements IDinamicaService {
                 );
     }
 
-    private Mono<List<String>> mapearImagenAUrl(List<FilePart> imagenes){
+    private Mono<List<String>> mapearImagenAUrl(List<FilePart> imagenes) {
         Path pathProyecto = Paths.get("").toAbsolutePath();
-        Path directorioImagenes = pathProyecto.resolve("dinamica/src/main/resources/imagenes");
+        Path directorioImagenes = pathProyecto.resolve("gestionUsuario/src/main/resources/static/img");
+
+        try {
+            Files.createDirectories(directorioImagenes); // Asegura que exista
+        } catch (IOException e) {
+            return Mono.error(new RuntimeException("No se pudo crear el directorio de imágenes", e));
+        }
+
         return Flux.fromIterable(imagenes)
                 .flatMap(imagen -> {
-                    Long idImagen = IdHechosGenerador.generarImagen(); // Generador de id
-                    // En un futuro este generador de id va a estar administrador por la BD de la imagnes
-                    String originalFileName = imagen.filename();// hola.jpg
-                    String extension = ""; //nuevo nombre
-                    int lastDot = originalFileName.lastIndexOf('.'); // Guardo el tipo de archivo despues del punto
+                    Long idImagen = IdHechosGenerador.generarImagen();
+                    String originalFileName = imagen.filename();
+                    String extension = "";
+
+                    int lastDot = originalFileName.lastIndexOf('.');
                     if (lastDot != -1) {
-                        extension = originalFileName.substring(lastDot); // Incluye el punto (por ej: ".jpg")
+                        extension = originalFileName.substring(lastDot);
                     }
+
                     String nuevoNombre = idImagen + extension;
                     Path destino = directorioImagenes.resolve(nuevoNombre);
+
                     return imagen.transferTo(destino)
-                            .thenReturn("/2025-tpa-mi-no-grupo-20/dinamica/src/main/resources/imagenes/" + nuevoNombre);
+                            // Devolvemos la URL pública
+                            .thenReturn("/img/" + nuevoNombre);
                 })
-                .collectList(); // devuelve Mono<List<String>>
+                .collectList();
     }
 
     private Mono<Void> validadModificacion(SolicitudDeModificacionDTO solicitud){
@@ -303,8 +316,22 @@ public class DinamicaService implements IDinamicaService {
     }
 
     public Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO) {
+        System.out.println("dto" + contribuyenteDTO);
         Contribuyente contribuyente = MapperDinamica.DTOToContribuyente(contribuyenteDTO);
+        System.out.println("Contribuyente " + contribuyente);
         return Mono.justOrEmpty(contribuyentesRespository.save(contribuyente)); // devolvés Mono<Void>
+    }
+
+    @Override
+    public Contribuyente obtenerContribnuyentePorId(Long idContribuyente){
+        Contribuyente contribuyente = contribuyentesRespository.findById(idContribuyente).orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));;
+        return contribuyente;
+    }
+
+    @Override
+    public Contribuyente obtenerContribnuyentePorEmail(String email){
+        Contribuyente contribuyente = contribuyentesRespository.findByemail(email).orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));;
+        return contribuyente;
     }
 
 }

@@ -26,27 +26,37 @@
 <!-- Contenido Principal -->
 <main class="flex-grow-1 d-flex justify-content-center align-items-center py-5">
     <div class="container d-flex justify-content-center align-items-center login-personalizado">
-        <div class="card shadow-sm p-4 w-100" style="max-width: 400px;">
+        <div class="card shadow-sm p-4 w-100" style=" max-width: 400px;">
             <!-- Login Form -->
-            <form id="loginForm">
+            <form th:action="@{/login}" method="post" id="loginForm">
                 <h2 class="text-center mb-4 custom-navbar">Iniciar Sesión</h2>
+
+                <div th:if="${param.error}" class="alert alert-danger text-center py-2">
+                    Usuario o contraseña incorrectos.
+                </div>
+                <div th:if="${param.logout}" class="alert alert-success text-center py-2">
+                    Sesión cerrada correctamente.
+                </div>
+
 
                 <!-- Email -->
                 <div class="mb-3">
                     <label for="loginEmail" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="loginEmail" placeholder="example@domain.com" required>
+                    <input type="email" class="form-control" id="loginEmail" name="username"
+                           placeholder="example@domain.com" required>
                 </div>
 
                 <!-- Password -->
                 <div class="mb-3">
                     <label for="loginPassword" class="form-label">Contraseña</label>
-                    <input type="password" class="form-control" id="loginPassword" placeholder="********" required>
+                    <input type="password" class="form-control" id="loginPassword" name="password"
+                           placeholder="********" required>
                 </div>
 
                 <!-- Remember + Forgot -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+                        <input class="form-check-input" type="checkbox" id="rememberMe" name="remember-me" checked>
                         <label class="form-check-label" for="rememberMe">Recordar sesión</label>
                     </div>
                     <a href="#!" class="text-decoration-none small">¿Olvidaste tu contraseña?</a>
@@ -62,54 +72,45 @@
             </form>
 
             <!-- Register Form (oculto al inicio) -->
-            <form id="registerForm" style="display:none;">
+            <form id="registerForm" action="/register" method="POST" style="display:none;">
                 <h2 class="text-center mb-4 custom-navbar">Registrarse</h2>
 
-                <!-- Nombre y Apellido -->
                 <div class="row mb-3">
-                    <!-- Nombre -->
                     <div class="col-md-6">
                         <label for="registerName" class="form-label">Nombre</label>
-                        <input type="text" class="form-control" id="registerName" placeholder="Nombre" required>
+                        <input type="text" class="form-control" id="registerName" name="nombre" placeholder="Nombre" required>
                     </div>
-
-                    <!-- Apellido -->
                     <div class="col-md-6">
                         <label for="registerLastName" class="form-label">Apellido</label>
-                        <input type="text" class="form-control" id="registerLastName" placeholder="Apellido" required>
+                        <input type="text" class="form-control" id="registerLastName" name="apellido" placeholder="Apellido" required>
                     </div>
                 </div>
 
-                <!-- Email -->
                 <div class="mb-3">
                     <label for="registerEmail" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="registerEmail" placeholder="example@domain.com" required>
+                    <input type="email" class="form-control" id="registerEmail" name="email" placeholder="example@domain.com" required>
                 </div>
 
-                <!-- Password -->
                 <div class="mb-3">
                     <label for="registerPassword" class="form-label">Contraseña</label>
-                    <input type="password" class="form-control" id="registerPassword" placeholder="********" required>
+                    <input type="password" class="form-control" id="registerPassword" name="password" placeholder="********" required>
                 </div>
 
-                <!-- Confirm Password -->
                 <div class="mb-3">
                     <label for="registerConfirm" class="form-label">Confirmar Contraseña</label>
                     <input type="password" class="form-control" id="registerConfirm" placeholder="********" required>
+                    <small id="passwordError" class="text-danger" style="display:none;">Las contraseñas no coinciden.</small>
                 </div>
 
-                <!-- Checkbox Administrador -->
                 <div class="mb-3">
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="administrador">
+                        <input class="form-check-input" type="checkbox" id="administrador" name="administrador">
                         <label class="form-check-label" for="administrador">Solicitar acceso de Administrador</label>
                     </div>
                 </div>
 
-                <!-- Submit -->
                 <button type="submit" class="btn btn-personalizado w-100 py-2">Registrarse</button>
 
-                <!-- Back to Login link -->
                 <p class="text-center mt-3 mb-0">
                     ¿Ya tenés cuenta? <a href="#" id="showLogin" class="text-decoration-none">Iniciar sesión</a>
                 </p>

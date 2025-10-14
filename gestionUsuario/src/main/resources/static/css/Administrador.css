@@ -1,16 +1,18 @@
+    .text-magenta {
+      color: #d63384; /* Magenta Bootstrap */
+    }
 
+    .btn-magenta {
+      background-color: #d63384; /* Magenta principal */
+      color: #fff;
+      border: none;
+    }
 
-.btn-login {
-  border-color: var(--borderColor);
-  color: var(--primary500) !important;
-  border-radius: 8px;
-  font-size: 18px;
-  line-height: 22px;
-  font-weight: 600;
-  padding: 10px 20px;
-  align-items: center;
-}
-  
+    .btn-magenta:hover {
+      background-color: #b52b70; /* Magenta más oscuro */
+      color: #fff;
+    }
+
   .card-panel {
     border-radius: 1rem;
     border: 1px solid var(--borderColor);
@@ -36,6 +38,22 @@
     margin-bottom: 1rem;
   }
 
+  .alert-success {
+    background-color: var(--verdeAgua);
+    color: white;
+    border: none;
+  }
+
+  .alert-danger {
+    background-color: var(--bordoSuave);
+    color: white;
+    border: none;
+  }
+
+  .alert button.btn-close {
+    filter: invert(1); /* hace visible la X sobre fondo oscuro */
+  }
+
   .caja-principal{
     margin-top: 50px;
   }
@@ -50,4 +68,6 @@
 .btn-mostaza { background-color: var(--mostaza); color: #fff; }
 .btn-verdeAgua { background-color: var(--verdeAgua); color: #fff; }
 .btn-bordo { background-color: var(--bordoSuave); color: #fff; }
+.btn-azul-personalizado { background-color: var(--azulMarino) !important;color: #fff !important;}
+.btn-azul-personalizado:hover {background-color: #fff !important;color: black}
 

@@ -30,130 +30,163 @@
 <main class="flex-grow-1">
     <div class="container-xxl card-principal py-4">
         <h2 class="mb-4 custom-navbar">Cargar Nuevo Hecho</h2>
-        <div class="row g-3">
-
-            <!-- Detalles del Hecho -->
-            <div class="col-md-6">
-                <div class="card shadow-sm">
-                    <div class="card-header fw-bold custom-navbar">Detalles del Hecho</div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label for="titulo" class="form-label">Título del Hecho</label>
-                            <input type="text" class="form-control" id="titulo" placeholder="Ej: El Origen de los Templarios">
-                        </div>
-                        <div class="mb-3">
-                            <label for="descripcion" class="form-label">Descripción del Hecho</label>
-                            <textarea class="form-control" id="descripcion" rows="4"
-                                      placeholder="Proporciona una descripción detallada del hecho. Mínimo 50 caracteres."></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="categoria" class="form-label">Categoría</label>
-                            <select class="form-select" id="categoria">
-                                <option selected>Selecciona una categoría</option>
-                                <option>Historia</option>
-                                <option>Cultura</option>
-                                <option>Arquitectura</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="fecha" class="form-label">Fecha del Hecho (aproximada)</label>
-                            <input type="date" class="form-control" id="fecha">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Ubicación -->
-            <div class="col-md-6">
-                <div class="card shadow-sm">
-                    <div class="card-header custom-navbar">Ubicación</div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label for="lugar" class="form-label">Nombre del Lugar</label>
-                            <input type="text" class="form-control" id="lugar" placeholder="Ej: Acrópolis de Atenas">
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="latitud" class="form-label">Latitud</label>
-                                <input type="text" class="form-control" id="latitud" placeholder="Ej: 37.9715">
+        <form th:action="@{/hechos}" method="post" enctype="multipart/form-data" id="formulario-hechos">
+            <div class="row g-3">
+                <!-- Detalles del Hecho -->
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header fw-bold custom-navbar">Detalles del Hecho</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">Título del Hecho</label>
+                                <input type="text" class="form-control" id="titulo" name="titulo" placeholder="Ej: El Origen de los Templarios">
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="longitud" class="form-label">Longitud</label>
-                                <input type="text" class="form-control" id="longitud" placeholder="Ej: 23.7257">
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label">Descripción del Hecho</label>
+                                <textarea  name="descripcion" class="form-control" id="descripcion" rows="4"
+                                          placeholder="Proporciona una descripción detallada del hecho. Mínimo 50 caracteres."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="categoria" class="form-label">Categoría</label>
+                                <select name="categoria.categoria" class="form-select" id="categoria">
+                                    <option selected disabled>Seleccionar categoría</option>
+                                    <th:block th:each="categoria : ${categorias}">
+                                        <option th:value="${categoria.categoria}" th:text="${categoria.categoria}"></option>
+                                    </th:block>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="fecha" class="form-label">Fecha del Hecho (aproximada)</label>
+                                <input name="fechaAcontecimiento" type="datetime-local" class="form-control" id="fecha">
                             </div>
                         </div>
-
-                        <div id="map-container" class="rounded" style="height: 250px; width: 100%;"></div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Multimedia -->
-            <div class="col-md-6">
-                <div class="card shadow-sm">
-                    <div class="card-header custom-navbar">Multimedia</div>
-                    <div class="card-body text-center">
-                        <label for="fileUpload" class="drag-drop fileUpload-personalizado">
-                            <i class="bi bi-cloud-arrow-up fs-1"></i>
-                            <p>Arrastra y suelta tu imagen aquí, o haz clic para seleccionarla</p>
-                        </label>
-                        <input type="file" id="fileUpload" multiple hidden>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Etiquetas y Colecciones -->
-            <div class="col-md-6">
-                <div class="card shadow-sm">
-                    <div class="card-header custom-navbar">Etiquetas y Colecciones</div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label for="etiqueta" class="form-label">Etiquetas</label>
-                            <div class="input-group mb-2">
-                                <input type="text" class="form-control" id="etiqueta" placeholder="Añadir una etiqueta (Ej: ruinas)">
-                                <button class="btn btn-outline-primary" type="button">Añadir</button>
+                <!-- Ubicación -->
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header custom-navbar">Ubicación</div>
+                        <div class="card-body">
+                            <!-- Nombre del lugar -->
+                            <div class="mb-3">
+                                <label for="lugar" class="form-label">Nombre del Lugar</label>
+                                <input name="ubicacion.calle" type="text" class="form-control" id="lugar" placeholder="Ej: Acrópolis de Atenas" value="">
                             </div>
-                            <div class="tags">
-                                <span>Historia</span>
-                                <span>Cultura</span>
+
+                            <!-- Latitud y Longitud -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="latitud" class="form-label">Latitud</label>
+                                    <input name="ubicacion.latitud" type="text" class="form-control" id="latitud" placeholder="Ej: 37.9715" value="">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="longitud" class="form-label">Longitud</label>
+                                    <input name="ubicacion.longitud" type="text" class="form-control" id="longitud" placeholder="Ej: 23.7257" value="">
+                                </div>
+                            </div>
+
+                            <!-- Mapa -->
+                            <div id="map-container" class="rounded" style="height: 250px; width: 100%;"></div>
+
+                            <!-- Campos ocultos para DTO anidados -->
+                            <div  style="display: none;">
+                                <input type="text" name="ubicacion.altura" id="altura" value="">
+                                <input type="text" name="ubicacion.localidad.nombre" id="localidad" value="">
+                                <input type="text" name="ubicacion.localidad.municipio.nombre" id="municipio" value="">
+                                <input type="text" name="ubicacion.localidad.municipio.provincia.nombre" id="provincia" value="">
+                                <input type="text" name="ubicacion.localidad.municipio.provincia.pais.nombre" id="pais" value="">
                             </div>
                         </div>
-                        <div class="mb-3">
-                            <label for="coleccion" class="form-label">Colecciones</label>
-                            <select class="form-select" id="coleccion">
-                                <option selected>Seleccionar colección existente</option>
-                                <option>Eventos Históricos</option>
-                                <option>Monumentos</option>
-                            </select>
+                    </div>
+                </div>
+
+                <!-- Multimedia -->
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header custom-navbar">Multimedia</div>
+                        <div class="card-body text-center">
+                            <label for="fileUpload" class="drag-drop fileUpload-personalizado">
+                                <i class="bi bi-cloud-arrow-up fs-1"></i>
+                                <p>Arrastra y suelta tu imagen aquí, o haz clic para seleccionarla</p>
+                            </label>
+                            <input type="file" id="fileUpload" name="imagenes" multiple>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Etiquetas y Colecciones -->
+                <div class="col-md-6">
+                    <div class="card shadow-sm">
+                        <div class="card-header custom-navbar">Etiquetas y Colecciones</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="etiqueta" class="form-label">Etiquetas</label>
+                                <div class="input-group mb-2">
+                                    <input type="text" class="form-control" id="etiqueta" placeholder="Añadir una etiqueta (Ej: ruinas)">
+                                    <button class="btn btn-outline-primary" type="button">Añadir</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="coleccion" class="form-label">Colecciones</label>
+                                <select class="form-select" id="coleccion" name="coleccion.nombre">
+                                    <option selected disabled>Seleccionar colección existente</option>
+                                    <th:block th:each="coleccion : ${colecciones}">
+                                        <option th:value="${coleccion.titulo}"
+                                                th:text="${coleccion.titulo}"></option>
+                                    </th:block>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="card shadow-sm" id="preview-card" style="display:block;">
+                        <div class="card-header custom-navbar">Previsualización del Hecho</div>
+                        <div class="card-body">
+                            <h5 id="preview-title" class="custom-titulo">"Título"</h5>
+
+                            <div id="preview-categorias" class="categorias mb-2">
+                                <span class="categoria-item">Historia</span>
+                            </div>
+
+                            <p id="preview-description">Descripción: "Descripción"</p>
+                            <p id="preview-extra">Ubicación | Fecha</p>
+
+                            <!-- Nueva sección: colección -->
+                            <p><strong>Colección:</strong> <span id="preview-coleccion">Ninguna</span></p>
+
+                            <!-- Nueva sección: etiquetas -->
+                            <div>
+                                <strong>Etiquetas:</strong>
+                                <div id="preview-etiquetas" class="d-flex flex-wrap gap-1 mt-1 mb-3"></div>
+                            </div>
+
+                            <div class="preview-imagen text-center mb-3">
+                                <div id="preview-placeholder" class="text-muted fst-italic">
+                                    Tu imagen se mostrará aquí
+                                </div>
+                                <img
+                                        id="preview-img"
+                                        class="img-fluid rounded mb-3 d-block mx-auto"
+                                        alt="Previsualización de la imagen"
+                                        style="display: none;"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-box">
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button id="toggle-preview" class="btn btn-previsualizar">
+                                Ocultar Previsualización
+                            </button>
+                            <button type="submit" class="btn btn-confirmar">Confirmar Carga</button>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-12">
-                <div class="card shadow-sm" id="preview-card" style="display:block;">
-                    <div class="card-header custom-navbar">Previsualización del Hecho</div>
-                    <div class="card-body">
-                        <h5 id="preview-title" class="custom-titulo">"Titulo"</h5>
-                        <div id="preview-categorias" class="categorias">
-                            <span class="categoria-item">Historia</span>
-                        </div>
-                        <p id="preview-description">
-                            Descripción: "Descripción"
-                        </p>
-                        <p id="preview-extra">
-                            Ubicación | Fecha
-                        </p>
-                        <img src="https://picsum.photos/1200/400" class="img-fluid rounded mb-3 d-block mx-auto" alt="Primera imagen cargada">
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-end gap-2 mt-2">
-                    <button id="toggle-preview" class="btn btn-previsualizar">Ocultar Previsualización</button>
-                    <button class="btn btn-confirmar">Confirmar Carga</button>
-                </div>
-            </div>
-        </div>
+        </form>
     </div>
 </main>
 

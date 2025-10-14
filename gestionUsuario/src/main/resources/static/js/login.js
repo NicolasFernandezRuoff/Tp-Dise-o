@@ -16,3 +16,16 @@ showLogin.addEventListener("click", (e) => {
   registerForm.style.display = "none";
   loginForm.style.display = "block";
 });
+
+document.getElementById('registerForm').addEventListener('submit', function (event) {
+  const password = document.getElementById('registerPassword').value;
+  const confirm = document.getElementById('registerConfirm').value;
+  const errorMsg = document.getElementById('passwordError');
+
+  if (password !== confirm) {
+    event.preventDefault();
+    errorMsg.style.display = 'block';
+  } else {
+    errorMsg.style.display = 'none';
+  }
+});
