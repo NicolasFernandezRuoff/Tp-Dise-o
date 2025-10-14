@@ -12,7 +12,7 @@ import java.util.List;
 
 @Setter
 @Getter
-public class GestorHechos implements IGestor {
+public class GestorHechos implements IGestor<Hecho> {
     private IAdapterHechos adapterHechos;
 
     public GestorHechos() {

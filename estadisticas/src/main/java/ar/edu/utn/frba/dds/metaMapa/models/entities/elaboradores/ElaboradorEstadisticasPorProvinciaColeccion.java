@@ -12,34 +12,33 @@ import java.util.stream.Collectors;
 
 public class ElaboradorEstadisticasPorProvinciaColeccion {
 
-public List<EstadisticasHechosProvinciasColecciones> elaborarEstadicias(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
-//        LocalDateTime fechaEstadistica = LocalDateTime.now();
-//
-//        Set<String> provincias = hechos.stream()
-//                .map(Hecho::getNombreProvincia)
-//                .collect(Collectors.toSet());
-//
-//        // Para cada coleccion hacemos que la misma se transforme en un mapa de mapa
-//        return colecciones.stream()
-//                .flatMap(c -> provincias.stream()
-//                        .map(p -> {
-//                            long cantidad = hechos.stream()
-//                                    .filter(h -> h.getFuente() != null &&
-//                                            c.getFuentes().stream()
-//                                                    .anyMatch(f -> f.getId().equals(h.getFuente().getId())))
-//                                    .filter(h -> h.getNombreProvincia().equals(p))
-//                                    .count();
-//
-//                            return EstadisticasHechosProvinciasColecciones.builder()
-//                                    .coleccion(c)
-//                                    .nombreProvincia(p)
-//                                    .cantidadHechos(cantidad)
-//                                    .fechaElaboracion(fechaEstadistica)
-//                                    .build();
-//                        }))
-//                .toList();
-//
-    return null;
-  }
+    public List<EstadisticasHechosProvinciasColecciones> elaborarEstadisticas(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
+        LocalDateTime fechaEstadistica = LocalDateTime.now();
+
+        Set<String> provincias = hechos.stream()
+                .map(Hecho::getNombreProvincia)
+                .collect(Collectors.toSet());
+
+        // Para cada coleccion hacemos que la misma se transforme en un mapa de mapa
+        return colecciones.stream()
+                .flatMap(c -> provincias.stream()
+                        .map(p -> {
+                            long cantidad = hechos.stream()
+                                    .filter(h -> h.getFuente() != null &&
+                                            c.getFuentes().stream()
+                                                    .anyMatch(f -> f.getId().equals(h.getFuente().getId())))
+                                    .filter(h -> h.getNombreProvincia().equals(p))
+                                    .count();
+
+                            return EstadisticasHechosProvinciasColecciones.builder()
+                                    .coleccion(c)
+                                    .nombreProvincia(p)
+                                    .cantidadHechos(cantidad)
+                                    .fechaElaboracion(fechaEstadistica)
+                                    .build();
+                        })
+                )
+                .toList();
+    }
 
 }

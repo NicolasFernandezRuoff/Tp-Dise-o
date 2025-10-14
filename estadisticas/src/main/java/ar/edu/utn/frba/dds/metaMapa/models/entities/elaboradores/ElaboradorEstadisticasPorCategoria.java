@@ -12,13 +12,11 @@ import java.util.stream.Collectors;
 
 public class ElaboradorEstadisticasPorCategoria {
 
-    public List<EstadisticasHechosCategorias> elaborarEstadicias(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
+    public List<EstadisticasHechosCategorias> elaborarEstadisticas(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
         LocalDateTime fechaEstadistica = LocalDateTime.now();
 
         Map<Long, Long> cantHechosPorCategoria = hechos.stream()
                 .collect(Collectors.groupingBy(h -> h.getCategoria().getId(), Collectors.counting()));
-    
-        System.out.println(cantHechosPorCategoria);
 
         return categorias.stream()
                 .map(c -> EstadisticasHechosCategorias.builder()

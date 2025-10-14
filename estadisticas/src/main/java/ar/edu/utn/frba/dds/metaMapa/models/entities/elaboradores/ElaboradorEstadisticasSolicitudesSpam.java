@@ -11,7 +11,7 @@ import java.util.List;
 
 public class ElaboradorEstadisticasSolicitudesSpam {
 
-    public EstadisticasSolicitudesSpam elaborarEstadicias(List<Solicitud> solicitudes) {
+    public EstadisticasSolicitudesSpam elaborarEstadisticas(List<Solicitud> solicitudes) {
         long cantidadSolicitudes = solicitudes.size();
         long cantidadSpam = solicitudes.stream()
                 .filter(s -> s.getEstadoSolicitud().equals(EstadoSolicitud.RECHAZADA_SPAM))

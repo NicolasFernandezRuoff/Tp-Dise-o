@@ -1,13 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.schedulers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasHechos;
-import ar.edu.utn.frba.dds.metaMapa.services.SchedulerService;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.SchedulerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Mono;
 
 @Component
 public class EstadisticasScheduler {
@@ -28,6 +26,6 @@ public class EstadisticasScheduler {
 
     @CacheEvict(value = "hechosPorProvinciaYCategoria", allEntries = true)
     public void limpliarVistas() {
-        System.out.println("Limpiando estadisticas...");
+        logger.info("Limpiando estadisticas en caché...");
     }
 }

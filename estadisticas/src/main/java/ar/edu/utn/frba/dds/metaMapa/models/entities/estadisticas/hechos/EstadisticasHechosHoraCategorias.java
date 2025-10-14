@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name="estadistica_hechos_categorias")
+@Table(name="estadistica_hechos_hora_categoria")
 public class EstadisticasHechosHoraCategorias implements IEstadistica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,4 +33,14 @@ public class EstadisticasHechosHoraCategorias implements IEstadistica {
 
     @Column(name="fecha_estadistica")
     private LocalDateTime fechaElaboracion;
+
+    @Override
+    public List<Object> getValues() {
+        return List.of(
+                categoria.getNombre(),
+                hora,
+                cantidadHechos,
+                fechaElaboracion
+        );
+    }
 }

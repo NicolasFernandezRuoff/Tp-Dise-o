@@ -10,7 +10,6 @@ public interface BasicAdapterInterface {
     String PROPERTIES_FILE = "application.properties"; // el archivo real
     String PROPERTY = "agregacion.api-url";
     default String loadBaseUrl(String PROPERTY) {
-        System.out.println("Property: " + PROPERTY);
         Properties props = new Properties();
         try (InputStream input = Thread.currentThread()
                 .getContextClassLoader()

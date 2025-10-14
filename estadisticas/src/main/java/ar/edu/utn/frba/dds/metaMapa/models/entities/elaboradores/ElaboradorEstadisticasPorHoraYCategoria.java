@@ -15,27 +15,27 @@ import java.util.stream.IntStream;
 public class ElaboradorEstadisticasPorHoraYCategoria {
 
 
-    public List<EstadisticasHechosHoraCategorias> elaborarEstadicias(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
+    public List<EstadisticasHechosHoraCategorias> elaborarEstadisticas(List<Coleccion> _c,
+                                                                     List<Hecho> hechos,
+                                                                     List<Categoria> categorias){
         LocalDateTime fechaEstadistica = LocalDateTime.now();
 
-        Map<Categoria, Map<Integer, Long>> cantHechosPorCatYHora = hechos.stream()
-                .collect(Collectors.groupingBy(Hecho::getCategoria,
+        Map<Long, Map<Integer, Long>> cantHechosPorCatYHora = hechos.stream()
+                .collect(Collectors.groupingBy(h -> h.getCategoria().getId(),
                         Collectors.groupingBy(Hecho::getHora, Collectors.counting())));
 
         return categorias.stream()
-                .flatMap(c -> IntStream.range(0, 24)
-                        .mapToObj(h -> {
-                            long cantidad = cantHechosPorCatYHora
-                                    .getOrDefault(c, Collections.emptyMap())
-                                    .getOrDefault(h, 0L);
-
-                            return EstadisticasHechosHoraCategorias.builder()
-                                    .hora(h)
-                                    .categoria(c)
-                                    .fechaElaboracion(fechaEstadistica)
-                                    .cantidadHechos(cantidad)
-                                    .build();
-                        }))
-                .toList();
+                .flatMap(c ->
+                            cantHechosPorCatYHora
+                                    .getOrDefault(c.getId(), Collections.emptyMap())
+                                    .entrySet()
+                                    .stream()
+                                    .map(e -> EstadisticasHechosHoraCategorias.builder()
+                                            .hora(e.getKey())
+                                            .categoria(c)
+                                            .fechaElaboracion(fechaEstadistica)
+                                            .cantidadHechos(e.getValue())
+                                            .build()))
+                .collect(Collectors.toList());
     }
 }

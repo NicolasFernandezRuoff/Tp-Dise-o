@@ -14,32 +14,30 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ElaboradorEstadisticasHechosPorProvinciaCategoria {
-   public List<EstadisticasHechosProvinciaCategorias> elaborarEstadicias(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
-//        LocalDateTime fechaEstadistica = LocalDateTime.now();
-//        Set<String> provincias = hechos.stream()
-//                .map(Hecho::getNombreProvincia)
-//                .collect(Collectors.toSet());
-//
-//        Map<Categoria, Map<String, Long>> cantHechosPorProvYCat = hechos.stream()
-//                .collect(Collectors.groupingBy(Hecho::getCategoria,
-//                        Collectors.groupingBy(Hecho::getNombreProvincia, Collectors.counting())));
-//
-//        return categorias.stream()
-//                .flatMap(c -> provincias.stream()
-//                        .map(p -> {
-//                            long cantidad = cantHechosPorProvYCat
-//                                    .getOrDefault(c, Collections.emptyMap())
-//                                    .getOrDefault(p, 0L);
-//
-//                            return EstadisticasHechosProvinciaCategorias.builder()
-//                                    .categoria(c)
-//                                    .fechaElaboracion(fechaEstadistica)
-//                                    .nombreProvincia(p)
-//                                    .cantidadHechos(cantidad)
-//                                    .build();
-//                        }))
-//                .toList();
-       return  null;
-//
+   public List<EstadisticasHechosProvinciaCategorias> elaborarEstadisticas(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias) {
+        LocalDateTime fechaEstadistica = LocalDateTime.now();
+        Set<String> provincias = hechos.stream()
+                .map(Hecho::getNombreProvincia)
+                .collect(Collectors.toSet());
+
+        Map<Long, Map<String, Long>> cantHechosPorProvYCat = hechos.stream()
+                .collect(Collectors.groupingBy(h -> h.getCategoria().getId(),
+                        Collectors.groupingBy(Hecho::getNombreProvincia, Collectors.counting())));
+
+        return categorias.stream()
+                .flatMap(c -> provincias.stream()
+                        .map(p -> {
+                            long cantidad = cantHechosPorProvYCat
+                                    .getOrDefault(c.getId(), Collections.emptyMap())
+                                    .getOrDefault(p, 0L);
+
+                            return EstadisticasHechosProvinciaCategorias.builder()
+                                    .categoria(c)
+                                    .fechaElaboracion(fechaEstadistica)
+                                    .nombreProvincia(p)
+                                    .cantidadHechos(cantidad)
+                                    .build();
+                        }))
+                .toList();
    }
 }

@@ -83,11 +83,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- OpenCSV -->
+        <!-- Commons-csv -->
         <dependency>
-            <groupId>com.opencsv</groupId>
-            <artifactId>opencsv</artifactId>
-            <version>5.9</version>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>1.14.1</version>
         </dependency>
 
         <!-- Smile -->

@@ -53,10 +53,10 @@ public class ProcesadorEstadisticasHechos {
     private void generarEstadisticas(List<Hecho> hechos,
                                     List<Coleccion> colecciones,
                                     List<Categoria> categorias){
-        this.estadisticasHechosCategorias = elaboradorValueObject.getElaboradorPorCategoria().elaborarEstadicias(colecciones, hechos, categorias);
-        this.estadisticasHechosProvinciaCategorias = elaboradorValueObject.getElaboradorPorProvinciaCategoria().elaborarEstadicias(colecciones, hechos, categorias);
-        this.estadisticasHechosProvinciasColecciones = elaboradorValueObject.getElaboradorPorProvinciaColeccion().elaborarEstadicias(colecciones, hechos, categorias);
-        this.estadisticasHechosHoraCategorias = elaboradorValueObject.getElaboradorPorHoraYCategoria().elaborarEstadicias(colecciones, hechos, categorias);
+        this.estadisticasHechosCategorias = elaboradorValueObject.getElaboradorPorCategoria().elaborarEstadisticas(colecciones, hechos, categorias);
+        this.estadisticasHechosProvinciaCategorias = elaboradorValueObject.getElaboradorPorProvinciaCategoria().elaborarEstadisticas(colecciones, hechos, categorias);
+        this.estadisticasHechosProvinciasColecciones = elaboradorValueObject.getElaboradorPorProvinciaColeccion().elaborarEstadisticas(colecciones, hechos, categorias);
+        this.estadisticasHechosHoraCategorias = elaboradorValueObject.getElaboradorPorHoraYCategoria().elaborarEstadisticas(colecciones, hechos, categorias);
     }
 
 

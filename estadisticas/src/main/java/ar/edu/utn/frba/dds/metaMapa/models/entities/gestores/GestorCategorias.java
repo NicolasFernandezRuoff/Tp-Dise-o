@@ -11,7 +11,7 @@ import java.util.List;
 
 @Setter
 @Getter
-public class GestorCategorias implements IGestor {
+public class GestorCategorias implements IGestor<Categoria> {
     private IAdapterCategorias adapterCategorias;
 
     public GestorCategorias() {
