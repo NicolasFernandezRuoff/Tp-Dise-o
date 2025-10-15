@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.Config;
 
 import ar.edu.utn.frba.dds.metaMapa.service.impl.OAuth2UserService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.CustomOidcUserService;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -16,6 +17,7 @@ public class SecurityConfig {
 
     private final UsuarioService usuarioService;
     private final OAuth2UserService oAuth2UserService;
+    private final CustomOidcUserService oidcUserService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -26,7 +28,6 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/register",
                                 "/login",
-                                "/oauth2/debug", // Endpoint temporal para debugging (debe ir antes de /oauth2/**)
                                 "/oauth2/**",
                                 "/css/**",
                                 "/js/**",
@@ -46,11 +47,12 @@ public class SecurityConfig {
                         .permitAll()
                         .defaultSuccessUrl("/", true)
                 )
-                // Login OAuth2/SSO con Casdoor
+                // Login OAuth2/SSO con Google y Facebook
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
                         .userInfoEndpoint(userInfo -> userInfo
                                 .userService(oAuth2UserService)
+                                .oidcUserService(oidcUserService)
                         )
                         .defaultSuccessUrl("/", true)
                         .failureUrl("/login?oauth_error=true")

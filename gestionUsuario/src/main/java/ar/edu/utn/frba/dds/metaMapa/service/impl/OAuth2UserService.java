@@ -14,22 +14,17 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Servicio que maneja la autenticación y creación automática de usuarios mediante OAuth2/SSO (Casdoor).
- * 
- * Cuando un usuario se autentica por primera vez con un proveedor OAuth2 (Google, GitHub, etc.),
- * este servicio:
- * 1. Obtiene la información del usuario desde el proveedor OAuth2
- * 2. Busca si el usuario ya existe en nuestra base de datos
- * 3. Si no existe, lo crea automáticamente como CONTRIBUYENTE
- * 4. Retorna el usuario autenticado con sus permisos
- */
+
 @Service
 @RequiredArgsConstructor
 public class OAuth2UserService extends DefaultOAuth2UserService {
@@ -39,24 +34,59 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
-        // Obtener información del usuario desde el proveedor OAuth2 (Casdoor)
-        OAuth2User oauth2User = super.loadUser(userRequest);
+        String provider = userRequest.getClientRegistration().getRegistrationId();
+        logger.info("Iniciando autenticación OAuth2 con proveedor: {}", provider);
         
-        logger.info("Usuario OAuth2 recibido: {}", oauth2User.getAttributes());
+        // Si es Microsoft, usar lógica específica
+        if ("microsoft".equalsIgnoreCase(provider)) {
+            return procesarUsuarioMicrosoft(userRequest);
+        }
+        
+        OAuth2User oauth2User;
+        try {
+            oauth2User = super.loadUser(userRequest);
+            logger.info("Usuario OAuth2 obtenido exitosamente de {}", provider);
+        } catch (Exception e) {
+            logger.error("Error al obtener usuario de {}: {}", provider, e.getMessage());
+            throw new OAuth2AuthenticationException("Error al obtener usuario de " + provider + ": " + e.getMessage());
+        }
 
         try {
-            // Procesar y crear/actualizar usuario en nuestra base de datos
-            return procesarUsuarioOAuth2(oauth2User);
+            return procesarUsuarioOAuth2(oauth2User, provider);
         } catch (Exception e) {
-            logger.error("Error procesando usuario OAuth2: {}", e.getMessage(), e);
-            throw new OAuth2AuthenticationException("Error al procesar usuario OAuth2: " + e.getMessage());
+            logger.error("Error procesando usuario OAuth2 de {}: {}", provider, e.getMessage());
+            throw new OAuth2AuthenticationException("Error al procesar usuario OAuth2 de " + provider + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * Procesa específicamente usuarios de Microsoft Graph API
+     */
+    private OAuth2User procesarUsuarioMicrosoft(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
+        String provider = userRequest.getClientRegistration().getRegistrationId();
+        logger.info("Procesando usuario Microsoft");
+        
+        OAuth2User oauth2User;
+        try {
+            oauth2User = super.loadUser(userRequest);
+            logger.info("Usuario Microsoft obtenido exitosamente");
+        } catch (Exception e) {
+            logger.error("Error al obtener usuario de Microsoft: {}", e.getMessage());
+            throw new OAuth2AuthenticationException("Error al obtener usuario de Microsoft: " + e.getMessage());
+        }
+
+        try {
+            return procesarUsuarioOAuth2(oauth2User, provider);
+        } catch (Exception e) {
+            logger.error("Error procesando usuario Microsoft: {}", e.getMessage());
+            throw new OAuth2AuthenticationException("Error al procesar usuario Microsoft: " + e.getMessage());
         }
     }
 
     /**
      * Procesa la información del usuario OAuth2 y crea/actualiza el registro en la base de datos
      */
-    private OAuth2User procesarUsuarioOAuth2(OAuth2User oauth2User) {
+    private OAuth2User procesarUsuarioOAuth2(OAuth2User oauth2User, String provider) {
         Map<String, Object> attributes = oauth2User.getAttributes();
         
         // Extraer información del usuario desde los atributos OAuth2
@@ -64,75 +94,57 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
         String nombre = extraerNombre(attributes);
         String apellido = extraerApellido(attributes);
 
-        logger.info("=== PROCESANDO USUARIO OAUTH2 ===");
-        logger.info("Email: {}", email);
-        logger.info("Nombre: {}", nombre);
-        logger.info("Apellido: {}", apellido);
-        logger.info("Todos los atributos OAuth2: {}", attributes);
+        logger.info("Procesando usuario OAuth2 de {}: {}", provider, email);
 
         // Verificar si el usuario ya existe
         ContribuyenteDTO usuarioExistente = null;
         try {
-            logger.info("Buscando usuario con email: {}", email);
             usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            
-            if (usuarioExistente != null) {
-                logger.info("Usuario encontrado: ID={}, Email={}", usuarioExistente.getIdContribuyente(), usuarioExistente.getEmail());
-            } else {
-                logger.info("Usuario no encontrado (retornó null)");
-            }
         } catch (Exception e) {
             logger.warn("Error al buscar usuario (se creará uno nuevo): {}", e.getMessage());
-            logger.debug("Detalles del error:", e);
         }
 
         ContribuyenteDTO usuario;
         
         if (usuarioExistente == null) {
             // Crear nuevo usuario automáticamente
-            logger.info("=== CREANDO NUEVO USUARIO ===");
+            logger.info("Creando nuevo usuario desde {}: {}", provider, email);
             usuario = crearNuevoUsuarioDesdeOAuth2(email, nombre, apellido);
-            logger.info("DTO a crear: {}", usuario);
             
             try {
                 ContribuyenteDTO usuarioCreado = contribuyenteService.crearUsuario(usuario).block();
                 
                 if (usuarioCreado == null) {
-                    logger.error("La creación del usuario retornó null");
                     throw new RuntimeException("Error: La creación del usuario retornó null");
                 }
                 
-                logger.info("=== USUARIO CREADO EXITOSAMENTE ===");
-                logger.info("ID: {}", usuarioCreado.getIdContribuyente());
-                logger.info("Email: {}", usuarioCreado.getEmail());
-                logger.info("Rol: {}", usuarioCreado.getRol());
-                
+                logger.info("Usuario creado exitosamente: ID={}, Email={}", usuarioCreado.getIdContribuyente(), usuarioCreado.getEmail());
                 usuario = usuarioCreado;
             } catch (Exception e) {
-                logger.error("=== ERROR AL CREAR USUARIO ===");
-                logger.error("Mensaje: {}", e.getMessage());
-                logger.error("Tipo de excepción: {}", e.getClass().getName());
-                logger.error("Detalles completos:", e);
-                throw new RuntimeException("Error al crear usuario en la base de datos: " + e.getMessage(), e);
+                logger.error("Error al crear usuario desde {}: {}", provider, e.getMessage());
+                throw new RuntimeException("Error al crear usuario en la base de datos desde " + provider + ": " + e.getMessage(), e);
             }
         } else {
-            logger.info("=== USANDO USUARIO EXISTENTE ===");
-            logger.info("ID: {}", usuarioExistente.getIdContribuyente());
+            logger.info("Usuario existente encontrado: ID={}", usuarioExistente.getIdContribuyente());
             usuario = usuarioExistente;
         }
 
         // Construir authorities para Spring Security
         List<GrantedAuthority> authorities = construirAuthorities(usuario);
-        logger.info("Authorities asignados: {}", authorities);
 
-        // Retornar OAuth2User con los authorities correctos
-        logger.info("=== AUTENTICACIÓN OAUTH2 COMPLETADA ===");
+        // Crear un mapa de atributos modificado con email como nombre principal
+        Map<String, Object> modifiedAttributes = new java.util.HashMap<>(oauth2User.getAttributes());
+        modifiedAttributes.put("name", email);
+        
+        // Retornar OAuth2User con atributos modificados
+        logger.info("Autenticación OAuth2 completada para: {}", email);
         return new DefaultOAuth2User(
                 authorities,
-                oauth2User.getAttributes(),
-                "email" // Atributo que se usa como nombre de usuario
+                modifiedAttributes,
+                "name" // Usar "name" como atributo principal (que ahora contiene el email)
         );
     }
+
 
     /**
      * Crea un nuevo ContribuyenteDTO desde información de OAuth2
@@ -174,46 +186,73 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
 
     /**
      * Extrae el email desde los atributos OAuth2
-     * [Inference] Casdoor usa el atributo "email" estándar de OpenID Connect
+     * [Inference] Google usa el atributo "email" estándar de OpenID Connect
+     * [Inference] Facebook también usa "email" en su Graph API
+     * [Inference] Discord con scope "email" proporciona el atributo "email" estándar
      */
     private String extraerEmail(Map<String, Object> attributes) {
-        logger.info("=== EXTRAYENDO EMAIL DE CASDOOR ===");
-        logger.info("Todos los atributos disponibles: {}", attributes.keySet());
-        
         String email = (String) attributes.get("email");
-        logger.info("Atributo 'email': {}", email);
         
         if (email == null) {
-            // Fallback: algunos proveedores pueden usar "mail"
             email = (String) attributes.get("mail");
-            logger.info("Atributo 'mail' (fallback): {}", email);
         }
         
         if (email == null) {
-            // Fallback adicional: buscar en "preferred_username"
+            email = (String) attributes.get("userPrincipalName");
+        }
+        
+        if (email == null) {
             email = (String) attributes.get("preferred_username");
-            logger.info("Atributo 'preferred_username' (fallback 2): {}", email);
         }
         
         if (email == null) {
-            logger.error("No se encontró el email en ningún atributo");
-            logger.error("Atributos completos: {}", attributes);
+            logger.error("No se encontró el email en ningún atributo. Atributos disponibles: {}", attributes.keySet());
             throw new IllegalArgumentException("No se pudo obtener el email del usuario OAuth2. Atributos disponibles: " + attributes.keySet());
         }
         
         // Normalizar el email (lowercase, trim)
-        email = email.toLowerCase().trim();
-        logger.info("Email extraído y normalizado: '{}'", email);
-        return email;
+        return email.toLowerCase().trim();
     }
 
     /**
      * Extrae el nombre desde los atributos OAuth2
      * [Inference] Intenta múltiples atributos comunes en proveedores OAuth2
+     * [Inference] Facebook usa "first_name" en su Graph API
+     * [Inference] Discord con scope "identify" proporciona "username" y "global_name"
      */
     private String extraerNombre(Map<String, Object> attributes) {
-        // Intentar "given_name" (OpenID Connect estándar)
-        String nombre = (String) attributes.get("given_name");
+        // Intentar "givenName" (Microsoft Graph API)
+        String nombre = (String) attributes.get("givenName");
+        
+        if (nombre == null) {
+            // Intentar "first_name" (Facebook Graph API)
+            nombre = (String) attributes.get("first_name");
+        }
+        
+        if (nombre == null) {
+            // Intentar "given_name" (OpenID Connect estándar - Google)
+            nombre = (String) attributes.get("given_name");
+        }
+        
+        if (nombre == null) {
+            // Intentar "global_name" (Discord API - nombre completo del usuario)
+            nombre = (String) attributes.get("global_name");
+        }
+        
+        if (nombre == null) {
+            // Intentar "username" (Discord API - nombre de usuario)
+            nombre = (String) attributes.get("username");
+        }
+        
+        if (nombre == null) {
+            // Intentar "displayName" (Microsoft Graph API) y dividir
+            String displayName = (String) attributes.get("displayName");
+            if (displayName != null && displayName.contains(" ")) {
+                nombre = displayName.split(" ")[0];
+            } else {
+                nombre = displayName;
+            }
+        }
         
         if (nombre == null) {
             // Intentar "name" y dividir
@@ -231,10 +270,44 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
     /**
      * Extrae el apellido desde los atributos OAuth2
      * [Inference] Intenta múltiples atributos comunes en proveedores OAuth2
+     * [Inference] Facebook usa "last_name" en su Graph API
+     * [Inference] Discord con scope "identify" puede tener "global_name" que se puede dividir
      */
     private String extraerApellido(Map<String, Object> attributes) {
-        // Intentar "family_name" (OpenID Connect estándar)
-        String apellido = (String) attributes.get("family_name");
+        // Intentar "surname" (Microsoft Graph API)
+        String apellido = (String) attributes.get("surname");
+        
+        if (apellido == null) {
+            // Intentar "last_name" (Facebook Graph API)
+            apellido = (String) attributes.get("last_name");
+        }
+        
+        if (apellido == null) {
+            // Intentar "family_name" (OpenID Connect estándar - Google)
+            apellido = (String) attributes.get("family_name");
+        }
+        
+        if (apellido == null) {
+            // Intentar "displayName" (Microsoft Graph API) y dividir
+            String displayName = (String) attributes.get("displayName");
+            if (displayName != null && displayName.contains(" ")) {
+                String[] partes = displayName.split(" ");
+                if (partes.length > 1) {
+                    apellido = partes[partes.length - 1];
+                }
+            }
+        }
+        
+        if (apellido == null) {
+            // Intentar "global_name" de Discord y dividir
+            String globalName = (String) attributes.get("global_name");
+            if (globalName != null && globalName.contains(" ")) {
+                String[] partes = globalName.split(" ");
+                if (partes.length > 1) {
+                    apellido = partes[partes.length - 1];
+                }
+            }
+        }
         
         if (apellido == null) {
             // Intentar "name" y dividir
@@ -247,7 +320,13 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
             }
         }
         
+        // Si no se encuentra apellido, usar "Microsoft" como identificador
+        if (apellido == null) {
+            apellido = "Microsoft";
+        }
+        
         return apellido;
     }
+
 }
 
