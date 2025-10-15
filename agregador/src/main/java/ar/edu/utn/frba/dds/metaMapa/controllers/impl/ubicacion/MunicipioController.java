@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.MunicipiosAdapterGeoref;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -56,7 +57,9 @@ public class MunicipioController implements IMunicipioController {
     @Override
     @GetMapping
     public Flux<MunicipioOutputDTO> findAllMunicipios() {
-        return this.municipioRepository.findAll()
+        Specification<Municipio> spec = (root, query, criteriaBuilder) ->
+                criteriaBuilder.notEqual(root.get("nombre"), "DESCONOCIDO");
+        return this.municipioRepository.findAllWithoutDesconocido(spec)
                 .map(m -> new MunicipioOutputDTO(m.getNombre(), m.getId(), m.getProvincia().getId()));
     }
 

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Localidad;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Municipio;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILocalidadRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -29,6 +30,13 @@ public class AdapterJpaLocalidadRepository implements ILocalidadRepository {
 
     public Flux<Localidad> findAll() {
         return Mono.fromCallable(this.jpaLocalidadRepository::findAll)
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+
+
+    public Flux<Localidad> findAllWithoutDesconocido(Specification<Localidad> spec) {
+        return Mono.fromCallable(() -> this.jpaLocalidadRepository.findAll(spec))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
     }

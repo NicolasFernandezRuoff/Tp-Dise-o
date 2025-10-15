@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILo
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.LocalidadAdapterGeoref;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -63,7 +64,9 @@ public class LocalidadController implements ILocalidadController {
     @Override
     @GetMapping
     public Flux<LocalidadOutputDTO> findAllLocalidades() {
-        return this.localidadRepository.findAll()
+        Specification<Localidad> spec = (root, query, criteriaBuilder) ->
+                criteriaBuilder.notEqual(root.get("nombre"), "DESCONOCIDO");
+        return this.localidadRepository.findAllWithoutDesconocido(spec)
                 .map(l -> new LocalidadOutputDTO(l.getNombre(), l.getId(), l.getMunicipio().getId()));
     }
 
