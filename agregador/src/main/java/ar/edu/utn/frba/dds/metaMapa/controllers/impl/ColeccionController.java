@@ -23,6 +23,7 @@ public class ColeccionController implements IColeccionController {
 
     @PostMapping()
     public Mono<ColeccionOutputDTO> crearColeccion(@Valid @RequestBody ColeccionInputDTO coleccionInput) {
+        System.out.println(coleccionInput);
         return coleccionService.createColeccion(coleccionInput);
     }
 
