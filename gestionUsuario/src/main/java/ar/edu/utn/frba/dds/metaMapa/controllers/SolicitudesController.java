@@ -97,6 +97,12 @@ public class SolicitudesController {
                 });
     }
 
+    //@PostMapping
+    //public Mono<> crearSolicitudEliminacion(@PathVariable Long idHecho) {
+      //  return solicitudesService.crearSolicitudEliminacion(idHecho);
+    //}
+
+
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesEliminacion/{idSolicitud}/aprobar")
     public Mono<String> aprobarSolicitudEliminacion(@PathVariable Long idSolicitud) {

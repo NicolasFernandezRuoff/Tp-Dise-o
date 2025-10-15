@@ -34,17 +34,25 @@ public class HechoService implements IHechoService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
+
+
+
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
         return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
+                .doOnNext(c -> System.out.println("✅ Categoría normalizada: " + c))
                 .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                 .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
+                        .doOnNext(f -> System.out.println("✅ Fuente encontrada: " + f))
                         .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                         .flatMap(f ->
                                 this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c)
+                                        .doOnNext(h -> System.out.println("✅ Hecho normalizado: " + h))
                                         .switchIfEmpty(Mono.error(new HechoNotFoundException(hechoDTO.getIdHechoExterno())))
-                                        .flatMap(this.hechoRepository::saveHecho)))
-                .map(HechoMapper::toDTO);
+                                        .flatMap(this.hechoRepository::saveHecho)
+                        ))
+                .map(HechoMapper::toDTO)
+                .doOnSuccess(dto -> System.out.println("🎉 Resultado final: " + dto));
     }
 
     @Override

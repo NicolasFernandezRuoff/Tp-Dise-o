@@ -10,6 +10,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
 
+    <!-- Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+
     <!-- CSS propio -->
     <link th:href="@{/css/variables.css}" rel="stylesheet">
     <link th:href="@{/css/navbar.css}" rel="stylesheet">
@@ -24,49 +28,95 @@
 
 <!-- Contenido Principal -->
 <main class="flex-grow-1">
-    <!-- Buscador -->
-    <div class="container-xxl buscador-principal py-4">
-        <h4>Buscador de Hechos por colecciones</h4>
+    <div class="container-fluid buscador-principal bg-white shadow-sm p-4 rounded-4">
+        <h4 class="mb-4 fw-bold text-primary">
+            <i class="bi bi-search"></i> Buscador de Hechos por Colección
+        </h4>
+
         <form th:action="@{'/colecciones/' + ${coleccion.id}}" method="get" class="buscador-personalizado">
-            <div class="row g-2 align-items-end">
-                <div class="col-md-4">
-                    <label class="form-label">Categoría</label>
-                    <select class="form-select" name="categoria">
-                        <option value=""
-                                th:selected="${param.categoria == null or param.categoria == ''}">
-                            Todas
-                        </option>
+            <div class="row g-4">
+                <!-- Categorías -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Categorías</label>
+                    <select class="form-select select2" name="categorias" multiple data-placeholder="Buscar categoría...">
                         <option th:each="cat : ${categorias}"
                                 th:value="${cat.categoria}"
                                 th:text="${cat.categoria}"
-                                th:selected="${param.categoria != null and param.categoria == cat.categoria}">
+                                th:selected="${param.categorias != null and param.categorias.contains(cat.categoria)}">
                         </option>
                     </select>
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label">Título</label>
-                    <input type="text" class="form-control" name="titulo" placeholder="Buscar por título" th:value="${param.titulo}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Fecha desde</label>
-                    <input type="datetime-local" class="form-control" name="fechaInicio" th:value="${param.fechaInicio}">
-                </div>
-                <div class="col-md-4 mt-2">
-                    <label class="form-label">Fecha hasta</label>
-                    <input type="datetime-local" class="form-control" name="fechaFin" th:value="${param.fechaFin}">
+
+                <!-- Títulos -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Títulos</label>
+                    <input type="text" class="form-control" name="titulos"
+                           placeholder="Buscar por título"
+                           th:value="${#lists.isEmpty(param.titulos) ? '' : param.titulos[0]}">
                 </div>
 
-                <div class="col-12 mt-3 d-flex justify-content-end">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search"></i> Buscar
-                    </button>
-                    <a th:href="@{'/colecciones/' + ${coleccion.id}}" class="btn btn-secondary ms-2">
-                        Limpiar
-                    </a>
+                <!-- Provincia -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Provincia</label>
+                    <select class="form-select select2" name="provincias" multiple data-placeholder="Buscar provincia...">
+                        <option th:each="prov : ${provincias}"
+                                th:value="${prov.nombre}"
+                                th:text="${prov.nombre}"
+                                th:selected="${param.provincias != null and param.provincias.contains(prov.nombre)}">
+                        </option>
+                    </select>
                 </div>
+
+                <!-- Municipio -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Municipio</label>
+                    <select class="form-select select2" name="municipios" multiple data-placeholder="Buscar municipio...">
+                        <option th:each="mun : ${municipios}"
+                                th:value="${mun.nombre}"
+                                th:text="${mun.nombre}"
+                                th:selected="${param.municipios != null and param.municipios.contains(mun.nombre)}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Localidad -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Localidad</label>
+                    <select class="form-select select2" name="localidades" multiple data-placeholder="Buscar localidad...">
+                        <option th:each="loc : ${localidades}"
+                                th:value="${loc.nombre}"
+                                th:text="${loc.nombre}"
+                                th:selected="${param.localidades != null and param.localidades.contains(loc.nombre)}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Fechas -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Fecha desde</label>
+                    <input type="date" class="form-control" name="fechaInicio"
+                           th:value="${param.fechaInicio}">
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">Fecha hasta</label>
+                    <input type="date" class="form-control" name="fechaFin"
+                           th:value="${param.fechaFin}">
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+                <a th:href="@{'/colecciones/' + ${coleccion.id}}" class="btn btn-outline-secondary px-4">
+                    Limpiar
+                </a>
             </div>
         </form>
     </div>
+
     <!-- Carousel de Hechos -->
     <div th:if="${coleccion}" id="hechosCarousel" class="carousel slide container my-4" data-bs-ride="carousel">
         <div class="carousel-inner">
@@ -86,16 +136,14 @@
                 </div>
             </div>
         </div>
-            <button class="carousel-control-prev flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon"></span>
-            </button>
-            <button class="carousel-control-next flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
-                <span class="carousel-control-next-icon"></span>
-            </button>
 
-        </div>
-
-
+        <button class="carousel-control-prev flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next flecha" type="button" data-bs-target="#hechosCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
 
     <!-- Lista de Hechos -->
     <div class="container my-4 buscador-principal">
@@ -123,7 +171,6 @@
                 </div>
             </div>
         </div>
-
         <div class="d-flex justify-content-center my-3" id="paginacion"></div>
     </div>
 </main>
@@ -131,8 +178,12 @@
 <!-- Footer -->
 <div th:replace="~{layout/footer :: footer}"></div>
 
+<!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <script th:src="@{/js/coleccion.js}" defer></script>
 </body>
 </html>

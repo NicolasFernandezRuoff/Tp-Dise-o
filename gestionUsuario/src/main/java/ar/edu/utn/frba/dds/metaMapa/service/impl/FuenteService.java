@@ -144,6 +144,7 @@ public class FuenteService implements IFuenteService {
                         .id(fuente.getId()) // o fuente.getIdExterno() según de dónde venga
                         .tipoFuente(fuente.getTipoFuente())
                         .path(fuente.getPath())
+                        .idExterno(fuente.getIdExterno())
                         .build()
                 )
                 .doOnNext(f -> System.out.println("Fuente mapeada → " + f))

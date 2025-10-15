@@ -54,7 +54,7 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     @Override
-    public Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosDTO filtro) {
+    public Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosAgregadorDTO filtro) {
         return webClient.get()
                 .uri("/colecciones/{idColeccion}", idColeccion)
                 .retrieve()
@@ -70,11 +70,11 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion) {
-        FiltrosDTO filtrosDTO = new FiltrosDTO();
+        FiltrosAgregadorDTO filtrosDTO = new FiltrosAgregadorDTO();
         return enriquecerColeccion(coleccion, coleccion.getId(), filtrosDTO);
     }
 
-    private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion, Long idColeccion, FiltrosDTO filtro) {
+    private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion, Long idColeccion, FiltrosAgregadorDTO filtro) {
         return hechoService.solicitarHechosPorIdColeccion(idColeccion, filtro)
                 .collectList()
                 .map(hechos -> procesarColeccionConHechos(coleccion, hechos))
@@ -99,8 +99,8 @@ public class ColeccionesService implements IColeccionesService {
                     .map(HechoInputDTO::getUbicacion)
                     .filter(Objects::nonNull)
                     .map(u -> Map.of(
-                            "latitud", normalizarCoordenada(u.getLatitud()),
-                            "longitud", normalizarCoordenada(u.getLongitud())
+                            "latitud", normalizarCoordenada(u.getLatitud()), // Por si las dudas
+                            "longitud", normalizarCoordenada(u.getLongitud()) // Por si las dudas
                     ))
                     .toList();
 
@@ -139,6 +139,7 @@ public class ColeccionesService implements IColeccionesService {
     public Mono<ColeccionAgregacion> crearColeccion(ColeccionDTO coleccion) {
 
         ColeccionAgregacion coleccionNueva = this.mapperToAgregacion(coleccion);
+        System.out.println(coleccionNueva);
 
 
         return webClient.post()
@@ -169,8 +170,8 @@ public class ColeccionesService implements IColeccionesService {
                 .fuentes(dto.getFuentes() != null
                         ? dto.getFuentes().stream()
                         .map(f -> FuenteInputAgregador.builder()
-                                .idFuente(f.getId())
-                                .origen(f.getTipoFuente())
+                                .idExterno(f.getIdExterno())
+                                .tipoFuente(f.getTipoFuente())
                                 .path(f.getPath())
                                 .build())
                         .toList()

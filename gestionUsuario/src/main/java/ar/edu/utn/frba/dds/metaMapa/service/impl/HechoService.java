@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
@@ -86,21 +87,43 @@ public class HechoService implements IHechoService {
 
 
     @Override
-    public Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosDTO filtrosDTO) {
+    public Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
         return webClientAgregador.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/navegacion/colecciones/{idColeccion}/hechos/irrestrictos")
-                        .queryParamIfPresent("categoria", Optional.ofNullable(filtrosDTO.getCategoria()))
-                        .queryParamIfPresent("titulo", Optional.ofNullable(filtrosDTO.getTitulo()))
-                        .queryParamIfPresent("fechaInicio", Optional.ofNullable(filtrosDTO.getFechaInicio()))
-                        .queryParamIfPresent("fechaFin", Optional.ofNullable(filtrosDTO.getFechaFin()))
-                        .queryParamIfPresent("latitud", Optional.ofNullable(filtrosDTO.getLatitud()))
-                        .queryParamIfPresent("longitud", Optional.ofNullable(filtrosDTO.getLongitud()))
-                        .build(idColeccion)
-                )
+                .uri(uriBuilder -> {
+                    var builder = uriBuilder
+                            .path("/navegacion/colecciones/{idColeccion}/hechos/irrestrictos");
+
+                    Optional.ofNullable(filtrosDTO.getCategorias())
+                            .filter(list -> !list.isEmpty())
+                            .ifPresent(list -> list.forEach(c -> builder.queryParam("categorias", c)));
+
+                    Optional.ofNullable(filtrosDTO.getTitulos())
+                            .filter(list -> !list.isEmpty())
+                            .ifPresent(list -> list.forEach(t -> builder.queryParam("titulos", t)));
+
+                    Optional.ofNullable(filtrosDTO.getProvincias())
+                            .filter(list -> !list.isEmpty())
+                            .ifPresent(list -> list.forEach(p -> builder.queryParam("provincias", p)));
+
+                    Optional.ofNullable(filtrosDTO.getMunicipios())
+                            .filter(list -> !list.isEmpty())
+                            .ifPresent(list -> list.forEach(m -> builder.queryParam("municipios", m)));
+
+                    Optional.ofNullable(filtrosDTO.getLocalidades())
+                            .filter(list -> !list.isEmpty())
+                            .ifPresent(list -> list.forEach(l -> builder.queryParam("localidades", l)));
+
+                    filtrosDTO.getFechaInicio().filter(f -> !f.isBlank())
+                            .ifPresent(fi -> builder.queryParam("fechaInicio", fi));
+                    filtrosDTO.getFechaFin().filter(f -> !f.isBlank())
+                            .ifPresent(ff -> builder.queryParam("fechaFin", ff));
+
+                    return builder.build(idColeccion);
+                })
                 .retrieve()
                 .bodyToFlux(HechoInputDTO.class)
                 .doOnError(e -> System.err.println("Error al solicitar hechos: " + e.getMessage()));
+
     }
 
     @Override

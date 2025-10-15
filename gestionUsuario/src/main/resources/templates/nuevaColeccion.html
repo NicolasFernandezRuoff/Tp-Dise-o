@@ -47,11 +47,11 @@
                     <!-- Algoritmo de Consenso -->
                     <div class="mb-3">
                         <label for="algoritmoConsenso" class="form-label fw-semibold">Algoritmo de Consenso</label>
-                        <select id="algoritmoConsenso" name="algoritmoConsenso" th:field="*{algoritmoConsenso}" class="form-select shadow-sm rounded-3">
-                            <option value="" selected>-- Seleccionar algoritmo (opcional) --</option>
+                        <select required id="algoritmoConsenso" name="algoritmoConsenso" th:field="*{algoritmoConsenso}" class="form-select shadow-sm rounded-3">
+                            <option value="" selected>-- Seleccionar algoritmo --</option>
                             <option th:each="alg : ${algoritmosConsenso}"
                                     th:value="${alg.nombre}"
-                                    th:text="${alg.nombre}">
+                                    th:text="${alg.nombre}" >
                             </option>
                         </select>
                     </div>

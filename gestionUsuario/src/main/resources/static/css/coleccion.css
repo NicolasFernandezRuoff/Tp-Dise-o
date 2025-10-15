@@ -164,20 +164,59 @@
   text-align: center;
 }
 
-.buscador-principal {
-  margin-top: 40px;
-  margin-bottom: 40px;
+buscador-principal {
+  border: 1px solid #e1e5eb;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.buscador-principal h4 {
+  font-family: "Inter", sans-serif;
+  color: #0056b3;
+}
+
+.buscador-personalizado .form-label {
+  color: #495057;
+  font-size: 0.9rem;
+}
+
+.buscador-personalizado .form-control,
+.buscador-personalizado .form-select {
   border-radius: 8px;
-  border: 1px solid var(--borderColor);
-  padding: 1rem;
-  background: #fff;
+  border: 1px solid #ced4da;
+  box-shadow: none;
+  transition: all 0.2s ease;
 }
 
-.buscador-personalizado input {
-  font-family: 'Inter', sans-serif;
-  color: var(--borderColor);
+.buscador-personalizado .form-control:focus,
+.buscador-personalizado .form-select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.25);
 }
 
+select2 {
+  width: 100% !important;
+}
+
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  border: none;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #f8f9fa;
+  color: #333;
+}
 #hechosPorColeccion{
   margin-top: 30px;
 }

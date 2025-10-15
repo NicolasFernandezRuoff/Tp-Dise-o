@@ -13,6 +13,7 @@ import reactor.core.publisher.Mono;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/colecciones")
@@ -24,37 +25,64 @@ public class ColeccionController {
     private final IAlgoritmoDeConsensoService algoritmoDeConsensoService;
     private final IFuenteService fuenteService;
     private final IHechoService hechoService;
+    private final IUbicacionService ubicacionService;
 
 
     @GetMapping("/{id}")
     public Mono<String> verColeccion(
             @PathVariable Long id,
-            @RequestParam(required = false) String categoria,
-            @RequestParam(required = false) String titulo,
+            @RequestParam(required = false) List<String> categorias,
+            @RequestParam(required = false) List<String> titulos,
+            @RequestParam(required = false) List<String> provincias,
+            @RequestParam(required = false) List<String> municipios,
+            @RequestParam(required = false) List<String> localidades,
             @RequestParam(required = false) String fechaInicio,
             @RequestParam(required = false) String fechaFin,
-            @RequestParam(required = false) String latitud,
-            @RequestParam(required = false) String longitud,
             Model model
     ) {
-        FiltrosDTO filtros = new FiltrosDTO();
-        filtros.setCategoria(categoria);
-        filtros.setTitulo(titulo);
-        filtros.setFechaInicio(fechaInicio);
-        filtros.setFechaFin(fechaFin);
-        filtros.setLatitud(latitud);
-        filtros.setLongitud(longitud);
+        Optional<String> fechaInicioOpt = (fechaInicio == null || fechaInicio.isBlank())
+                ? Optional.empty()
+                : Optional.of(fechaInicio);
 
+        Optional<String> fechaFinOpt = (fechaFin == null || fechaFin.isBlank())
+                ? Optional.empty()
+                : Optional.of(fechaFin);
+
+        FiltrosAgregadorDTO filtros = FiltrosAgregadorDTO.builder()
+                .categorias(categorias)
+                .titulos(titulos)
+                .provincias(provincias)
+                .municipios(municipios)
+                .localidades(localidades)
+                .fechaInicio(fechaInicioOpt)
+                .fechaFin(fechaFinOpt)
+                .build();
+
+        System.out.println("Filtros" + filtros);
+
+        // Flujo reactivo encadenado
         return categoriaService.obtenerCategorias()
                 .collectList()
-                .flatMap(categorias ->
-                        coleccionesService.obtenerColeccionPorIdConFiltro(id, filtros)
-                                .doOnNext(coleccion -> {
-                                    model.addAttribute("coleccion", coleccion);
-                                    model.addAttribute("categorias", categorias);
-                                    model.addAttribute("param", filtros);
-                                })
-                                .then(Mono.just("coleccion"))
+                .flatMap(cats ->
+                        ubicacionService.obtenerTodasLasProvincias().collectList()
+                                .flatMap(provs ->
+                                        ubicacionService.obtenerTodosLosMunicipios().collectList()
+                                                .flatMap(munis ->
+                                                        ubicacionService.obtenerTodasLasLocalidades().collectList()
+                                                                .flatMap(locs ->
+                                                                        coleccionesService.obtenerColeccionPorIdConFiltro(id, filtros)
+                                                                                .flatMap(coleccion -> {
+                                                                                    model.addAttribute("coleccion", coleccion);
+                                                                                    model.addAttribute("categorias", cats);
+                                                                                    model.addAttribute("provincias", provs);
+                                                                                    model.addAttribute("municipios", munis);
+                                                                                    model.addAttribute("localidades", locs);
+                                                                                    model.addAttribute("param", filtros);
+                                                                                    return Mono.just("coleccion");
+                                                                                })
+                                                                )
+                                                )
+                                )
                 );
     }
 
@@ -72,6 +100,7 @@ public class ColeccionController {
 
         return this.hechoService.conseguirHechoPorColeccion(idHecho)
                 .flatMap(hecho -> {
+                    System.out.println(hecho);
                     model.addAttribute("hecho", hecho);
                     return Mono.just("hechoPorColeccion");
                 })
@@ -117,7 +146,7 @@ public class ColeccionController {
                 .collectList()
                 .flatMap(fuentes -> {
                     List<FuenteOutputAgregador> fuentesSeleccionadasDTO = fuentes.stream()
-                            .filter(f -> fuentesSeleccionadas != null && fuentesSeleccionadas.contains(f.getId()))
+                            .filter(f -> fuentesSeleccionadas != null && fuentesSeleccionadas.contains(f.getIdExterno()))
                             .toList();
 
                     coleccionDTO.setFuentes(fuentesSeleccionadasDTO);

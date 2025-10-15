@@ -20,7 +20,7 @@ public class HechoSpecsHelper {
 
     public static Specification<Hecho> hasCategoria(String categoria) {
         return ((root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get("categoria"), categoria));
+                criteriaBuilder.equal(root.get("categoria").get("descripcion"), categoria));
     }
 
     public static Specification<Hecho> containsTitulo(String titulo) {

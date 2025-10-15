@@ -1,5 +1,5 @@
 :root {
-    --primary500: #0d6efd;
+    --primary5000: #0d6efd;
     --secondary-color: #6c757d;
     --borderColor: #dee2e6;
     --magenta-claro: #f8f0f2;
@@ -15,10 +15,10 @@ body {
     border: 1px solid var(--borderColor);
 }
 .text-primary500 {
-    color: var(--primary500);
+    color: var(--primary5000);
 }
 .btn-personalizado {
-    background-color: var(--primary500);
+    background-color: var(--primary5000);
     color: white;
     border: 2px solid transparent;
     transition: all 0.3s ease;
@@ -28,8 +28,8 @@ body {
 }
 .btn-personalizado:hover {
     background-color: white;
-    color: var(--primary500);
-    border: 2px solid var(--primary500);
+    color: var(--primary5000);
+    border: 2px solid var(--primary5000);
     box-shadow: 0 0 8px rgba(0, 31, 63, 0.2);
 }
 .fuentes-lista {
