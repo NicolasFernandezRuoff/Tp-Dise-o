@@ -10,5 +10,5 @@ import lombok.*;
 @NoArgsConstructor
 public class MunicipioDTO {
     private String nombre;
-    private ProvinciaDTO provincia;
+    private ProvinciaDTO provincia = new ProvinciaDTO();
 }

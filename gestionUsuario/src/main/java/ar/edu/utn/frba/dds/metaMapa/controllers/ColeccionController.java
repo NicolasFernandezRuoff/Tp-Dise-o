@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -90,12 +91,14 @@ public class ColeccionController {
     public Mono<String> verHecho(
             @PathVariable Long idColeccion,
             @PathVariable Long idHecho,
-            Model model
+            Model model,
+            Authentication authentication
     ) {
-        System.out.println("Hola!!! entre al endpint");
         // En el futuro: traer el hecho concreto
         model.addAttribute("idColeccion", idColeccion);
         model.addAttribute("idHecho", idHecho);
+        boolean autenticado = authentication != null && authentication.isAuthenticated();
+        boolean verificado = false;
 
 
         return this.hechoService.conseguirHechoPorColeccion(idHecho)

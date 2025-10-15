@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,19 +19,15 @@
 
     <!-- JS propio -->
 </head>
-<body class="d-flex flex-column min-vh-100">
 
-<!-- Topbar personalizado (sin navbar estándar) -->
-<div class="topbar">
-    <a th:href="@{/login}" class="btn btn-login">
-        <i class="bi bi-person"></i> Login / Perfil
-    </a>
-</div>
+
+<div th:replace="~{layout/navbar :: navbar}"></div>
+
+<body class="d-flex flex-column min-vh-100">
 
 <!-- Layout principal con sidebar -->
 <div class="Organizacion flex-grow-1">
     <div class="sidebar">
-        <h4><i class="bi bi-compass" a th:href="@{/}"></i> MetaMapa</h4>
         <ul class="list-unstyled">
             <li><a th:href="@{/}"><i class="bi bi-house-door items-sidebar"></i> Inicio</a></li>
         </ul>
@@ -56,72 +54,125 @@
     <div class="main-content container-fluid estructura">
                 <div class="mb-5 p-4 border rounded shadow-sm bg-white">
 
-                    <form th:action="@{/solicitudes/modificacion}" method="post" id="formModificacion"></form>
+                    <form th:action="@{/hechos/{id}/solicitudes/modificacion(id=${hecho.id})}" method="post" id="formModificacion">
+                    <input type="hidden" name="idHecho" th:value="${hecho.id}">
+                        <input type="hidden" name="estado" value="PENDIENTE">
 
-                    <input type="hidden" id="idHecho" name="idHecho" th:value="${hecho.id}"/>
-                    <input type="hidden" name="estado" value="PENDIENTE">
+                        <!-- Título -->
+                        <h2 class="mb-3">
+                            <span id="tituloTexto" th:text="${hecho.titulo}"></span>
+                            <input type="text" id="tituloInput" class="form-control d-none"
+                                   name="solicitudDehecho.titulo" th:value="${hecho.titulo}">
+                        </h2>
 
-                    <h2 class="mb-2" th:text="${hecho.titulo}">
-                        <span id="tituloTexto" th:text="${hecho.titulo}"></span>
-                        <input type="text" id="tituloInput" class="form-control d-none" name
-
-                    </h2>
-
-                    <p class="text-muted mb-3" th:text="${hecho.categoria.categoria}">Categoría del hecho</p>
-
-                    <div class="text-descripcion mb-4">
-                        <h4 class="fw-bold mb-2">Descripción</h4>
-                        <p th:text="${hecho.descripcion}">Aquí va la descripción del hecho.</p>
-                    </div>
-
-                    <div class="mb-4">
-                        <h5 class="fw-bold mb-2"><i class="bi bi-geo-alt"></i> Ubicación</h5>
-                        <p class="mb-1">
-                            <strong th:text="${hecho.ubicacion.calle}">Calle</strong>
-                            <span th:text="${hecho.ubicacion.altura}">Altura</span>
+                        <!-- Categoría -->
+                        <p class="text-muted mb-3">
+                            <span id="categoriaTexto" th:text="${hecho.categoria.categoria}"></span>
+                            <input type="text" id="categoriaInput" class="form-control d-none w-50"
+                                   name="solicitudDehecho.categoria.categoria" th:value="${hecho.categoria.categoria}">
                         </p>
-                        <p class="mb-1">
-                            <span th:text="${hecho.ubicacion.localidad.nombre}">Localidad</span>,
-                            <span th:text="${hecho.ubicacion.localidad.municipio.nombre}">Municipio</span>
-                        </p>
-                        <p class="mb-1">
-                            <span th:text="${hecho.ubicacion.localidad.municipio.provincia.nombre}">Provincia</span>,
-                            <span th:text="${hecho.ubicacion.localidad.municipio.provincia.pais.nombre}">País</span>
-                        </p>
-                        <p class="text-secondary small">
-                            <i class="bi bi-compass"></i>
-                            <span th:text="'Latitud: ' + ${hecho.ubicacion.latitud} + ' | Longitud: ' + ${hecho.ubicacion.longitud}">Coordenadas</span>
-                        </p>
-                    </div>
 
-                    <div class="mb-4">
-                        <h5 class="fw-bold mb-2"><i class="bi bi-calendar-event"></i> Fecha del acontecimiento</h5>
-                        <p th:text="${hecho.fechaAcontecimiento}">2025-10-13T23:53:03</p>
-                    </div>
+                        <!-- Descripción -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-2">Descripción</h5>
+                            <p id="descripcionTexto" th:text="${hecho.descripcion}"></p>
+                            <textarea id="descripcionInput" class="form-control d-none"
+                                      name="solicitudDehecho.descripcion" rows="3"
+                                      th:text="${hecho.descripcion}"></textarea>
+                        </div>
 
-                    <div class="mb-4" th:if="${hecho.contribuyente != null}">
-                        <h5 class="fw-bold mb-2"><i class="bi bi-person"></i> Contribuyente</h5>
-                        <p>
-                            <strong th:text="${hecho.contribuyente.nombre}">Nombre</strong>
-                            <span th:text="${hecho.contribuyente.apellido}">Apellido</span><br>
-                            <small th:text="${hecho.contribuyente.email}">correo&#64;ejemplo.com</small>
-                        </p>
-                    </div>
+                        <!-- Ubicación -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-2">
+                                <i class="bi bi-geo-alt"></i> Ubicación
+                            </h5>
 
-                    <div class="d-flex gap-2 mb-4 botones-hecho">
-                        <button class="btn btn-modidificaion" >
-                            <i th:href="@{/modificacion}" class="bi bi-pencil"></i> Solicitar Modificación
-                        </button>
+                            <!-- Vista de solo texto -->
+                            <p id="ubicacionTexto">
+                                <strong th:text="${hecho.ubicacion.calle}"></strong>
+                                <span th:text="${hecho.ubicacion.altura}"></span>,
+                                <span th:text="${hecho.ubicacion.localidad.nombre}"></span>
+                            </p>
+
+                            <!-- Vista editable -->
+                            <div id="ubicacionInputs" class="d-none">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Calle</label>
+                                        <input type="text" class="form-control"
+                                               name="solicitudDehecho.ubicacion.calle"
+                                               th:value="${hecho.ubicacion.calle}">
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Altura</label>
+                                        <input type="number" class="form-control"
+                                               name="solicitudDehecho.ubicacion.altura"
+                                               th:value="${hecho.ubicacion.altura}">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Localidad</label>
+                                        <input type="text" class="form-control"
+                                               name="solicitudDehecho.ubicacion.localidad.nombre"
+                                               th:value="${hecho.ubicacion.localidad.nombre}">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Latitud</label>
+                                        <input type="text" class="form-control"
+                                               name="solicitudDehecho.ubicacion.latitud"
+                                               th:value="${hecho.ubicacion.latitud}">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Longitud</label>
+                                        <input type="text" class="form-control"
+                                               name="solicitudDehecho.ubicacion.longitud"
+                                               th:value="${hecho.ubicacion.longitud}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fecha -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-2">
+                                <i class="bi bi-calendar-event"></i> Fecha del acontecimiento
+                            </h5>
+
+                            <!-- Mostrar fecha completa (con hora) -->
+                            <p id="fechaTexto" th:text="${hecho.fechaAcontecimiento}"></p>
+
+                            <!-- Input solo con la parte yyyy-MM-dd -->
+                            <input type="date" id="fechaInput" class="form-control d-none"
+                                   name="solicitudDehecho.fechaAcontecimiento"
+                                   th:value="${#strings.substring(hecho.fechaAcontecimiento, 0, 10)}">
+                        </div>
+
+                        <div class="d-flex gap-2 mb-4 botones-hecho">
+                            <button sec:authorize="isAuthenticated()"
+                                    type="button"
+                                    id="btnSolicitarModificacion"
+                                    class="btn btn-modidificaion">
+                                <i class="bi bi-pencil"></i> Solicitar Modificación
+                            </button>
+
+                            <button sec:authorize="isAuthenticated()"
+                                    type="button"
+                                    id="btnSolicitarEliminacion"
+                                    class="btn btn-eliminacion"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalEliminar">
+                                <i class="bi bi-trash"></i> Solicitar Eliminación
+                            </button>
+
+                            <button type="button" id="btnCompartir" class="btn btn-compartir">
+                                <i class="bi bi-share"></i> Compartir
+                            </button>
+                        </div>
 
 
-                        <button th:href="@{/eliminacion}"class="btn btn-eliminacion">
-                            <i  class="bi bi-trash"></i> Solicitar Eliminación
-                        </button>
-                        <button class="btn btn-compartir">
-<!--                            Ni idea como hacerlo-->
-                            <i th:href="@{/}" class="bi bi-share"></i> Compartir
-                        </button>
-                    </div>
 
                     <div class="galeria mt-3" th:if="${hecho.multimedia != null}">
                         <h5 class="fw-bold mb-3"><i class="bi bi-images"></i> Galería de Imágenes</h5>
@@ -133,6 +184,34 @@
                             </div>
                         </div>
                     </div>
+                    </form>
+                    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form th:action="@{/solicitudes/eliminacion}" method="post" id="eliminacion">
+                                    <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="modalEliminarLabel">Solicitud de Eliminación</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label for="motivo" class="col-form-label">Motivo de eliminación:</label>
+                                            <textarea class="form-control" id="motivo" name="motivoDeEliminacion"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
 
                 </div>
     </div>
@@ -143,5 +222,6 @@
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/hechoPorColeccion.js}" ></script>
 </body>
 </html>

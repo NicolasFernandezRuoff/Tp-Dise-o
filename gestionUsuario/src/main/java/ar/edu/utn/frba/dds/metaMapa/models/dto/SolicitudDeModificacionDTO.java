@@ -11,6 +11,6 @@ import lombok.*;
 public class SolicitudDeModificacionDTO {
     private Long idHecho;
     private Long idModificacion;
-    private HechoInputDTO solicitudDehecho;
+    private HechoInputDTO solicitudDehecho = new HechoInputDTO();
     private EstadoModificacion estado;
 }

@@ -20,7 +20,7 @@ public class ContribuyenteService implements IContribuyenteService {
     @Override
     public Mono<ContribuyenteDTO> obtenerContribuyente(Long idContribuyente) {
         return webClientDinamica.get()
-                .uri("/contribuyentes/{id}", idContribuyente)
+                .uri("/contribuyentes/id/{id}", idContribuyente)
                 .retrieve()
                 .bodyToMono(ContribuyenteDTO.class)
                 .onErrorResume(e -> {
