@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.service;
+package ar.edu.utn.frba.dds.metaMapa.services;
 
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
@@ -30,7 +30,7 @@ public interface IDinamicaService {
     Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitud);
 
     Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO);
-    Contribuyente obtenerContribnuyentePorId(Long idContribuyente);
-    Contribuyente obtenerContribnuyentePorEmail(String email);
+    Contribuyente obtenerContribuyentePorId(Long idContribuyente);
+    Contribuyente obtenerContribuyentePorEmail(String email);
 }
 

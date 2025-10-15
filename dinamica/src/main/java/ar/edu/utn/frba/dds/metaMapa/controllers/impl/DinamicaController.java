@@ -6,7 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
+import ar.edu.utn.frba.dds.metaMapa.services.IDinamicaService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -165,11 +165,11 @@ public class DinamicaController implements IDinamicaController {
 
     @Override
     @GetMapping("contribuyentes/id/{idContribuyente}")
-    public ContribuyenteDTO obtenerContrinuyentePorId(
+    public ContribuyenteDTO obtenerContribuyentePorId(
             @PathVariable Long idContribuyente
     ) {
         System.out.println("=== DINÁMICAS: Buscando contribuyente por ID: " + idContribuyente + " ===");
-        Contribuyente contribuyente = this.dinamicaService.obtenerContribnuyentePorId(idContribuyente);
+        Contribuyente contribuyente = this.dinamicaService.obtenerContribuyentePorId(idContribuyente);
         // Convertir a DTO
         ContribuyenteDTO dto = new ContribuyenteDTO();
         dto.setIdContribuyente(contribuyente.getIdContribuyente());
@@ -185,11 +185,11 @@ public class DinamicaController implements IDinamicaController {
 
     @Override
     @GetMapping("contribuyentes/email/{email}")
-    public ContribuyenteDTO obtenerContrinuyentePorEmail(
+    public ContribuyenteDTO obtenerContribuyentePorEmail(
             @PathVariable String email
     ) {
         System.out.println("=== DINÁMICAS: Buscando contribuyente por email: " + email + " ===");
-        Contribuyente contribuyente = this.dinamicaService.obtenerContribnuyentePorEmail(email);
+        Contribuyente contribuyente = this.dinamicaService.obtenerContribuyentePorEmail(email);
         // Convertir a DTO
         ContribuyenteDTO dto = new ContribuyenteDTO();
         dto.setIdContribuyente(contribuyente.getIdContribuyente());

@@ -29,6 +29,6 @@ public interface IDinamicaController {
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idFuente,Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);
     Mono<HechoDTO> eliminarHecho(Long idFuente, Long idHecho);
     Mono<ContribuyenteDTO> crearUsuario(ContribuyenteDTO contribuyente);
-    ContribuyenteDTO obtenerContrinuyentePorId (Long idContribuyente);
-    ContribuyenteDTO obtenerContrinuyentePorEmail (String email);
+    ContribuyenteDTO obtenerContribuyentePorId (Long idContribuyente);
+    ContribuyenteDTO obtenerContribuyentePorEmail (String email);
 }

@@ -17,7 +17,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.MapperDinamica;
-import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
+import ar.edu.utn.frba.dds.metaMapa.services.IDinamicaService;
 import ar.edu.utn.frba.dds.metaMapa.services.port.AgregacionPort;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -318,17 +318,17 @@ public class DinamicaService implements IDinamicaService {
 
     public Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO) {
         Contribuyente contribuyente = MapperDinamica.DTOToContribuyente(contribuyenteDTO);
-        return Mono.justOrEmpty(contribuyentesRespository.save(contribuyente)); // devolvés Mono<Void>
+        return Mono.just(contribuyentesRespository.save(contribuyente));
     }
 
     @Override
-    public Contribuyente obtenerContribnuyentePorId(Long idContribuyente){
+    public Contribuyente obtenerContribuyentePorId(Long idContribuyente){
         Contribuyente contribuyente = contribuyentesRespository.findById(idContribuyente).orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));;
         return contribuyente;
     }
 
     @Override
-    public Contribuyente obtenerContribnuyentePorEmail(String email){
+    public Contribuyente obtenerContribuyentePorEmail(String email){
         System.out.println("=== DINÁMICAS: Buscando contribuyente por email ===");
         System.out.println("Email recibido: '" + email + "'");
         System.out.println("Longitud del email: " + email.length());
