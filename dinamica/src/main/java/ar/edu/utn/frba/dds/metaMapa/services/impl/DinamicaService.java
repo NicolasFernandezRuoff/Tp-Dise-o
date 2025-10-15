@@ -33,6 +33,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 
 @Service
@@ -328,7 +329,36 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Contribuyente obtenerContribnuyentePorEmail(String email){
-        Contribuyente contribuyente = contribuyentesRespository.findByemail(email).orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));;
+        System.out.println("=== DINÁMICAS: Buscando contribuyente por email ===");
+        System.out.println("Email recibido: '" + email + "'");
+        System.out.println("Longitud del email: " + email.length());
+        
+        // Normalizar el email antes de buscar
+        String emailNormalizado = email.toLowerCase().trim();
+        System.out.println("Email normalizado: '" + emailNormalizado + "'");
+        
+        Optional<Contribuyente> resultado = contribuyentesRespository.findByemail(emailNormalizado);
+        
+        if (resultado.isEmpty()) {
+            System.err.println("❌ NO SE ENCONTRÓ el contribuyente con email: " + emailNormalizado);
+            System.err.println("Verificando todos los contribuyentes en la BD...");
+            List<Contribuyente> todos = contribuyentesRespository.findAll();
+            System.err.println("Total de contribuyentes en BD: " + todos.size());
+            for (Contribuyente c : todos) {
+                System.err.println("  - ID: " + c.getIdContribuyente() + ", Email: '" + c.getEmail() + "' (length: " + c.getEmail().length() + ")");
+                if (c.getEmail().equalsIgnoreCase(emailNormalizado)) {
+                    System.err.println("    ⚠️  MATCH ENCONTRADO CON CASE INSENSITIVE!");
+                }
+            }
+            throw new RuntimeException("Contribuyente no encontrado con email: " + emailNormalizado);
+        }
+        
+        Contribuyente contribuyente = resultado.get();
+        System.out.println("✅ Contribuyente ENCONTRADO:");
+        System.out.println("  - ID: " + contribuyente.getIdContribuyente());
+        System.out.println("  - Email: " + contribuyente.getEmail());
+        System.out.println("  - Nombre: " + contribuyente.getNombre() + " " + contribuyente.getApellido());
+        
         return contribuyente;
     }
 
