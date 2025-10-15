@@ -1,11 +1,23 @@
+// --- PASO 1: Verificación de Carga ---
+// Si ves este mensaje en la consola del navegador (F12), el archivo se está cargando correctamente.
+console.log("✅ nuevaColeccion.js cargado correctamente.");
+
 document.addEventListener('DOMContentLoaded', () => {
+
+    console.log("🚀 DOM completamente cargado. Inicializando script...");
 
     // --- INICIALIZACIÓN ---
     const container = document.getElementById('criterios-container');
     const criterioModalElement = document.getElementById('criterioModal');
-    // Asegurarse que bootstrap está cargado
+
+    // Verificación de elementos
+    if (!container || !criterioModalElement) {
+        console.error("❌ Error crítico: No se encontraron los elementos #criterios-container o #criterioModal. Revisa los IDs en tu HTML.");
+        return;
+    }
+
     if (typeof bootstrap === 'undefined') {
-        console.error('Bootstrap no está cargado. Asegúrate de que el script de Bootstrap esté incluido antes que este.');
+        console.error('❌ Error: La librería de Bootstrap no está cargada. Asegúrate de que su script <script> esté antes que este.');
         return;
     }
     const criterioModal = new bootstrap.Modal(criterioModalElement);
@@ -18,41 +30,49 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- LÓGICA DE EVENTOS ---
 
     // 1. Listeners para los botones de agregar en el modal
-    btnAddCategoria.addEventListener('click', () => {
-        agregarCriterio({ tipo: 'categoria' });
-        btnAddCategoria.disabled = true;
-        criterioModal.hide();
-    });
+    if (btnAddCategoria) {
+        btnAddCategoria.addEventListener('click', () => {
+            agregarCriterio({ tipo: 'categoria' });
+            btnAddCategoria.disabled = true;
+            criterioModal.hide();
+        });
+    }
 
-    btnAddTitulo.addEventListener('click', () => {
-        agregarCriterio({ tipo: 'titulo' });
-        btnAddTitulo.disabled = true;
-        criterioModal.hide();
-    });
+    if (btnAddTitulo) {
+        btnAddTitulo.addEventListener('click', () => {
+            agregarCriterio({ tipo: 'titulo' });
+            btnAddTitulo.disabled = true;
+            criterioModal.hide();
+        });
+    }
 
-    btnAddFechas.addEventListener('click', () => {
-        agregarCriterio({ tipo: 'fechas' });
-        btnAddFechas.disabled = true;
-        criterioModal.hide();
-    });
+    if (btnAddFechas) {
+        btnAddFechas.addEventListener('click', () => {
+            agregarCriterio({ tipo: 'fechas' });
+            btnAddFechas.disabled = true;
+            criterioModal.hide();
+        });
+    }
 
     // 2. Listener para el botón de eliminar
     container.addEventListener('click', (event) => {
         const removeButton = event.target.closest('.btn-remove-criterio');
         if (removeButton) {
             const criterioItem = removeButton.closest('.criterio-item');
+            if (!criterioItem) return;
+
             const fieldType = criterioItem.dataset.fieldType;
 
             // Reactivar el botón correspondiente
             switch (fieldType) {
                 case 'categoria':
-                    btnAddCategoria.disabled = false;
+                    if (btnAddCategoria) btnAddCategoria.disabled = false;
                     break;
                 case 'titulo':
-                    btnAddTitulo.disabled = false;
+                    if (btnAddTitulo) btnAddTitulo.disabled = false;
                     break;
                 case 'fechas':
-                    btnAddFechas.disabled = false;
+                    if (btnAddFechas) btnAddFechas.disabled = false;
                     break;
             }
             criterioItem.remove();
@@ -124,3 +144,4 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 });
+

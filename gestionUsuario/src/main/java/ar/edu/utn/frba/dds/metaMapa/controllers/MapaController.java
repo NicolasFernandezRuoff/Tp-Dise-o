@@ -78,7 +78,7 @@ public class MapaController {
 
     @GetMapping("/filtrado")
     public Mono<String> filtrar(
-            @RequestParam Long idColeccion,
+            @RequestParam(required = false) Long idColeccion,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String fechaInicio,
@@ -90,6 +90,8 @@ public class MapaController {
         filtro.setTitulo(titulo);
         filtro.setFechaInicio(fechaInicio);
         filtro.setFechaFin(fechaFin);
+
+        System.out.println(filtro);
 
         return categoriaService.obtenerCategorias()
                 .collectList()

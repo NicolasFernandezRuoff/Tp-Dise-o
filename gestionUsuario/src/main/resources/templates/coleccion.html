@@ -49,20 +49,11 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Fecha desde</label>
-                    <input type="date" class="form-control" name="fechaInicio" th:value="${param.fechaInicio}">
+                    <input type="datetime-local" class="form-control" name="fechaInicio" th:value="${param.fechaInicio}">
                 </div>
                 <div class="col-md-4 mt-2">
                     <label class="form-label">Fecha hasta</label>
-                    <input type="date" class="form-control" name="fechaFin" th:value="${param.fechaFin}">
-                </div>
-<!--                Se que en un futuro se va a cambiar-->
-                <div class="col-md-4 mt-2">
-                    <label class="form-label">Latitud</label>
-                    <input type="number" step="any" class="form-control" name="latitud" placeholder="-34.6037" th:value="${param.latitud}">
-                </div>
-                <div class="col-md-4 mt-2">
-                    <label class="form-label">Longitud</label>
-                    <input type="number" step="any" class="form-control" name="longitud" placeholder="-58.3816" th:value="${param.longitud}">
+                    <input type="datetime-local" class="form-control" name="fechaFin" th:value="${param.fechaFin}">
                 </div>
 
                 <div class="col-12 mt-3 d-flex justify-content-end">
@@ -116,7 +107,7 @@
             <div id="hechosColumna" class="col-12">
                 <div class="row g-3">
                     <div class="col-md-6" th:each="hecho : ${coleccion.hechosPorColeccion}">
-                        <form th:action="@{'/colecciones/' + ${coleccion.id} + '/hechos/' + ${hecho.id}}" method="get">
+                        <form th:action="@{'/colecciones/' + ${coleccion.id} + '/hecho/' + ${hecho.id}}" method="get">
                             <button type="submit" class="card h-100 shadow-sm border-0 w-100 text-start p-0"
                                     style="background:none; border:none; cursor:pointer;">
                                 <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"

@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <p class="popup-descripcion">${descripcion}</p>
             <a class="popup-boton leter-btn-mapa" 
-               href="/coleccion/${idColeccion}/hechos/${idHecho}" 
+               href="/colecciones/${idColeccion}/hecho/${idHecho}" 
                target="_blank">
                Ver detalle
             </a>
