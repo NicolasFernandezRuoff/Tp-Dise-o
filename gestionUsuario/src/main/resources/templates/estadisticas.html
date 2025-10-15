@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard de Estadísticas</title>
+    <link rel="stylesheet" th:href="@{/css/estadisticas.css}">
+    <link rel=""stylesheet" th:href="@{/css/variables.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body class="dashboard">
+    <h1>Estadísticas</h1>
+
+    <section class="chart-container">
+        <canvas id="chartCategorias"></canvas>
+        <canvas id="chartHoraCategoria"></canvas>
+        <canvas id="chartProvinciaCategoria"></canvas>
+        <canvas id="chartProvinciaColeccion"></canvas>
+    </section>
+
+    <div th:if="${#!lists.isEmpty(estadisticasPorCategoria)}">
+        <h2>Estadísticas por Categoría</h2>
+        <div th:each="estadistica : ${estadisticasPorCategoria}">
+            <h3 th:text="${estadistica.categoria}"></h3>
+            <p th:text="'Total: ' + ${estadistica.cantidadHechos}"></p>
+            <p th:text="'Fecha de Elaboración: ' + ${estadistica.fechaElaboracion}"></p>
+        </div>
+    </div>
+
+    <script th:src="@{/js/estadistica/*}"></script>
+</body>
+</html>

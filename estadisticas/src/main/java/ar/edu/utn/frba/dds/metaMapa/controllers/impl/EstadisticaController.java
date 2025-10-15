@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
 import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IEstadisticaController;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.estadisticas.IEstadisticaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosHoraCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosProvinciaCategorias;
@@ -37,22 +38,22 @@ public class EstadisticaController implements IEstadisticaController {
     }
 
     @GetMapping("/hora-categoria")
-    public List<EstadisticasHechosHoraCategorias> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
+    public List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
         return estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
     }
 
     @GetMapping("/categoria")
-    public List<EstadisticasHechosCategorias> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
+    public List<IEstadisticaDTO> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
         return this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
     }
 
     @GetMapping("/prov-categoria")
-    public List<EstadisticasHechosProvinciaCategorias> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
+    public List<IEstadisticaDTO> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
         return this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
     }
 
     @GetMapping("/prov-colec")
-    public List<EstadisticasHechosProvinciasColecciones> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
+    public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
         return this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(coleccion);
     }
 
