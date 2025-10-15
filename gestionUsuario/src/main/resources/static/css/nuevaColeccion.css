@@ -45,3 +45,17 @@
 .form-label {
     color: var(--neutral600);
 }
+
+.criterio-item {
+    position: relative;
+    border: 1px solid var(--borderColor);
+    border-radius: .375rem;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    background-color: #fdfdff;
+}
+.btn-remove-criterio {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}

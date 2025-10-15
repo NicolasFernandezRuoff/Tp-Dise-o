@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -39,6 +40,7 @@ public class SolicitudesController {
     }
 
     // Tengo que hacer esto ya que dinamica certifica las solicitudes segun el contribuyente
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesPendientes/{idSolicitud}/aprobar")
     public Mono<String> aprobarSolicitudPendiente(@PathVariable Long idSolicitud, Authentication authentication) {
         return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
@@ -53,6 +55,7 @@ public class SolicitudesController {
                 .then(Mono.just("redirect:/solicitudes/pendientes"));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesPendientes/{idSolicitud}/rechazar")
     public Mono<String> rechazarSolicitudPendiente(@PathVariable Long idSolicitud, Authentication authentication) {
         return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
@@ -66,9 +69,6 @@ public class SolicitudesController {
                 })
                 .then(Mono.just("redirect:/solicitudes/pendientes"));
     }
-
-
-
 
     @GetMapping("/eliminacion")
     public Mono<String> solicitudesEliminacion(
@@ -97,14 +97,16 @@ public class SolicitudesController {
                 });
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesEliminacion/{idSolicitud}/aprobar")
     public Mono<String> aprobarSolicitudEliminacion(@PathVariable Long idSolicitud) {
         return solicitudesService.aprobarSolicitudEliminacion(idSolicitud)
                 .then(Mono.just("redirect:/solicitudes/eliminacion"));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesEliminacion/{idSolicitud}/rechazar")
-    public Mono<String> rechazarSolicituEliminacion(@PathVariable Long idSolicitud) {
+    public Mono<String> rechazarSolicitudEliminacion(@PathVariable Long idSolicitud) {
         return solicitudesService.rechazarSolicitudEliminacion(idSolicitud)
                 .then(Mono.just("redirect:/solicitudes/eliminacion"));
     }

@@ -136,14 +136,47 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     @Override
-    public Mono<ColeccionDTO> crearColeccion(ColeccionDTO coleccion) {
+    public Mono<ColeccionAgregacion> crearColeccion(ColeccionDTO coleccion) {
+
+        ColeccionAgregacion coleccionNueva = this.mapperToAgregacion(coleccion);
+
+
         return webClient.post()
-                .uri("/colecciones}")
+                .uri("/colecciones")
+                .bodyValue(coleccionNueva)
                 .retrieve()
-                .bodyToMono(ColeccionDTO.class)
+                .bodyToMono(ColeccionAgregacion.class)
                 .doOnError(e -> System.err.println("Error al crear la fuente: " + e.getMessage()));
     }
 
+    private ColeccionAgregacion mapperToAgregacion(ColeccionDTO dto) {
+        return ColeccionAgregacion.builder()
+                .titulo(dto.getTitulo())
+                .descripcion(dto.getDescripcion())
+                .algoritmoConsenso(dto.getAlgoritmoConsenso())
+                .criterioDePertenencia(dto.getCriterioDePertenencia() != null
+                        ? dto.getCriterioDePertenencia().stream()
+                        .map(f -> new FiltrosDTO(
+                                f.getCategoria(),
+                                f.getTitulo(),
+                                f.getFechaInicio(),
+                                f.getFechaFin(),
+                                f.getLatitud(),
+                                f.getLongitud()
+                        ))
+                        .toList()
+                        : List.of())
+                .fuentes(dto.getFuentes() != null
+                        ? dto.getFuentes().stream()
+                        .map(f -> FuenteInputAgregador.builder()
+                                .idFuente(f.getId())
+                                .origen(f.getTipoFuente())
+                                .path(f.getPath())
+                                .build())
+                        .toList()
+                        : List.of())
+                .build();
+    }
 
 
 }

@@ -9,6 +9,7 @@ import lombok.*;
 @AllArgsConstructor
 @ToString
 public class FuenteDTO {
+    private Long id;
     private Long idExterno;
     private String tipoFuente;
     private String path;
