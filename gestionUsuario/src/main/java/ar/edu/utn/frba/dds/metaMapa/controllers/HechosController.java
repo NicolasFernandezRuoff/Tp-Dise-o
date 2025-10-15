@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,9 @@ import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 
@@ -27,6 +31,7 @@ public class HechosController {
     private final IHechoService hechosService;
     private final ICategoriaService categoriaService;
     private final IContribuyenteService contribuyenteService;
+    private final ISolicitudesService solicitudesService;
 
     @GetMapping("/cargaDeHechos")
     public Mono<String> mostrarFormularioCarga(Model model) {
@@ -45,7 +50,7 @@ public class HechosController {
     }
 
     @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<String> registrarNuevoHecho(
+    public String  registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
             @RequestParam("imagenes") List<MultipartFile> fotos,
             Authentication authentication
@@ -64,12 +69,45 @@ public class HechosController {
             }
 
             guardarHechoMono.block();
-            return ResponseEntity.ok("Hecho registrado correctamente"); // Va a ser una redireccion esto al hecho
+            return "redirect:/"; // Va a ser una redireccion esto al hecho
 
         } catch (Exception ex) {
             ex.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error al registrar hecho: " + ex.getMessage());
+            return "redirect:/error/500";
+        }
+    }
+
+    @PostMapping("/{idHecho}/solicitudes/modificacion")
+    public Mono<String> crearUnaSolicitudModificacion(
+            @PathVariable Long idHecho,
+            @ModelAttribute SolicitudDeModificacionDTO solicitudDeModificacionDTO,
+            Authentication authentication
+    ) {
+        solicitudDeModificacionDTO.setIdHecho(idHecho);
+        System.out.println("Solicitud de modificación: " + solicitudDeModificacionDTO);
+
+        HechoInputDTO hecho = solicitudDeModificacionDTO.getSolicitudDehecho();
+        if (hecho != null && hecho.getFechaAcontecimiento() != null) {
+            String fechaStr = hecho.getFechaAcontecimiento().trim();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            LocalDate fecha = LocalDate.parse(fechaStr, formatter);
+            LocalDateTime fechaHora = fecha.atStartOfDay();
+            hecho.setFechaAcontecimiento(fechaHora.toString());
+        }
+
+        if (authentication != null && authentication.getName() != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                    .flatMap(contribuyenteDTO -> {
+                        // Seteamos el id del contribuyente
+                        solicitudDeModificacionDTO.getSolicitudDehecho()
+                                .setIdContribuyente(contribuyenteDTO.getIdContribuyente());
+                        return solicitudesService.crearSolicitudDeModificacion(solicitudDeModificacionDTO);
+                    })
+                    // Redirige al home al completar
+                    .thenReturn("redirect:/");
+        } else {
+            // Si no hay usuario autenticado, igual intenta crear la solicitud (sin contribuyente)
+            return Mono.just("redirect:/errro/403");
         }
     }
 }

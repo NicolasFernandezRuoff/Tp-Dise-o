@@ -14,8 +14,8 @@ public class HechoInputDTO {
     private Long id;
     private String titulo;
     private String descripcion;
-    private CategoriaDTO categoria;
-    private UbicacionDTO ubicacion;
+    private CategoriaDTO categoria = new CategoriaDTO();
+    private UbicacionDTO ubicacion = new UbicacionDTO();
     private Long idContribuyente;
     private ContribuyenteDTO contribuyente;
     private String fechaAcontecimiento;

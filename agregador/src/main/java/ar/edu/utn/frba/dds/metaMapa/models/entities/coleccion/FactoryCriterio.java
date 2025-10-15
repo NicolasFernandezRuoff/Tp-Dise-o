@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class FactoryCriterio {
@@ -21,8 +22,8 @@ public class FactoryCriterio {
         }
 
         if(criterioDTO.getFechaFin() != null && criterioDTO.getFechaInicio() != null){
-            LocalDateTime inicio = LocalDateTime.parse(criterioDTO.getFechaInicio());
-            LocalDateTime fin = LocalDateTime.parse(criterioDTO.getFechaFin());
+            LocalDateTime inicio = LocalDate.parse(criterioDTO.getFechaInicio()).atTime(0,0);  //todo pasarlo a LocalDate
+            LocalDateTime fin = LocalDate.parse(criterioDTO.getFechaFin()).atTime(0,0);
             return new CriterioFechaAcontecimiento(inicio, fin);
         }
 

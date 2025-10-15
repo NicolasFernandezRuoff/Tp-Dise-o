@@ -75,6 +75,12 @@ public class UbicacionNormalizer {
         String nombreProvincia = tieneProvincia(ubiInputDTO) ?
                 ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre() : null;
 
+
+        System.out.println("🗺️ Normalizando ubicación:");
+        System.out.println("   Provincia: " + nombreProvincia);
+        System.out.println("   Municipio: " + nombreMunicipio);
+        System.out.println("   Localidad: " + nombreLocalidad);
+
         // Flujo en cadena: Provincia → Municipio → Localidad
         return this.paisRepository.findById(1L)
                 .flatMap(pais ->
@@ -93,6 +99,10 @@ public class UbicacionNormalizer {
                                                                 )
                                                 )
                                 ))
+                    .switchIfEmpty(Mono.defer(() -> {
+                        System.err.println("⚠️ No se pudo normalizar la ubicación completa");
+                        return Mono.empty();
+                    }))
                 ;
     }
 

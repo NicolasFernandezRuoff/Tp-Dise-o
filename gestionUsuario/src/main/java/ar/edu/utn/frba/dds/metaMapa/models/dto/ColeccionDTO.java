@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto;
 
-import ar.edu.utn.frba.dds.metaMapa.models.enums.OrigenHecho;
 import lombok.*;
 
 import java.util.List;
@@ -17,7 +16,7 @@ public class ColeccionDTO {
     private String algoritmoConsenso;
     private List<FuenteOutputAgregador> fuentes;
     private List<HechoInputDTO> hechosPorColeccion;
-    private String criterioDePertenencia;
+    private List<FiltrosDTO> criterioDePertenencia;
     private String imagen;
     private String categoria;
     private String ubicacionesJson; // Son todas las ubicaciones concatenadas en clave valor

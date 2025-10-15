@@ -7,7 +7,7 @@ import reactor.core.publisher.Mono;
 
 public interface ISolicitudesService {
     Flux<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacion();
-    Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes();
+    Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente);
 
     Mono<SolicitudDeModificacionDTO> buscarSolicitudPorId(Long idSolicitud);
     Mono<SolicitudDeEliminacionDTO> buscarSolicitudPorIdEliminacion(Long idSolicitud);
@@ -17,5 +17,8 @@ public interface ISolicitudesService {
 
     Mono<SolicitudDeModificacionDTO> aprobarSolicitudEliminacion(Long idSolicitud);
     Mono<SolicitudDeModificacionDTO> rechazarSolicitudEliminacion(Long idSolicitud);
+
+    Mono<SolicitudDeEliminacionDTO> crearSolicitudEliminacion(SolicitudDeEliminacionDTO solicitudDeEliminacionDTO);
+    Mono<Void> crearSolicitudDeModificacion (SolicitudDeModificacionDTO solicitudDeModificacionDTO);
 
 }

@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,7 @@ public class AdministradorController {
     }
 
     // Para formularios (multipart/form-data)
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping(value = "/crearFuente", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String crearFuenteForm(
             @ModelAttribute FuenteDTO fuenteDTO,
@@ -46,5 +48,3 @@ public class AdministradorController {
             return "redirect:/administrador"; }
     }
 }
-
-

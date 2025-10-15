@@ -54,7 +54,7 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     @Override
-    public Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosDTO filtro) {
+    public Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosAgregadorDTO filtro) {
         return webClient.get()
                 .uri("/colecciones/{idColeccion}", idColeccion)
                 .retrieve()
@@ -70,11 +70,11 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion) {
-        FiltrosDTO filtrosDTO = new FiltrosDTO();
+        FiltrosAgregadorDTO filtrosDTO = new FiltrosAgregadorDTO();
         return enriquecerColeccion(coleccion, coleccion.getId(), filtrosDTO);
     }
 
-    private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion, Long idColeccion, FiltrosDTO filtro) {
+    private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion, Long idColeccion, FiltrosAgregadorDTO filtro) {
         return hechoService.solicitarHechosPorIdColeccion(idColeccion, filtro)
                 .collectList()
                 .map(hechos -> procesarColeccionConHechos(coleccion, hechos))
@@ -99,8 +99,8 @@ public class ColeccionesService implements IColeccionesService {
                     .map(HechoInputDTO::getUbicacion)
                     .filter(Objects::nonNull)
                     .map(u -> Map.of(
-                            "latitud", normalizarCoordenada(u.getLatitud()),
-                            "longitud", normalizarCoordenada(u.getLongitud())
+                            "latitud", normalizarCoordenada(u.getLatitud()), // Por si las dudas
+                            "longitud", normalizarCoordenada(u.getLongitud()) // Por si las dudas
                     ))
                     .toList();
 
@@ -136,14 +136,48 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     @Override
-    public Mono<ColeccionDTO> crearColeccion(ColeccionDTO coleccion) {
+    public Mono<ColeccionAgregacion> crearColeccion(ColeccionDTO coleccion) {
+
+        ColeccionAgregacion coleccionNueva = this.mapperToAgregacion(coleccion);
+        System.out.println(coleccionNueva);
+
+
         return webClient.post()
-                .uri("/colecciones}")
+                .uri("/colecciones")
+                .bodyValue(coleccionNueva)
                 .retrieve()
-                .bodyToMono(ColeccionDTO.class)
+                .bodyToMono(ColeccionAgregacion.class)
                 .doOnError(e -> System.err.println("Error al crear la fuente: " + e.getMessage()));
     }
 
+    private ColeccionAgregacion mapperToAgregacion(ColeccionDTO dto) {
+        return ColeccionAgregacion.builder()
+                .titulo(dto.getTitulo())
+                .descripcion(dto.getDescripcion())
+                .algoritmoConsenso(dto.getAlgoritmoConsenso())
+                .criterioDePertenencia(dto.getCriterioDePertenencia() != null
+                        ? dto.getCriterioDePertenencia().stream()
+                        .map(f -> new FiltrosDTO(
+                                f.getCategoria(),
+                                f.getTitulo(),
+                                f.getFechaInicio(),
+                                f.getFechaFin(),
+                                f.getLatitud(),
+                                f.getLongitud()
+                        ))
+                        .toList()
+                        : List.of())
+                .fuentes(dto.getFuentes() != null
+                        ? dto.getFuentes().stream()
+                        .map(f -> FuenteInputAgregador.builder()
+                                .idExterno(f.getIdExterno())
+                                .tipoFuente(f.getTipoFuente())
+                                .path(f.getPath())
+                                .build())
+                        .toList()
+                        : List.of())
+                .build();
+    }
 
 
 }

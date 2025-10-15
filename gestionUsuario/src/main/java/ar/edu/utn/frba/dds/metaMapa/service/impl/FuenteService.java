@@ -49,11 +49,6 @@ public class FuenteService implements IFuenteService {
             fuenteDTO.setTipoFuente("ESTATICA");
             fuenteDTO.setPath("/api/estaticas/fuentes");
             fuentePrincipal = crearFuenteEstatica(fuenteDTO, archivo);
-        }else if ("dinamica".equalsIgnoreCase(fuenteDTO.getTipoFuente())) {
-            fuenteDTO.setTipoFuente("DINAMICA");
-            fuenteDTO.setPath("/api/dinamicas/fuentes");
-            fuentePrincipal = Mono.just(fuenteDTO);
-
         } else {
             fuenteDTO.setTipoFuente("PROXY");
             fuenteDTO.setPath("/api/proxies/fuentes");
@@ -120,8 +115,8 @@ public class FuenteService implements IFuenteService {
 
     private Mono<Void> crearFuenteAgregador(FuenteDTO fuenteDTO) {
         FuenteOutputAgregador body = FuenteOutputAgregador.builder()
-                .idFuente(fuenteDTO.getIdExterno())
-                .origen(fuenteDTO.getTipoFuente().toUpperCase())
+                .id(fuenteDTO.getIdExterno())
+                .tipoFuente(fuenteDTO.getTipoFuente().toUpperCase())
                 .path(fuenteDTO.getPath())
                 .build();
 
@@ -134,7 +129,7 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Flux<FuenteOutputAgregador> obtenerTodasLasFuentes(){
+    public Flux<FuenteOutputAgregador> obtenerTodasLasFuentes() {
         return webClientAgregador.get()
                 .uri("/fuentes")
                 .retrieve()
@@ -144,7 +139,15 @@ public class FuenteService implements IFuenteService {
                     }
                     return Mono.error(new RuntimeException("Error al obtener fuentes: " + response.statusCode()));
                 })
-                .bodyToFlux(FuenteOutputAgregador.class)
+                .bodyToFlux(FuenteDTO.class)
+                .map(fuente -> FuenteOutputAgregador.builder()
+                        .id(fuente.getId()) // o fuente.getIdExterno() según de dónde venga
+                        .tipoFuente(fuente.getTipoFuente())
+                        .path(fuente.getPath())
+                        .idExterno(fuente.getIdExterno())
+                        .build()
+                )
+                .doOnNext(f -> System.out.println("Fuente mapeada → " + f))
                 .doOnError(e -> System.err.println("Error al obtener fuentes: " + e.getMessage()));
     }
 }

@@ -9,5 +9,5 @@ import lombok.*;
 @NoArgsConstructor
 public class ProvinciaDTO {
     private String nombre;
-    private PaisDTO pais;
+    private PaisDTO pais = new PaisDTO();
 }

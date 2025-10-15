@@ -8,9 +8,12 @@
     <!-- Bootstrap y estilos -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link th:href="@{/css/variables.css}" rel="stylesheet">
+
+    <!-- Enlaces a tus archivos CSS -->
+    <link th:href="@{/css/variables.css}" rel="stylesheet" onerror="this.remove()">
+    <link th:href="@{/css/footer.css}" rel="stylesheet" onerror="this.remove()">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" onerror="this.remove()">
     <link th:href="@{/css/nuevaColeccion.css}" rel="stylesheet">
-    <link th:href="@{/css/footer.css}" rel="stylesheet">
 
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -27,28 +30,41 @@
                 </h2>
 
                 <form th:action="@{/colecciones/crear}" method="post" th:object="${coleccion}">
+
                     <!-- Título -->
                     <div class="mb-3">
                         <label for="titulo" class="form-label fw-semibold">Título</label>
-                        <input type="text" class="form-control" id="titulo" name="titulo" placeholder="Ej: Dinámica 2.0" required>
+                        <input type="text" class="form-control" id="titulo" name="titulo" th:field="*{titulo}" placeholder="Ej: Dinámica 2.0" required>
                     </div>
 
                     <!-- Descripción -->
                     <div class="mb-3">
                         <label for="descripcion" class="form-label fw-semibold">Descripción</label>
-                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3"
+                        <textarea class="form-control" id="descripcion" name="descripcion" th:field="*{descripcion}" rows="3"
                                   placeholder="Describe brevemente el objetivo de esta colección..." required></textarea>
                     </div>
 
                     <!-- Algoritmo de Consenso -->
                     <div class="mb-3">
                         <label for="algoritmoConsenso" class="form-label fw-semibold">Algoritmo de Consenso</label>
-                        <select id="algoritmoConsenso" name="algoritmoConsenso" class="form-select" required>
-                            <option value="" disabled selected>Seleccionar algoritmo...</option>
+                        <select required id="algoritmoConsenso" name="algoritmoConsenso" th:field="*{algoritmoConsenso}" class="form-select shadow-sm rounded-3">
+                            <option value="" selected>-- Seleccionar algoritmo --</option>
                             <option th:each="alg : ${algoritmosConsenso}"
-                                    th:value="${alg}"
-                                    th:text="${alg}"></option>
+                                    th:value="${alg.nombre}"
+                                    th:text="${#strings.replace(#strings.toLowerCase(alg.nombre), '_', ' ')}" >
+                            </option>
                         </select>
+                    </div>
+
+                    <!-- Criterios de Pertenencia (Sección Dinámica) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Criterios de Pertenencia</label>
+                        <div id="criterios-container">
+                            <!-- Los criterios se agregarán aquí dinámicamente -->
+                        </div>
+                        <button type="button" class="btn btn-outline-primary w-100 mt-2" data-bs-toggle="modal" data-bs-target="#criterioModal">
+                            <i class="bi bi-plus-circle-dotted"></i> Agregar Criterio
+                        </button>
                     </div>
 
                     <!-- Fuentes -->
@@ -60,7 +76,7 @@
                                        th:id="'fuente-' + ${fuente.idExterno}"
                                        name="fuentesSeleccionadas"
                                        th:value="${fuente.idExterno}">
-                                <label th:for="'fuente-' + ${fuente.idExterno}" class="form-check-label">
+                                <label th:for="'fuente-' + ${fuente.idExterno}" class="form-check-label w-100">
                                     <strong th:text="${fuente.tipoFuente}"></strong>
                                     <small class="text-muted d-block" th:text="${fuente.path}"></small>
                                 </label>
@@ -83,9 +99,44 @@
     </div>
 </main>
 
+<!-- Modal para seleccionar tipo de criterio -->
+<div class="modal fade" id="criterioModal" tabindex="-1" aria-labelledby="criterioModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="criterioModalLabel">Agregar un Criterio</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Selecciona el tipo de criterio que deseas agregar.</p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-primary" id="btn-add-categoria"><i class="bi bi-tags"></i> Agregar por Categoría</button>
+                    <button type="button" class="btn btn-outline-primary" id="btn-add-titulo"><i class="bi bi-type"></i> Agregar por Título</button>
+                    <button type="button" class="btn btn-outline-primary" id="btn-add-fechas"><i class="bi bi-calendar-range"></i> Agregar por Rango de Fechas</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <!-- Footer -->
 <div th:replace="~{layout/footer :: footer}"></div>
 
+<!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Script para pasar datos de Thymeleaf a JS externo -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Esta variable global permite que el JS externo acceda a los datos de Thymeleaf.
+    const categoriasGlobal = /*[[${categorias}]]*/ [];
+    /*]]>*/
+</script>
+
+<!-- SOLUCIÓN: Se mueve el script al final del body para asegurar que todo el HTML se cargue primero -->
+<script th:src="@{/js/nuevaColeccion.js}"></script>
+
 </body>
 </html>
+

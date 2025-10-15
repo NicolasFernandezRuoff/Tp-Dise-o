@@ -83,7 +83,7 @@ public class FactoryFiltros {
         if (fechaInicioOpt.isEmpty() || fechaFinOpt.isEmpty())
             return filtroBase;
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDate inicio = LocalDate.parse(fechaInicioOpt.get(), formatter);
         LocalDate fin = LocalDate.parse(fechaFinOpt.get(), formatter);
         LocalDateTime fechaInicio = inicio.atStartOfDay();
