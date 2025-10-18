@@ -12,5 +12,5 @@ public class UbicacionDTO {
     private Long altura;
     private String latitud;
     private String longitud;
-    private LocalidadDTO localidad;
+    private LocalidadDTO localidad = new LocalidadDTO();
 }

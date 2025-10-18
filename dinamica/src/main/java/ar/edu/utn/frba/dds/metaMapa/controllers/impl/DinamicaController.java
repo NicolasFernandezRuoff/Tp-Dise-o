@@ -72,6 +72,7 @@ public class DinamicaController implements IDinamicaController {
             @PathVariable Long idFuente,
             @RequestBody SolicitudDeModificacionDTO solicitud
     ){
+        System.out.println("Solicitud que llego " + solicitud);
         return this.dinamicaService.generarSolicitud(solicitud);
     }
 

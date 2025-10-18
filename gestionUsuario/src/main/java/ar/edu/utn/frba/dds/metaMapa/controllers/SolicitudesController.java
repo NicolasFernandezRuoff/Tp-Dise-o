@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
 import lombok.RequiredArgsConstructor;
@@ -20,23 +21,34 @@ public class SolicitudesController {
     @GetMapping("/pendientes")
     public Mono<String> mostrarPaginaDeSolicitudes(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
-            Model model
+            Model model,
+            Authentication authentication
     ) {
-        return solicitudesService.obtenerSolicitudesPendientes()
-                .collectList()
-                .flatMap(listaCompleta -> {
-                    model.addAttribute("SolicitudesModificacion", listaCompleta);
-                    if (idSeleccionado != null) {
-                        return solicitudesService.buscarSolicitudPorId(idSeleccionado)
-                                .doOnSuccess(solicitud -> {
-                                    model.addAttribute("solicitudSeleccionada", solicitud);
-                                })
-                                .thenReturn("SolicitudesPendientes");
-                    } else {
-                        model.addAttribute("solicitudSeleccionada", null);
-                        return Mono.just("SolicitudesPendientes");
-                    }
-                });
+        if (authentication != null && authentication.getName() != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                    .flatMap(contribuyenteDTO ->
+                            solicitudesService.obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
+                                    .collectList()
+                                    .flatMap(listaCompleta -> {
+                                        model.addAttribute("SolicitudesModificacion", listaCompleta);
+                                        System.out.println("SolicitudesModificacion: " + listaCompleta);
+
+                                        if (idSeleccionado != null) {
+                                            return solicitudesService.buscarSolicitudPorId(idSeleccionado)
+                                                    .doOnSuccess(solicitud -> {
+                                                        model.addAttribute("solicitudSeleccionada", solicitud);
+                                                    })
+                                                    .thenReturn("SolicitudesPendientes");
+                                        } else {
+                                            model.addAttribute("solicitudSeleccionada", null);
+                                            return Mono.just("SolicitudesPendientes");
+                                        }
+                                    })
+                    );
+        }
+
+        // Si no hay autenticación
+        return Mono.just("redirect:/error/403");
     }
 
     // Tengo que hacer esto ya que dinamica certifica las solicitudes segun el contribuyente
@@ -97,11 +109,20 @@ public class SolicitudesController {
                 });
     }
 
-    //@PostMapping
-    //public Mono<> crearSolicitudEliminacion(@PathVariable Long idHecho) {
-      //  return solicitudesService.crearSolicitudEliminacion(idHecho);
-    //}
-
+    @PostMapping("/eliminacion")
+    public Mono<String> crearSolicitudEliminacion(@ModelAttribute SolicitudDeEliminacionDTO solicitudDTO,
+                                                Authentication authentication) {
+        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                .flatMap(c -> {
+                    SolicitudDeEliminacionDTO soliFinal = SolicitudDeEliminacionDTO.builder()
+                            .idContribuyente(c.getIdContribuyente())
+                            .idHecho(solicitudDTO.getIdHecho())
+                            .motivoDeEliminacion(solicitudDTO.getMotivoDeEliminacion())
+                            .build();
+                    return this.solicitudesService.crearSolicitudEliminacion(soliFinal);
+                })
+                .then(Mono.just("redirect:/")); // ToDo
+    }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesEliminacion/{idSolicitud}/aprobar")

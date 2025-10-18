@@ -51,7 +51,7 @@
                             <option value="" selected>-- Seleccionar algoritmo --</option>
                             <option th:each="alg : ${algoritmosConsenso}"
                                     th:value="${alg.nombre}"
-                                    th:text="${alg.nombre}" >
+                                    th:text="${#strings.replace(#strings.toLowerCase(alg.nombre), '_', ' ')}" >
                             </option>
                         </select>
                     </div>

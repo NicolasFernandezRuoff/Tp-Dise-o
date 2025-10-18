@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -41,7 +43,10 @@
     <div class="row g-3">
         <!-- Colecciones renderizadas desde el servidor -->
             <div th:each="coleccion, coleccionStat : ${colecciones}" class="col-md-6 mb-4">
+
                 <form th:action="@{'/colecciones/' + ${coleccion.id}}" method="get" class="h-100">
+
+
                     <button type="submit" class="fact-card border rounded shadow-sm p-2 h-100 w-100 text-start" style="background:none; border:none; padding:0;">
                         <!-- Imagen -->
                         <img th:src="${coleccion.imagen != null ? coleccion.imagen : '/img/NoHayFoto.jpg'}"

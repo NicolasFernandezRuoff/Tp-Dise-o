@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.util.UriBuilder;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -43,17 +45,20 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
     @Override
-    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes() {
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente) {
         return webClientDinamica.get()
-                .uri("/1/solicitudes?idAdministrador=1")// TODO HARDCODEADO
+                .uri(uriBuilder -> uriBuilder
+                        .path("/1/solicitudes")
+                        .queryParam("idAdministrador", idContribuyente)
+                        .build())
                 .retrieve()
                 .bodyToFlux(SolicitudDeModificacionDTO.class)
                 .flatMap(solicitud -> {
-                    Long idContribuyente = solicitud.getSolicitudDehecho().getIdContribuyente(); // <-- leer el long
+                    Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
 
-                    return contribuyenteService.obtenerContribuyente(idContribuyente)
+                    return contribuyenteService.obtenerContribuyente(idContrib)
                             .map(contribuyente -> {
-                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente); // setear objeto completo
+                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
                                 return solicitud;
                             })
                             .defaultIfEmpty(solicitud);
@@ -80,7 +85,6 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
 
-    @Override
     public Mono<SolicitudDeModificacionDTO> aprobarSolicitudPendiente(Long idFuente, Long idSolicitud, Long idAdministrador) {
         return webClientDinamica.post()
                 .uri("/{idFuente}/solicitudes/{idSolicitud}/aceptacion?idAdministrador={idAdministrador}",
@@ -119,7 +123,7 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
     @Override
-    public Mono<SolicitudDeModificacionDTO> aprobarSolicitudEliminacion( Long idSolicitud) {
+    public Mono<SolicitudDeModificacionDTO> aprobarSolicitudEliminacion(Long idSolicitud) {
         return webClientDinamica.patch()
                 .uri("/solicitudes/{idSolicitud}/aceptacion", idSolicitud)
                 .retrieve()
@@ -128,12 +132,37 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
     @Override
-    public Mono<SolicitudDeModificacionDTO> rechazarSolicitudEliminacion( Long idSolicitud) {
+    public Mono<SolicitudDeModificacionDTO> rechazarSolicitudEliminacion(Long idSolicitud) {
         return webClientDinamica.patch()
                 .uri("/solicitudes/{idSolicitud}/cancelacion", idSolicitud)
                 .retrieve()
                 .bodyToMono(SolicitudDeModificacionDTO.class)
                 .doOnError(e -> System.err.println("Error al rechazar solicitud: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<SolicitudDeEliminacionDTO> crearSolicitudEliminacion(SolicitudDeEliminacionDTO solicitudDeEliminacionDTO) {
+        return webClientAgregador.post()
+                .uri("/solicitudes")
+                .bodyValue(solicitudDeEliminacionDTO)
+                .retrieve()
+                .bodyToMono(SolicitudDeEliminacionDTO.class)
+                .doOnNext(s -> System.out.println("Solicitud enviada correctamente: " + s))
+                .onErrorResume(WebClientResponseException.class, e -> {
+                    System.err.println("❌ Error al crear solicitud: " + e.getMessage());
+                    System.err.println("📦 Respuesta del servidor: " + e.getResponseBodyAsString());
+                    return Mono.empty(); // o podrías devolver Mono.error(new RuntimeException(...))
+                });
+    }
+
+    @Override
+    public Mono<Void> crearSolicitudDeModificacion(SolicitudDeModificacionDTO solicitudDeModificacionDTO) {
+        return webClientDinamica.post()
+                .uri("/1/solicitudes")
+                .bodyValue(solicitudDeModificacionDTO)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .doOnError(e -> System.err.println("Error al crear solicitud de modificacion " + e.getMessage()));
     }
 
 }
