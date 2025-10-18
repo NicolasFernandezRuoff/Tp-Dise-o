@@ -17,7 +17,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.MapperDinamica;
-import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
+import ar.edu.utn.frba.dds.metaMapa.services.IDinamicaService;
 import ar.edu.utn.frba.dds.metaMapa.services.port.AgregacionPort;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;

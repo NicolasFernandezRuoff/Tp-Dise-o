@@ -1,6 +1,7 @@
 package integracion;
 
 import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionApplication;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias.AdapterJpaCategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.NormalizacionService;
@@ -14,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -25,7 +26,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-@SpringBootTest(classes = {CategorySearchService.class, ElasticSearchConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_POR)
+@SpringBootTest(classes = {CategorySearchService.class, ElasticSearchConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 public class ElasticSemanticSearch {
 
@@ -38,7 +39,7 @@ public class ElasticSemanticSearch {
     //@Autowired
     //private NormalizacionService normalizacionService;
 
-    @MockBean
+    @MockitoBean
     private AdapterJpaCategoriaRepository categoriaRepository;
 
     @Autowired
@@ -60,7 +61,7 @@ public class ElasticSemanticSearch {
 
         // categorySearchService.indexCategory(category).block();
 
-        CategoriaOutputDTO resultado = categorySearchService.searchCategory("Terremoto").block();
+        CategoriaInputDTO resultado = categorySearchService.searchCategory("Terremoto").block();
         // NO LO PUEDO HACER ANDAAAAAAAAAAAAAAAAR Y SOLO ES EL INICIO
         Assertions.assertNotNull(resultado);
         Assertions.assertEquals("Terremoto destructivo", resultado.getCategoria());
