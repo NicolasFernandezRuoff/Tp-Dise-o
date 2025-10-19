@@ -4,15 +4,11 @@ import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.IEstadisticaControlle
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.estadisticas.IEstadisticaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosCategorias;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosHoraCategorias;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosProvinciaCategorias;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosProvinciasColecciones;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoPorCategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoPorHoraYCategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoPorProvinciaYColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoProvinciaCategoriaService;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("api/estadisticas")
+@org.springframework.stereotype.Component("estadisticaRestController")
 public class EstadisticaController implements IEstadisticaController {
     private final EstadisticasHechoProvinciaCategoriaService estadisticasHechoProvinciaCategoriaService;
     private final EstadisticasHechoPorCategoriaService estadisticasHechoPorCategoriaService;
@@ -37,22 +34,22 @@ public class EstadisticaController implements IEstadisticaController {
         this.estadisticasHechoPorHoraYCategoriaService = estadisticasHechoPorHoraYCategoriaService;
     }
 
-    @GetMapping("/hora-categoria")
+    @PostMapping("/hora-categoria")
     public List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
         return estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
     }
 
-    @GetMapping("/categoria")
+    @PostMapping("/categoria")
     public List<IEstadisticaDTO> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
         return this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
     }
 
-    @GetMapping("/prov-categoria")
+    @PostMapping("/prov-categoria")
     public List<IEstadisticaDTO> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
         return this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
     }
 
-    @GetMapping("/prov-colec")
+    @PostMapping("/prov-colec")
     public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
         return this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(coleccion);
     }

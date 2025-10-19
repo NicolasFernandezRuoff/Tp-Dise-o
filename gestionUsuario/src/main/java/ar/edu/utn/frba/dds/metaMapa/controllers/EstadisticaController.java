@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.dtos.input.CategoriaInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.dtos.input.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.services.EstadisticaService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.EstadisticaService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.CategoriaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
@@ -16,7 +15,6 @@ import java.util.List;
 public class EstadisticaController {
 
     private final EstadisticaService estadisticaService;
-    private final CategoriaService categoriaService;
 
 
     @GetMapping
@@ -32,7 +30,26 @@ public class EstadisticaController {
             model.addAttribute("categoriaId", categoriaId);
         }
 
-        model.addAttribute("estadisticasPorCategoria", estadisticaService.getEstadisticasHechosCategoriasToFront());
+        // Cargar todas las estadísticas
+        try {
+            model.addAttribute("estadisticasPorCategoria", estadisticaService.getEstadisticasHechosCategoriasToFront());
+            model.addAttribute("estadisticasHoraCategoria", estadisticaService.getEstadisticasHoraCategoriasToFront());
+            model.addAttribute("estadisticasProvinciaCategoria", estadisticaService.getEstadisticasProvinciaCategoriasToFront());
+            
+            if (coleccionId != null) {
+                model.addAttribute("estadisticasProvinciaColeccion", estadisticaService.getEstadisticasProvinciaColeccionesToFront(coleccionId));
+            }
+            
+            // Cargar categorías para los filtros
+            model.addAttribute("categorias", estadisticaService.obtenerCategorias());
+        } catch (Exception e) {
+            // En caso de error, cargar listas vacías
+            model.addAttribute("estadisticasPorCategoria", new java.util.ArrayList<>());
+            model.addAttribute("estadisticasHoraCategoria", new java.util.ArrayList<>());
+            model.addAttribute("estadisticasProvinciaCategoria", new java.util.ArrayList<>());
+            model.addAttribute("categorias", new java.util.ArrayList<>());
+            model.addAttribute("error", "Error al cargar las estadísticas: " + e.getMessage());
+        }
 
         return "estadisticas";
     }
