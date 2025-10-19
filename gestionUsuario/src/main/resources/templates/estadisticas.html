@@ -4,28 +4,107 @@
     <meta charset="UTF-8">
     <title>Dashboard de Estadísticas</title>
     <link rel="stylesheet" th:href="@{/css/estadisticas.css}">
-    <link rel=""stylesheet" th:href="@{/css/variables.css}">
+    <link rel="stylesheet" th:href="@{/css/variables.css}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 </head>
 <body class="dashboard">
-    <h1>Estadísticas</h1>
+    <h1>Dashboard de Estadísticas</h1>
 
-    <section class="chart-container">
-        <canvas id="chartCategorias"></canvas>
-        <canvas id="chartHoraCategoria"></canvas>
-        <canvas id="chartProvinciaCategoria"></canvas>
-        <canvas id="chartProvinciaColeccion"></canvas>
-    </section>
-
-    <div th:if="${#!lists.isEmpty(estadisticasPorCategoria)}">
-        <h2>Estadísticas por Categoría</h2>
-        <div th:each="estadistica : ${estadisticasPorCategoria}">
-            <h3 th:text="${estadistica.categoria}"></h3>
-            <p th:text="'Total: ' + ${estadistica.cantidadHechos}"></p>
-            <p th:text="'Fecha de Elaboración: ' + ${estadistica.fechaElaboracion}"></p>
+    <!-- Filtros -->
+    <div class="filters-container">
+        <h3>Filtros</h3>
+        <div class="filters-row">
+            <div class="filter-group">
+                <label for="categoriaSelect">Categoría:</label>
+                <select id="categoriaSelect">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="categoria : ${categorias}" 
+                            th:value="${categoria.id}" 
+                            th:text="${categoria.nombre}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="coleccionSelect">Colección:</label>
+                <input type="number" id="coleccionSelect" placeholder="ID de colección" th:value="${coleccionId}">
+            </div>
+            <button class="btn-filter" onclick="aplicarFiltros()">Aplicar Filtros</button>
         </div>
     </div>
 
-    <script th:src="@{/js/estadistica/*}"></script>
+    <!-- Contenedor de gráficos -->
+    <section class="chart-container">
+        <!-- Gráfico de categorías -->
+        <div class="chart-card">
+            <h3>Hechos por Categoría</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartCategorias"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfico de hora y categoría -->
+        <div class="chart-card">
+            <h3>Hechos por Hora y Categoría</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartHoraCategoria"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfico de provincia y categoría -->
+        <div class="chart-card">
+            <h3>Hechos por Provincia y Categoría</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartProvinciaCategoria"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfico de provincia y colección -->
+        <div class="chart-card" th:if="${coleccionId != null}">
+            <h3>Hechos por Provincia y Colección</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartProvinciaColeccion"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estadísticas detalladas -->
+    <div class="stats-category" th:if="${estadisticasPorCategoria != null and not #lists.isEmpty(estadisticasPorCategoria)}">
+        <h2>Estadísticas Detalladas por Categoría</h2>
+        <div th:each="estadistica : ${estadisticasPorCategoria}">
+            <h3 th:text="${estadistica.categoria.nombre}"></h3>
+            <p th:text="'Total de hechos: ' + ${estadistica.cantidadHechos}"></p>
+            <p th:text="'Fecha de elaboración: ' + ${estadistica.fechaElaboracion}"></p>
+        </div>
+    </div>
+
+    <!-- Botones de exportación -->
+    <div class="export-container">
+        <a href="/api/estadisticas/csv-export/categorias" class="btn-export">Exportar Categorías (CSV)</a>
+        <a href="/api/estadisticas/csv-export/hora-categorias" class="btn-export">Exportar Hora-Categorías (CSV)</a>
+        <a href="/api/estadisticas/csv-export/provincia-categorias" class="btn-export">Exportar Provincia-Categorías (CSV)</a>
+        <a href="/api/estadisticas/csv-export/provincia-colecciones" class="btn-export">Exportar Provincia-Colecciones (CSV)</a>
+    </div>
+
+    <!-- Mensaje de error si existe -->
+    <div th:if="${error}" class="error-message" th:text="${error}"></div>
+
+    <!-- Scripts -->
+    <script th:inline="javascript">
+        // Datos del servidor
+        const estadisticasPorCategoria = /*[[${estadisticasPorCategoria}]]*/ [];
+        const estadisticasHoraCategoria = /*[[${estadisticasHoraCategoria}]]*/ [];
+        const estadisticasProvinciaCategoria = /*[[${estadisticasProvinciaCategoria}]]*/ [];
+        const estadisticasProvinciaColeccion = /*[[${estadisticasProvinciaColeccion}]]*/ [];
+        const error = /*[[${error}]]*/ null;
+        
+        // Mostrar error en consola si existe
+        if (error) {
+            console.error('Error del servidor:', error);
+        }
+    </script>
+    <script th:src="@{/js/estadistica/chartCategorias.js}"></script>
+    <script th:src="@{/js/estadistica/chartHoraCategoria.js}"></script>
+    <script th:src="@{/js/estadistica/chartProvinciaCategoria.js}"></script>
+    <script th:src="@{/js/estadistica/chartProvinciaColeccion.js}"></script>
+    <script th:src="@{/js/estadistica/dashboard.js}"></script>
 </body>
 </html>
