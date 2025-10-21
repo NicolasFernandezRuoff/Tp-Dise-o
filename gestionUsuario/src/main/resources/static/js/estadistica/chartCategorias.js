@@ -3,10 +3,22 @@ function crearGraficoCategorias() {
     const ctx = document.getElementById('chartCategorias');
     if (!ctx) return;
 
-    // Procesar datos
+    // Procesar datos y consolidar por categoría para evitar duplicaciones
     const datos = estadisticasPorCategoria || [];
-    const labels = datos.map(item => item.categoria?.nombre || 'Sin categoría');
-    const valores = datos.map(item => item.cantidadHechos || 0);
+    
+    // Agrupar por categoría y sumar las cantidades
+    const categoriasConsolidadas = {};
+    datos.forEach(item => {
+        const categoria = item.categoria || 'Sin categoría';
+        if (categoriasConsolidadas[categoria]) {
+            categoriasConsolidadas[categoria] += item.cantidadHechos || 0;
+        } else {
+            categoriasConsolidadas[categoria] = item.cantidadHechos || 0;
+        }
+    });
+    
+    const labels = Object.keys(categoriasConsolidadas);
+    const valores = Object.values(categoriasConsolidadas);
 
     new Chart(ctx, {
         type: 'bar',

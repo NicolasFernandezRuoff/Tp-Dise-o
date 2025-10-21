@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -10,8 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.List;
 
 @Service
 public class CategoriaService implements ICategoriaService {
@@ -33,12 +31,17 @@ public class CategoriaService implements ICategoriaService {
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, response -> {
                     if (response.statusCode() == HttpStatus.NOT_FOUND) {
-                        return Mono.error(new RuntimeException("Endpoint /colecciones no encontrado"));
+                        return Mono.error(new RuntimeException("Endpoint /categorias no encontrado"));
                     }
-                    return Mono.error(new RuntimeException("Error al obtener colecciones: " + response.statusCode()));
+                    return Mono.error(new RuntimeException("Error al obtener categorías: " + response.statusCode()));
                 })
-                .bodyToFlux(CategoriaDTO.class)
-                .doOnError(e -> System.err.println("Error al obtener colecciones: " + e.getMessage()));
+                .bodyToFlux(CategoriaOutputDTO.class)
+                .map(this::mapearACategoriaDTO)
+                .doOnError(e -> System.err.println("Error al obtener categorías: " + e.getMessage()));
+    }
+    
+    private CategoriaDTO mapearACategoriaDTO(CategoriaOutputDTO outputDTO) {
+        return new CategoriaDTO(outputDTO.getCategoria(), outputDTO.getId());
     }
 }
 

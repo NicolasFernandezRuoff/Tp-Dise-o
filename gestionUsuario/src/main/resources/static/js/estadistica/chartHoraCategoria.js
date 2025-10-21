@@ -1,4 +1,4 @@
-// Gráfico de líneas para estadísticas por hora y categoría
+// Gráfico de barras para estadísticas por hora y categoría
 function crearGraficoHoraCategoria() {
     const ctx = document.getElementById('chartHoraCategoria');
     if (!ctx) return;
@@ -9,7 +9,7 @@ function crearGraficoHoraCategoria() {
     // Agrupar por categoría
     const categorias = {};
     datos.forEach(item => {
-        const categoria = item.categoria?.nombre || 'Sin categoría';
+        const categoria = item.categoria || 'Sin categoría';
         if (!categorias[categoria]) {
             categorias[categoria] = {};
         }
@@ -24,30 +24,33 @@ function crearGraficoHoraCategoria() {
         'rgba(255, 205, 86, 0.8)',
         'rgba(75, 192, 192, 0.8)',
         'rgba(153, 102, 255, 0.8)',
-        'rgba(255, 159, 64, 0.8)'
+        'rgba(255, 159, 64, 0.8)',
+        'rgba(199, 199, 199, 0.8)',
+        'rgba(83, 102, 255, 0.8)'
     ];
 
     let colorIndex = 0;
     Object.keys(categorias).forEach(categoria => {
-        const horas = Object.keys(categorias[categoria]).sort((a, b) => parseInt(a) - parseInt(b));
-        const valores = horas.map(hora => categorias[categoria][hora]);
+        // Crear array de valores para todas las horas del día (0-23)
+        const valores = Array.from({length: 24}, (_, hora) => {
+            return categorias[categoria][hora] || 0;
+        });
         
         datasets.push({
             label: categoria,
             data: valores,
-            borderColor: colores[colorIndex % colores.length],
-            backgroundColor: colores[colorIndex % colores.length].replace('0.8', '0.2'),
-            tension: 0.4,
-            fill: false
+            backgroundColor: colores[colorIndex % colores.length],
+            borderColor: colores[colorIndex % colores.length].replace('0.8', '1'),
+            borderWidth: 1
         });
         colorIndex++;
     });
 
-    // Obtener todas las horas únicas
-    const todasLasHoras = [...new Set(datos.map(item => item.hora))].sort((a, b) => parseInt(a) - parseInt(b));
+    // Crear array con todas las horas del día (0-23)
+    const todasLasHoras = Array.from({length: 24}, (_, i) => i);
 
     new Chart(ctx, {
-        type: 'line',
+        type: 'bar',
         data: {
             labels: todasLasHoras.map(hora => `${hora}:00`),
             datasets: datasets
@@ -67,9 +70,30 @@ function crearGraficoHoraCategoria() {
                 legend: {
                     display: true,
                     position: 'top'
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function(context) {
+                            return `Hora: ${context[0].label}`;
+                        },
+                        label: function(context) {
+                            const categoria = context.dataset.label;
+                            const cantidad = context.parsed.y;
+                            return `${categoria}: ${cantidad} hecho${cantidad !== 1 ? 's' : ''}`;
+                        }
+                    }
                 }
             },
             scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Hora del Día'
+                    },
+                    grid: {
+                        display: false
+                    }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
@@ -78,12 +102,9 @@ function crearGraficoHoraCategoria() {
                     title: {
                         display: true,
                         text: 'Cantidad de Hechos'
-                    }
-                },
-                x: {
-                    title: {
-                        display: true,
-                        text: 'Hora del Día'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
                     }
                 }
             },

@@ -13,11 +13,11 @@ function crearGraficoProvinciaCategoria() {
         if (!provincias[provincia]) {
             provincias[provincia] = {};
         }
-        provincias[provincia][item.categoria?.nombre] = item.cantidadHechos || 0;
+        provincias[provincia][item.categoria] = item.cantidadHechos || 0;
     });
 
     // Obtener todas las categorías únicas
-    const todasLasCategorias = [...new Set(datos.map(item => item.categoria?.nombre))];
+    const todasLasCategorias = [...new Set(datos.map(item => item.categoria))];
     const labels = Object.keys(provincias);
 
     // Crear datasets para cada categoría
