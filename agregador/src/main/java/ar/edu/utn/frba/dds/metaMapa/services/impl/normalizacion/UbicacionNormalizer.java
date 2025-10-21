@@ -48,12 +48,8 @@ public class UbicacionNormalizer {
             if (tieneLocalidad(ubiInputDTO))
                 return this.armarUbicacionPorLocalidad(ubiInputDTO);
 
-            return georefAdapter.locationNormalizer(ubiInputDTO)
-                    .map(u -> {
-                                u.setCalleAltura(ubiInputDTO.getCalleYAltura() != null ? ubiInputDTO.getCalleYAltura() : "DESCONOCIDO");
-                                return u;
-                            }
-                    );
+            // Normalizar ubicación usando GeoRef API - obtendrá datos reales de la API
+            return georefAdapter.locationNormalizer(ubiInputDTO);
         }
         if (this.tieneLocalidad(ubiInputDTO))
             return this.crearUbicacionConLocalidad(ubiInputDTO.getLocalidad());
@@ -100,8 +96,8 @@ public class UbicacionNormalizer {
                                                 )
                                 ))
                     .switchIfEmpty(Mono.defer(() -> {
-                        System.err.println("⚠️ No se pudo normalizar la ubicación completa");
-                        return Mono.empty();
+                        System.err.println("No se pudo normalizar la ubicación completa, creando ubicación con valores por defecto");
+                        return crearUbicacionConValoresPorDefecto(ubiInputDTO);
                     }))
                 ;
     }
@@ -173,5 +169,32 @@ public class UbicacionNormalizer {
                 c -> crearUbicacionSegun(DEFAULT, DEFAULT, provincia, c));
     }
 
+    private Mono<Ubicacion> crearUbicacionConValoresPorDefecto(UbicacionInputDTO ubiInputDTO) {
+        // Crear ubicación con valores por defecto cuando no se puede normalizar
+        return this.paisRepository.findById(1L)
+                .flatMap(pais -> {
+                    Provincia provincia = Provincia.builder()
+                            .nombre("Sin Provincia")
+                            .pais(pais)
+                            .build();
+                    
+                    Municipio municipio = Municipio.builder()
+                            .nombre("Sin Municipio")
+                            .provincia(provincia)
+                            .build();
+                    
+                    Localidad localidad = Localidad.builder()
+                            .nombre("Sin Localidad")
+                            .municipio(municipio)
+                            .build();
+                    
+                    return Mono.just(Ubicacion.builder()
+                            .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                            .latitud(ubiInputDTO.getLat())
+                            .longitud(ubiInputDTO.getLon())
+                            .localidad(localidad)
+                            .build());
+                });
+    }
 
 }

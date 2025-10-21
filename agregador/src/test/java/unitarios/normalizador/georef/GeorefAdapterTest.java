@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefPro
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILocalidadRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPaisRepository;
 import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import reactor.core.publisher.Mono;
@@ -26,6 +27,7 @@ public class GeorefAdapterTest {
     private ILocalidadRepository mockLocalidadRepository;
     private IProvinciaRepository mockProvinciaRepository;
     private IMunicipioRepository mockMunicipioRepository;
+    private IPaisRepository mockPaisRepository;
 
     @BeforeEach
     void setUp() {
@@ -36,8 +38,9 @@ public class GeorefAdapterTest {
         mockLocalidadRepository = Mockito.mock(ILocalidadRepository.class);
         mockProvinciaRepository = Mockito.mock(IProvinciaRepository.class);
         mockMunicipioRepository = Mockito.mock(IMunicipioRepository.class);
+        mockPaisRepository = Mockito.mock(IPaisRepository.class);
         
-        georefAdapter = new GeorefAdapter(mockProperties, mockLocalidadRepository, mockProvinciaRepository, mockMunicipioRepository);
+        georefAdapter = new GeorefAdapter(mockProperties, mockLocalidadRepository, mockProvinciaRepository, mockMunicipioRepository, mockPaisRepository);
     }
 
     // --- Tests simplificados para métodos públicos ---
@@ -85,7 +88,7 @@ public class GeorefAdapterTest {
                 .thenReturn(Mono.just(fakeResponse));
 
         // Creamos un GeorefAdapter con WebClient mockeado
-        GeorefAdapter testAdapter = new GeorefAdapter(mockProperties, mockLocalidadRepository, mockProvinciaRepository, mockMunicipioRepository) {
+        GeorefAdapter testAdapter = new GeorefAdapter(mockProperties, mockLocalidadRepository, mockProvinciaRepository, mockMunicipioRepository, mockPaisRepository) {
             @Override
             public Mono<Ubicacion> locationNormalizer(ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO ubicacion) {
                 // Simulamos una respuesta exitosa
