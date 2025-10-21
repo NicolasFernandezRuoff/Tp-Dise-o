@@ -17,6 +17,8 @@ public class CategoriaInputDTO {
     private Long id;
 
     public Categoria fromEntity() {
-        return new Categoria(id, nombre);
+        Categoria categoria = new Categoria(nombre);
+        categoria.setId(id);
+        return categoria;
     }
 }

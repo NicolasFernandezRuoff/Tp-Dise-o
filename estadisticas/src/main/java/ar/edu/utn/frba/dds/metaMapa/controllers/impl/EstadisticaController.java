@@ -96,6 +96,11 @@ public class EstadisticaController implements IEstadisticaController {
         }
     }
 
+    @GetMapping("/spam")
+    public List<IEstadisticaDTO> getEstadisticasSpam() {
+        return estadisticaService.getEstadisticasSpam();
+    }
+
     @GetMapping("/debug")
     public String debugInfo() {
         try {

@@ -7,6 +7,8 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IEstadisticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class EstadisticaService implements IEstadisticaService {
     @Autowired
@@ -52,6 +54,31 @@ public class EstadisticaService implements IEstadisticaService {
         } catch (Exception e) {
             System.out.println(" [EstadisticaService] Error al actualizar estadísticas: " + e.getMessage());
             throw e;
+        }
+    }
+
+    public List<ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.estadisticas.IEstadisticaDTO> getEstadisticasSpam() {
+        try {
+            System.out.println("[EstadisticaService] Obteniendo estadísticas de spam...");
+            var estadisticas = estadisticasSolicitudesSpamService.findAll();
+            System.out.println("[EstadisticaService] Estadísticas de spam encontradas: " + estadisticas.size());
+            
+            return estadisticas.stream()
+                    .map(estadistica -> {
+                        try {
+                            return ar.edu.utn.frba.dds.metaMapa.services.mappers.EstadisticaMapper.toDTO(estadistica);
+                        } catch (Exception e) {
+                            System.err.println("[EstadisticaService] Error mapeando estadística de spam: " + e.getMessage());
+                            e.printStackTrace();
+                            return null;
+                        }
+                    })
+                    .filter(dto -> dto != null)
+                    .collect(java.util.stream.Collectors.toList());
+        } catch (Exception e) {
+            System.err.println("[EstadisticaService] Error obteniendo estadísticas de spam: " + e.getMessage());
+            e.printStackTrace();
+            return java.util.List.of();
         }
     }
 }

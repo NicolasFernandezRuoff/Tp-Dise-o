@@ -30,7 +30,7 @@ public class EstadisticasHechoPorHoraYCategoriaService implements IEstadisticasH
     @Override
     @Cacheable
     public List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(CategoriaInputDTO categoria) {
-        String nombreCategoria = Objects.requireNonNull(this.categoriaRepository.findById(categoria.getId()).orElse(null)).getNombre();
+        String nombreCategoria = this.categoriaRepository.findById(categoria.getId()).get().getNombre();
 
         FiltroPorCategoriaHora spec = new FiltroPorCategoriaHora(nombreCategoria);
 

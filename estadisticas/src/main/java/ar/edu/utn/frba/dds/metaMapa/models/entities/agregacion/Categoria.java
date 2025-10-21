@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -20,5 +22,12 @@ public class Categoria {
 
     @Column(name="nombre")
     private String nombre;
+
+    // Constructor adicional para deserialización JSON
+    @JsonCreator
+    public Categoria(@JsonProperty("nombre") String nombre) {
+        this.nombre = nombre;
+        this.id = null; // Se asignará cuando se persista
+    }
 
 }

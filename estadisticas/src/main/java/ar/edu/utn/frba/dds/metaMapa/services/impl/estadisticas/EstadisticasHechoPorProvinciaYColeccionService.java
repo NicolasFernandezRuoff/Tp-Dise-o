@@ -24,10 +24,28 @@ public class EstadisticasHechoPorProvinciaYColeccionService {
 
     @Cacheable
     public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(ColeccionInputDTO coleccion) {
-        return this.estadisticaHechosPorProvinciaYColeccionRepository.findById(coleccion.getId())
-                .stream()
-                .map(EstadisticaMapper::toDTO)
-                .collect(Collectors.toList());
+        try {
+            System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Obteniendo estadísticas para colección: " + coleccion.getId());
+            var estadisticas = this.estadisticaHechosPorProvinciaYColeccionRepository.findAll();
+            System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Estadísticas encontradas: " + estadisticas.size());
+            
+            return estadisticas.stream()
+                    .map(estadistica -> {
+                        try {
+                            return EstadisticaMapper.toDTO(estadistica);
+                        } catch (Exception e) {
+                            System.err.println("[EstadisticasHechoPorProvinciaYColeccionService] Error mapeando estadística: " + e.getMessage());
+                            e.printStackTrace();
+                            return null;
+                        }
+                    })
+                    .filter(dto -> dto != null)
+                    .collect(Collectors.toList());
+        } catch (Exception e) {
+            System.err.println("[EstadisticasHechoPorProvinciaYColeccionService] Error general: " + e.getMessage());
+            e.printStackTrace();
+            return List.of();
+        }
     }
 
 }

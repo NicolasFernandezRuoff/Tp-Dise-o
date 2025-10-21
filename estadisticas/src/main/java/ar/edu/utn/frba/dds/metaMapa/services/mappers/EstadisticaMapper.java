@@ -39,7 +39,7 @@ public class EstadisticaMapper {
             return EstadisticaHechosProvinciaColeccionDTO.builder()
                     .nombreProvincia(estaHechoProvColec.getNombreProvincia())
                     .cantidadHechos(estaHechoProvColec.getCantidadHechos())
-                    .coleccion(estaHechoProvColec.getColeccion().getId())
+                    .coleccion(estaHechoProvColec.getColeccion() != null ? estaHechoProvColec.getColeccion().getId() : null)
                     .build();
         }
 

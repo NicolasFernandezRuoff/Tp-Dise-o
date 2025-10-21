@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.filtros;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosHoraCategorias;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -16,6 +15,6 @@ public class FiltroPorCategoriaHora implements IFiltroEstadistica{
     public Specification<EstadisticasHechosHoraCategorias> toSpecification() {
         return Specification.<EstadisticasHechosHoraCategorias>
                 where((nombreCategoria == null) ? null
-                : (root, q, cb) -> root.get("nombreCategoria").in(nombreCategoria));
+                : (root, q, cb) -> cb.equal(root.get("categoria").get("nombre"), nombreCategoria));
     }
 }
