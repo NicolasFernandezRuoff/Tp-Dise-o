@@ -53,7 +53,6 @@ public class GeorefAdapter {
                 .bodyToMono(GeorefUbicacionResponse.class)
                 .onErrorResume(e -> {
                     System.err.println("[GeorefAdapter] Error al llamar a GeoRef: " + e.getMessage());
-                    // Si hay error, retornar empty para usar valores por defecto
                     return Mono.empty();
                 })
                 .flatMap(response -> {
@@ -61,8 +60,6 @@ public class GeorefAdapter {
                         System.err.println("[GeorefAdapter] No se obtuvo respuesta de GeoRef, usando valores por defecto");
                         return createUbicacionDefault(latitud, longitud, ubicacion.getCalleYAltura());
                     }
-
-                    // Obtener datos REALES de la API, usando valores por defecto solo si algo específico no viene
                     return createUbicacionFromGeoref(response, latitud, longitud, ubicacion.getCalleYAltura());
                 })
                 .switchIfEmpty(Mono.defer(() -> {

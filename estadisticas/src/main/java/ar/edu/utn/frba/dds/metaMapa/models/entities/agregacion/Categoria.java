@@ -27,7 +27,7 @@ public class Categoria {
     @JsonCreator
     public Categoria(@JsonProperty("nombre") String nombre) {
         this.nombre = nombre;
-        this.id = null; // Se asignará cuando se persista
+        this.id = null;
     }
 
 }

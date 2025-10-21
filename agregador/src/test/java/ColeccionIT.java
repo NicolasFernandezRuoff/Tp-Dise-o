@@ -27,6 +27,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionApplication;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
@@ -220,7 +221,7 @@ public class ColeccionIT {
                 "http://localhost:" + port + "/api/agregacion/colecciones" + "/" + 1,
                 ColeccionOutputDTO.class);
 
-        assert coleccionOutPut2.getNombreAlgoritmoConsenso().equals("CONSENSO_ABSOLUTO");
+        assert coleccionOutPut2.getAlgoritmoConsenso().name().equals("CONSENSO_ABSOLUTO");
 
 
         refrescoService.refreshAllHechos().block();

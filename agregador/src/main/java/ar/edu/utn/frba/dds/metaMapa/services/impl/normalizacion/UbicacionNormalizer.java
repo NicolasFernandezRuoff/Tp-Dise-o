@@ -48,7 +48,6 @@ public class UbicacionNormalizer {
             if (tieneLocalidad(ubiInputDTO))
                 return this.armarUbicacionPorLocalidad(ubiInputDTO);
 
-            // Normalizar ubicación usando GeoRef API - obtendrá datos reales de la API
             return georefAdapter.locationNormalizer(ubiInputDTO);
         }
         if (this.tieneLocalidad(ubiInputDTO))

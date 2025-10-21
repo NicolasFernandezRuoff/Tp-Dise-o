@@ -18,7 +18,6 @@ public class HechoInputDTO {
     private ProvinciaInputDTO provincia;
     private FuenteInputDTO fuenteDTO;
 
-    // Jackson va a mapear "ubicación" directamente a este métdo
     @JsonProperty("ubicacion")
     private void unpackProvincia(UbicacionInputDTO ubicacion) {
         if (ubicacion != null && ubicacion.getLocalidad() != null 
@@ -28,7 +27,6 @@ public class HechoInputDTO {
                     .getMunicipio()
                     .getProvincia();
         }
-        // Si alguno de los valores es null, provincia permanece null
     }
 
     public Hecho fromEntity() {
