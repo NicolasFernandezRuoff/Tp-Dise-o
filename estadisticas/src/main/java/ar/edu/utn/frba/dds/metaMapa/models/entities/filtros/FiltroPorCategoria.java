@@ -15,7 +15,7 @@ public class FiltroPorCategoria implements IFiltroEstadistica{
     public Specification<EstadisticasHechosCategorias> toSpecification() {
         return Specification.<EstadisticasHechosCategorias>
                 where((nombreCategoria == null) ? null
-                : (root, q, cb) -> root.get("nombreCategoria").in(nombreCategoria));
+                : (root, q, cb) -> cb.equal(root.get("categoria").get("nombre"), nombreCategoria));
     }
 
 }

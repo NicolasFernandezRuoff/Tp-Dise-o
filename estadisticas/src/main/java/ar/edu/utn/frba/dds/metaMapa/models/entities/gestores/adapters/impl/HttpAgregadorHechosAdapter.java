@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.BasicAdapterInterface;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
-public class HttpAgregadorHechosAdapter implements IAdapterHechos {
+public class HttpAgregadorHechosAdapter implements IAdapterHechos, BasicAdapterInterface {
 
     private static HttpAgregadorHechosAdapter instance;
     private final WebClient webClient;
@@ -31,12 +31,23 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos {
     @Override
     public List<Hecho> getHechos() {
         String PATH_HECHOS = "/hechos";
-        return webClient.get()
-                .uri(PATH_HECHOS)
-                .retrieve()
-                .bodyToFlux(HechoInputDTO.class)
-                .map(HechoInputDTO::fromEntity)
-                .collectList()
-                .block();
+        String baseUrl = this.loadBaseUrl(PROPERTY);
+        System.out.println(" [HttpAgregadorHechosAdapter] Intentando conectar a: " + baseUrl + PATH_HECHOS);
+        
+        try {
+            List<Hecho> hechos = webClient.get()
+                    .uri(PATH_HECHOS)
+                    .retrieve()
+                    .bodyToFlux(HechoInputDTO.class)
+                    .map(HechoInputDTO::fromEntity)
+                    .collectList()
+                    .block();
+            
+            System.out.println(" [HttpAgregadorHechosAdapter] Conexión exitosa. Hechos obtenidos: " + (hechos != null ? hechos.size() : 0));
+            return hechos;
+        } catch (Exception e) {
+            System.out.println(" [HttpAgregadorHechosAdapter] Error al obtener hechos: " + e.getMessage());
+            throw e;
+        }
     }
 }
