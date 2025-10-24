@@ -27,7 +27,6 @@ import java.util.List;
 public class UsuarioService implements IUsuariosService, UserDetailsService {
     private final IContribuyenteService contribuyenteService;
 
-
     public UsuarioService( ContribuyenteService contribuyenteService ) {
         this.contribuyenteService = contribuyenteService;
     }
@@ -61,17 +60,9 @@ public class UsuarioService implements IUsuariosService, UserDetailsService {
     @Override
     public Mono<ContribuyenteDTO> crearUsuario(ContribuyenteDTO contribuyente, Boolean administrador) {
         this.cifradoContribuyente(contribuyente);
-        if (administrador) {
-            contribuyente.setRol(Rol.ADMIN);
-            contribuyente.setPermisos(List.of(
-                    Permisos.CREAR_FUENTE,
-                    Permisos.CREAR_COLECCIONES,
-                    Permisos.CREAR_ETIQUETAS
-            ));
-        } else {
-            contribuyente.setRol(Rol.CONTRIBUYENTE);
-            contribuyente.setPermisos(List.of());
-        }
+
+        if (administrador) contribuyente.setRol(Rol.ADMIN);
+        else contribuyente.setRol(Rol.CONTRIBUYENTE);
 
         return contribuyenteService.crearUsuario(contribuyente);
     }
