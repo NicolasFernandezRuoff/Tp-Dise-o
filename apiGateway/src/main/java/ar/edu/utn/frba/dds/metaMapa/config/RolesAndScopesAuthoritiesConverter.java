@@ -6,6 +6,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
+import java.util.ArrayList;
 import java.util.Collection;
 
 public class RolesAndScopesAuthoritiesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
@@ -17,7 +18,7 @@ public class RolesAndScopesAuthoritiesConverter implements Converter<Jwt, Collec
         String ROL_NAME_PREFIX = "role";
 
         // Devuelve everything lo que tiene adentro el token
-        Collection<GrantedAuthority> authorities = scopeConverter.convert(token);
+        Collection<GrantedAuthority> authorities = new ArrayList<>();
         Object rolesClaim = token.getClaim(ROL_NAME_PREFIX);
 
         if(rolesClaim instanceof String) {
