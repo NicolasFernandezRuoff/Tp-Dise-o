@@ -1,12 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.GeorefException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.ubicaciones.AdapterJpaProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILocalidadRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPaisRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -20,14 +22,15 @@ public class GeorefAdapter {
     private final ILocalidadRepository localidadRepository;
     private final IProvinciaRepository provinciaRepository;
     private final IMunicipioRepository municipioRepository;
+    private final IPaisRepository paisRepository;
 
-    private static final String DEFAULT_PAIS = "Argentina";
     private static final String DEFAULT = "DESCONOCIDO";
 
     public GeorefAdapter(GeorefProperty properties,
                          ILocalidadRepository localidadRepository,
                          IProvinciaRepository provinciaRepository,
-                         IMunicipioRepository municipioRepository) {
+                         IMunicipioRepository municipioRepository,
+                         IPaisRepository paisRepository) {
         this.properties = properties;
         this.webClient = WebClient.builder()
                 .baseUrl(properties.getBaseUrl())
@@ -35,9 +38,11 @@ public class GeorefAdapter {
         this.localidadRepository = localidadRepository;
         this.provinciaRepository = provinciaRepository;
         this.municipioRepository = municipioRepository;
+        this.paisRepository = paisRepository;
     }
 
-    public Mono<Ubicacion> locationNormalizer(UbicacionInputDTO ubicacion) {
+    public Mono<Ubicacion> locationNormalizer(HechoInputDTO hechoInputDTO) {
+        UbicacionInputDTO ubicacion = hechoInputDTO.getUbicacion();
         String latitud = ubicacion.getLat();
         String longitud = ubicacion.getLon();
 
@@ -54,14 +59,7 @@ public class GeorefAdapter {
                     return Mono.error(new GeorefException("Error al comunicarse con GeoRef", e));
                 })
                 .flatMap(response -> {
-                    //if (response == null || response.ubicacion() == null) {
-                    //    return Mono.just(ubicacion);
-                    //}
-
-                    Pais pais = new Pais();
-                    pais.setNombre(DEFAULT_PAIS);
-
-                    return createProvincia(response, pais)
+                    return createProvincia(response)
                             .flatMap(provincia -> createMunicipio(response, provincia)
                                     .flatMap(municipio -> createLocalidad(response, municipio)
                                             .map(localidad -> {
@@ -77,19 +75,16 @@ public class GeorefAdapter {
                 });
     }
 
-    private Mono<Provincia> createProvincia(GeorefUbicacionResponse response, Pais pais) {
-        return this.provinciaRepository.findByNombre(response.ubicacion().provincia().nombre())
-                .switchIfEmpty(Mono.error(new GeorefException("La provincia es obligatoria")));
+    private Mono<Provincia> createProvincia(GeorefUbicacionResponse response) {
+        return this.paisRepository.findById(1L)
+                .flatMap(p -> this.provinciaRepository.findByNombre(response.ubicacion().provincia().nombre())
+                        .switchIfEmpty(Mono.error(new GeorefException("La Provincia es obligatoria para importar un hecho. Se descarta"))));
     }
 
     private Mono<Municipio> createMunicipio(GeorefUbicacionResponse response, Provincia provincia) {
         String nombreMunicipio = response.ubicacion().municipio().nombre();
         return this.municipioRepository.findByNombreAndProvincia(nombreMunicipio, provincia)
-                .switchIfEmpty(this.provinciaRepository.findByNombre(provincia.getNombre())
-                        .flatMap(p -> this.municipioRepository.save(Municipio.builder()
-                                .nombre(DEFAULT)
-                                .provincia(provincia)
-                                .build())));
+                .switchIfEmpty(Mono.error(new GeorefException("El Municipio es obligatorio para importar un hecho. Se descarta")));
     }
 
     private Mono<Localidad> createLocalidad(GeorefUbicacionResponse response, Municipio municipio) {

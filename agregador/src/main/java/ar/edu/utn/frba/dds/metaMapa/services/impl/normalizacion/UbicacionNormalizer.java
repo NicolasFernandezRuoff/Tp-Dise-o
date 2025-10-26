@@ -48,7 +48,7 @@ public class UbicacionNormalizer {
             if (tieneLocalidad(ubiInputDTO))
                 return this.armarUbicacionPorLocalidad(ubiInputDTO);
 
-            return georefAdapter.locationNormalizer(ubiInputDTO)
+            return georefAdapter.locationNormalizer(hechoInputDTO)
                     .map(u -> {
                                 u.setCalleAltura(ubiInputDTO.getCalleYAltura() != null ? ubiInputDTO.getCalleYAltura() : "DESCONOCIDO");
                                 return u;
@@ -74,12 +74,6 @@ public class UbicacionNormalizer {
                 ubiInputDTO.getLocalidad().getMunicipio().getNombre() : null;
         String nombreProvincia = tieneProvincia(ubiInputDTO) ?
                 ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre() : null;
-
-
-        System.out.println("🗺️ Normalizando ubicación:");
-        System.out.println("   Provincia: " + nombreProvincia);
-        System.out.println("   Municipio: " + nombreMunicipio);
-        System.out.println("   Localidad: " + nombreLocalidad);
 
         // Flujo en cadena: Provincia → Municipio → Localidad
         return this.paisRepository.findById(1L)

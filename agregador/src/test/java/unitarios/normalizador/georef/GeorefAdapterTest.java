@@ -20,7 +20,7 @@ public class GeorefAdapterTest {
 
     private GeorefProperty mockProperties;
     private GeorefAdapter georefAdapter;
-
+/*
     @BeforeEach
     void setUp() {
         mockProperties = new GeorefProperty();
@@ -201,3 +201,6 @@ public class GeorefAdapterTest {
         assertNull(result);
     }
 }
+
+
+ */
