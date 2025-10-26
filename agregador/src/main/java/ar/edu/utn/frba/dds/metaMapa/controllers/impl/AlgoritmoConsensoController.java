@@ -21,7 +21,8 @@ public class AlgoritmoConsensoController implements IAlgoritmoConsensoController
                 .map(a -> {
                     String[] partesTipoFuente = a.toString().toLowerCase().replace("_", " ").split(" ");
                     String primeraParte = partesTipoFuente[0];
-                    return partesTipoFuente[0] = primeraParte.substring(0, 1).toUpperCase() + primeraParte.substring(1);
+                    partesTipoFuente[0] = primeraParte.substring(0, 1).toUpperCase() + primeraParte.substring(1);
+                    return partesTipoFuente[0] + " " + partesTipoFuente[1];
                 });
     }
 }
