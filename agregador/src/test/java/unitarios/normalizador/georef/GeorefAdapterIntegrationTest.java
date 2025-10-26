@@ -10,7 +10,8 @@ import reactor.core.publisher.Mono;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GeorefAdapterIntegrationTest {
-
+}
+/*
     @Test
     @DisplayName("ESTE TEST LE PEGA DIRECTAMENTE A LA API DE GEOREF, CUIDADO!!!!!")
     void testGeorefApiReal() {
@@ -53,3 +54,5 @@ public class GeorefAdapterIntegrationTest {
         System.out.println("Lat: " + ubicacionNormalizada.getLatitud() + " Lon: " + ubicacionNormalizada.getLongitud());
     }
 }
+*/
+

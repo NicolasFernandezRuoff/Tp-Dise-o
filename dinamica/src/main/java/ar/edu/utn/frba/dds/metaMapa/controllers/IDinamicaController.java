@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.controller;
+package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.ContribuyenteDTO;

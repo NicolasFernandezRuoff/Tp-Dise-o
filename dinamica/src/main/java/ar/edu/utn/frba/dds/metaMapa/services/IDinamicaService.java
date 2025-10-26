@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.service;
+package ar.edu.utn.frba.dds.metaMapa.services;
 
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;

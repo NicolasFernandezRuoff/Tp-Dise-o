@@ -28,7 +28,7 @@ public class LocalidadNormalizer {
                                         Localidad.builder().nombre(DEFAULT).municipio(municipio).build()
                                 ))
                 )
-                .onErrorResume(e -> localidadRepository.findByNombre(DEFAULT)
+                .onErrorResume(e -> localidadRepository.findByNombreAndMunicipio(DEFAULT, municipio)
                         .switchIfEmpty(localidadRepository.save(
                                 Localidad.builder().nombre(DEFAULT).municipio(municipio).build()
                         ))));

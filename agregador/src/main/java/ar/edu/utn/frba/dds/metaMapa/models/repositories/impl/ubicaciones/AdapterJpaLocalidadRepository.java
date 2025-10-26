@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Localidad;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Municipio;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILocalidadRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -21,20 +22,11 @@ public class AdapterJpaLocalidadRepository implements ILocalidadRepository {
         this.jpaLocalidadRepository = jpaLocalidadRepository;
     }
 
-    public Flux<Localidad> saveAll(List<Localidad> localidades) {
-        return Mono.fromCallable(() -> this.jpaLocalidadRepository.saveAll(localidades))
+    @Override
+    public Flux<Localidad> findAll(Specification<Localidad> localidadSpecs) {
+        return Mono.fromCallable(() -> this.jpaLocalidadRepository.findAll(localidadSpecs))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
-    }
-
-    public Flux<Localidad> findAll() {
-        return Mono.fromCallable(this.jpaLocalidadRepository::findAll)
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMapMany(Flux::fromIterable);
-    }
-
-    public Mono<Localidad> findByNombre(String nombre) {
-        return Mono.fromCallable(() -> this.jpaLocalidadRepository.findByNombre(nombre)).subscribeOn(Schedulers.boundedElastic()).map(Optional::get);
     }
 
     public Mono<Localidad> findByNombreAndMunicipio(String nombre, Municipio municipio) {
