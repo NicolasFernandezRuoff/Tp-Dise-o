@@ -44,6 +44,7 @@ public class ConsensoService implements IConsensoService {
         logger.info("Ejecutando consenso para todas las colecciones");
 
         return this.coleccionRepository.findAll()
+                .doOnNext(c -> System.out.println(c.getAlgoritmoConsenso()))
                 .flatMap(this::procesarConsensoDe)
                 .then()
                 .doOnSuccess(v -> logger.info("Consenso ejecutado para todas las colecciones"))
@@ -107,7 +108,8 @@ public class ConsensoService implements IConsensoService {
                 .map(hecho -> {
                     logger.debug("Hecho '{}' fue CONSENSUADO en colección: {}", titulo, coleccion.getId());
                     return crearHechoConsensuado(hecho, coleccion);
-                });
+                })
+                .distinct(HechoConsensuado::getHecho);
     }
 
     private HechoConsensuado crearHechoConsensuado(Hecho hecho, Coleccion coleccion) {
@@ -125,4 +127,4 @@ public class ConsensoService implements IConsensoService {
     }
 
 
-} 
+}

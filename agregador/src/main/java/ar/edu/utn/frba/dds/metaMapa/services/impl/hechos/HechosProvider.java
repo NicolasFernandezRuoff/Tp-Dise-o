@@ -49,11 +49,7 @@ public class HechosProvider {
 
         Specification<Hecho> specFinal = specs.and(specFuentes);
 
-        return Flux.fromIterable(fuentes)
-                .flatMap(f -> this.hechoRepository
-                        .findAll(specFinal)
-                        .flatMapMany(Flux::fromIterable))
-                .collectList();
+        return this.hechoRepository.findAll(specFinal);
     }
 
     public Flux<Hecho> findHechosConsensuados(Long idColeccion, Specification<Hecho> specs) {

@@ -54,7 +54,7 @@ public class Coleccion {
     @Enumerated(EnumType.STRING)
     @Column(name="algoritmo_consenso", nullable = false)
     private AlgoritmoConsenso algoritmoConsenso;
-    {}
+
     @Transient
     private IAlgoritmoConsenso algoritmoConsensoType; // Converter
 
