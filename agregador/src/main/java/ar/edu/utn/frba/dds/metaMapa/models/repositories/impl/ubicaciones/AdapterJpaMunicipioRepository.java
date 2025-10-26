@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Municipio;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -22,22 +23,10 @@ public class AdapterJpaMunicipioRepository implements IMunicipioRepository {
     }
 
     @Override
-    public Flux<Municipio> saveAll(List<Municipio> municipios) {
-        return Mono.fromCallable(() -> this.jpaMunicipioRepository.saveAll(municipios))
+    public Flux<Municipio> findAll(Specification<Municipio> municipioSpecs) {
+        return Mono.fromCallable(() ->this.jpaMunicipioRepository.findAll(municipioSpecs))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
-    }
-
-    @Override
-    public Flux<Municipio> findAll() {
-        return Mono.fromCallable(this.jpaMunicipioRepository::findAll)
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMapMany(Flux::fromIterable);
-    }
-
-    @Override
-    public Mono<Municipio> findByNombre(String nombre){
-        return Mono.fromCallable(() -> this.jpaMunicipioRepository.findByNombre(nombre)).subscribeOn(Schedulers.boundedElastic()).flatMap(Mono::justOrEmpty);
     }
 
     @Override
@@ -53,10 +42,4 @@ public class AdapterJpaMunicipioRepository implements IMunicipioRepository {
                 .flatMap(Mono::justOrEmpty);
     }
 
-    @Override
-    public Flux<Municipio> findAllByNombreAndProvincia (String nombre, Provincia provincia) {
-        return Mono.fromCallable(() -> this.jpaMunicipioRepository.findAllByNombreAndProvincia(nombre, provincia))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMapMany(Flux::fromIterable);
-    }
 }

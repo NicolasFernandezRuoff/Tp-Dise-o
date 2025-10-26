@@ -8,7 +8,7 @@ public interface IAlgoritmoConsensoController {
     /**
      * Obtiene todos los algoritmos de consenso.
      *
-     * @return Flux<OrigenHecho> con la lista de los algoritmos de consenso.
+     * @return Flux<String> con la lista de los algoritmos de consenso.
      */
-    Flux<AlgoritmoConsensoOutputDTO> findAll();
+    Flux<String> findAll();
 }

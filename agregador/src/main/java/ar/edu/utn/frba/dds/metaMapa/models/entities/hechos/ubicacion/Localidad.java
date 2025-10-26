@@ -19,6 +19,6 @@ public class Localidad {
     private String nombre;
 
     @ManyToOne
-    @JoinColumn(name="municipio", referencedColumnName = "id")
+    @JoinColumn(name="municipio_id", referencedColumnName = "id")
     private Municipio municipio;
 }
