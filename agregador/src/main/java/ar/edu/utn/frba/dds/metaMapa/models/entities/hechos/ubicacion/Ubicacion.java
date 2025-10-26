@@ -25,7 +25,7 @@ public class Ubicacion {
     private String longitud;
 
     @ManyToOne
-    @JoinColumn(name="localidad", referencedColumnName = "id")
+    @JoinColumn(name="localidad_id", referencedColumnName = "id")
     private Localidad localidad;
 
     public Ubicacion(String latitud, String longitud) {
