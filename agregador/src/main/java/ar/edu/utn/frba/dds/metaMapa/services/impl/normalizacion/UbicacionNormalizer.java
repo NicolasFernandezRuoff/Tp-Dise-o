@@ -48,7 +48,7 @@ public class UbicacionNormalizer {
             if (tieneLocalidad(ubiInputDTO))
                 return this.armarUbicacionPorLocalidad(ubiInputDTO);
 
-            return georefAdapter.locationNormalizer(hechoInputDTO)
+            return georefAdapter.locationNormalizer(ubiInputDTO)
                     .map(u -> {
                                 u.setCalleAltura(ubiInputDTO.getCalleYAltura() != null ? ubiInputDTO.getCalleYAltura() : "DESCONOCIDO");
                                 return u;

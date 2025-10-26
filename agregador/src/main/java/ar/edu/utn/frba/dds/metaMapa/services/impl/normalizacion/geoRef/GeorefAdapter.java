@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.GeorefException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
@@ -41,8 +40,7 @@ public class GeorefAdapter {
         this.paisRepository = paisRepository;
     }
 
-    public Mono<Ubicacion> locationNormalizer(HechoInputDTO hechoInputDTO) {
-        UbicacionInputDTO ubicacion = hechoInputDTO.getUbicacion();
+    public Mono<Ubicacion> locationNormalizer(UbicacionInputDTO ubicacion) {
         String latitud = ubicacion.getLat();
         String longitud = ubicacion.getLon();
 
@@ -78,13 +76,17 @@ public class GeorefAdapter {
     private Mono<Provincia> createProvincia(GeorefUbicacionResponse response) {
         return this.paisRepository.findById(1L)
                 .flatMap(p -> this.provinciaRepository.findByNombre(response.ubicacion().provincia().nombre())
-                        .switchIfEmpty(Mono.error(new GeorefException("La Provincia es obligatoria para importar un hecho. Se descarta"))));
+                        .switchIfEmpty(Mono.error(new GeorefException("La provincia es obligatoria"))));
     }
 
     private Mono<Municipio> createMunicipio(GeorefUbicacionResponse response, Provincia provincia) {
         String nombreMunicipio = response.ubicacion().municipio().nombre();
         return this.municipioRepository.findByNombreAndProvincia(nombreMunicipio, provincia)
-                .switchIfEmpty(Mono.error(new GeorefException("El Municipio es obligatorio para importar un hecho. Se descarta")));
+                .switchIfEmpty(this.provinciaRepository.findByNombre(provincia.getNombre())
+                        .flatMap(p -> this.municipioRepository.save(Municipio.builder()
+                                .nombre(DEFAULT)
+                                .provincia(provincia)
+                                .build())));
     }
 
     private Mono<Localidad> createLocalidad(GeorefUbicacionResponse response, Municipio municipio) {

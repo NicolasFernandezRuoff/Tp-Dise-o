@@ -6,6 +6,5 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 public interface IMunicipioController {
-    Flux<MunicipioOutputDTO> uploadMunicipios();
     Flux<MunicipioOutputDTO> findAllMunicipios();
 }
