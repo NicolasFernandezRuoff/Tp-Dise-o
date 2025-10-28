@@ -12,6 +12,11 @@ import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticaServic
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasHechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasSolicitudes;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl.HttpAgregadorHechosAdapter;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorCategoriaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorHoraYCategoriaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorProvinciaYCategoriaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorProvinciaYColeccionRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaSolicitudesSpamRepository;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,17 +34,32 @@ public class EstadisticaController implements IEstadisticaController {
     private final EstadisticasHechoPorHoraYCategoriaService estadisticasHechoPorHoraYCategoriaService;
     private final EstadisticasHechoPorProvinciaYColeccionService estadisticasHechoPorProvinciaYColeccionService;
     private final EstadisticaService estadisticaService;
+    private final EstadisticaHechosPorCategoriaRepository estadisticaHechosPorCategoriaRepository;
+    private final EstadisticaHechosPorHoraYCategoriaRepository estadisticaHechosPorHoraYCategoriaRepository;
+    private final EstadisticaHechosPorProvinciaYCategoriaRepository estadisticaHechosPorProvinciaYCategoriaRepository;
+    private final EstadisticaHechosPorProvinciaYColeccionRepository estadisticaHechosPorProvinciaYColeccionRepository;
+    private final EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService;
 
     public EstadisticaController(EstadisticasHechoProvinciaCategoriaService estadisticasHechoProvinciaCategoriaService,
                                  EstadisticasHechoPorCategoriaService estadisticasHechoPorCategoriaService,
                                  EstadisticasHechoPorHoraYCategoriaService estadisticasHechoPorHoraYCategoriaService,
                                  EstadisticasHechoPorProvinciaYColeccionService estadisticasHechoPorProvinciaYColeccionService,
-                                 EstadisticaService estadisticaService) {
+                                 EstadisticaService estadisticaService,
+                                 EstadisticaHechosPorCategoriaRepository estadisticaHechosPorCategoriaRepository,
+                                 EstadisticaHechosPorHoraYCategoriaRepository estadisticaHechosPorHoraYCategoriaRepository,
+                                 EstadisticaHechosPorProvinciaYCategoriaRepository estadisticaHechosPorProvinciaYCategoriaRepository,
+                                 EstadisticaHechosPorProvinciaYColeccionRepository estadisticaHechosPorProvinciaYColeccionRepository,
+                                 EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService) {
         this.estadisticasHechoPorCategoriaService = estadisticasHechoPorCategoriaService;
         this.estadisticasHechoPorProvinciaYColeccionService = estadisticasHechoPorProvinciaYColeccionService;
         this.estadisticasHechoProvinciaCategoriaService = estadisticasHechoProvinciaCategoriaService;
         this.estadisticasHechoPorHoraYCategoriaService = estadisticasHechoPorHoraYCategoriaService;
         this.estadisticaService = estadisticaService;
+        this.estadisticaHechosPorCategoriaRepository = estadisticaHechosPorCategoriaRepository;
+        this.estadisticaHechosPorHoraYCategoriaRepository = estadisticaHechosPorHoraYCategoriaRepository;
+        this.estadisticaHechosPorProvinciaYCategoriaRepository = estadisticaHechosPorProvinciaYCategoriaRepository;
+        this.estadisticaHechosPorProvinciaYColeccionRepository = estadisticaHechosPorProvinciaYColeccionRepository;
+        this.estadisticasSolicitudesSpamService = estadisticasSolicitudesSpamService;
     }
 
     @PostMapping("/hora-categoria")
@@ -127,6 +147,58 @@ public class EstadisticaController implements IEstadisticaController {
             return info.toString();
         } catch (Exception e) {
             return "Error en debug: " + e.getMessage();
+        }
+    }
+
+    @GetMapping("/debug-db")
+    public String debugDatabase() {
+        try {
+            StringBuilder info = new StringBuilder();
+            info.append("=== DATABASE DEBUG INFO ===\n");
+            
+            // Contar registros en cada tabla
+            try {
+                var estadisticasCategoria = estadisticaHechosPorCategoriaRepository.findAll();
+                info.append(" Estadísticas por categoría en BD: ").append(estadisticasCategoria.size()).append("\n");
+                
+                // Mostrar detalles de las primeras 10 estadísticas
+                estadisticasCategoria.stream().limit(10).forEach(est -> {
+                    info.append("   - ").append(est.getCategoria().getNombre())
+                        .append(" (ID: ").append(est.getCategoria().getId())
+                        .append(") - Cantidad: ").append(est.getCantidadHechos())
+                        .append(" - Fecha: ").append(est.getFechaElaboracion()).append("\n");
+                });
+                
+                if (estadisticasCategoria.size() > 10) {
+                    info.append("   ... y ").append(estadisticasCategoria.size() - 10).append(" más\n");
+                }
+                
+            } catch (Exception e) {
+                info.append(" Error contando estadísticas por categoría: ").append(e.getMessage()).append("\n");
+            }
+            
+            return info.toString();
+        } catch (Exception e) {
+            return "Error en debug de BD: " + e.getMessage();
+        }
+    }
+
+    @GetMapping("/limpiar-db")
+    public String limpiarBaseDatos() {
+        try {
+            System.out.println("[EstadisticaController] Limpiando base de datos de estadísticas...");
+            
+            estadisticaHechosPorCategoriaRepository.deleteAll();
+            estadisticaHechosPorHoraYCategoriaRepository.deleteAll();
+            estadisticaHechosPorProvinciaYCategoriaRepository.deleteAll();
+            estadisticaHechosPorProvinciaYColeccionRepository.deleteAll();
+            estadisticasSolicitudesSpamService.deleteAll();
+            
+            System.out.println("[EstadisticaController] Base de datos limpiada exitosamente");
+            return "Base de datos de estadísticas limpiada exitosamente";
+        } catch (Exception e) {
+            System.err.println("[EstadisticaController] Error limpiando BD: " + e.getMessage());
+            return "Error limpiando base de datos: " + e.getMessage();
         }
     }
 

@@ -35,7 +35,13 @@
             </div>
             <div class="filter-group">
                 <label for="coleccionSelect">Colección:</label>
-                <input type="number" id="coleccionSelect" placeholder="ID de colección" th:value="${coleccionId}">
+                <select id="coleccionSelect">
+                    <option value="">Todas las colecciones</option>
+                    <option th:each="coleccion : ${colecciones}" 
+                            th:value="${coleccion.id}" 
+                            th:text="${coleccion.titulo}"
+                            th:selected="${coleccionId != null and coleccionId == coleccion.id}"></option>
+                </select>
             </div>
             <button class="btn-filter" onclick="aplicarFiltros()">Aplicar Filtros</button>
         </div>

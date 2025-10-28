@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.estadisticas.IEstadisticaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.EstadisticasHechosCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.filtros.FiltroPorCategoria;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.CategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorCategoriaRepository;
@@ -29,14 +28,26 @@ public class EstadisticasHechoPorCategoriaService implements IEstadisticasHechoP
     @Override
     @Cacheable
     public List<IEstadisticaDTO> getEstadisticasPorCategoria(CategoriaInputDTO categoria) {
+        System.out.println("[EstadisticasHechoPorCategoriaService] DEBUG - Buscando estadísticas para categoría: " + categoria.getNombre() + " (ID: " + categoria.getId() + ")");
 
         String nombreCategoria = this.categoriaRepository.findById(categoria.getId()).get().getNombre();
+        System.out.println("[EstadisticasHechoPorCategoriaService] DEBUG - Nombre de categoría encontrado: " + nombreCategoria);
 
         FiltroPorCategoria spec = new FiltroPorCategoria(nombreCategoria);
 
-        return this.estadisticaHechosPorCategoriaRepository.findAll(spec.toSpecification())
-                .stream()
+        var resultados = this.estadisticaHechosPorCategoriaRepository.findAll(spec.toSpecification());
+        System.out.println("[EstadisticasHechoPorCategoriaService] DEBUG - Estadísticas encontradas en BD: " + resultados.size());
+        
+        // DEBUG: Mostrar detalles de cada estadística encontrada
+        resultados.forEach(est -> {
+            System.out.println("   - Estadística BD: Categoría: " + est.getCategoria().getNombre() + " (ID: " + est.getCategoria().getId() + ") - Cantidad: " + est.getCantidadHechos() + " - Fecha: " + est.getFechaElaboracion());
+        });
+
+        var dtoResultados = resultados.stream()
                 .map(EstadisticaMapper::toDTO)
                 .collect(Collectors.toList());
+        
+        System.out.println("[EstadisticasHechoPorCategoriaService] DEBUG - DTOs generados: " + dtoResultados.size());
+        return dtoResultados;
     }
 }

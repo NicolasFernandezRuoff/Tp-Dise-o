@@ -21,7 +21,7 @@ public class MunicipioNormalizer {
 
     public Mono<Municipio> obtenerMunicipio(String nombreMunicipio, Provincia provincia) {
         if (nombreMunicipio == null) {
-            return municipioRepository.findByNombre(DEFAULT)
+            return municipioRepository.findByNombreAndProvincia(DEFAULT, provincia)
                     .switchIfEmpty(Mono.defer(() -> municipioRepository.save(
                             Municipio.builder().nombre(DEFAULT).provincia(provincia).build()
                     )));
@@ -30,12 +30,12 @@ public class MunicipioNormalizer {
         return municipioRepository.findByNombreAndProvincia(nombreMunicipio, provincia)
                 .switchIfEmpty(
                         municipiosAdapter.searchMunicipio(nombreMunicipio)
-                                .flatMap(m -> municipioRepository.findByNombre(m.getNombre()))
+                                .flatMap(m -> municipioRepository.findByNombreAndProvincia(m.getNombre(), provincia))
                                 .switchIfEmpty(municipioRepository.save(
                                         Municipio.builder().nombre(DEFAULT).provincia(provincia).build()
                                 ))
                 )
-                .onErrorResume(e -> municipioRepository.findByNombre(DEFAULT)
+                .onErrorResume(e -> municipioRepository.findByNombreAndProvincia(DEFAULT, provincia)
                         .switchIfEmpty(municipioRepository.save(
                                 Municipio.builder().nombre(DEFAULT).provincia(provincia).build()
                         )));

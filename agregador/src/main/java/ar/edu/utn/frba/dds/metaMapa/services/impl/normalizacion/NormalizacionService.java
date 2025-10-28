@@ -62,11 +62,16 @@ public class NormalizacionService implements INormalizacionService {
 
     @Override
     public Mono<Categoria> normalizarCategoria(String nombreCategoria) {
-        return this.categorySearchService.searchCategory(nombreCategoria)
-                .map(CategoriaMapper::toDomain)
-                .flatMap(c -> this.categorySearchService.findByDescripcionInDB(c.getDescripcion())
-                        .switchIfEmpty(this.categorySearchService.findByDescripcionInDB("Sin categoría"))
-                )
+        // Temporalmente desactivado Elasticsearch hasta que esté disponible
+        // return this.categorySearchService.searchCategory(nombreCategoria)
+        //         .map(CategoriaMapper::toDomain)
+        //         .flatMap(c -> this.categorySearchService.findByDescripcionInDB(c.getDescripcion())
+        //                 .switchIfEmpty(this.categorySearchService.findByDescripcionInDB("Sin categoría"))
+        //         )
+        //         .switchIfEmpty(this.categorySearchService.findByDescripcionInDB("Sin categoría"));
+        
+        // Búsqueda directa en la base de datos
+        return this.categorySearchService.findByDescripcionInDB(nombreCategoria)
                 .switchIfEmpty(this.categorySearchService.findByDescripcionInDB("Sin categoría"));
     }
 

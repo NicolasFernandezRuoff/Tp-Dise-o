@@ -16,7 +16,7 @@ public class ElasticSyncScheduler {
     }
 
     // @Scheduled(cron = "0 0 4 */1 * *")
-    @Scheduled(fixedRate = 30000)
+    // @Scheduled(fixedRate = 30000) // Desactivado temporalmente por error de conexión a Elasticsearch
     public Mono<Void> elasticSync() {
         logger.info("ElasticSyncScheduler iniciado");
         return this.categorySearchService.syncCategories();

@@ -21,6 +21,10 @@ public class EstadisticaController {
             @RequestParam(required = false) Long categoriaId,
             Model model) {
 
+        System.out.println("[EstadisticaController] DEBUG - Parámetros recibidos:");
+        System.out.println("   coleccionId: " + coleccionId);
+        System.out.println("   categoriaId: " + categoriaId);
+
         if (coleccionId != null) {
             model.addAttribute("coleccionId", coleccionId);
         }
@@ -31,15 +35,15 @@ public class EstadisticaController {
         // Cargar todas las estadísticas
         try {
             System.out.println("[EstadisticaController] Cargando estadísticas por categoría...");
-            model.addAttribute("estadisticasPorCategoria", estadisticaService.getEstadisticasHechosCategoriasToFront());
+            model.addAttribute("estadisticasPorCategoria", estadisticaService.getEstadisticasHechosCategoriasToFront(categoriaId));
             System.out.println("[EstadisticaController] Estadísticas por categoría cargadas");
             
             System.out.println("[EstadisticaController] Cargando estadísticas por hora y categoría...");
-            model.addAttribute("estadisticasHoraCategoria", estadisticaService.getEstadisticasHoraCategoriasToFront());
+            model.addAttribute("estadisticasHoraCategoria", estadisticaService.getEstadisticasHoraCategoriasToFront(categoriaId));
             System.out.println("[EstadisticaController] Estadísticas por hora y categoría cargadas");
             
             System.out.println("[EstadisticaController] Cargando estadísticas por provincia y categoría...");
-            model.addAttribute("estadisticasProvinciaCategoria", estadisticaService.getEstadisticasProvinciaCategoriasToFront());
+            model.addAttribute("estadisticasProvinciaCategoria", estadisticaService.getEstadisticasProvinciaCategoriasToFront(categoriaId));
             System.out.println("[EstadisticaController] Estadísticas por provincia y categoría cargadas");
             
             if (coleccionId != null) {
@@ -52,6 +56,11 @@ public class EstadisticaController {
             System.out.println("[EstadisticaController] Cargando categorías...");
             model.addAttribute("categorias", estadisticaService.obtenerCategorias());
             System.out.println("[EstadisticaController] Categorías cargadas");
+            
+            // Cargar colecciones para los filtros
+            System.out.println("[EstadisticaController] Cargando colecciones...");
+            model.addAttribute("colecciones", estadisticaService.obtenerColecciones());
+            System.out.println("[EstadisticaController] Colecciones cargadas");
             
             // Cargar estadísticas de spam
             System.out.println("[EstadisticaController] Cargando estadísticas de spam...");

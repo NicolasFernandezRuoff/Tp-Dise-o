@@ -31,8 +31,26 @@ public class EstadisticaService implements IEstadisticaService {
         System.out.println(" [EstadisticaService] Iniciando actualización de estadísticas en base de datos...");
         
         try {
+            // Limpiar estadísticas existentes antes de guardar nuevas
+            System.out.println(" [EstadisticaService] Limpiando estadísticas existentes...");
+            estadisticaHechosPorCategoriaRepository.deleteAll();
+            estadisticaHechosPorHoraYCategoriaRepository.deleteAll();
+            estadisticaHechosPorProvinciaYCategoriaRepository.deleteAll();
+            estadisticaHechosPorProvinciaYColeccionRepository.deleteAll();
+            estadisticasSolicitudesSpamService.deleteAll();
+            System.out.println(" [EstadisticaService] Estadísticas existentes eliminadas");
+            
             var estadisticasCategorias = procesadorEstadisticasHechos.getEstadisticasHechosCategorias();
             System.out.println(" [EstadisticaService] Guardando estadísticas por categoría: " + (estadisticasCategorias != null ? estadisticasCategorias.size() : 0));
+            
+            // DEBUG: Mostrar detalles de cada estadística por categoría
+            if (estadisticasCategorias != null) {
+                System.out.println(" [EstadisticaService] DEBUG - Detalles de estadísticas por categoría:");
+                estadisticasCategorias.forEach(est -> {
+                    System.out.println("   - Categoría: " + est.getCategoria().getNombre() + " (ID: " + est.getCategoria().getId() + ") - Cantidad: " + est.getCantidadHechos());
+                });
+            }
+            
             estadisticaHechosPorCategoriaRepository.saveAll(estadisticasCategorias);
             
             var estadisticasHoraCategoria = procesadorEstadisticasHechos.getEstadisticasHechosHoraCategorias();

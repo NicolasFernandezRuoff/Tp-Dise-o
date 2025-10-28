@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosHoraCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosProvinciaCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosProvinciaColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.impl.CategoriaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -21,10 +21,14 @@ public class EstadisticaService {
 
     private final WebClient webClient;
     private final CategoriaService categoriaService;
+    private final ColeccionesService coleccionesService;
 
-    public EstadisticaService(@Value("${APIEstadistica.api.base-url}") String baseUrl, CategoriaService categoriaService) {
+    public EstadisticaService(@Value("${APIEstadistica.api.base-url}") String baseUrl, 
+                             CategoriaService categoriaService,
+                             ColeccionesService coleccionesService) {
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.categoriaService = categoriaService;
+        this.coleccionesService = coleccionesService;
     }
 
     private CategoriaInputDTO convertirACategoriaInputDTO(CategoriaDTO categoriaDTO) {
@@ -132,12 +136,29 @@ public class EstadisticaService {
         return categoriaService.obtenerCategorias().collectList().block();
     }
 
+    public List<ColeccionDTO> obtenerColecciones() {
+        return coleccionesService.obtenerColecciones().collectList().block();
+    }
+
     public List<EstadisticaHechosCategoriaDTO> getEstadisticasHechosCategoriasToFront() {
+        return getEstadisticasHechosCategoriasToFront(null);
+    }
+
+    public List<EstadisticaHechosCategoriaDTO> getEstadisticasHechosCategoriasToFront(Long categoriaId) {
         System.out.println("[EstadisticaService] Obteniendo categorías...");
         var categorias = this.obtenerCategorias();
         System.out.println("[EstadisticaService] Categorías obtenidas: " + categorias.size());
         
-        return categorias.stream()
+        // Si se especifica una categoría, filtrar solo esa
+        if (categoriaId != null) {
+            System.out.println("[EstadisticaService] Filtrando por categoría ID: " + categoriaId);
+            categorias = categorias.stream()
+                .filter(categoria -> categoria.getId().equals(categoriaId))
+                .collect(Collectors.toList());
+            System.out.println("[EstadisticaService] Categorías filtradas: " + categorias.size());
+        }
+        
+        var resultados = categorias.stream()
             .flatMap(categoria -> {
                 System.out.println("[EstadisticaService] Procesando categoría: " + categoria.getCategoria() + " (ID: " + categoria.getId() + ")");
                 try {
@@ -151,12 +172,36 @@ public class EstadisticaService {
                     return java.util.stream.Stream.empty();
                 }
             }).collect(Collectors.toList());
+        
+        // Si no hay filtro por categoría específica, devolver top 10
+        if (categoriaId == null) {
+            System.out.println("[EstadisticaService] Aplicando top 10 a estadísticas por categoría");
+            return resultados.stream()
+                .sorted((a, b) -> Long.compare(b.getCantidadHechos(), a.getCantidadHechos()))
+                .limit(10)
+                .collect(Collectors.toList());
+        }
+        
+        return resultados;
     }
 
     public List<EstadisticaHechosHoraCategoriaDTO> getEstadisticasHoraCategoriasToFront() {
+        return getEstadisticasHoraCategoriasToFront(null);
+    }
+
+    public List<EstadisticaHechosHoraCategoriaDTO> getEstadisticasHoraCategoriasToFront(Long categoriaId) {
         System.out.println("[EstadisticaService] Obteniendo estadísticas por hora y categoría...");
         var categorias = this.obtenerCategorias();
         System.out.println("[EstadisticaService] Categorías obtenidas para hora: " + categorias.size());
+        
+        // Si se especifica una categoría, filtrar solo esa
+        if (categoriaId != null) {
+            System.out.println("[EstadisticaService] Filtrando por categoría ID para hora: " + categoriaId);
+            categorias = categorias.stream()
+                .filter(categoria -> categoria.getId().equals(categoriaId))
+                .collect(Collectors.toList());
+            System.out.println("[EstadisticaService] Categorías filtradas para hora: " + categorias.size());
+        }
         
         return categorias.stream()
             .flatMap(categoria -> {
@@ -175,11 +220,37 @@ public class EstadisticaService {
     }
 
     public List<EstadisticaHechosProvinciaCategoriaDTO> getEstadisticasProvinciaCategoriasToFront() {
-        var resultado = this.getPorProvinciaYCategoria(this.obtenerCategorias());
+        return getEstadisticasProvinciaCategoriasToFront(null);
+    }
+
+    public List<EstadisticaHechosProvinciaCategoriaDTO> getEstadisticasProvinciaCategoriasToFront(Long categoriaId) {
+        var categorias = this.obtenerCategorias();
+        
+        // Si se especifica una categoría, filtrar solo esa
+        if (categoriaId != null) {
+            System.out.println("[EstadisticaService] Filtrando por categoría ID para provincia: " + categoriaId);
+            categorias = categorias.stream()
+                .filter(categoria -> categoria.getId().equals(categoriaId))
+                .collect(Collectors.toList());
+            System.out.println("[EstadisticaService] Categorías filtradas para provincia: " + categorias.size());
+        }
+        
+        var resultado = this.getPorProvinciaYCategoria(categorias);
         // Filtrar solo las categorías que tienen hechos (cantidadHechos > 0)
-        return resultado.stream()
+        var resultadosFiltrados = resultado.stream()
                 .filter(estadistica -> estadistica.getCantidadHechos() > 0)
                 .collect(Collectors.toList());
+        
+        // Si no hay filtro por categoría específica, devolver top 10
+        if (categoriaId == null) {
+            System.out.println("[EstadisticaService] Aplicando top 10 a estadísticas por provincia y categoría");
+            return resultadosFiltrados.stream()
+                .sorted((a, b) -> Long.compare(b.getCantidadHechos(), a.getCantidadHechos()))
+                .limit(10)
+                .collect(Collectors.toList());
+        }
+        
+        return resultadosFiltrados;
     }
 
     public List<EstadisticaHechosProvinciaColeccionDTO> getEstadisticasProvinciaColeccionesToFront(Long coleccionId) {
