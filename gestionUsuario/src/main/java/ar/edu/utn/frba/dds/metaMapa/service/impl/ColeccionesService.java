@@ -50,7 +50,14 @@ public class ColeccionesService implements IColeccionesService {
                 })
                 .bodyToFlux(ColeccionDTO.class)
                 .flatMap(this::enriquecerColeccion)
+                .map(this::calcularEstadisticas)
                 .doOnError(e -> System.err.println("Error al obtener colecciones: " + e.getMessage()));
+    }
+    
+    @Override
+    public Mono<ColeccionDTO> obtenerColeccionPorId(Long idColeccion) {
+        return obtenerColeccionPorIdConFiltro(idColeccion, new FiltrosAgregadorDTO())
+                .map(this::calcularEstadisticas);
     }
 
     @Override
@@ -148,6 +155,43 @@ public class ColeccionesService implements IColeccionesService {
                 .retrieve()
                 .bodyToMono(ColeccionAgregacion.class)
                 .doOnError(e -> System.err.println("Error al crear la fuente: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<ColeccionDTO> actualizarColeccion(Long id, ColeccionDTO coleccion) {
+        ColeccionAgregacion coleccionActualizada = mapperToAgregacion(coleccion);
+        
+        return webClient.put()
+                .uri("/colecciones/{id}", id)
+                .bodyValue(coleccionActualizada)
+                .retrieve()
+                .bodyToMono(ColeccionDTO.class)
+                .doOnError(e -> System.err.println("Error al actualizar colección: " + e.getMessage()));
+    }
+    
+    @Override
+    public Mono<Void> eliminarColeccion(Long id) {
+        return webClient.delete()
+                .uri("/colecciones/{id}", id)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .doOnError(e -> System.err.println("Error al eliminar colección: " + e.getMessage()));
+    }
+
+    private ColeccionDTO calcularEstadisticas(ColeccionDTO coleccion) {
+        if (coleccion.getHechosPorColeccion() != null) {
+            coleccion.setCantidadHechos(coleccion.getHechosPorColeccion().size());
+        }
+        if (coleccion.getFuentes() != null) {
+            coleccion.setCantidadFuentes(coleccion.getFuentes().size());
+            coleccion.setFuentesIds(coleccion.getFuentes().stream()
+                    .map(FuenteOutputAgregador::getIdExterno)
+                    .toList());
+        }
+        if (coleccion.getCriterioDePertenencia() != null) {
+            coleccion.setCantidadCriterios(coleccion.getCriterioDePertenencia().size());
+        }
+        return coleccion;
     }
 
     private ColeccionAgregacion mapperToAgregacion(ColeccionDTO dto) {

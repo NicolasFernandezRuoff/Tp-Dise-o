@@ -13,6 +13,8 @@ import java.util.List;
 public interface IColeccionesService {
     Flux<ColeccionDTO> obtenerColecciones();
     Mono<ColeccionDTO> obtenerColeccionPorIdConFiltro(Long idColeccion, FiltrosAgregadorDTO filtro);
-
+    Mono<ColeccionDTO> obtenerColeccionPorId(Long idColeccion);
     Mono<ColeccionAgregacion> crearColeccion(ColeccionDTO nuevaColeccion);
+    Mono<ColeccionDTO> actualizarColeccion(Long id, ColeccionDTO coleccion);
+    Mono<Void> eliminarColeccion(Long id);
 }

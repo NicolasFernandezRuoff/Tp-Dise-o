@@ -160,4 +160,125 @@ public class ColeccionController {
                             .thenReturn("redirect:/administrador?success=coleccionCreada");
                 });
     }
+
+    /**
+     * Vista "Mis Colecciones" - Muestra todas las colecciones del administrador
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/mis-colecciones")
+    public Mono<String> misColecciones(Model model, Authentication authentication) {
+        return coleccionesService.obtenerColecciones()
+                .collectList()
+                .flatMap(colecciones -> {
+                    model.addAttribute("colecciones", colecciones);
+                    
+                    // Calcular estadísticas
+                    int totalHechos = colecciones.stream()
+                            .mapToInt(c -> c.getCantidadHechos() != null ? c.getCantidadHechos() : 0)
+                            .sum();
+                    
+                    int totalFuentes = colecciones.stream()
+                            .mapToInt(c -> c.getCantidadFuentes() != null ? c.getCantidadFuentes() : 0)
+                            .sum();
+                    
+                    int totalCriterios = colecciones.stream()
+                            .mapToInt(c -> c.getCantidadCriterios() != null ? c.getCantidadCriterios() : 0)
+                            .sum();
+                    
+                    model.addAttribute("totalHechos", totalHechos);
+                    model.addAttribute("totalFuentes", totalFuentes);
+                    model.addAttribute("totalCriterios", totalCriterios);
+                    
+                    return Mono.just("misColecciones");
+                })
+                .switchIfEmpty(Mono.defer(() -> {
+                    model.addAttribute("colecciones", new ArrayList<>());
+                    model.addAttribute("totalHechos", 0);
+                    model.addAttribute("totalFuentes", 0);
+                    model.addAttribute("totalCriterios", 0);
+                    return Mono.just("misColecciones");
+                }));
+    }
+
+    /**
+     * Vista para modificar una colección existente
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/{id}/modificar")
+    public Mono<String> modificarColeccion(
+            @PathVariable Long id,
+            Model model
+    ) {
+        return coleccionesService.obtenerColeccionPorId(id)
+                .flatMap(coleccion -> {
+                    model.addAttribute("coleccion", coleccion);
+                    
+                    // Obtener categorías disponibles
+                    Mono<List<CategoriaDTO>> categorias = categoriaService.obtenerCategorias().collectList();
+                    
+                    // Obtener fuentes disponibles
+                    Mono<List<FuenteOutputAgregador>> fuentes = fuenteService.obtenerTodasLasFuentes().collectList();
+                    
+                    // Obtener algoritmos de consenso
+                    Mono<List<AlgoritmoConsensoInputDTO>> algoritmos = algoritmoDeConsensoService
+                            .obtenerAlgorimoDeConsenso().collectList();
+                    
+                    return Mono.zip(categorias, fuentes, algoritmos)
+                            .flatMap(tuple -> {
+                                model.addAttribute("categorias", tuple.getT1());
+                                model.addAttribute("fuentes", tuple.getT2());
+                                model.addAttribute("algoritmosConsenso", tuple.getT3());
+                                return Mono.just("modificarColeccion");
+                            });
+                })
+                .switchIfEmpty(Mono.just("redirect:/colecciones/mis-colecciones?error=noEncontrada"));
+    }
+
+    /**
+     * Actualizar una colección existente
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{id}/actualizar")
+    public Mono<String> actualizarColeccion(
+            @PathVariable Long id,
+            @ModelAttribute ColeccionDTO coleccionDTO,
+            @RequestParam(value = "fuentesSeleccionadas", required = false) List<Long> fuentesSeleccionadas
+    ) {
+        System.out.println("Actualizando colección ID: " + id);
+        System.out.println("Fuentes seleccionadas: " + fuentesSeleccionadas);
+
+        return fuenteService.obtenerTodasLasFuentes()
+                .collectList()
+                .flatMap(fuentes -> {
+                    List<FuenteOutputAgregador> fuentesSeleccionadasDTO = fuentes.stream()
+                            .filter(f -> fuentesSeleccionadas != null && fuentesSeleccionadas.contains(f.getIdExterno()))
+                            .toList();
+
+                    coleccionDTO.setId(id);
+                    coleccionDTO.setFuentes(fuentesSeleccionadasDTO);
+
+                    System.out.println("Colección actualizada: " + coleccionDTO);
+
+                    return coleccionesService.actualizarColeccion(id, coleccionDTO)
+                            .thenReturn("redirect:/colecciones/mis-colecciones?success=actualizada");
+                })
+                .onErrorResume(error -> {
+                    System.err.println("Error actualizando colección: " + error.getMessage());
+                    return Mono.just("redirect:/colecciones/" + id + "/modificar?error=actualizacion");
+                });
+    }
+
+    /**
+     * Eliminar una colección
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{id}/eliminar")
+    public Mono<String> eliminarColeccion(@PathVariable Long id) {
+        return coleccionesService.eliminarColeccion(id)
+                .thenReturn("redirect:/colecciones/mis-colecciones?success=eliminada")
+                .onErrorResume(error -> {
+                    System.err.println("Error eliminando colección: " + error.getMessage());
+                    return Mono.just("redirect:/colecciones/mis-colecciones?error=eliminacion");
+                });
+    }
 }

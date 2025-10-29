@@ -20,4 +20,12 @@ public class ColeccionDTO {
     private String imagen;
     private String categoria;
     private String ubicacionesJson; // Son todas las ubicaciones concatenadas en clave valor
+    
+    // Campos calculados para vistas
+    private Integer cantidadHechos;
+    private Integer cantidadFuentes;
+    private Integer cantidadCriterios;
+    private List<Long> fuentesIds;
+    private String fechaCreacion;
+    private String fechaModificacion;
 }

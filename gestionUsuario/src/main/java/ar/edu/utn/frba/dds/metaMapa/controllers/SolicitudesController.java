@@ -137,4 +137,119 @@ public class SolicitudesController {
         return solicitudesService.rechazarSolicitudEliminacion(idSolicitud)
                 .then(Mono.just("redirect:/solicitudes/eliminacion"));
     }
+
+    /**
+     * Vista "Mis Solicitudes" para Contribuyente
+     * Muestra todas las solicitudes (modificación y eliminación) del contribuyente logueado
+     */
+    @GetMapping("/mis-solicitudes")
+    public Mono<String> misSolicitudesContribuyente(
+            @RequestParam(name = "id", required = false) Long idSeleccionado,
+            @RequestParam(name = "tipo", required = false) String tipo,
+            Model model,
+            Authentication authentication
+    ) {
+        if (authentication != null && authentication.getName() != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                    .flatMap(contribuyenteDTO -> {
+                        // Obtener solicitudes de modificación del contribuyente
+                        Mono<Void> solicitudesModificacion = solicitudesService
+                                .obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
+                                .collectList()
+                                .doOnSuccess(lista -> model.addAttribute("solicitudesModificacion", lista))
+                                .then();
+
+                        // Obtener solicitudes de eliminación del contribuyente
+                        Mono<Void> solicitudesEliminacion = solicitudesService
+                                .obtenerSolicitudesEliminacion()
+                                .filter(solicitud -> solicitud.getContribuyente() != null 
+                                        && solicitud.getContribuyente().getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente()))
+                                .collectList()
+                                .doOnSuccess(lista -> model.addAttribute("solicitudesEliminacion", lista))
+                                .then();
+
+                        return Mono.when(solicitudesModificacion, solicitudesEliminacion)
+                                .then(Mono.defer(() -> {
+                                    if (idSeleccionado != null && tipo != null) {
+                                        if ("modificacion".equals(tipo)) {
+                                            return solicitudesService.buscarSolicitudPorId(idSeleccionado)
+                                                    .doOnSuccess(solicitud -> {
+                                                        model.addAttribute("solicitudSeleccionada", solicitud);
+                                                        model.addAttribute("solicitudSeleccionadaElim", null);
+                                                    })
+                                                    .thenReturn("misSolicitudesContribuyente");
+                                        } else if ("eliminacion".equals(tipo)) {
+                                            return solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado)
+                                                    .doOnSuccess(solicitud -> {
+                                                        model.addAttribute("solicitudSeleccionadaElim", solicitud);
+                                                        model.addAttribute("solicitudSeleccionada", null);
+                                                    })
+                                                    .thenReturn("misSolicitudesContribuyente");
+                                        }
+                                    }
+                                    model.addAttribute("solicitudSeleccionada", null);
+                                    model.addAttribute("solicitudSeleccionadaElim", null);
+                                    return Mono.just("misSolicitudesContribuyente");
+                                }));
+                    });
+        }
+        return Mono.just("redirect:/error/403");
+    }
+
+    /**
+     * Vista "Mis Solicitudes" para Administrador
+     * Muestra todas las solicitudes gestionadas por el administrador
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/administrador/mis-solicitudes")
+    public Mono<String> misSolicitudesAdmin(
+            @RequestParam(name = "id", required = false) Long idSeleccionado,
+            @RequestParam(name = "tipo", required = false) String tipo,
+            Model model,
+            Authentication authentication
+    ) {
+        if (authentication != null && authentication.getName() != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                    .flatMap(contribuyenteDTO -> {
+                        // Obtener todas las solicitudes de modificación
+                        Mono<Void> solicitudesModificacion = solicitudesService
+                                .obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
+                                .collectList()
+                                .doOnSuccess(lista -> model.addAttribute("solicitudesModificacion", lista))
+                                .then();
+
+                        // Obtener todas las solicitudes de eliminación
+                        Mono<Void> solicitudesEliminacion = solicitudesService
+                                .obtenerSolicitudesEliminacion()
+                                .collectList()
+                                .doOnSuccess(lista -> model.addAttribute("solicitudesEliminacion", lista))
+                                .then();
+
+                        return Mono.when(solicitudesModificacion, solicitudesEliminacion)
+                                .then(Mono.defer(() -> {
+                                    if (idSeleccionado != null && tipo != null) {
+                                        if ("modificacion".equals(tipo)) {
+                                            return solicitudesService.buscarSolicitudPorId(idSeleccionado)
+                                                    .doOnSuccess(solicitud -> {
+                                                        model.addAttribute("solicitudSeleccionada", solicitud);
+                                                        model.addAttribute("solicitudSeleccionadaElim", null);
+                                                    })
+                                                    .thenReturn("misSolicitudesAdmin");
+                                        } else if ("eliminacion".equals(tipo)) {
+                                            return solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado)
+                                                    .doOnSuccess(solicitud -> {
+                                                        model.addAttribute("solicitudSeleccionadaElim", solicitud);
+                                                        model.addAttribute("solicitudSeleccionada", null);
+                                                    })
+                                                    .thenReturn("misSolicitudesAdmin");
+                                        }
+                                    }
+                                    model.addAttribute("solicitudSeleccionada", null);
+                                    model.addAttribute("solicitudSeleccionadaElim", null);
+                                    return Mono.just("misSolicitudesAdmin");
+                                }));
+                    });
+        }
+        return Mono.just("redirect:/error/403");
+    }
 }
