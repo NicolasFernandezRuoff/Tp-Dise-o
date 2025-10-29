@@ -22,6 +22,7 @@ public class GeorefAdapter {
     private final IPaisRepository paisRepository;
 
     private static final String DEFAULT = "DESCONOCIDO";
+    private static final String DEFAULT_PAIS = "Argentina";
 
     public GeorefAdapter(GeorefProperty properties,
                          ILocalidadRepository localidadRepository,

@@ -29,13 +29,6 @@ public class AdapterJpaMunicipioRepository implements IMunicipioRepository {
                 .flatMapMany(Flux::fromIterable);
     }
 
-    @Override
-    public Mono<Municipio> findByNombre(String nombre){
-        return Mono.fromCallable(() -> {
-            List<Municipio> municipios = this.jpaMunicipioRepository.findAllByNombre(nombre);
-            return municipios.isEmpty() ? null : municipios.get(0);
-        }).subscribeOn(Schedulers.boundedElastic()).flatMap(Mono::justOrEmpty);
-    }
 
     @Override
     public Mono<Municipio> findByNombreAndProvincia(String nombre, Provincia provincia) {
