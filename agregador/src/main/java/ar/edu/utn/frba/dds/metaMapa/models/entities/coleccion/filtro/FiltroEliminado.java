@@ -1,7 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.Filtro;
-import jakarta.persistence.Entity;
 
 
 public class FiltroEliminado extends Filtro {

@@ -44,10 +44,28 @@ public class ProcesadorEstadisticasHechos {
     }
 
     public void obtenerEstadisticas() {
-        List<Hecho> hechos = gestorHechos.solicitar();
-        this.colecciones = gestorColecciones.solicitar();
-        this.categorias = gestorCategorias.solicitar();
-        this.generarEstadisticas(hechos, colecciones, categorias);
+        System.out.println("[ProcesadorEstadisticasHechos] Iniciando obtención de estadísticas...");
+        
+        try {
+            System.out.println(" [ProcesadorEstadisticasHechos] Obteniendo hechos del agregador...");
+            List<Hecho> hechos = gestorHechos.solicitar();
+            System.out.println(" [ProcesadorEstadisticasHechos] Hechos obtenidos: " + (hechos != null ? hechos.size() : 0));
+            
+            System.out.println(" [ProcesadorEstadisticasHechos] Obteniendo colecciones...");
+            this.colecciones = gestorColecciones.solicitar();
+            System.out.println(" [ProcesadorEstadisticasHechos] Colecciones obtenidas: " + (colecciones != null ? colecciones.size() : 0));
+            
+            System.out.println(" [ProcesadorEstadisticasHechos] Obteniendo categorías...");
+            this.categorias = gestorCategorias.solicitar();
+            System.out.println(" [ProcesadorEstadisticasHechos] Categorías obtenidas: " + (categorias != null ? categorias.size() : 0));
+            
+            System.out.println(" [ProcesadorEstadisticasHechos] Generando estadísticas...");
+            this.generarEstadisticas(hechos, colecciones, categorias);
+            System.out.println(" [ProcesadorEstadisticasHechos] Estadísticas generadas exitosamente");
+        } catch (Exception e) {
+            System.out.println(" [ProcesadorEstadisticasHechos] Error al obtener estadísticas: " + e.getMessage());
+            throw e;
+        }
     }
 
     private void generarEstadisticas(List<Hecho> hechos,

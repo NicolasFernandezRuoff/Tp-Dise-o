@@ -142,27 +142,66 @@ public class DinamicaController implements IDinamicaController {
     @Override
     @PostMapping("contribuyentes")
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<Contribuyente> crearUsuario(
+    public Mono<ContribuyenteDTO> crearUsuario(
             @RequestBody ContribuyenteDTO contribuyenteDTO
     ){
-        System.out.println("dto" + contribuyenteDTO);
-        return this.dinamicaService.crearContribuyente(contribuyenteDTO);
+        System.out.println("=== DINÁMICAS: Recibiendo petición para crear contribuyente ===");
+        System.out.println("DTO recibido: " + contribuyenteDTO);
+        return this.dinamicaService.crearContribuyente(contribuyenteDTO)
+                .map(contribuyente -> {
+                    System.out.println("Contribuyente creado con ID: " + contribuyente.getIdContribuyente());
+                    // Convertir Contribuyente a DTO para retornar
+                    ContribuyenteDTO dto = new ContribuyenteDTO();
+                    dto.setIdContribuyente(contribuyente.getIdContribuyente());
+                    dto.setNombre(contribuyente.getNombre());
+                    dto.setApellido(contribuyente.getApellido());
+                    dto.setEmail(contribuyente.getEmail());
+                    dto.setContraseña(contribuyente.getContraseña());
+                    dto.setRol(contribuyente.getRol());
+                    dto.setPermisos(contribuyente.getPermisos());
+                    System.out.println("Retornando DTO: " + dto);
+                    return dto;
+                });
     }
 
     @Override
     @GetMapping("contribuyentes/id/{idContribuyente}")
-    public Contribuyente obtenerContrinuyentePorId(
+    public ContribuyenteDTO obtenerContribuyentePorId(
             @PathVariable Long idContribuyente
     ) {
-        return this.dinamicaService.obtenerContribnuyentePorId(idContribuyente);
+        System.out.println("=== DINÁMICAS: Buscando contribuyente por ID: " + idContribuyente + " ===");
+        Contribuyente contribuyente = this.dinamicaService.obtenerContribuyentePorId(idContribuyente);
+        // Convertir a DTO
+        ContribuyenteDTO dto = new ContribuyenteDTO();
+        dto.setIdContribuyente(contribuyente.getIdContribuyente());
+        dto.setNombre(contribuyente.getNombre());
+        dto.setApellido(contribuyente.getApellido());
+        dto.setEmail(contribuyente.getEmail());
+        dto.setContraseña(contribuyente.getContraseña());
+        dto.setRol(contribuyente.getRol());
+        dto.setPermisos(contribuyente.getPermisos());
+        System.out.println("Contribuyente encontrado: " + dto);
+        return dto;
     }
 
     @Override
     @GetMapping("contribuyentes/email/{email}")
-    public Contribuyente obtenerContrinuyentePorEmail(
+    public ContribuyenteDTO obtenerContribuyentePorEmail(
             @PathVariable String email
     ) {
-        return this.dinamicaService.obtenerContribnuyentePorEmail(email);
+        System.out.println("=== DINÁMICAS: Buscando contribuyente por email: " + email + " ===");
+        Contribuyente contribuyente = this.dinamicaService.obtenerContribuyentePorEmail(email);
+        // Convertir a DTO
+        ContribuyenteDTO dto = new ContribuyenteDTO();
+        dto.setIdContribuyente(contribuyente.getIdContribuyente());
+        dto.setNombre(contribuyente.getNombre());
+        dto.setApellido(contribuyente.getApellido());
+        dto.setEmail(contribuyente.getEmail());
+        dto.setContraseña(contribuyente.getContraseña());
+        dto.setRol(contribuyente.getRol());
+        dto.setPermisos(contribuyente.getPermisos());
+        System.out.println("Contribuyente encontrado: " + dto);
+        return dto;
     }
 
 

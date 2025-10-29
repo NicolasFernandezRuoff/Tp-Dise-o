@@ -65,9 +65,44 @@
                 <!-- Submit -->
                 <button type="submit" class="btn btn-personalizado w-100 py-2">Iniciar Sesión</button>
 
+                <!-- Divider -->
+                <div class="d-flex align-items-center my-3">
+                    <hr class="flex-grow-1">
+                    <span class="px-3 text-muted small">O continuar con</span>
+                    <hr class="flex-grow-1">
+                </div>
+
+                <!-- OAuth2 Login con Google -->
+                <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center mb-2">
+                    <i class="bi bi-google me-2"></i>
+                    Iniciar sesión con Google
+                </a>
+
+                <!-- OAuth2 Login con Facebook -->
+                <a th:href="@{/oauth2/authorization/facebook}" class="btn btn-primary w-100 py-2 d-flex align-items-center justify-content-center mb-2">
+                    <i class="bi bi-facebook me-2"></i>
+                    Iniciar sesión con Facebook
+                </a>
+
+                <!-- OAuth2 Login con Discord -->
+                <a th:href="@{/oauth2/authorization/discord}" class="btn btn-dark w-100 py-2 d-flex align-items-center justify-content-center mb-2">
+                    <i class="bi bi-discord me-2"></i>
+                    Iniciar sesión con Discord
+                </a>
+
+                <!-- OAuth2 Login con Microsoft -->
+                <a th:href="@{/oauth2/authorization/microsoft}" class="btn btn-outline-primary w-100 py-2 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-microsoft me-2"></i>
+                    Iniciar sesión con Microsoft
+                </a>
+
+                <div th:if="${param.oauth_error}" class="alert alert-danger text-center py-2 mt-3">
+                    Error al autenticar con el proveedor OAuth2.
+                </div>
+
                 <!-- Register link -->
                 <p class="text-center mt-3 mb-0">
-                    ¿No estás registrado? <a href="#" id="showRegister" class="text-decoration-none">Regístrate</a>
+                    ¿No estás registrado? <a href="#" id="showRegister" class="text-decoration-none" onclick="showRegisterForm(); return false;">Regístrate</a>
                 </p>
             </form>
 
@@ -112,7 +147,7 @@
                 <button type="submit" class="btn btn-personalizado w-100 py-2">Registrarse</button>
 
                 <p class="text-center mt-3 mb-0">
-                    ¿Ya tenés cuenta? <a href="#" id="showLogin" class="text-decoration-none">Iniciar sesión</a>
+                    ¿Ya tenés cuenta? <a href="#" id="showLogin" class="text-decoration-none" onclick="showLoginForm(); return false;">Iniciar sesión</a>
                 </p>
             </form>
         </div>
@@ -124,5 +159,37 @@
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JavaScript para alternar entre login y registro -->
+<script>
+function showRegisterForm() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+}
+
+function showLoginForm() {
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'block';
+}
+
+// Validación de contraseñas
+document.addEventListener('DOMContentLoaded', function() {
+    const registerForm = document.getElementById('registerForm');
+    if (registerForm) {
+        registerForm.addEventListener('submit', function(event) {
+            const password = document.getElementById('registerPassword').value;
+            const confirm = document.getElementById('registerConfirm').value;
+            const errorMsg = document.getElementById('passwordError');
+
+            if (password !== confirm) {
+                event.preventDefault();
+                errorMsg.style.display = 'block';
+            } else {
+                errorMsg.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
 </body>
 </html>

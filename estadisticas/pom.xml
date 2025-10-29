@@ -23,7 +23,7 @@
         </resources>
     </build>
 
-    <artifactId>agregador</artifactId>
+    <artifactId>estadisticas</artifactId>
 
     <dependencies>
         <!-- Spring Boot -->

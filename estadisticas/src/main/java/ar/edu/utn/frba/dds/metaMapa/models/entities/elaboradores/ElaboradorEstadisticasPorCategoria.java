@@ -15,15 +15,28 @@ public class ElaboradorEstadisticasPorCategoria {
     public List<EstadisticasHechosCategorias> elaborarEstadisticas(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
         LocalDateTime fechaEstadistica = LocalDateTime.now();
 
+        // Contar hechos por categoría
         Map<Long, Long> cantHechosPorCategoria = hechos.stream()
                 .collect(Collectors.groupingBy(h -> h.getCategoria().getId(), Collectors.counting()));
 
-        return categorias.stream()
-                .map(c -> EstadisticasHechosCategorias.builder()
-                        .fechaElaboracion(fechaEstadistica)
-                        .categoria(c)
-                        .cantidadHechos(cantHechosPorCategoria.getOrDefault(c.getId(), 0L))
-                        .build())
+        // Crear estadísticas solo para categorías que tienen hechos
+        return cantHechosPorCategoria.entrySet().stream()
+                .map(entry -> {
+                    Categoria categoria = categorias.stream()
+                            .filter(c -> c.getId().equals(entry.getKey()))
+                            .findFirst()
+                            .orElse(null);
+                    
+                    if (categoria != null) {
+                        return EstadisticasHechosCategorias.builder()
+                                .fechaElaboracion(fechaEstadistica)
+                                .categoria(categoria)
+                                .cantidadHechos(entry.getValue())
+                                .build();
+                    }
+                    return null;
+                })
+                .filter(estadistica -> estadistica != null)
                 .toList();
     }
 }

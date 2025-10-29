@@ -17,4 +17,8 @@ public class ColeccionOutputDTO {
     private AlgoritmoConsenso algoritmoConsenso;
     private List<FuenteOutputDTO> fuentes;
     private String criterioDePertenencia;
+    
+    public String getNombreAlgoritmoConsenso() {
+        return algoritmoConsenso != null ? algoritmoConsenso.name() : "SIN_CONSENSO";
+    }
 } 
