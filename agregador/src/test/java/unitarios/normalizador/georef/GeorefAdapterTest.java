@@ -20,6 +20,7 @@ public class GeorefAdapterTest {
 
     private GeorefProperty mockProperties;
     private GeorefAdapter georefAdapter;
+}
 /*
     @BeforeEach
     void setUp() {

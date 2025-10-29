@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCrit
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro.Filtro;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.Filtro;
 public class FiltroOR extends Filtro {
 
     public FiltroOR(Filtro criterio1, Filtro criterio2) {

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryFiltros;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro.Filtro;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.Filtro;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
