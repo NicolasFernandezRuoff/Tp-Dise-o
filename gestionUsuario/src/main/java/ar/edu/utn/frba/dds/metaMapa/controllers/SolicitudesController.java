@@ -11,6 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/solicitudes")
 @RequiredArgsConstructor
@@ -152,20 +154,34 @@ public class SolicitudesController {
         if (authentication != null && authentication.getName() != null) {
             return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
                     .flatMap(contribuyenteDTO -> {
-                        // Obtener solicitudes de modificación del contribuyente
+                        // Obtener solicitudes de modificación del contribuyente con manejo de errores
                         Mono<Void> solicitudesModificacion = solicitudesService
                                 .obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
                                 .collectList()
-                                .doOnSuccess(lista -> model.addAttribute("solicitudesModificacion", lista))
+                                .doOnSuccess(lista -> {
+                                    model.addAttribute("solicitudesModificacion", lista != null ? lista : List.of());
+                                })
+                                .onErrorResume(error -> {
+                                    System.err.println("Error al obtener solicitudes de modificación: " + error.getMessage());
+                                    model.addAttribute("solicitudesModificacion", List.of());
+                                    return Mono.empty();
+                                })
                                 .then();
 
-                        // Obtener solicitudes de eliminación del contribuyente
+                        // Obtener solicitudes de eliminación del contribuyente con manejo de errores
                         Mono<Void> solicitudesEliminacion = solicitudesService
                                 .obtenerSolicitudesEliminacion()
                                 .filter(solicitud -> solicitud.getContribuyente() != null 
                                         && solicitud.getContribuyente().getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente()))
                                 .collectList()
-                                .doOnSuccess(lista -> model.addAttribute("solicitudesEliminacion", lista))
+                                .doOnSuccess(lista -> {
+                                    model.addAttribute("solicitudesEliminacion", lista != null ? lista : List.of());
+                                })
+                                .onErrorResume(error -> {
+                                    System.err.println("Error al obtener solicitudes de eliminación: " + error.getMessage());
+                                    model.addAttribute("solicitudesEliminacion", List.of());
+                                    return Mono.empty();
+                                })
                                 .then();
 
                         return Mono.when(solicitudesModificacion, solicitudesEliminacion)
@@ -177,20 +193,41 @@ public class SolicitudesController {
                                                         model.addAttribute("solicitudSeleccionada", solicitud);
                                                         model.addAttribute("solicitudSeleccionadaElim", null);
                                                     })
-                                                    .thenReturn("misSolicitudesContribuyente");
+                                                    .onErrorResume(error -> {
+                                                        System.err.println("Error al buscar solicitud de modificación: " + error.getMessage());
+                                                        model.addAttribute("solicitudSeleccionada", null);
+                                                        model.addAttribute("solicitudSeleccionadaElim", null);
+                                                        return Mono.empty();
+                                                    })
+                                                    .thenReturn("solicitudes/mis-solicitudes");
                                         } else if ("eliminacion".equals(tipo)) {
                                             return solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado)
                                                     .doOnSuccess(solicitud -> {
                                                         model.addAttribute("solicitudSeleccionadaElim", solicitud);
                                                         model.addAttribute("solicitudSeleccionada", null);
                                                     })
-                                                    .thenReturn("misSolicitudesContribuyente");
+                                                    .onErrorResume(error -> {
+                                                        System.err.println("Error al buscar solicitud de eliminación: " + error.getMessage());
+                                                        model.addAttribute("solicitudSeleccionadaElim", null);
+                                                        model.addAttribute("solicitudSeleccionada", null);
+                                                        return Mono.empty();
+                                                    })
+                                                    .thenReturn("solicitudes/mis-solicitudes");
                                         }
                                     }
                                     model.addAttribute("solicitudSeleccionada", null);
                                     model.addAttribute("solicitudSeleccionadaElim", null);
                                     return Mono.just("misSolicitudesContribuyente");
                                 }));
+                    })
+                    .onErrorResume(error -> {
+                        System.err.println("Error general en misSolicitudesContribuyente: " + error.getMessage());
+                        // En caso de error, mostrar página vacía
+                        model.addAttribute("solicitudesModificacion", List.of());
+                        model.addAttribute("solicitudesEliminacion", List.of());
+                        model.addAttribute("solicitudSeleccionada", null);
+                        model.addAttribute("solicitudSeleccionadaElim", null);
+                        return Mono.just("misSolicitudesContribuyente");
                     });
         }
         return Mono.just("redirect:/error/403");
@@ -211,18 +248,32 @@ public class SolicitudesController {
         if (authentication != null && authentication.getName() != null) {
             return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
                     .flatMap(contribuyenteDTO -> {
-                        // Obtener todas las solicitudes de modificación
+                        // Obtener todas las solicitudes de modificación con manejo de errores
                         Mono<Void> solicitudesModificacion = solicitudesService
                                 .obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
                                 .collectList()
-                                .doOnSuccess(lista -> model.addAttribute("solicitudesModificacion", lista))
+                                .doOnSuccess(lista -> {
+                                    model.addAttribute("solicitudesModificacion", lista != null ? lista : List.of());
+                                })
+                                .onErrorResume(error -> {
+                                    System.err.println("Error al obtener solicitudes de modificación (admin): " + error.getMessage());
+                                    model.addAttribute("solicitudesModificacion", List.of());
+                                    return Mono.empty();
+                                })
                                 .then();
 
-                        // Obtener todas las solicitudes de eliminación
+                        // Obtener todas las solicitudes de eliminación con manejo de errores
                         Mono<Void> solicitudesEliminacion = solicitudesService
                                 .obtenerSolicitudesEliminacion()
                                 .collectList()
-                                .doOnSuccess(lista -> model.addAttribute("solicitudesEliminacion", lista))
+                                .doOnSuccess(lista -> {
+                                    model.addAttribute("solicitudesEliminacion", lista != null ? lista : List.of());
+                                })
+                                .onErrorResume(error -> {
+                                    System.err.println("Error al obtener solicitudes de eliminación (admin): " + error.getMessage());
+                                    model.addAttribute("solicitudesEliminacion", List.of());
+                                    return Mono.empty();
+                                })
                                 .then();
 
                         return Mono.when(solicitudesModificacion, solicitudesEliminacion)
@@ -234,20 +285,41 @@ public class SolicitudesController {
                                                         model.addAttribute("solicitudSeleccionada", solicitud);
                                                         model.addAttribute("solicitudSeleccionadaElim", null);
                                                     })
-                                                    .thenReturn("misSolicitudesAdmin");
+                                                    .onErrorResume(error -> {
+                                                        System.err.println("Error al buscar solicitud de modificación (admin): " + error.getMessage());
+                                                        model.addAttribute("solicitudSeleccionada", null);
+                                                        model.addAttribute("solicitudSeleccionadaElim", null);
+                                                        return Mono.empty();
+                                                    })
+                                                    .thenReturn("solicitudes/administrador/mis-solicitudes");
                                         } else if ("eliminacion".equals(tipo)) {
                                             return solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado)
                                                     .doOnSuccess(solicitud -> {
                                                         model.addAttribute("solicitudSeleccionadaElim", solicitud);
                                                         model.addAttribute("solicitudSeleccionada", null);
                                                     })
-                                                    .thenReturn("misSolicitudesAdmin");
+                                                    .onErrorResume(error -> {
+                                                        System.err.println("Error al buscar solicitud de eliminación (admin): " + error.getMessage());
+                                                        model.addAttribute("solicitudSeleccionadaElim", null);
+                                                        model.addAttribute("solicitudSeleccionada", null);
+                                                        return Mono.empty();
+                                                    })
+                                                    .thenReturn("solicitudes/administrador/mis-solicitudes");
                                         }
                                     }
                                     model.addAttribute("solicitudSeleccionada", null);
                                     model.addAttribute("solicitudSeleccionadaElim", null);
                                     return Mono.just("misSolicitudesAdmin");
                                 }));
+                    })
+                    .onErrorResume(error -> {
+                        System.err.println("Error general en misSolicitudesAdmin: " + error.getMessage());
+                        // En caso de error, mostrar página vacía
+                        model.addAttribute("solicitudesModificacion", List.of());
+                        model.addAttribute("solicitudesEliminacion", List.of());
+                        model.addAttribute("solicitudSeleccionada", null);
+                        model.addAttribute("solicitudSeleccionadaElim", null);
+                        return Mono.just("misSolicitudesAdmin");
                     });
         }
         return Mono.just("redirect:/error/403");
