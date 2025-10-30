@@ -84,10 +84,12 @@ public class HechoService implements IHechoService {
 
     @Override
     public Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
+        String modoPath = filtrosDTO.getModoCurado() ? "curados" : "irrestrictos";
+        
         return webClientAgregador.get()
                 .uri(uriBuilder -> {
                     var builder = uriBuilder
-                            .path("/navegacion/colecciones/{idColeccion}/hechos/irrestrictos");
+                            .path("/navegacion/colecciones/{idColeccion}/hechos/" + modoPath);
 
                     Optional.ofNullable(filtrosDTO.getCategorias())
                             .filter(list -> !list.isEmpty())
@@ -109,6 +111,10 @@ public class HechoService implements IHechoService {
                             .filter(list -> !list.isEmpty())
                             .ifPresent(list -> list.forEach(l -> builder.queryParam("localidades", l)));
 
+                    Optional.ofNullable(filtrosDTO.getFuentes())
+                            .filter(list -> !list.isEmpty())
+                            .ifPresent(list -> list.forEach(f -> builder.queryParam("fuentes", f)));
+
                     filtrosDTO.getFechaInicio().filter(f -> !f.isBlank())
                             .ifPresent(fi -> builder.queryParam("fechaInicio", fi));
                     filtrosDTO.getFechaFin().filter(f -> !f.isBlank())
@@ -118,7 +124,7 @@ public class HechoService implements IHechoService {
                 })
                 .retrieve()
                 .bodyToFlux(HechoInputDTO.class)
-                .doOnError(e -> System.err.println("Error al solicitar hechos: " + e.getMessage()));
+                .doOnError(e -> System.err.println("Error al solicitar hechos (" + modoPath + "): " + e.getMessage()));
 
     }
 

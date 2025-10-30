@@ -8,12 +8,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -37,6 +35,8 @@ public class ColeccionController {
             @RequestParam(required = false) List<String> provincias,
             @RequestParam(required = false) List<String> municipios,
             @RequestParam(required = false) List<String> localidades,
+            @RequestParam(required = false) List<Long> fuentes,
+            @RequestParam(required = false, defaultValue = "false") Boolean modoCurado,
             @RequestParam(required = false) String fechaInicio,
             @RequestParam(required = false) String fechaFin,
             Model model
@@ -55,6 +55,8 @@ public class ColeccionController {
                 .provincias(provincias)
                 .municipios(municipios)
                 .localidades(localidades)
+                .fuentes(fuentes)
+                .modoCurado(modoCurado)
                 .fechaInicio(fechaInicioOpt)
                 .fechaFin(fechaFinOpt)
                 .build();
@@ -71,16 +73,20 @@ public class ColeccionController {
                                                 .flatMap(munis ->
                                                         ubicacionService.obtenerTodasLasLocalidades().collectList()
                                                                 .flatMap(locs ->
-                                                                        coleccionesService.obtenerColeccionPorIdConFiltro(id, filtros)
-                                                                                .flatMap(coleccion -> {
-                                                                                    model.addAttribute("coleccion", coleccion);
-                                                                                    model.addAttribute("categorias", cats);
-                                                                                    model.addAttribute("provincias", provs);
-                                                                                    model.addAttribute("municipios", munis);
-                                                                                    model.addAttribute("localidades", locs);
-                                                                                    model.addAttribute("param", filtros);
-                                                                                    return Mono.just("coleccion");
-                                                                                })
+                                                                        fuenteService.obtenerTodasLasFuentes().collectList()
+                                                                                .flatMap(fuentesList ->
+                                                                                        coleccionesService.obtenerColeccionPorIdConFiltro(id, filtros)
+                                                                                                .flatMap(coleccion -> {
+                                                                                                    model.addAttribute("coleccion", coleccion);
+                                                                                                    model.addAttribute("categorias", cats);
+                                                                                                    model.addAttribute("provincias", provs);
+                                                                                                    model.addAttribute("municipios", munis);
+                                                                                                    model.addAttribute("localidades", locs);
+                                                                                                    model.addAttribute("fuentes", fuentesList);
+                                                                                                    model.addAttribute("param", filtros);
+                                                                                                    return Mono.just("coleccion");
+                                                                                                })
+                                                                                )
                                                                 )
                                                 )
                                 )
@@ -97,9 +103,6 @@ public class ColeccionController {
         // En el futuro: traer el hecho concreto
         model.addAttribute("idColeccion", idColeccion);
         model.addAttribute("idHecho", idHecho);
-        boolean autenticado = authentication != null && authentication.isAuthenticated();
-        boolean verificado = false;
-
 
         return this.hechoService.conseguirHechoPorColeccion(idHecho)
                 .flatMap(hecho -> {
