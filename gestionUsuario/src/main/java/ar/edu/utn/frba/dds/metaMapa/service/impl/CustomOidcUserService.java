@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.enums.Permisos;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
-import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -89,6 +87,17 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
                 
                 logger.info("Usuario creado exitosamente (OIDC): ID={}, Email={}", usuarioCreado.getIdContribuyente(), usuarioCreado.getEmail());
                 usuario = usuarioCreado;
+            } catch (ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException e) {
+                // Si el usuario ya existe, intentar obtenerlo nuevamente
+                logger.warn("El usuario ya existía al intentar crearlo desde {} (OIDC), obteniéndolo: {}", provider, e.getMessage());
+                usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
+                if (usuarioExistente != null) {
+                    logger.info("Usuario existente recuperado (OIDC): ID={}, Email={}", usuarioExistente.getIdContribuyente(), usuarioExistente.getEmail());
+                    usuario = usuarioExistente;
+                } else {
+                    logger.error("No se pudo recuperar el usuario existente después del error (OIDC)");
+                    throw new RuntimeException("El usuario ya existe pero no se pudo recuperar: " + e.getMessage(), e);
+                }
             } catch (Exception e) {
                 logger.error("Error al crear usuario desde {} (OIDC): {}", provider, e.getMessage());
                 throw new RuntimeException("Error al crear usuario en la base de datos desde " + provider + " (OIDC): " + e.getMessage(), e);

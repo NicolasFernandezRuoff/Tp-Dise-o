@@ -84,35 +84,57 @@ public class ContribuyenteService implements IContribuyenteService {
         logger.info("Rol: {}", contribuyente.getRol());
         logger.info("DTO completo: {}", contribuyente);
         
-        return webClientDinamica.post()
-                .uri("/contribuyentes")
-                .bodyValue(contribuyente)
-                .retrieve()
-                .bodyToMono(ContribuyenteDTO.class)
-                .doOnSuccess(dto -> {
-                    if (dto != null) {
-                        logger.info("=== CONTRIBUYENTE CREADO EXITOSAMENTE ===");
-                        logger.info("ID asignado: {}", dto.getIdContribuyente());
-                        logger.info("Email: {}", dto.getEmail());
-                    } else {
-                        logger.warn("Respuesta null al crear contribuyente");
-                    }
+        // Verificar si el usuario ya existe antes de intentar crearlo
+        return obtenerContribuyentePorEmail(contribuyente.getEmail())
+                .flatMap(usuarioExistente -> {
+                    logger.warn("El usuario con email {} ya existe (ID: {})", 
+                        contribuyente.getEmail(), usuarioExistente.getIdContribuyente());
+                    return Mono.<ContribuyenteDTO>error(new ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException(
+                        "El usuario con el email " + contribuyente.getEmail() + " ya existe"));
                 })
-                .onErrorResume(e -> {
-                    logger.error("=== ERROR AL CREAR CONTRIBUYENTE ===");
-                    if (e instanceof WebClientResponseException) {
-                        WebClientResponseException wcre = (WebClientResponseException) e;
-                        logger.error("Código HTTP: {}", wcre.getStatusCode());
-                        logger.error("Mensaje: {}", wcre.getMessage());
-                        logger.error("Respuesta del servidor: {}", wcre.getResponseBodyAsString());
-                        logger.error("Headers: {}", wcre.getHeaders());
-                    } else {
-                        logger.error("Tipo de error: {}", e.getClass().getName());
-                        logger.error("Mensaje: {}", e.getMessage());
-                        logger.error("Detalles completos:", e);
-                    }
-                    // NO retornar Mono.empty() - propagar el error para que OAuth2UserService lo maneje
-                    return Mono.error(new RuntimeException("Error al crear contribuyente en dinámicas: " + e.getMessage(), e));
-                });
+                .switchIfEmpty(Mono.defer(() ->
+                    // Si no existe, intentar crearlo
+                    webClientDinamica.post()
+                            .uri("/contribuyentes")
+                            .bodyValue(contribuyente)
+                            .retrieve()
+                            .bodyToMono(ContribuyenteDTO.class)
+                            .doOnSuccess(dto -> {
+                                if (dto != null) {
+                                    logger.info("=== CONTRIBUYENTE CREADO EXITOSAMENTE ===");
+                                    logger.info("ID asignado: {}", dto.getIdContribuyente());
+                                    logger.info("Email: {}", dto.getEmail());
+                                } else {
+                                    logger.warn("Respuesta null al crear contribuyente");
+                                }
+                            })
+                            .onErrorResume(e -> {
+                                logger.error("=== ERROR AL CREAR CONTRIBUYENTE ===");
+                                if (e instanceof WebClientResponseException) {
+                                    WebClientResponseException wcre = (WebClientResponseException) e;
+                                    logger.error("Código HTTP: {}", wcre.getStatusCode());
+                                    logger.error("Mensaje: {}", wcre.getMessage());
+                                    logger.error("Respuesta del servidor: {}", wcre.getResponseBodyAsString());
+                                    
+                                    // Detectar si es un error de usuario duplicado por el error de BD
+                                    String respuesta = wcre.getResponseBodyAsString().toLowerCase();
+                                    if (wcre.getStatusCode().value() == 500 && 
+                                        (respuesta.contains("did not return a unique result") ||
+                                         respuesta.contains("incorrectresultsizedataaccessexception") ||
+                                         respuesta.contains("nonuniqueresultexception") ||
+                                         respuesta.contains("ya existe") || 
+                                         respuesta.contains("duplicate") || 
+                                         respuesta.contains("already exists"))) {
+                                        return Mono.error(new ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException(
+                                            "El usuario con el email " + contribuyente.getEmail() + " ya existe", e));
+                                    }
+                                } else {
+                                    logger.error("Tipo de error: {}", e.getClass().getName());
+                                    logger.error("Mensaje: {}", e.getMessage());
+                                }
+                                // NO retornar Mono.empty() - propagar el error
+                                return Mono.error(new RuntimeException("Error al crear contribuyente en dinámicas: " + e.getMessage(), e));
+                            })
+                ));
     }
 }

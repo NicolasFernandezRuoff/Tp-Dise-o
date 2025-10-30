@@ -31,11 +31,14 @@
             <form th:action="@{/login}" method="post" id="loginForm">
                 <h2 class="text-center mb-4 custom-navbar">Iniciar Sesión</h2>
 
-                <div th:if="${param.error}" class="alert alert-danger text-center py-2">
-                    Usuario o contraseña incorrectos.
+                <div th:if="${param.error != null and param.error[0] == 'userExists'}" class="alert alert-warning text-center py-2">
+                    <i class="bi bi-exclamation-triangle"></i> Este email ya está registrado. Por favor inicia sesión.
+                </div>
+                <div th:if="${param.error != null and param.error[0] != 'userExists'}" class="alert alert-danger text-center py-2">
+                    <i class="bi bi-x-circle"></i> Usuario o contraseña incorrectos.
                 </div>
                 <div th:if="${param.logout}" class="alert alert-success text-center py-2">
-                    Sesión cerrada correctamente.
+                    <i class="bi bi-check-circle"></i> Sesión cerrada correctamente.
                 </div>
 
 
@@ -110,6 +113,10 @@
             <form id="registerForm" action="/register" method="POST" style="display:none;">
                 <h2 class="text-center mb-4 custom-navbar">Registrarse</h2>
 
+                <div th:if="${param.error != null and param.error[0] == 'userExists'}" class="alert alert-warning text-center py-2 mb-3">
+                    <i class="bi bi-exclamation-triangle"></i> Este email ya está registrado. Por favor inicia sesión.
+                </div>
+
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label for="registerName" class="form-label">Nombre</label>
@@ -171,6 +178,15 @@ function showLoginForm() {
     document.getElementById('registerForm').style.display = 'none';
     document.getElementById('loginForm').style.display = 'block';
 }
+
+// Si hay un error de usuario existente, mostrar el formulario de registro
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error') === 'userExists') {
+        // Primero mostrar el formulario de login
+        showLoginForm();
+    }
+});
 
 // Validación de contraseñas
 document.addEventListener('DOMContentLoaded', function() {

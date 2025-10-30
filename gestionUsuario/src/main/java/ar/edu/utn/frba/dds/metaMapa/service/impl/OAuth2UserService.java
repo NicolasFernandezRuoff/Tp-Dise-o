@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.enums.Permisos;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import lombok.RequiredArgsConstructor;
@@ -14,10 +13,6 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
-import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
-import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
-import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -120,6 +115,17 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
                 
                 logger.info("Usuario creado exitosamente: ID={}, Email={}", usuarioCreado.getIdContribuyente(), usuarioCreado.getEmail());
                 usuario = usuarioCreado;
+            } catch (ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException e) {
+                // Si el usuario ya existe, intentar obtenerlo nuevamente
+                logger.warn("El usuario ya existía al intentar crearlo desde {}, obteniéndolo: {}", provider, e.getMessage());
+                usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
+                if (usuarioExistente != null) {
+                    logger.info("Usuario existente recuperado: ID={}, Email={}", usuarioExistente.getIdContribuyente(), usuarioExistente.getEmail());
+                    usuario = usuarioExistente;
+                } else {
+                    logger.error("No se pudo recuperar el usuario existente después del error");
+                    throw new RuntimeException("El usuario ya existe pero no se pudo recuperar: " + e.getMessage(), e);
+                }
             } catch (Exception e) {
                 logger.error("Error al crear usuario desde {}: {}", provider, e.getMessage());
                 throw new RuntimeException("Error al crear usuario en la base de datos desde " + provider + ": " + e.getMessage(), e);

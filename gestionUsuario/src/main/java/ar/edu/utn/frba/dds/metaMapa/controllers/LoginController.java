@@ -2,13 +2,11 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IUsuariosService;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import reactor.core.publisher.Mono;
 
 @Controller
 @RequiredArgsConstructor
@@ -42,6 +40,12 @@ public class LoginController {
 
             return "redirect:/";
         } catch (Exception e) {
+            // Verificar si es un error de usuario ya existente
+            if (e.getCause() != null && e.getCause() instanceof ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException) {
+                return "redirect:/login?error=userExists";
+            } else if (e.getMessage() != null && e.getMessage().toLowerCase().contains("ya existe")) {
+                return "redirect:/login?error=userExists";
+            }
             return "redirect:/login?error=true";
         }
     }
