@@ -1,19 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.*;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
-import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -136,6 +132,63 @@ public class HechoService implements IHechoService {
                 .retrieve()
                 .bodyToMono(HechoInputDTO.class)
                 .doOnError(e -> System.err.println("Error al solicitar hecho: " + e.getMessage()));
+    }
+
+    @Override
+    public Flux<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente) {
+        return webClientDinamica.get()
+                .uri("/1/hechos")
+                .retrieve()
+                .bodyToFlux(HechoOutputDTO.class)
+                .filter(hecho -> hecho.getIdContribuyente() != null && 
+                                hecho.getIdContribuyente().equals(idContribuyente))
+                .doOnError(e -> System.err.println("Error al obtener hechos del contribuyente: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<HechoOutputDTO> obtenerHechoPorId(Long idHecho) {
+        return webClientDinamica.get()
+                .uri("/1/hechos/{idHecho}", idHecho)
+                .retrieve()
+                .bodyToMono(HechoOutputDTO.class)
+                .doOnError(e -> System.err.println("Error al obtener hecho por ID: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<Void> actualizarHecho(Long idHecho, HechoInputDTO hechoActualizado, List<MultipartFile> imagenes) {
+        ObjectMapper mapper = new ObjectMapper();
+
+        return Mono.fromCallable(() -> mapper.writeValueAsString(hechoActualizado))
+                .flatMap(hechoJson -> {
+                    MultipartBodyBuilder builder = new MultipartBodyBuilder();
+                    builder.part("hecho", hechoJson).contentType(MediaType.APPLICATION_JSON);
+
+                    if (imagenes != null && !imagenes.isEmpty()) {
+                        imagenes.forEach(file -> {
+                            try {
+                                Path tempFile = Files.createTempFile("upload-", file.getOriginalFilename());
+                                Files.copy(file.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
+
+                                builder.part("file", new FileSystemResource(tempFile.toFile()))
+                                        .filename(file.getOriginalFilename())
+                                        .contentType(MediaType.parseMediaType(file.getContentType()));
+                            } catch (IOException e) {
+                                throw new RuntimeException("Error copiando archivo temporal: " + e.getMessage(), e);
+                            }
+                        });
+                    }
+
+                    return Mono.just(builder.build());
+                })
+                .flatMap(parts -> webClientDinamica.put()
+                        .uri("/1/hechos/{idHecho}", idHecho)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .body(BodyInserters.fromMultipartData(parts))
+                        .retrieve()
+                        .bodyToMono(Void.class)
+                        .doOnError(err -> System.err.println("Error al actualizar hecho: " + err.getMessage()))
+                )
+                .then();
     }
 
 }

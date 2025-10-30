@@ -4,16 +4,12 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
@@ -109,5 +105,109 @@ public class HechosController {
             // Si no hay usuario autenticado, igual intenta crear la solicitud (sin contribuyente)
             return Mono.just("redirect:/errro/403");
         }
+    }
+
+    /**
+     * Vista "Mis Hechos" - Muestra los hechos del contribuyente con opción de editar dentro de 7 días
+     */
+    @GetMapping("/mis-hechos")
+    public Mono<String> misHechos(Model model, Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            return Mono.just("redirect:/login");
+        }
+
+        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                .flatMap(contribuyenteDTO -> 
+                        hechosService.obtenerHechosPorContribuyente(contribuyenteDTO.getIdContribuyente())
+                                .collectList()
+                                .flatMap(hechos -> {
+                                    model.addAttribute("hechos", hechos);
+                                    model.addAttribute("contribuyente", contribuyenteDTO);
+                                    return Mono.just("misHechos");
+                                })
+                )
+                .switchIfEmpty(Mono.just("redirect:/error/403"));
+    }
+
+    /**
+     * Vista de edición de un hecho propio (solo si tiene menos de 7 días)
+     */
+    @GetMapping("/{idHecho}/editar")
+    public Mono<String> editarHecho(
+            @PathVariable Long idHecho,
+            Model model,
+            Authentication authentication
+    ) {
+        if (authentication == null || authentication.getName() == null) {
+            return Mono.just("redirect:/login");
+        }
+
+        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                .flatMap(contribuyenteDTO ->
+                        hechosService.obtenerHechoPorId(idHecho)
+                                .flatMap(hecho -> {
+                                    // Verificar que el hecho pertenece al contribuyente
+                                    if (!hecho.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente())) {
+                                        return Mono.just("redirect:/error/403");
+                                    }
+
+                                    // Verificar que tiene menos de 7 días
+                                    if (!hecho.puedeSerEditado()) {
+                                        model.addAttribute("error", "Este hecho ya no puede ser editado. Han pasado más de 7 días desde su creación.");
+                                        return Mono.just("redirect:/hechos/mis-hechos?error=tiempoExpirado");
+                                    }
+
+                                    // Cargar categorías
+                                    return categoriaService.obtenerCategorias()
+                                            .collectList()
+                                            .flatMap(categorias -> {
+                                                model.addAttribute("hecho", hecho);
+                                                model.addAttribute("categorias", categorias);
+                                                model.addAttribute("diasRestantes", hecho.diasRestantesParaEditar());
+                                                return Mono.just("editarHecho");
+                                            });
+                                })
+                )
+                .switchIfEmpty(Mono.just("redirect:/error/404"));
+    }
+
+    /**
+     * Actualizar un hecho propio (solo si tiene menos de 7 días)
+     */
+    @PostMapping("/{idHecho}/actualizar")
+    public Mono<String> actualizarHecho(
+            @PathVariable Long idHecho,
+            @ModelAttribute HechoInputDTO hechoActualizado,
+            @RequestParam("imagenes") List<MultipartFile> fotos,
+            Authentication authentication
+    ) {
+        if (authentication == null || authentication.getName() == null) {
+            return Mono.just("redirect:/login");
+        }
+
+        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                .flatMap(contribuyenteDTO ->
+                        hechosService.obtenerHechoPorId(idHecho)
+                                .flatMap(hecho -> {
+                                    // Verificar pertenencia y plazo de 7 días
+                                    if (!hecho.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente())) {
+                                        return Mono.just("redirect:/error/403");
+                                    }
+
+                                    if (!hecho.puedeSerEditado()) {
+                                        return Mono.just("redirect:/hechos/mis-hechos?error=tiempoExpirado");
+                                    }
+
+                                    // Actualizar el hecho
+                                    hechoActualizado.setIdContribuyente(contribuyenteDTO.getIdContribuyente());
+                                    return hechosService.actualizarHecho(idHecho, hechoActualizado, fotos)
+                                            .thenReturn("redirect:/hechos/mis-hechos?success=actualizado");
+                                })
+                )
+                .switchIfEmpty(Mono.just("redirect:/error/404"))
+                .onErrorResume(error -> {
+                    System.err.println("Error actualizando hecho: " + error.getMessage());
+                    return Mono.just("redirect:/hechos/mis-hechos?error=actualizacion");
+                });
     }
 }
