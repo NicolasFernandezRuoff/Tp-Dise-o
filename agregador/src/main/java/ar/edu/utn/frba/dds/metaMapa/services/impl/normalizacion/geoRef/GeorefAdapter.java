@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
+
 @Component
 public class GeorefAdapter {
 
@@ -23,6 +25,7 @@ public class GeorefAdapter {
 
     private static final String DEFAULT = "DESCONOCIDO";
     private static final String DEFAULT_PAIS = "Argentina";
+    private static final Duration GEOREF_TIMEOUT = Duration.ofSeconds(5);
 
     public GeorefAdapter(GeorefProperty properties,
                          ILocalidadRepository localidadRepository,
@@ -51,6 +54,7 @@ public class GeorefAdapter {
                         .build())
                 .retrieve()
                 .bodyToMono(GeorefUbicacionResponse.class)
+                .timeout(GEOREF_TIMEOUT)
                 .onErrorResume(e -> {
                     System.err.println("[GeorefAdapter] Error al llamar a GeoRef: " + e.getMessage());
                     return Mono.empty();
@@ -175,6 +179,7 @@ public class GeorefAdapter {
                         .build())
                 .retrieve()
                 .bodyToMono(GeorefMunicipiosResponse.class)
+                .timeout(GEOREF_TIMEOUT)
                 .map(m -> m.municipios().get(0).centroide());
     }
 
@@ -187,6 +192,7 @@ public class GeorefAdapter {
                         .build())
                 .retrieve()
                 .bodyToMono(GeorefProvinciasResponse.class)
+                .timeout(GEOREF_TIMEOUT)
                 .map(p -> p.provincias().get(0).centroide());
     }
 
@@ -199,6 +205,7 @@ public class GeorefAdapter {
                         .build())
                 .retrieve()
                 .bodyToMono(GeorefLocalidadesResponse.class)
+                .timeout(GEOREF_TIMEOUT)
                 .map(l -> l.localidades().get(0).centroide());
     }
 }

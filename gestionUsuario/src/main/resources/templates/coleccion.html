@@ -195,7 +195,19 @@
             <h3 class="tituloColeccion mb-0" th:text="${coleccion.titulo}">Hechos</h3>
         </div>
 
-        <div id="mainRow" class="row g-3">
+        <!-- Mensaje cuando no hay hechos -->
+        <div th:if="${coleccion.hechosPorColeccion == null or #lists.isEmpty(coleccion.hechosPorColeccion)}" 
+             class="text-center p-5">
+            <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+            <h4 class="text-secondary">No hay hechos asociados para mostrar</h4>
+            <p class="text-muted fs-5">
+                Esta colección no tiene hechos que cumplan con los criterios de pertenencia, 
+                o no se han aplicado filtros para mostrar resultados.
+            </p>
+        </div>
+
+        <!-- Lista de hechos -->
+        <div id="mainRow" class="row g-3" th:if="${coleccion.hechosPorColeccion != null and !#lists.isEmpty(coleccion.hechosPorColeccion)}">
             <div id="hechosColumna" class="col-12">
                 <div class="row g-3">
                     <div class="col-md-6" th:each="hecho : ${coleccion.hechosPorColeccion}">

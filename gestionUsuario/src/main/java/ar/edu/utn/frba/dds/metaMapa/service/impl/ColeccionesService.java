@@ -77,7 +77,10 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion) {
-        FiltrosAgregadorDTO filtrosDTO = new FiltrosAgregadorDTO();
+        // Crear filtros con modo irrestricto por defecto
+        FiltrosAgregadorDTO filtrosDTO = FiltrosAgregadorDTO.builder()
+                .modoCurado(false) // Modo irrestricto por defecto
+                .build();
         return enriquecerColeccion(coleccion, coleccion.getId(), filtrosDTO);
     }
 

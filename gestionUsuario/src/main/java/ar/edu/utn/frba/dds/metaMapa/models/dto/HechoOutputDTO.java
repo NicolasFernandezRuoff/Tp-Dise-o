@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,6 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class HechoOutputDTO {
+    @JsonProperty("idHecho") // Mapear desde el campo "idHecho" del JSON
     private Long id;
     private String titulo;
     private String descripcion;

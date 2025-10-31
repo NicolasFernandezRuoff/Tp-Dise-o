@@ -26,7 +26,6 @@ public class UbicacionNormalizer {
     private final IPaisRepository paisRepository;
     private final GeorefAdapter georefAdapter;
     private final String DEFAULT = "DESCONOCIDO";
-    private final String defaultPais = "Argentina";
 
     public UbicacionNormalizer(MunicipioNormalizer municipioNormalizer,
                                ProvinciaNormalizer provinciaNormalizer,
@@ -48,19 +47,37 @@ public class UbicacionNormalizer {
             if (tieneLocalidad(ubiInputDTO))
                 return this.armarUbicacionPorLocalidad(ubiInputDTO);
 
-            return georefAdapter.locationNormalizer(ubiInputDTO);
+            // Intentar con GeoRef, pero si falla usar valores por defecto
+            return georefAdapter.locationNormalizer(ubiInputDTO)
+                    .onErrorResume(error -> {
+                        System.err.println("[UbicacionNormalizer] Error en GeoRef API, usando valores por defecto: " + error.getMessage());
+                        return crearUbicacionConValoresPorDefecto(ubiInputDTO);
+                    });
         }
+        
+        // Casos sin coordenadas: intentar con GeoRef y si falla usar valores por defecto
         if (this.tieneLocalidad(ubiInputDTO))
-            return this.crearUbicacionConLocalidad(ubiInputDTO.getLocalidad());
+            return this.crearUbicacionConLocalidad(ubiInputDTO.getLocalidad())
+                    .onErrorResume(error -> {
+                        System.err.println("[UbicacionNormalizer] Error obteniendo localidad de GeoRef, usando valores por defecto: " + error.getMessage());
+                        return crearUbicacionConValoresPorDefecto(ubiInputDTO);
+                    });
         else if (this.tieneMunicipio(ubiInputDTO))
-            return this.crearUbicacionConMunicipio(ubiInputDTO.getLocalidad().getMunicipio());
+            return this.crearUbicacionConMunicipio(ubiInputDTO.getLocalidad().getMunicipio())
+                    .onErrorResume(error -> {
+                        System.err.println("[UbicacionNormalizer] Error obteniendo municipio de GeoRef, usando valores por defecto: " + error.getMessage());
+                        return crearUbicacionConValoresPorDefecto(ubiInputDTO);
+                    });
         else if (this.tieneProvincia(ubiInputDTO))
-            return this.crearUbicacionConProvincia(ubiInputDTO.getLocalidad().getMunicipio().getProvincia());
+            return this.crearUbicacionConProvincia(ubiInputDTO.getLocalidad().getMunicipio().getProvincia())
+                    .onErrorResume(error -> {
+                        System.err.println("[UbicacionNormalizer] Error obteniendo provincia de GeoRef, usando valores por defecto: " + error.getMessage());
+                        return crearUbicacionConValoresPorDefecto(ubiInputDTO);
+                    });
         else
             return Mono.error(new CampoObligatorioException(
                     "La ubicación para el Hecho: " + hechoInputDTO.getIdHechoExterno() +
-                            " de origen: " + hechoInputDTO.getOrigen() + "no existe. Se descarta"));
-
+                            " de origen: " + hechoInputDTO.getOrigen() + " no existe. Se descarta"));
     }
 
     private Mono<Ubicacion> armarUbicacionPorLocalidad(UbicacionInputDTO ubiInputDTO) {
@@ -88,6 +105,10 @@ public class UbicacionNormalizer {
                                                                 )
                                                 )
                                 ))
+                    .onErrorResume(error -> {
+                        System.err.println("[UbicacionNormalizer] Error normalizando por localidad, usando valores por defecto: " + error.getMessage());
+                        return crearUbicacionConValoresPorDefecto(ubiInputDTO);
+                    })
                     .switchIfEmpty(Mono.defer(() -> {
                         System.err.println("No se pudo normalizar la ubicación completa, creando ubicación con valores por defecto");
                         return crearUbicacionConValoresPorDefecto(ubiInputDTO);
@@ -122,9 +143,13 @@ public class UbicacionNormalizer {
                                           String nombreMunicipio,
                                           String nombreProvincia,
                                           Centroide centroide) {
+        Pais pais = Pais.builder()
+                .nombre(DEFAULT)
+                .build();
+        
         Provincia provincia = Provincia.builder()
                 .nombre(nombreProvincia)
-                .pais(Pais.builder().nombre(defaultPais).build())
+                .pais(pais)
                 .build();
 
         Municipio municipio = Municipio.builder()
@@ -163,31 +188,33 @@ public class UbicacionNormalizer {
     }
 
     private Mono<Ubicacion> crearUbicacionConValoresPorDefecto(UbicacionInputDTO ubiInputDTO) {
-        // Crear ubicación con valores por defecto cuando no se puede normalizar
-        return this.paisRepository.findById(1L)
-                .flatMap(pais -> {
-                    Provincia provincia = Provincia.builder()
-                            .nombre("Sin Provincia")
-                            .pais(pais)
-                            .build();
-                    
-                    Municipio municipio = Municipio.builder()
-                            .nombre("Sin Municipio")
-                            .provincia(provincia)
-                            .build();
-                    
-                    Localidad localidad = Localidad.builder()
-                            .nombre("Sin Localidad")
-                            .municipio(municipio)
-                            .build();
-                    
-                    return Mono.just(Ubicacion.builder()
-                            .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
-                            .latitud(ubiInputDTO.getLat())
-                            .longitud(ubiInputDTO.getLon())
-                            .localidad(localidad)
-                            .build());
-                });
+        // Crear ubicación con valores por defecto sin buscar en BD
+        // Creamos entidades nuevas (transient) que se persistirán en cascada
+        Pais pais = Pais.builder()
+                .nombre(DEFAULT)
+                .build();
+        
+        Provincia provincia = Provincia.builder()
+                .nombre(DEFAULT)
+                .pais(pais)
+                .build();
+        
+        Municipio municipio = Municipio.builder()
+                .nombre(DEFAULT)
+                .provincia(provincia)
+                .build();
+        
+        Localidad localidad = Localidad.builder()
+                .nombre(DEFAULT)
+                .municipio(municipio)
+                .build();
+        
+        return Mono.just(Ubicacion.builder()
+                .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                .latitud(ubiInputDTO.getLat())
+                .longitud(ubiInputDTO.getLon())
+                .localidad(localidad)
+                .build());
     }
 
 }

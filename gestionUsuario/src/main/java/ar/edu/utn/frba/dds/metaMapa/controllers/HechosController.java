@@ -65,7 +65,7 @@ public class HechosController {
             }
 
             guardarHechoMono.block();
-            return "redirect:/"; // Va a ser una redireccion esto al hecho
+            return "redirect:/?hechoCreado=true"; // Redirige al inicio con mensaje de éxito
 
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -161,7 +161,24 @@ public class HechosController {
                                     return categoriaService.obtenerCategorias()
                                             .collectList()
                                             .flatMap(categorias -> {
+                                                // Formatear fecha para el input date (YYYY-MM-DD)
+                                                String fechaFormateada = null;
+                                                if (hecho.getFechaAcontecimiento() != null) {
+                                                    try {
+                                                        // Intentar parsear como LocalDateTime
+                                                        LocalDateTime fecha = LocalDateTime.parse(hecho.getFechaAcontecimiento());
+                                                        fechaFormateada = fecha.toLocalDate().toString();
+                                                    } catch (Exception e) {
+                                                        // Si falla, intentar extraer solo la parte de fecha
+                                                        String fechaStr = hecho.getFechaAcontecimiento();
+                                                        if (fechaStr.length() >= 10) {
+                                                            fechaFormateada = fechaStr.substring(0, 10);
+                                                        }
+                                                    }
+                                                }
+                                                
                                                 model.addAttribute("hecho", hecho);
+                                                model.addAttribute("fechaFormateada", fechaFormateada);
                                                 model.addAttribute("categorias", categorias);
                                                 model.addAttribute("diasRestantes", hecho.diasRestantesParaEditar());
                                                 return Mono.just("editarHecho");

@@ -183,6 +183,13 @@
                                         Fecha creación
                                     </dd>
                                     
+                                    <dt class="col-sm-4">Estado:</dt>
+                                    <dd class="col-sm-8">
+                                        <span class="badge bg-info">
+                                            <i class="bi bi-clock-history"></i> Pendiente de agregación a colecciones
+                                        </span>
+                                    </dd>
+                                    
                                     <dt class="col-sm-4" th:if="${hecho.ubicacion != null}">Ubicación:</dt>
                                     <dd class="col-sm-8" th:if="${hecho.ubicacion != null}">
                                         Lat: <span th:text="${hecho.ubicacion.latitud}">0</span>, 

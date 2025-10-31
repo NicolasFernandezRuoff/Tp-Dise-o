@@ -52,7 +52,7 @@ public class MapperDinamica {
                 .idHechoExterno(hecho.getId())
                 .eliminado(hecho.isEliminado())
                 .multimedia(hecho.getMultimedia())
-                .idContribuyente(hecho.getContribuyente().getIdContribuyente())
+                .idContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getIdContribuyente() : null)
                 .updateAt(hecho.getUpdateAt())
                 .build();
     }
@@ -60,8 +60,11 @@ public class MapperDinamica {
 
     public static HechoDTO inputToHechoDTO(HechoInputDTO input, Contribuyente contribuyente) {
         LocalDateTime fechaActualizacion = LocalDateTime.now();
+        System.out.println("=== MAPPER: Creando categoría desde HechoInputDTO ===");
+        System.out.println("Categoría recibida del frontend: " + input.getCategoria().getCategoria());
         Categoria categoria = new Categoria();
         categoria.setDescripcion(input.getCategoria().getCategoria());
+        System.out.println("Categoría creada con descripción: " + categoria.getDescripcion());
         return HechoDTO.builder()
                 .idFuente(1L)
                 .idHechoExterno(IdHechosGenerador.generarId())
@@ -74,7 +77,7 @@ public class MapperDinamica {
                 .fechaAcontecimiento(String.valueOf(fechaActualizacion))
                 .updateAt(LocalDateTime.now())
                 .eliminado(false)
-                .idContribuyente(contribuyente.getIdContribuyente())
+                .idContribuyente(contribuyente != null ? contribuyente.getIdContribuyente() : null)
                 .build();
     }
 

@@ -31,7 +31,6 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 
@@ -70,18 +69,33 @@ public class DinamicaService implements IDinamicaService {
             urlsMono = this.mapearImagenAUrl(imagenes);
         }
         System.out.println(hechoInputDTO);
-        Contribuyente contribuyente = contribuyentesRespository.findById(hechoInputDTO.getIdContribuyente())
-                .orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"));
+        
+        // Manejar el caso cuando idContribuyente es null (hecho anónimo)
+        final Long idContribuyente = hechoInputDTO.getIdContribuyente();
+        Mono<Contribuyente> contribuyenteMono;
+        if (idContribuyente != null) {
+            contribuyenteMono = Mono.just(
+                contribuyentesRespository.findById(idContribuyente)
+                    .orElseThrow(() -> new RuntimeException("Contribuyente no encontrado"))
+            );
+        } else {
+            contribuyenteMono = Mono.just((Contribuyente) null);
+        }
 
 
-        return urlsMono.flatMap(urls -> {
-            HechoDTO hechoDTO = MapperDinamica.inputToHechoDTO(hechoInputDTO, contribuyente);
-            hechoDTO.setMultimedia(urls);
-            webClientAgregacionAdapter.enviarHecho(hechoDTO);
+        return contribuyenteMono.flatMap(contribuyente -> 
+            urlsMono.flatMap(urls -> {
+                HechoDTO hechoDTO = MapperDinamica.inputToHechoDTO(hechoInputDTO, contribuyente);
+                hechoDTO.setMultimedia(urls);
+                webClientAgregacionAdapter.enviarHecho(hechoDTO);
 
-            Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO, contribuyente);
-            return this.hechosRepository.guardar(hecho).thenReturn(hechoDTO);
-        });
+                Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO, contribuyente);
+                System.out.println("=== DINÁMICA SERVICE: Guardando hecho ===");
+                System.out.println("Categoría que se guardará: " + hecho.getCategoria().getDescripcion());
+                System.out.println("ID de categoría (si existe): " + hecho.getCategoria().getIdCategoria());
+                return this.hechosRepository.guardar(hecho).thenReturn(hechoDTO);
+            })
+        );
     }
 
 

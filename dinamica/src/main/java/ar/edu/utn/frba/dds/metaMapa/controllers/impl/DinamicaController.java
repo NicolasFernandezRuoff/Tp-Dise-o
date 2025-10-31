@@ -14,11 +14,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/dinamicas/fuentes")
@@ -58,12 +56,21 @@ public class DinamicaController implements IDinamicaController {
             @RequestPart("hecho") String hechoJson,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
     ) throws JsonProcessingException {
+        System.out.println("=== DINÁMICA: Recibiendo hecho desde frontend ===");
         HechoInputDTO hecho = new ObjectMapper().readValue(hechoJson, HechoInputDTO.class);
+        System.out.println("HechoInputDTO recibido: " + hecho);
+        System.out.println("Categoría recibida: " + hecho.getCategoria());
         if (imagenes == null) {
             return this.dinamicaService.cargarHecho(hecho, null);
         }
-        return imagenes.collectList()
-                .flatMap(list -> this.dinamicaService.cargarHecho(hecho, list));
+        // Filtrar solo las partes que son realmente FilePart
+        return imagenes
+                .ofType(FilePart.class)
+                .collectList()
+                .flatMap(list -> {
+                    System.out.println("Imágenes recibidas: " + list.size());
+                    return this.dinamicaService.cargarHecho(hecho, list.isEmpty() ? null : list);
+                });
     }
     @Override
     @PostMapping( "{idFuente}/solicitudes") //TODO comvertirlo a patch cuando haya base de datos (poder pasarlke parametro esfecificos)

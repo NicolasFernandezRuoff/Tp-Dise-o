@@ -217,7 +217,7 @@ public class SolicitudesController {
                                     }
                                     model.addAttribute("solicitudSeleccionada", null);
                                     model.addAttribute("solicitudSeleccionadaElim", null);
-                                    return Mono.just("misSolicitudesContribuyente");
+                                    return Mono.just("solicitudes/mis-solicitudes");
                                 }));
                     })
                     .onErrorResume(error -> {
@@ -227,7 +227,7 @@ public class SolicitudesController {
                         model.addAttribute("solicitudesEliminacion", List.of());
                         model.addAttribute("solicitudSeleccionada", null);
                         model.addAttribute("solicitudSeleccionadaElim", null);
-                        return Mono.just("misSolicitudesContribuyente");
+                        return Mono.just("solicitudes/mis-solicitudes");
                     });
         }
         return Mono.just("redirect:/error/403");

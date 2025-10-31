@@ -135,7 +135,7 @@
                                class="form-control" 
                                id="fechaAcontecimiento" 
                                name="fechaAcontecimiento" 
-                               th:value="${hecho.fechaAcontecimiento}" 
+                               th:value="${fechaFormateada != null ? fechaFormateada : hecho.fechaAcontecimiento}" 
                                required>
                     </div>
 

@@ -23,8 +23,14 @@ HechoController implements IHechoController {
 
     @PostMapping
     public Mono<HechoOutputDTO> saveHecho(@Valid @RequestBody HechoInputDTO hechoDTO) {
-        System.out.println("Se guardó el hecho:" + hechoDTO);
-        return hechoService.saveHecho(hechoDTO);
+        System.out.println("=== [CONTROLLER] Recibiendo hecho ===");
+        System.out.println("Hecho recibido: " + hechoDTO);
+        return hechoService.saveHecho(hechoDTO)
+                .doOnSuccess(result -> System.out.println("✅ [CONTROLLER] Hecho guardado exitosamente"))
+                .doOnError(error -> {
+                    System.err.println("❌ [CONTROLLER] Error al guardar hecho: " + error.getMessage());
+                    error.printStackTrace();
+                });
     }
 
     @GetMapping

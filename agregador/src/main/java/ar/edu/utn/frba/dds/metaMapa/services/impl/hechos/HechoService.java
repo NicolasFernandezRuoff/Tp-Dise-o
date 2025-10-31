@@ -34,25 +34,35 @@ public class HechoService implements IHechoService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
-
-
+        System.out.println("=== [AGREGADOR] Recibiendo hecho para guardar ===");
+        System.out.println("  - Título: " + hechoDTO.getTitulo());
+        System.out.println("  - Categoría: " + hechoDTO.getCategoria());
+        System.out.println("  - Origen: " + hechoDTO.getOrigen());
+        System.out.println("  - idFuente: " + hechoDTO.getIdFuente());
 
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
+        
+        System.out.println("🔍 Buscando fuente con: origen=" + origen + ", idExterno=" + idExterno);
+        
         return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
-                .doOnNext(c -> System.out.println("✅ Categoría normalizada: " + c))
+                .doOnNext(c -> System.out.println("✅ Categoría normalizada: " + c.getDescripcion()))
                 .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                 .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
-                        .doOnNext(f -> System.out.println("✅ Fuente encontrada: " + f))
-                        .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
+                        .doOnNext(f -> System.out.println("✅ Fuente encontrada: ID=" + f.getId() + ", tipoFuente=" + f.getTipoFuente() + ", idExterno=" + f.getIdFuenteExterna()))
+                        .switchIfEmpty(Mono.defer(() -> {
+                            System.err.println("❌ Fuente NO encontrada con origen=" + origen + ", idExterno=" + idExterno);
+                            return Mono.error(new FuenteNotFoundException(idExterno, origen));
+                        }))
                         .flatMap(f ->
                                 this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c)
-                                        .doOnNext(h -> System.out.println("✅ Hecho normalizado: " + h))
+                                        .doOnNext(h -> System.out.println("✅ Hecho normalizado: " + h.getTitulo()))
                                         .switchIfEmpty(Mono.error(new HechoNotFoundException(hechoDTO.getIdHechoExterno())))
                                         .flatMap(this.hechoRepository::saveHecho)
                         ))
                 .map(HechoMapper::toDTO)
-                .doOnSuccess(dto -> System.out.println("🎉 Resultado final: " + dto));
+                .doOnSuccess(dto -> System.out.println("🎉 Hecho guardado exitosamente en agregador con ID: " + dto.getId()))
+                .doOnError(error -> System.err.println("❌ Error guardando hecho en agregador: " + error.getMessage()));
     }
 
     @Override

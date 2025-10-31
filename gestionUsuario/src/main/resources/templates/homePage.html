@@ -24,6 +24,15 @@
 <!-- Navbar -->
 <div th:replace="~{layout/navbar :: navbar}"></div>
 
+<!-- Mensaje de éxito al cargar hecho -->
+<div class="container-md mt-3">
+    <div th:if="${param.hechoCreado}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <strong>¡Hecho cargado con éxito!</strong> Tu hecho ha sido enviado correctamente.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
+
 <!-- Primera Colección -->
 <div th:if="${coleccionDestacada}" class="container-md card-principal-personalizada">
     <form th:action="@{'/colecciones/' + ${coleccionDestacada.id}}" method="get">
