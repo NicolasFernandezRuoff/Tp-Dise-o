@@ -116,7 +116,11 @@ public class ColeccionController {
     }
 
     @GetMapping("/nuevaColeccion")
-    public String nuevaColeccion(Model model) {
+    @PreAuthorize("hasRole('ADMIN')")
+    public Mono<String> nuevaColeccion(Model model) {
+        System.out.println("=== [COLECCION CONTROLLER] Nueva Colección / Gestión ===");
+        
+        // Crear colección vacía para formulario de nueva colección
         ColeccionDTO coleccion = new ColeccionDTO();
         coleccion.setCriterioDePertenencia(new ArrayList<>());
         coleccion.setFuentes(new ArrayList<>());
@@ -124,19 +128,40 @@ public class ColeccionController {
         // Agregamos un criterio vacío para que aparezca un bloque de entrada
         coleccion.getCriterioDePertenencia().add(new FiltrosDTO());
 
-        List<CategoriaDTO> categorias = categoriaService.obtenerCategorias()
-                .collectList()
-                .block();
-        List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes().collectList().block();
-        System.out.println(fuentes);
-
-        model.addAttribute("coleccion", coleccion);
-        model.addAttribute("fuentes", fuentes);
-        model.addAttribute("algoritmosConsenso", algoritmoDeConsensoService.obtenerAlgorimoDeConsenso().collectList().block());
-        model.addAttribute("categorias", categorias);
-
-        return "nuevaColeccion";
-
+        Mono<List<CategoriaDTO>> categoriasMono = categoriaService.obtenerCategorias().collectList();
+        Mono<List<FuenteOutputAgregador>> fuentesMono = fuenteService.obtenerTodasLasFuentes().collectList();
+        Mono<List<AlgoritmoConsensoInputDTO>> algoritmosMono = algoritmoDeConsensoService.obtenerAlgorimoDeConsenso().collectList();
+        Mono<List<ColeccionDTO>> coleccionesMono = coleccionesService.obtenerColecciones().collectList();
+        
+        return Mono.zip(categoriasMono, fuentesMono, algoritmosMono, coleccionesMono)
+                .doOnNext(tuple -> {
+                    List<CategoriaDTO> categorias = tuple.getT1();
+                    List<FuenteOutputAgregador> fuentes = tuple.getT2();
+                    List<AlgoritmoConsensoInputDTO> algoritmos = tuple.getT3();
+                    List<ColeccionDTO> colecciones = tuple.getT4();
+                    
+                    System.out.println("Categorías obtenidas: " + categorias.size());
+                    System.out.println("Fuentes obtenidas: " + fuentes.size());
+                    System.out.println("Algoritmos obtenidos: " + algoritmos.size());
+                    System.out.println("Colecciones existentes: " + colecciones.size());
+                    
+                    model.addAttribute("coleccion", coleccion);
+                    model.addAttribute("fuentes", fuentes);
+                    model.addAttribute("algoritmosConsenso", algoritmos);
+                    model.addAttribute("categorias", categorias);
+                    model.addAttribute("colecciones", colecciones);
+                })
+                .thenReturn("nuevaColeccion")
+                .onErrorResume(error -> {
+                    System.err.println("❌ Error al cargar página de gestión de colecciones: " + error.getMessage());
+                    error.printStackTrace();
+                    // Aún así retornar la página con datos vacíos
+                    model.addAttribute("colecciones", new ArrayList<>());
+                    model.addAttribute("fuentes", new ArrayList<>());
+                    model.addAttribute("algoritmosConsenso", new ArrayList<>());
+                    model.addAttribute("categorias", new ArrayList<>());
+                    return Mono.just("nuevaColeccion");
+                });
     }
 
 

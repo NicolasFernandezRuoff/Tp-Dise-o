@@ -29,7 +29,7 @@ public class Hecho {
     @Column
     private String descripcion;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @ManyToOne
     @JoinColumn(name = "id_categoria")
     private Categoria categoria;
 

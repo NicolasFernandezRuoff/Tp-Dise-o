@@ -40,8 +40,8 @@ public class SolicitudDeEliminacion {
     @JoinColumn(name = "contr_id")
     private Contribuyente contribuyente; // Si es nulo es anonimo
 
-    @Transient
-    private Long idContribuyente;
+    @Column(name = "id_contribuyente")
+    private Long idContribuyente; // Guardamos el ID aunque el contribuyente no exista en BD del agregador
 
     public SolicitudDeEliminacion(Hecho hecho, // ← Cambiado de Long a Hecho
                                   String motivoDeEliminacion,

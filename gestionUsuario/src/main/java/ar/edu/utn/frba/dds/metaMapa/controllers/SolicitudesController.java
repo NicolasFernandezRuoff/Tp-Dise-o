@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -26,8 +27,9 @@ public class SolicitudesController {
             Model model,
             Authentication authentication
     ) {
-        if (authentication != null && authentication.getName() != null) {
-            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(email)
                     .flatMap(contribuyenteDTO ->
                             solicitudesService.obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
                                     .collectList()
@@ -57,7 +59,8 @@ public class SolicitudesController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesPendientes/{idSolicitud}/aprobar")
     public Mono<String> aprobarSolicitudPendiente(@PathVariable Long idSolicitud, Authentication authentication) {
-        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
                 .flatMap(contribuyenteDTO -> {
                     return solicitudesService.aprobarSolicitudPendiente(
                             1L,
@@ -72,7 +75,8 @@ public class SolicitudesController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesPendientes/{idSolicitud}/rechazar")
     public Mono<String> rechazarSolicitudPendiente(@PathVariable Long idSolicitud, Authentication authentication) {
-        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
                 .flatMap(contribuyenteDTO -> {
                     return solicitudesService.rechazarSolicitudPendiente(
                             1L,
@@ -113,8 +117,13 @@ public class SolicitudesController {
 
     @PostMapping("/eliminacion")
     public Mono<String> crearSolicitudEliminacion(@ModelAttribute SolicitudDeEliminacionDTO solicitudDTO,
-                                                Authentication authentication) {
-        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+                                                Authentication authentication,
+                                                Model model) {
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email == null) {
+            return Mono.just("redirect:/error/403");
+        }
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
                 .flatMap(c -> {
                     SolicitudDeEliminacionDTO soliFinal = SolicitudDeEliminacionDTO.builder()
                             .idContribuyente(c.getIdContribuyente())
@@ -123,7 +132,25 @@ public class SolicitudesController {
                             .build();
                     return this.solicitudesService.crearSolicitudEliminacion(soliFinal);
                 })
-                .then(Mono.just("redirect:/")); // ToDo
+                .then(Mono.just("redirect:/?solicitudEliminacionCreada=true"))
+                .onErrorResume(error -> {
+                    System.err.println("Error al crear solicitud de eliminación: " + error.getMessage());
+                    error.printStackTrace();
+                    
+                    // Determinar el tipo de error y mostrar mensaje apropiado
+                    String mensajeError = error.getMessage();
+                    if (mensajeError != null && (
+                            mensajeError.contains("HechoAlreadyRequested") || 
+                            mensajeError.contains("ya ha sido solicitado") ||
+                            mensajeError.contains("solicitado para eliminar")
+                        )) {
+                        return Mono.just("redirect:/?error=solicitudYaExiste");
+                    } else if (mensajeError != null && mensajeError.contains("spam")) {
+                        return Mono.just("redirect:/?error=solicitudSpam");
+                    } else {
+                        return Mono.just("redirect:/?error=solicitudEliminacionFallida");
+                    }
+                });
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -151,8 +178,9 @@ public class SolicitudesController {
             Model model,
             Authentication authentication
     ) {
-        if (authentication != null && authentication.getName() != null) {
-            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(email)
                     .flatMap(contribuyenteDTO -> {
                         // Obtener solicitudes de modificación del contribuyente con manejo de errores
                         Mono<Void> solicitudesModificacion = solicitudesService
@@ -171,14 +199,35 @@ public class SolicitudesController {
                         // Obtener solicitudes de eliminación del contribuyente con manejo de errores
                         Mono<Void> solicitudesEliminacion = solicitudesService
                                 .obtenerSolicitudesEliminacion()
-                                .filter(solicitud -> solicitud.getContribuyente() != null 
-                                        && solicitud.getContribuyente().getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente()))
+                                .doOnNext(solicitud -> {
+                                    System.out.println("=== [MIS SOLICITUDES] Procesando solicitud de eliminación ===");
+                                    System.out.println("  - ID Solicitud: " + solicitud.getIdSolicitud());
+                                    System.out.println("  - ID Hecho: " + solicitud.getIdHecho());
+                                    System.out.println("  - ID Contribuyente en DTO: " + solicitud.getIdContribuyente());
+                                    System.out.println("  - Contribuyente completo: " + (solicitud.getContribuyente() != null ? "presente (ID: " + solicitud.getContribuyente().getIdContribuyente() + ")" : "null"));
+                                    System.out.println("  - ID Contribuyente logueado: " + contribuyenteDTO.getIdContribuyente());
+                                })
+                                .filter(solicitud -> {
+                                    boolean match = solicitud.getIdContribuyente() != null 
+                                            && solicitud.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente());
+                                    System.out.println("  - ¿Coincide con contribuyente logueado? " + match);
+                                    if (!match && solicitud.getIdContribuyente() != null) {
+                                        System.out.println("    Razón: ID diferente (Solicitud: " + solicitud.getIdContribuyente() + 
+                                                         ", Logueado: " + contribuyenteDTO.getIdContribuyente() + ")");
+                                    } else if (solicitud.getIdContribuyente() == null) {
+                                        System.out.println("    Razón: Solicitud sin ID de contribuyente");
+                                    }
+                                    return match;
+                                })
+                                .doOnNext(solicitud -> System.out.println("✅ Solicitud de eliminación filtrada: ID=" + solicitud.getIdSolicitud()))
                                 .collectList()
                                 .doOnSuccess(lista -> {
+                                    System.out.println("✅ Total de solicitudes de eliminación del contribuyente: " + (lista != null ? lista.size() : 0));
                                     model.addAttribute("solicitudesEliminacion", lista != null ? lista : List.of());
                                 })
                                 .onErrorResume(error -> {
-                                    System.err.println("Error al obtener solicitudes de eliminación: " + error.getMessage());
+                                    System.err.println("❌ Error al obtener solicitudes de eliminación: " + error.getMessage());
+                                    error.printStackTrace();
                                     model.addAttribute("solicitudesEliminacion", List.of());
                                     return Mono.empty();
                                 })
@@ -245,8 +294,9 @@ public class SolicitudesController {
             Model model,
             Authentication authentication
     ) {
-        if (authentication != null && authentication.getName() != null) {
-            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(email)
                     .flatMap(contribuyenteDTO -> {
                         // Obtener todas las solicitudes de modificación con manejo de errores
                         Mono<Void> solicitudesModificacion = solicitudesService

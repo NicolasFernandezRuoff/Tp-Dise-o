@@ -311,16 +311,8 @@ h2.text-primary {
     transform: translateY(-3px);
 }
 
-/* Grid responsive mejorado */
+/* Grid responsive mejorado - Usar Bootstrap en lugar de CSS Grid */
 #gridColecciones {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.5rem;
-}
-
-@media (max-width: 576px) {
-    #gridColecciones {
-        grid-template-columns: 1fr;
-    }
+    /* Removido CSS Grid que causaba conflicto con Bootstrap */
 }
 

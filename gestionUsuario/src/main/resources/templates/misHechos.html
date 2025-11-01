@@ -148,6 +148,14 @@
                                     disabled>
                                 <i class="bi bi-lock-fill"></i> No editable
                             </button>
+                            
+                            <!-- Botón solicitar eliminación -->
+                            <button type="button" 
+                                    class="btn btn-outline-danger btn-sm"
+                                    data-bs-toggle="modal" 
+                                    th:attr="data-bs-target='#modalSolicitarEliminacion' + ${hecho.id}">
+                                <i class="bi bi-trash3"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -212,6 +220,59 @@
                                     Cerrar
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal de solicitud de eliminación -->
+                <div class="modal fade" th:id="'modalSolicitarEliminacion' + ${hecho.id}" 
+                     tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form th:action="@{/solicitudes/eliminacion}" method="post">
+                                <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+                                
+                                <div class="modal-header bg-danger text-white">
+                                    <h5 class="modal-title">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white" 
+                                            data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                
+                                <div class="modal-body">
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-info-circle"></i> 
+                                        <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
+                                    </div>
+                                    
+                                    <h6 th:text="${hecho.titulo}">Título del hecho</h6>
+                                    
+                                    <div class="mb-3 mt-3">
+                                        <label for="motivo" class="form-label">
+                                            Motivo de eliminación <span class="text-danger">*</span>
+                                        </label>
+                                        <textarea class="form-control" 
+                                                  id="motivo" 
+                                                  name="motivoDeEliminacion" 
+                                                  rows="4" 
+                                                  placeholder="Explica por qué solicitas la eliminación de este hecho..."
+                                                  required></textarea>
+                                        <div class="form-text">
+                                            Proporciona una razón clara para que el administrador pueda evaluar tu solicitud.
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        Cancelar
+                                    </button>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-send"></i> Enviar Solicitud
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>

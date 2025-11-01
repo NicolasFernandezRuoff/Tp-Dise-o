@@ -40,19 +40,31 @@ public class HechoService implements IHechoService {
 
     @Override
     public Mono<Void> guardarHecho(HechoInputDTO hecho, List<MultipartFile> imagenes, Long idUsuario) {
+        System.out.println("=== [HECHO SERVICE] Guardar Hecho ===");
+        System.out.println("HechoInputDTO: " + hecho);
+        System.out.println("ID Usuario: " + idUsuario);
+        System.out.println("Cantidad de imágenes: " + (imagenes != null ? imagenes.size() : 0));
+        
         ObjectMapper mapper = new ObjectMapper();
 
         hecho.setIdContribuyente(idUsuario);
+        System.out.println("Hecho con idContribuyente seteado: " + hecho.getIdContribuyente());
 
-
-        return Mono.fromCallable(() -> mapper.writeValueAsString(hecho))
+        return Mono.fromCallable(() -> {
+            String hechoJson = mapper.writeValueAsString(hecho);
+            System.out.println("Hecho serializado a JSON: " + hechoJson);
+            return hechoJson;
+        })
                 .flatMap(hechoJson -> {
                     MultipartBodyBuilder builder = new MultipartBodyBuilder();
                     builder.part("hecho", hechoJson).contentType(MediaType.APPLICATION_JSON);
+                    System.out.println("MultipartBodyBuilder creado con hecho JSON");
 
                     if (imagenes != null && !imagenes.isEmpty()) {
+                        System.out.println("Procesando " + imagenes.size() + " imagen(es)");
                         imagenes.forEach(file -> {
                             try {
+                                System.out.println("  - Imagen: " + file.getOriginalFilename() + " (tipo: " + file.getContentType() + ", tamaño: " + file.getSize() + " bytes)");
                                 // Copiar archivo temporal a un path seguro
                                 Path tempFile = Files.createTempFile("upload-", file.getOriginalFilename());
                                 Files.copy(file.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
@@ -61,22 +73,33 @@ public class HechoService implements IHechoService {
                                         .filename(file.getOriginalFilename())
                                         .contentType(MediaType.parseMediaType(file.getContentType()));
                             } catch (IOException e) {
+                                System.err.println("Error copiando archivo temporal: " + e.getMessage());
                                 throw new RuntimeException("Error copiando archivo temporal: " + e.getMessage(), e);
                             }
                         });
+                    } else {
+                        System.out.println("No hay imágenes para procesar");
                     }
 
                     return Mono.just(builder.build());
                 })
-                .flatMap(parts -> webClientDinamica.post()
+                .flatMap(parts -> {
+                    System.out.println("Enviando POST a /1/hechos en Dinámica");
+                    return webClientDinamica.post()
                         .uri("/1/hechos")
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .body(BodyInserters.fromMultipartData(parts))
                         .retrieve()
                         .bodyToMono(Void.class)
-                        .doOnError(err -> System.err.println("Error al crear hecho: " + err.getMessage()))
-                )
-                .then();
+                        .doOnSuccess(v -> System.out.println("✅ [HECHO SERVICE] Hecho creado exitosamente en Dinámica"))
+                        .doOnError(err -> {
+                            System.err.println("❌ [HECHO SERVICE] Error al crear hecho en Dinámica: " + err.getMessage());
+                            err.printStackTrace();
+                        });
+                })
+                .then()
+                .doOnSuccess(v -> System.out.println("✅ [HECHO SERVICE] Proceso de guardado completado"))
+                .doOnError(err -> System.err.println("❌ [HECHO SERVICE] Error en el proceso de guardado: " + err.getMessage()));
     }
 
 

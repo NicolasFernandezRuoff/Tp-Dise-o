@@ -31,6 +31,13 @@
         <strong>¡Hecho cargado con éxito!</strong> Tu hecho ha sido enviado correctamente.
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
+    
+    <!-- Mensaje de éxito al crear solicitud de eliminación -->
+    <div th:if="${param.solicitudEliminacionCreada}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <strong>¡Solicitud de eliminación creada con éxito!</strong> Tu solicitud ha sido enviada correctamente.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
 </div>
 
 <!-- Primera Colección -->

@@ -42,6 +42,7 @@ public class SolicitudController implements ISolicitudController {
     }
 
     @Override
+    @GetMapping(PATH_SOLICITUDES + "/{id}")
     public Mono<SolicitudDeEliminacionOutputDTO> findById(@PathVariable Long id) {
         return solicitudService.findById(id);
     }

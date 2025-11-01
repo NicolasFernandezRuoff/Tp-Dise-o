@@ -1,14 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.AlgoritmoConsensoOutputDTO;
 import reactor.core.publisher.Flux;
+import java.util.Map;
 
 public interface IAlgoritmoConsensoController {
     /**
      * Obtiene todos los algoritmos de consenso.
      *
-     * @return Flux<String> con la lista de los algoritmos de consenso.
+     * @return Flux<Map<String, String>> con la lista de los algoritmos de consenso donde "nombre" es el algoritmo.
      */
-    Flux<String> findAll();
+    Flux<Map<String, String>> findAll();
 }

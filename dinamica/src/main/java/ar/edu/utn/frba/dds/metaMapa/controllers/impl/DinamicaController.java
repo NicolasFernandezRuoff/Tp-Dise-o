@@ -56,22 +56,78 @@ public class DinamicaController implements IDinamicaController {
             @RequestPart("hecho") String hechoJson,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
     ) throws JsonProcessingException {
-        System.out.println("=== DINÁMICA: Recibiendo hecho desde frontend ===");
+        System.out.println("=== [DINÁMICA CONTROLLER] Recibiendo hecho ===");
+        System.out.println("ID Fuente: " + idFuente);
+        System.out.println("Hecho JSON recibido: " + hechoJson);
+        
         HechoInputDTO hecho = new ObjectMapper().readValue(hechoJson, HechoInputDTO.class);
-        System.out.println("HechoInputDTO recibido: " + hecho);
-        System.out.println("Categoría recibida: " + hecho.getCategoria());
+        System.out.println("HechoInputDTO parseado: " + hecho);
+        System.out.println("  - Título: " + hecho.getTitulo());
+        System.out.println("  - Descripción: " + (hecho.getDescripcion() != null ? hecho.getDescripcion().substring(0, Math.min(50, hecho.getDescripcion().length())) + "..." : "null"));
+        System.out.println("  - Categoría: " + (hecho.getCategoria() != null ? hecho.getCategoria().getCategoria() : "null"));
+        System.out.println("  - ID Contribuyente: " + hecho.getIdContribuyente());
+        System.out.println("  - Fecha Acontecimiento: " + hecho.getFechaAcontecimiento());
+        
         if (imagenes == null) {
-            return this.dinamicaService.cargarHecho(hecho, null);
+            System.out.println("No hay imágenes en el request");
+            return this.dinamicaService.cargarHecho(hecho, null)
+                    .doOnSuccess(hechoDTO -> System.out.println(" [DINÁMICA CONTROLLER] Hecho creado exitosamente (sin imágenes)"))
+                    .doOnError(err -> System.err.println(" [DINÁMICA CONTROLLER] Error al crear hecho: " + err.getMessage()));
         }
+        
         // Filtrar solo las partes que son realmente FilePart
         return imagenes
                 .ofType(FilePart.class)
                 .collectList()
                 .flatMap(list -> {
                     System.out.println("Imágenes recibidas: " + list.size());
+                    list.forEach(img -> System.out.println("  - Imagen: " + img.filename()));
                     return this.dinamicaService.cargarHecho(hecho, list.isEmpty() ? null : list);
+                })
+                .doOnSuccess(hechoDTO -> System.out.println(" [DINÁMICA CONTROLLER] Hecho creado exitosamente con " + (hechoDTO.getMultimedia() != null ? hechoDTO.getMultimedia().size() : 0) + " imagen(es)"))
+                .doOnError(err -> System.err.println(" [DINÁMICA CONTROLLER] Error al crear hecho: " + err.getMessage()));
+    }
+
+    @Override
+    @PutMapping(value = "{idFuente}/hechos/{idHecho}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Mono<HechoDTO> actualizarHecho(
+            @PathVariable Long idFuente,
+            @PathVariable Long idHecho,
+            @RequestPart("hecho") String hechoJson,
+            @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
+    ) throws JsonProcessingException {
+        System.out.println("=== [DINÁMICA CONTROLLER] Actualizando hecho ===");
+        System.out.println("ID Fuente: " + idFuente);
+        System.out.println("ID Hecho: " + idHecho);
+        System.out.println("Hecho JSON recibido: " + hechoJson);
+        
+        HechoInputDTO hecho = new ObjectMapper().readValue(hechoJson, HechoInputDTO.class);
+        System.out.println("HechoInputDTO parseado: " + hecho);
+        
+        if (imagenes == null) {
+            System.out.println("No hay imágenes en el request");
+            return this.dinamicaService.actualizarHecho(idHecho, hecho, null)
+                    .doOnSuccess(hechoDTO -> System.out.println(" [DINÁMICA CONTROLLER] Hecho actualizado exitosamente (sin imágenes)"))
+                    .doOnError(err -> {
+                        System.err.println(" [DINÁMICA CONTROLLER] Error al actualizar hecho: " + err.getMessage());
+                        err.printStackTrace();
+                    });
+        }
+        
+        return imagenes
+                .ofType(FilePart.class)
+                .collectList()
+                .flatMap(list -> {
+                    System.out.println("Imágenes recibidas: " + list.size());
+                    return this.dinamicaService.actualizarHecho(idHecho, hecho, list.isEmpty() ? null : list);
+                })
+                .doOnSuccess(hechoDTO -> System.out.println(" [DINÁMICA CONTROLLER] Hecho actualizado exitosamente"))
+                .doOnError(err -> {
+                    System.err.println(" [DINÁMICA CONTROLLER] Error al actualizar hecho: " + err.getMessage());
+                    err.printStackTrace();
                 });
     }
+
     @Override
     @PostMapping( "{idFuente}/solicitudes") //TODO comvertirlo a patch cuando haya base de datos (poder pasarlke parametro esfecificos)
     @ResponseStatus(HttpStatus.CREATED)
@@ -196,8 +252,10 @@ public class DinamicaController implements IDinamicaController {
     public ContribuyenteDTO obtenerContribuyentePorEmail(
             @PathVariable String email
     ) {
-        System.out.println("=== DINÁMICAS: Buscando contribuyente por email: " + email + " ===");
-        Contribuyente contribuyente = this.dinamicaService.obtenerContribuyentePorEmail(email);
+        // Decodificar el email de la URL y normalizar espacios
+        String emailNormalizado = email.replace("+", " ").trim();
+        System.out.println("=== DINÁMICAS: Buscando contribuyente por email: '" + email + "' (normalizado: '" + emailNormalizado + "') ===");
+        Contribuyente contribuyente = this.dinamicaService.obtenerContribuyentePorEmail(emailNormalizado);
         // Convertir a DTO
         ContribuyenteDTO dto = new ContribuyenteDTO();
         dto.setIdContribuyente(contribuyente.getIdContribuyente());

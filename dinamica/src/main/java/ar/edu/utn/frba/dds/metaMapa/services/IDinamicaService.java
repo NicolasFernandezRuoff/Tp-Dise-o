@@ -20,6 +20,7 @@ public interface IDinamicaService {
     Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion);
     Mono<HechoDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes);
     Mono<HechoDTO> obtenerHechosPorId(Long idHechos);
+    Mono<HechoDTO> actualizarHecho(Long idHecho, HechoInputDTO hecho, List<FilePart> imagenes);
     Mono<HechoDTO> eliminarHecho(Long idHecho);
 
     Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador);

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
+import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -31,15 +32,31 @@ public class HechosController {
 
     @GetMapping("/cargaDeHechos")
     public Mono<String> mostrarFormularioCarga(Model model) {
+        System.out.println("=== [GESTIÓN USUARIO] Mostrar Formulario Carga de Hechos ===");
+        
         return categoriaService.obtenerCategorias()
                 .collectList() // juntamos todas las categorías
-                .flatMap(categorias -> {
+                .doOnNext(categorias -> {
+                    System.out.println("Categorías obtenidas: " + categorias.size());
                     model.addAttribute("categorias", categorias);
-
+                })
+                .flatMap(categorias -> {
+                    System.out.println("Obteniendo colecciones para el formulario...");
                     return coleccionesService.obtenerColecciones()
                             .collectList()
-                            .flatMap(colecciones -> {
+                            .doOnNext(colecciones -> {
+                                System.out.println("Colecciones obtenidas: " + colecciones.size());
+                                colecciones.forEach(c -> System.out.println("  - ID: " + c.getId() + ", Título: " + c.getTitulo()));
                                 model.addAttribute("colecciones", colecciones);
+                            })
+                            .flatMap(colecciones -> {
+                                System.out.println("✅ Formulario cargado con " + categorias.size() + " categorías y " + colecciones.size() + " colecciones");
+                                return Mono.just("cargaDeHechos");
+                            })
+                            .onErrorResume(error -> {
+                                System.err.println("❌ Error al cargar formulario: " + error.getMessage());
+                                error.printStackTrace();
+                                model.addAttribute("colecciones", java.util.Collections.emptyList());
                                 return Mono.just("cargaDeHechos");
                             });
                 });
@@ -49,25 +66,47 @@ public class HechosController {
     public String  registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
             @RequestParam("imagenes") List<MultipartFile> fotos,
+            @RequestParam(value = "coleccion.nombre", required = false) String nombreColeccion,
             Authentication authentication
     ) {
+        System.out.println("=== [GESTIÓN USUARIO] Registrar Nuevo Hecho ===");
+        System.out.println("HechoInputDTO recibido: " + hechoInputDTO);
+        System.out.println("Nombre de colección recibido: '" + nombreColeccion + "'");
+        System.out.println("Cantidad de imágenes: " + (fotos != null ? fotos.size() : 0));
+        
         Mono<Void> guardarHechoMono;
         try {
-            if (authentication != null && authentication.getName() != null) {
-
-                guardarHechoMono = contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+            String email = AuthenticationUtils.obtenerEmail(authentication);
+            System.out.println("Email del usuario autenticado: " + email);
+            
+            if (email != null) {
+                guardarHechoMono = contribuyenteService.obtenerContribuyentePorEmail(email)
+                        .doOnNext(contribuyenteDTO -> {
+                            System.out.println("Contribuyente encontrado: ID=" + contribuyenteDTO.getIdContribuyente() + ", Email=" + contribuyenteDTO.getEmail());
+                        })
                         .flatMap(contribuyenteDTO -> {
+                            System.out.println("Guardando hecho con idContribuyente: " + contribuyenteDTO.getIdContribuyente());
                             return hechosService.guardarHecho(hechoInputDTO, fotos, contribuyenteDTO.getIdContribuyente());
                         })
                         .then();
             } else {
+                System.out.println("Usuario anónimo - guardando hecho sin contribuyente");
                 guardarHechoMono = hechosService.guardarHecho(hechoInputDTO, fotos, null).then();
             }
 
             guardarHechoMono.block();
+            System.out.println(" [GESTIÓN USUARIO] Hecho guardado exitosamente");
+            
+            // TODO: Aquí deberíamos asociar el hecho con la colección seleccionada
+            // Por ahora solo logueamos que se recibió el nombre de la colección
+            if (nombreColeccion != null && !nombreColeccion.trim().isEmpty()) {
+                System.out.println("⚠️ [GESTIÓN USUARIO] ATENCIÓN: Se recibió colección '" + nombreColeccion + "' pero no se procesa aún");
+            }
+            
             return "redirect:/?hechoCreado=true"; // Redirige al inicio con mensaje de éxito
 
         } catch (Exception ex) {
+            System.err.println(" [GESTIÓN USUARIO] Error al registrar hecho: " + ex.getMessage());
             ex.printStackTrace();
             return "redirect:/error/500";
         }
@@ -91,8 +130,9 @@ public class HechosController {
             hecho.setFechaAcontecimiento(fechaHora.toString());
         }
 
-        if (authentication != null && authentication.getName() != null) {
-            return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email != null) {
+            return contribuyenteService.obtenerContribuyentePorEmail(email)
                     .flatMap(contribuyenteDTO -> {
                         // Seteamos el id del contribuyente
                         solicitudDeModificacionDTO.getSolicitudDehecho()
@@ -103,7 +143,7 @@ public class HechosController {
                     .thenReturn("redirect:/");
         } else {
             // Si no hay usuario autenticado, igual intenta crear la solicitud (sin contribuyente)
-            return Mono.just("redirect:/errro/403");
+            return Mono.just("redirect:/error/403");
         }
     }
 
@@ -112,11 +152,12 @@ public class HechosController {
      */
     @GetMapping("/mis-hechos")
     public Mono<String> misHechos(Model model, Authentication authentication) {
-        if (authentication == null || authentication.getName() == null) {
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email == null) {
             return Mono.just("redirect:/login");
         }
 
-        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
                 .flatMap(contribuyenteDTO -> 
                         hechosService.obtenerHechosPorContribuyente(contribuyenteDTO.getIdContribuyente())
                                 .collectList()
@@ -126,7 +167,19 @@ public class HechosController {
                                     return Mono.just("misHechos");
                                 })
                 )
-                .switchIfEmpty(Mono.just("redirect:/error/403"));
+                .switchIfEmpty(Mono.defer(() -> {
+                    System.err.println("⚠️  No se encontró contribuyente para el usuario: " + authentication.getName());
+                    System.err.println("Esto puede deberse a que el usuario no está registrado en dinámicas");
+                    // En lugar de error 403, mostramos la vista vacía
+                    model.addAttribute("hechos", java.util.Collections.emptyList());
+                    return Mono.just("misHechos");
+                }))
+                .onErrorResume(error -> {
+                    System.err.println("Error al obtener hechos del contribuyente: " + error.getMessage());
+                    error.printStackTrace();
+                    model.addAttribute("hechos", java.util.Collections.emptyList());
+                    return Mono.just("misHechos");
+                });
     }
 
     /**
@@ -138,11 +191,12 @@ public class HechosController {
             Model model,
             Authentication authentication
     ) {
-        if (authentication == null || authentication.getName() == null) {
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email == null) {
             return Mono.just("redirect:/login");
         }
 
-        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
                 .flatMap(contribuyenteDTO ->
                         hechosService.obtenerHechoPorId(idHecho)
                                 .flatMap(hecho -> {
@@ -198,11 +252,12 @@ public class HechosController {
             @RequestParam("imagenes") List<MultipartFile> fotos,
             Authentication authentication
     ) {
-        if (authentication == null || authentication.getName() == null) {
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email == null) {
             return Mono.just("redirect:/login");
         }
 
-        return contribuyenteService.obtenerContribuyentePorEmail(authentication.getName())
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
                 .flatMap(contribuyenteDTO ->
                         hechosService.obtenerHechoPorId(idHecho)
                                 .flatMap(hecho -> {
