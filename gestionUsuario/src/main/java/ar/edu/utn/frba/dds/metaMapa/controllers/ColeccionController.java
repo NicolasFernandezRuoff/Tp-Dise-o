@@ -151,10 +151,26 @@ public class ColeccionController {
         // Agregamos un criterio vacío para que aparezca un bloque de entrada
         coleccion.getCriterioDePertenencia().add(new FiltrosDTO());
 
-        Mono<List<CategoriaDTO>> categoriasMono = categoriaService.obtenerCategorias().collectList();
-        Mono<List<FuenteOutputAgregador>> fuentesMono = fuenteService.obtenerTodasLasFuentes().collectList();
-        Mono<List<AlgoritmoConsensoInputDTO>> algoritmosMono = algoritmoDeConsensoService.obtenerAlgorimoDeConsenso().collectList();
-        Mono<List<ColeccionDTO>> coleccionesMono = coleccionesService.obtenerColecciones().collectList();
+        // Asegurar que cada Mono siempre retorne una lista, incluso si está vacío o falla
+        Mono<List<CategoriaDTO>> categoriasMono = categoriaService.obtenerCategorias()
+                .collectList()
+                .defaultIfEmpty(new ArrayList<>())
+                .onErrorReturn(new ArrayList<>());
+        
+        Mono<List<FuenteOutputAgregador>> fuentesMono = fuenteService.obtenerTodasLasFuentes()
+                .collectList()
+                .defaultIfEmpty(new ArrayList<>())
+                .onErrorReturn(new ArrayList<>());
+        
+        Mono<List<AlgoritmoConsensoInputDTO>> algoritmosMono = algoritmoDeConsensoService.obtenerAlgorimoDeConsenso()
+                .collectList()
+                .defaultIfEmpty(new ArrayList<>())
+                .onErrorReturn(new ArrayList<>());
+        
+        Mono<List<ColeccionDTO>> coleccionesMono = coleccionesService.obtenerColecciones()
+                .collectList()
+                .defaultIfEmpty(new ArrayList<>())
+                .onErrorReturn(new ArrayList<>());
         
         return Mono.zip(categoriasMono, fuentesMono, algoritmosMono, coleccionesMono)
                 .doOnNext(tuple -> {
@@ -179,6 +195,7 @@ public class ColeccionController {
                     System.err.println("❌ Error al cargar página de gestión de colecciones: " + error.getMessage());
                     error.printStackTrace();
                     // Aún así retornar la página con datos vacíos
+                    model.addAttribute("coleccion", coleccion);
                     model.addAttribute("colecciones", new ArrayList<>());
                     model.addAttribute("fuentes", new ArrayList<>());
                     model.addAttribute("algoritmosConsenso", new ArrayList<>());
