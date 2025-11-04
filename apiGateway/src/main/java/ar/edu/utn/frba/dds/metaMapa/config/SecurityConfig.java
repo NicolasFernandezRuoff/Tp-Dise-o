@@ -25,15 +25,60 @@ public class SecurityConfig {
                 new RolesAndScopesAuthoritiesConverter()
         );
 
+        String ROL_ADMIN = "SCOPE_ADMIN";
+        String ROL_USUARIO = "SCOPE_USER";
+        String ROL_SERVICIO = "SCOPE_SERVICE";
+
+
         ReactiveJwtAuthenticationConverterAdapter reactiveAdapter =
                 new ReactiveJwtAuthenticationConverterAdapter(jwtAuthConverter);
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers(HttpMethod.OPTIONS).permitAll()
-                        .pathMatchers("/actuator/**").permitAll()
-                        .pathMatchers(HttpMethod.GET, "/products/**", "/images/**").permitAll()
+
+                        //  -- RUTAS PÚBLICAS -- //
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/agregacion/colecciones",
+                                "/api/agregacion/colecciones/{id}",
+                                "/api/agregacion/colecciones/{id}/hechos",
+                                "/api/agregacion/navegacion/colecciones/{idColeccion}/**",
+                                "/api/agregacion/navegacion/hechos/{idHecho}",
+                                "/api/agregacion/categorias/**",
+                                "/api/agregacion/fuentes/{id]/hechos",
+                                "/api/agregacion/fuentes",
+                                "/api/agregacion/tipos-fuente",
+                                "/api/estadisticas/**"
+                        ).permitAll()
+
+                        // -- RUTAS DE CONTRIBUYENTE (podes ser admin o user y acceder) -- //
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/agregacion/solicitudes" // Crear solicitud
+                        ).hasAnyAuthority(ROL_ADMIN, ROL_USUARIO)
+
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/agregacion/hechos" // Agregar un hecho
+                        ).hasAnyAuthority(ROL_ADMIN, ROL_USUARIO)
+
+                        // -- RUTAS DE ADMINISTRADOR -- //
+                        .pathMatchers(
+                                "/api/agregacion/categorias/**",
+                                "/api/agregacion/colecciones",
+                                "/api/agregacion/colecciones/{id}",
+                                "/api/agregacion/colecciones/{id}/algoritmo",
+                                "/api/agregacion/colecciones/{id}/fuentes",
+                                "/api/agregacion/fuentes",
+                                "/api/agregacion/fuentes/{id}",
+                                "/api/agregacion/solicitudes",
+                                "/api/agregacion/solicitudes/{id}/aceptacion",
+                                "/api/agregacion/solicitudes/{id}/cancelacion"
+                        ).hasAuthority(ROL_ADMIN)
+
+
+                        // -- RUTAS DE MICROSERVICIOS -- //
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/agregacion/hechos" // El 'findAll' que usa Estadisticas
+                        ).hasAuthority(ROL_SERVICIO) // ¡Solo para máquinas!
 
 
                         .anyExchange().authenticated()
