@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
+import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -23,6 +24,7 @@ public class ColeccionController {
     private final ICategoriaService categoriaService;
     private final IAlgoritmoDeConsensoService algoritmoDeConsensoService;
     private final IFuenteService fuenteService;
+    private final IContribuyenteService contribuyenteService;
     private final IHechoService hechoService;
     private final IUbicacionService ubicacionService;
 
@@ -100,19 +102,40 @@ public class ColeccionController {
             Model model,
             Authentication authentication
     ) {
-        // En el futuro: traer el hecho concreto
         model.addAttribute("idColeccion", idColeccion);
         model.addAttribute("idHecho", idHecho);
 
-        return this.hechoService.conseguirHechoPorColeccion(idHecho)
-                .flatMap(hecho -> {
-                    System.out.println(hecho);
-                    model.addAttribute("hecho", hecho);
-                    return Mono.just("hechoPorColeccion");
-                })
-                .switchIfEmpty(Mono.defer(() -> {
-                    return Mono.just("error/403");
-                }));
+        // Obtener el ID del usuario actual si está autenticado
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        Mono<Long> idContribuyenteMono = email != null ?
+                contribuyenteService.obtenerContribuyentePorEmail(email)
+                        .map(ContribuyenteDTO::getIdContribuyente)
+                        .switchIfEmpty(Mono.just(-1L)) :
+                Mono.just(-1L);
+
+        return Mono.zip(
+                this.hechoService.conseguirHechoPorColeccion(idHecho),
+                idContribuyenteMono
+        )
+        .flatMap(tuple -> {
+            var hecho = tuple.getT1();
+            var idContribuyenteActual = tuple.getT2();
+            
+            System.out.println(hecho);
+            System.out.println("ID Contribuyente Actual: " + idContribuyenteActual);
+            System.out.println("ID Contribuyente del Hecho: " + hecho.getIdContribuyente());
+            
+            // Convertir -1L a null para la vista
+            Long idContribuyenteParaVista = (idContribuyenteActual != null && idContribuyenteActual == -1L) ? null : idContribuyenteActual;
+            
+            model.addAttribute("hecho", hecho);
+            model.addAttribute("idContribuyenteActual", idContribuyenteParaVista);
+            
+            return Mono.just("hechoPorColeccion");
+        })
+        .switchIfEmpty(Mono.defer(() -> {
+            return Mono.just("error/403");
+        }));
     }
 
     @GetMapping("/nuevaColeccion")

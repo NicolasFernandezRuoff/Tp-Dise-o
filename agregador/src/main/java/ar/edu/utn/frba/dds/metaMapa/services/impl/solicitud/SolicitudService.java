@@ -55,8 +55,7 @@ public class SolicitudService implements ISolicitudService {
         return this.hechoRepository.findById(solicitudDTO.getIdHecho())
                 .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
                 .doOnNext(hecho -> System.out.println("Hecho encontrado: ID=" + hecho.getId()))
-                .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
-                .doOnNext(hecho -> System.out.println("Hecho no tiene solicitud previa"))
+                // Permitir múltiples solicitudes de eliminación para el mismo hecho
                 .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
                 .doOnNext(solicitud -> System.out.println("Solicitud creada en dominio con ID Contribuyente: " + solicitud.getIdContribuyente()))
                 .flatMap(this::loadContribuyenteAndApplyEstado); // cargar contribuyente y aplicar estado
@@ -97,7 +96,16 @@ public class SolicitudService implements ISolicitudService {
                             System.out.println("  - Procesando solicitud ID=" + solicitud.getId() + 
                                              ", ID Hecho=" + solicitud.getHecho().getId() + 
                                              ", Contribuyente=" + (solicitud.getContribuyente() != null ? "ID=" + solicitud.getContribuyente().getContr_id() : "null"));
-                            return SolicitudMapper.toDTO(solicitud, solicitud.estadoReciente());
+                            CambioDeEstado estadoReciente = solicitud.estadoReciente();
+                            if (estadoReciente == null) {
+                                System.err.println("⚠️ Advertencia: Solicitud ID=" + solicitud.getId() + 
+                                                " no tiene cambios de estado. Total cambios: " + 
+                                                (solicitud.getCambiosDeEstado() != null ? solicitud.getCambiosDeEstado().size() : 0));
+                            } else {
+                                System.out.println("    Estado reciente: " + estadoReciente.getEstado() + 
+                                                " (fecha: " + estadoReciente.getFechaCambio() + ")");
+                            }
+                            return SolicitudMapper.toDTO(solicitud, estadoReciente);
                         })
                         .toList()
                 )
@@ -116,17 +124,18 @@ public class SolicitudService implements ISolicitudService {
                 .switchIfEmpty(Mono.error(new RuntimeException("Solicitud no encontrada: ID=" + id)));
     }
 
-    private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
-        System.out.println("Verificando si el hecho ya tiene solicitud...");
-        return this.solicitudRepository.findByHecho_Id(hecho.getId())
-                .doOnNext(s -> System.out.println("⚠️ Hecho ya tiene solicitud: ID Hecho=" + hecho.getId() + ", ID Solicitud=" + s.getId()))
-                .flatMap(s ->
-                        Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId())))
-                .switchIfEmpty(Mono.defer(() -> {
-                    System.out.println("Hecho no tiene solicitud previa");
-                    return Mono.just(hecho);
-                }));
-    }
+    // Método comentado: ahora se permiten múltiples solicitudes de eliminación para el mismo hecho
+    // private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
+    //     System.out.println("Verificando si el hecho ya tiene solicitud...");
+    //     return this.solicitudRepository.findByHecho_Id(hecho.getId())
+    //             .doOnNext(s -> System.out.println(" Hecho ya tiene solicitud: ID Hecho=" + hecho.getId() + ", ID Solicitud=" + s.getId()))
+    //             .flatMap(s ->
+    //                     Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId())))
+    //             .switchIfEmpty(Mono.defer(() -> {
+    //                 System.out.println("Hecho no tiene solicitud previa");
+    //                 return Mono.just(hecho);
+    //             }));
+    // }
 
     private Mono<SolicitudDeEliminacionOutputDTO> applyInitialEstadoAndReturnDTO(SolicitudDeEliminacion solicitud) {
         System.out.println("🔍 Verificando si el motivo es spam...");
@@ -148,13 +157,33 @@ public class SolicitudService implements ISolicitudService {
         System.out.println("Guardando solicitud en BD...");
         System.out.println("  - ID Hecho: " + solicitud.getHecho().getId());
         System.out.println("  - Contribuyente: " + (solicitud.getContribuyente() != null ? "ID=" + solicitud.getContribuyente().getContr_id() : "null"));
+        System.out.println("  - Cambios de estado antes de guardar: " + solicitud.getCambiosDeEstado().size());
+        System.out.println("  - Cambio a guardar: estado=" + cambio.getEstado() + ", fecha=" + cambio.getFechaCambio());
 
         // Guardamos la solicitud junto con el cambio persistido (se puede asi gracias al CASCADE)
         return solicitudRepository.save(solicitud)
-                .doOnNext(s -> System.out.println("Solicitud guardada exitosamente: ID=" + s.getId()))
+                .doOnNext(s -> {
+                    System.out.println("Solicitud guardada exitosamente: ID=" + s.getId());
+                    System.out.println("  - Cambios de estado después de guardar: " + 
+                                     (s.getCambiosDeEstado() != null ? s.getCambiosDeEstado().size() : 0));
+                    if (s.getCambiosDeEstado() != null && !s.getCambiosDeEstado().isEmpty()) {
+                        System.out.println("  - Primer cambio: " + s.getCambiosDeEstado().get(0).getEstado() + 
+                                         " (fecha: " + s.getCambiosDeEstado().get(0).getFechaCambio() + ")");
+                    }
+                })
                 .map(s -> {
-                    SolicitudDeEliminacionOutputDTO dto = SolicitudMapper.toDTO(s, cambio);
-                    System.out.println("DTO creado: ID Solicitud=" + dto.getIdSolicitud() + ", ID Contribuyente=" + dto.getIdContribuyente());
+                    // Usar el estado reciente de la solicitud guardada para asegurar que se cargue desde BD
+                    CambioDeEstado estadoReciente = s.estadoReciente();
+                    if (estadoReciente == null) {
+                        System.err.println(" Advertencia: Solicitud guardada pero sin cambios de estado. Usando el cambio inicial.");
+                        System.err.println("  - Total cambios en memoria: " + 
+                                         (s.getCambiosDeEstado() != null ? s.getCambiosDeEstado().size() : 0));
+                        estadoReciente = cambio;
+                    }
+                    SolicitudDeEliminacionOutputDTO dto = SolicitudMapper.toDTO(s, estadoReciente);
+                    System.out.println("DTO creado: ID Solicitud=" + dto.getIdSolicitud() + 
+                                     ", ID Contribuyente=" + dto.getIdContribuyente() +
+                                     ", Estado=" + (estadoReciente != null ? estadoReciente.getEstado() : "null"));
                     return dto;
                 });
     }

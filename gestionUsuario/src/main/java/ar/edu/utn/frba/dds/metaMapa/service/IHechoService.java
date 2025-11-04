@@ -12,7 +12,7 @@ import java.util.List;
 public interface IHechoService {
     Mono<Void> guardarHecho(HechoInputDTO hecho, List<MultipartFile> fotos, Long idUsuario);
     Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO);
-    Mono<HechoInputDTO> conseguirHechoPorColeccion(Long idHcho);
+    Mono<HechoOutputDTO> conseguirHechoPorColeccion(Long idHcho);
     Flux<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente);
     Mono<HechoOutputDTO> obtenerHechoPorId(Long idHecho);
     Mono<Void> actualizarHecho(Long idHecho, HechoInputDTO hechoActualizado, List<MultipartFile> fotos);

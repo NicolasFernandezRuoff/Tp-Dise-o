@@ -8,6 +8,8 @@ public interface ISolicitudesRepository {
     Mono<SolicitudDeModificacion> generarSolicitud(SolicitudDeModificacion solicitudHecho);
     Mono<SolicitudDeModificacion> buscarSolicitudPorId(Long idSolicitud);
     Flux<SolicitudDeModificacion> obtenerSolicitudes();
+    Flux<SolicitudDeModificacion> obtenerSolicitudesPorContribuyente(Long idContribuyente);
     Boolean esValidaLaSolicitud(Long idSolicitud);
+    Boolean existeSolicitudPendienteParaHecho(Long idHecho);
 
 }

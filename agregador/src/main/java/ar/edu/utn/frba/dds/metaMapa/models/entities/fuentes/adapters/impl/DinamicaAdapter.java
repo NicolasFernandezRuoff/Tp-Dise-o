@@ -14,15 +14,21 @@ public class DinamicaAdapter extends FuenteHechosAdapter implements IDinamicaAda
 
     @Override
     public Void sendDeletedHecho(String baseUrl, String resourcePath, Long idHecho) {
+        // resourcePath ya incluye el idFuente, ej: "/1" o "/1/hechos"
+        // Necesitamos construir: baseUrl + resourcePath + /hechos/{idHecho}/eliminacion
         String uri = String.format("%s%s/hechos/%d%s", baseUrl, resourcePath, idHecho, deletedPath);
-        System.out.println("Enviando a: " + uri);
+        System.out.println("Enviando eliminación de hecho a dinámica: " + uri);
 
         return webClient.patch()
                 .uri(uri)
                 .retrieve()
                 .bodyToMono(Void.class)
                 .timeout(DINAMICA_TIMEOUT)
-                .doOnError(e -> System.err.println("Error al enviar eliminación: " + e.getMessage()))
+                .doOnSuccess(v -> System.out.println(" Hecho eliminado exitosamente en dinámica: ID=" + idHecho))
+                .doOnError(e -> {
+                    System.err.println(" Error al enviar eliminación a dinámica: " + e.getMessage());
+                    e.printStackTrace();
+                })
                 .block(DINAMICA_TIMEOUT);
     }
 

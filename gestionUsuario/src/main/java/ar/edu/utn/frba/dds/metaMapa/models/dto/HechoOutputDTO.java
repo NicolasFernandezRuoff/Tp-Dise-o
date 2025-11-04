@@ -28,6 +28,7 @@ public class HechoOutputDTO {
     private List<String> multimedia;
     private boolean eliminado;
     private LocalDateTime updateAt;
+    private boolean tieneSolicitudEliminacionPendiente;
     
     /**
      * Verifica si el hecho puede ser editado (menos de 7 días desde su creación)
@@ -51,6 +52,19 @@ public class HechoOutputDTO {
         LocalDateTime ahora = LocalDateTime.now();
         long diasDesdeCreacion = ChronoUnit.DAYS.between(fechaAlta, ahora);
         return Math.max(0, 7 - diasDesdeCreacion);
+    }
+    
+    /**
+     * Método helper para obtener la categoría como objeto CategoriaOutputDTO
+     * para compatibilidad con vistas que esperan hecho.categoria.categoria
+     */
+    public CategoriaOutputDTO getCategoriaAsObject() {
+        if (categoria == null) {
+            return null;
+        }
+        CategoriaOutputDTO categoriaDTO = new CategoriaOutputDTO();
+        categoriaDTO.setCategoria(categoria);
+        return categoriaDTO;
     }
 }
 

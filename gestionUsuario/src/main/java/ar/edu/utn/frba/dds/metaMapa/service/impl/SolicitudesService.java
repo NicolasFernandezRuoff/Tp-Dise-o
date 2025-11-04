@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @Service
 public class SolicitudesService implements ISolicitudesService {
@@ -37,13 +40,14 @@ public class SolicitudesService implements ISolicitudesService {
                 .uri("/solicitudes")
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, response -> {
-                    System.err.println("❌ Error HTTP al obtener solicitudes: " + response.statusCode());
+                    System.err.println(" Error HTTP al obtener solicitudes: " + response.statusCode());
                     if (response.statusCode() == HttpStatus.NOT_FOUND) {
                         return Mono.error(new RuntimeException("Endpoint /solicitudes no encontrado"));
                     }
                     return Mono.error(new RuntimeException("Error al obtener solicitudes: " + response.statusCode()));
                 })
-                .bodyToFlux(SolicitudDeEliminacionDTO.class)
+                .bodyToMono(new ParameterizedTypeReference<List<SolicitudDeEliminacionDTO>>() {})
+                .flatMapMany(Flux::fromIterable)
                 .doOnNext(solicitud -> {
                     System.out.println("Solicitud recibida: ID=" + solicitud.getIdSolicitud() + 
                                      ", ID Hecho=" + solicitud.getIdHecho() + 
@@ -72,9 +76,9 @@ public class SolicitudesService implements ISolicitudesService {
                         return Mono.just(solicitud);
                     }
                 })
-                .doOnComplete(() -> System.out.println("✅ Fin de solicitudes de eliminación"))
+                .doOnComplete(() -> System.out.println("Fin de solicitudes de eliminación"))
                 .doOnError(e -> {
-                    System.err.println("❌ Error al obtener solicitudes de eliminación: " + e.getMessage());
+                    System.err.println(" Error al obtener solicitudes de eliminación: " + e.getMessage());
                     e.printStackTrace();
                 });
     }
@@ -82,10 +86,7 @@ public class SolicitudesService implements ISolicitudesService {
     @Override
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente) {
         return webClientDinamica.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/1/solicitudes")
-                        .queryParam("idAdministrador", idContribuyente)
-                        .build())
+                .uri("/1/solicitudes/contribuyente/{idContribuyente}", idContribuyente)
                 .retrieve()
                 .bodyToFlux(SolicitudDeModificacionDTO.class)
                 .flatMap(solicitud -> {
@@ -102,14 +103,36 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
     @Override
-    public Mono<SolicitudDeModificacionDTO> buscarSolicitudPorId(Long id) {
+    public Flux<SolicitudDeModificacionDTO> obtenerTodasLasSolicitudes(Long idAdministrador) {
         return webClientDinamica.get()
-                .uri("/1/solicitudes/{id}?idAdministrador=1", id) // reemplaza con la ruta correcta de tu API
+                .uri(uriBuilder -> uriBuilder
+                        .path("/1/solicitudes")
+                        .queryParam("idAdministrador", idAdministrador)
+                        .build())
+                .retrieve()
+                .bodyToFlux(SolicitudDeModificacionDTO.class)
+                .flatMap(solicitud -> {
+                    Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
+
+                    return contribuyenteService.obtenerContribuyente(idContrib)
+                            .map(contribuyente -> {
+                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
+                                return solicitud;
+                            })
+                            .defaultIfEmpty(solicitud);
+                })
+                .doOnError(e -> System.err.println("Error al obtener todas las solicitudes: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<SolicitudDeModificacionDTO> buscarSolicitudPorId(Long id, Long idContribuyente) {
+        return webClientDinamica.get()
+                .uri("/1/solicitudes/{id}/contribuyente/{idContribuyente}", id, idContribuyente)
                 .retrieve()
                 .bodyToMono(SolicitudDeModificacionDTO.class)
                 .flatMap(solicitud -> {
-                    Long idContribuyente = solicitud.getSolicitudDehecho().getIdContribuyente();
-                    return contribuyenteService.obtenerContribuyente(idContribuyente)
+                    Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
+                    return contribuyenteService.obtenerContribuyente(idContrib)
                             .map(contribuyente -> {
                                 solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
                                 return solicitud;
@@ -117,6 +140,24 @@ public class SolicitudesService implements ISolicitudesService {
                             .defaultIfEmpty(solicitud);
                 })
                 .doOnError(e -> System.err.println("Error al buscar solicitud: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<SolicitudDeModificacionDTO> buscarSolicitudPorIdComoAdmin(Long id, Long idAdministrador) {
+        return webClientDinamica.get()
+                .uri("/1/solicitudes/{id}?idAdministrador={idAdministrador}", id, idAdministrador)
+                .retrieve()
+                .bodyToMono(SolicitudDeModificacionDTO.class)
+                .flatMap(solicitud -> {
+                    Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
+                    return contribuyenteService.obtenerContribuyente(idContrib)
+                            .map(contribuyente -> {
+                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
+                                return solicitud;
+                            })
+                            .defaultIfEmpty(solicitud);
+                })
+                .doOnError(e -> System.err.println("Error al buscar solicitud como admin: " + e.getMessage()));
     }
 
 
@@ -137,6 +178,17 @@ public class SolicitudesService implements ISolicitudesService {
                 .retrieve()
                 .bodyToMono(SolicitudDeModificacionDTO.class)
                 .doOnError(e -> System.err.println("Error al rechazar solicitud: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<SolicitudDeModificacionDTO> aceptarConSugerencia(Long idFuente, Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida) {
+        return webClientDinamica.post()
+                .uri("/{idFuente}/solicitudes/{idSolicitud}/sugerencia?idAdministrador={idAdministrador}",
+                        idFuente, idSolicitud, idAdministrador)
+                .bodyValue(solicitudSugerida)
+                .retrieve()
+                .bodyToMono(SolicitudDeModificacionDTO.class)
+                .doOnError(e -> System.err.println("Error al aceptar con sugerencia: " + e.getMessage()));
     }
 
     @Override
@@ -173,7 +225,7 @@ public class SolicitudesService implements ISolicitudesService {
                         return Mono.just(solicitud);
                     }
                 })
-                .doOnSuccess(s -> System.out.println("✅ Solicitud de eliminación obtenida exitosamente"))
+                .doOnSuccess(s -> System.out.println("Solicitud de eliminación obtenida exitosamente"))
                 .doOnError(e -> {
                     System.err.println("❌ Error al buscar solicitud de eliminación: " + e.getMessage());
                     e.printStackTrace();
@@ -186,20 +238,44 @@ public class SolicitudesService implements ISolicitudesService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> aprobarSolicitudEliminacion(Long idSolicitud) {
-        return webClientDinamica.patch()
+        System.out.println("=== [SOLICITUDES SERVICE] Aprobar Solicitud Eliminación ===");
+        System.out.println("ID Solicitud: " + idSolicitud);
+        System.out.println("Llamando PATCH a /solicitudes/" + idSolicitud + "/aceptacion en Agregador");
+        
+        return webClientAgregador.patch()
                 .uri("/solicitudes/{idSolicitud}/aceptacion", idSolicitud)
                 .retrieve()
-                .bodyToMono(SolicitudDeModificacionDTO.class)
-                .doOnError(e -> System.err.println("Error al aprobar solicitud: " + e.getMessage()));
+                .bodyToMono(SolicitudDeEliminacionDTO.class)
+                .doOnNext(solicitudEliminacion -> {
+                    System.out.println("✅ Solicitud aprobada exitosamente: ID=" + solicitudEliminacion.getIdSolicitud());
+                })
+                .then(Mono.empty())
+                .cast(SolicitudDeModificacionDTO.class)
+                .doOnError(e -> {
+                    System.err.println("❌ Error al aprobar solicitud de eliminación: " + e.getMessage());
+                    e.printStackTrace();
+                });
     }
 
     @Override
     public Mono<SolicitudDeModificacionDTO> rechazarSolicitudEliminacion(Long idSolicitud) {
-        return webClientDinamica.patch()
+        System.out.println("=== [SOLICITUDES SERVICE] Rechazar Solicitud Eliminación ===");
+        System.out.println("ID Solicitud: " + idSolicitud);
+        System.out.println("Llamando PATCH a /solicitudes/" + idSolicitud + "/cancelacion en Agregador");
+        
+        return webClientAgregador.patch()
                 .uri("/solicitudes/{idSolicitud}/cancelacion", idSolicitud)
                 .retrieve()
-                .bodyToMono(SolicitudDeModificacionDTO.class)
-                .doOnError(e -> System.err.println("Error al rechazar solicitud: " + e.getMessage()));
+                .bodyToMono(SolicitudDeEliminacionDTO.class)
+                .doOnNext(solicitudEliminacion -> {
+                    System.out.println("✅ Solicitud rechazada exitosamente: ID=" + solicitudEliminacion.getIdSolicitud());
+                })
+                .then(Mono.empty())
+                .cast(SolicitudDeModificacionDTO.class)
+                .doOnError(e -> {
+                    System.err.println("❌ Error al rechazar solicitud de eliminación: " + e.getMessage());
+                    e.printStackTrace();
+                });
     }
 
     @Override
@@ -228,7 +304,7 @@ public class SolicitudesService implements ISolicitudesService {
                     
                     // Verificar si la respuesta indica rechazo por spam
                     if (responseBody != null && (responseBody.contains("RECHAZADO_SPAM") || responseBody.contains("RECHAZADA_SPAM") || responseBody.contains("spam"))) {
-                        System.out.println("⚠️ Solicitud rechazada por detección de spam");
+                        System.out.println(" Solicitud rechazada por detección de spam");
                         return Mono.error(new RuntimeException("La solicitud fue rechazada automáticamente por detección de spam. Por favor, verifica el contenido del motivo de eliminación."));
                     }
                     

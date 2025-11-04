@@ -12,7 +12,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/agregacion/categorias")
+@RequestMapping("/api/agregacion/categorias")
 public class CategoriaController implements ICategoriaController {
     private final ICategoriaRepository categoriaRepository;
 

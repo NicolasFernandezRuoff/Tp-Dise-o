@@ -85,22 +85,55 @@
     <!-- Estadísticas de Spam -->
     <section class="spam-stats" th:if="${estadisticasSpam != null and not #lists.isEmpty(estadisticasSpam)}">
         <div class="chart-container">
-            <div class="chart-card">
+            <div class="chart-card spam-card">
                 <h3>Estadísticas de Solicitudes Spam</h3>
-                <div class="spam-info">
-                    <div class="spam-item" th:if="${not #lists.isEmpty(estadisticasSpam)}">
-                        <div class="spam-stat">
-                            <span class="spam-label">Total de solicitudes:</span>
-                            <span class="spam-value" th:text="${estadisticasSpam[0].cantidadSolicitudes}">0</span>
+                <div class="spam-content">
+                    <!-- Gráfico de torta -->
+                    <div class="spam-chart-wrapper">
+                        <canvas id="chartSpam"></canvas>
+                    </div>
+                    
+                    <!-- Estadísticas numéricas -->
+                    <div class="spam-stats-grid">
+                        <div class="stat-box stat-total">
+                            <div class="stat-icon">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Total de Solicitudes</span>
+                                <span class="stat-value" th:text="${estadisticasSpam[0].cantidadSolicitudes}">0</span>
+                            </div>
                         </div>
-                        <div class="spam-stat">
-                            <span class="spam-label">Solicitudes marcadas como spam:</span>
-                            <span class="spam-value spam-highlight" th:text="${estadisticasSpam[0].cantidadSpam}">0</span>
+                        
+                        <div class="stat-box stat-spam">
+                            <div class="stat-icon">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Marcadas como Spam</span>
+                                <span class="stat-value" th:text="${estadisticasSpam[0].cantidadSpam}">0</span>
+                            </div>
                         </div>
-                        <div class="spam-stat">
-                            <span class="spam-label">Porcentaje de spam:</span>
-                            <span class="spam-value spam-percentage" 
-                                  th:text="${estadisticasSpam[0].cantidadSolicitudes > 0 ? #numbers.formatDecimal(estadisticasSpam[0].cantidadSpam * 100.0 / estadisticasSpam[0].cantidadSolicitudes, 1, 1) + '%' : '0%'}">0%</span>
+                        
+                        <div class="stat-box stat-clean">
+                            <div class="stat-icon">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Solicitudes Limpias</span>
+                                <span class="stat-value" th:text="${estadisticasSpam[0].cantidadSolicitudes - estadisticasSpam[0].cantidadSpam}">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-box stat-percentage">
+                            <div class="stat-icon">
+                                <i class="bi bi-percent"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Porcentaje de Spam</span>
+                                <span class="stat-value" 
+                                      th:text="${estadisticasSpam[0].cantidadSolicitudes > 0 ? #numbers.formatDecimal(estadisticasSpam[0].cantidadSpam * 100.0 / estadisticasSpam[0].cantidadSolicitudes, 1, 1) + '%' : '0%'}">0%</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -126,7 +159,11 @@
         const estadisticasHoraCategoria = /*[[${estadisticasHoraCategoria}]]*/ [];
         const estadisticasProvinciaCategoria = /*[[${estadisticasProvinciaCategoria}]]*/ [];
         const estadisticasProvinciaColeccion = /*[[${estadisticasProvinciaColeccion}]]*/ [];
+        const estadisticasSpam = /*[[${estadisticasSpam}]]*/ [];
         const error = /*[[${error}]]*/ null;
+        
+        // Hacer disponibles los datos de spam globalmente
+        window.estadisticasSpam = estadisticasSpam;
         
         // Mostrar error en consola si existe
         if (error) {
@@ -142,6 +179,7 @@
     <script th:src="@{/js/estadistica/chartHoraCategoria.js}"></script>
     <script th:src="@{/js/estadistica/chartProvinciaCategoria.js}"></script>
     <script th:src="@{/js/estadistica/chartProvinciaColeccion.js}"></script>
+    <script th:src="@{/js/estadistica/chartSpam.js}"></script>
     <script th:src="@{/js/estadistica/dashboard.js}"></script>
 </body>
 </html>

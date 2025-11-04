@@ -3,7 +3,10 @@ package ar.edu.utn.frba.dds.metaMapa.service.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -28,14 +31,17 @@ public class HechoService implements IHechoService {
 
     private final WebClient webClientDinamica;
     private final WebClient webClientAgregador;
+    private final ISolicitudesService solicitudesService;
 
 
     public HechoService(
             @Value("${APIDinamica.api.base-url}") String baseUrldinamica,
-            @Value("${APIAgregacion.api.base-url}") String baseUrlAgregador) {
+            @Value("${APIAgregacion.api.base-url}") String baseUrlAgregador,
+            ISolicitudesService solicitudesService) {
         System.out.println("Base URL: " + baseUrldinamica + "/hechos");
         this.webClientDinamica = WebClient.builder().baseUrl(baseUrldinamica).build();
         this.webClientAgregador = WebClient.builder().baseUrl(baseUrlAgregador).build();
+        this.solicitudesService = solicitudesService;
     }
 
     @Override
@@ -152,15 +158,175 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Mono<HechoInputDTO> conseguirHechoPorColeccion(Long idHecho) {
+    public Mono<HechoOutputDTO> conseguirHechoPorColeccion(Long idHecho) {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.findAndRegisterModules(); // Para manejar LocalDateTime
+        
         return webClientAgregador.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/navegacion/hechos/{idHecho}")
                         .build(idHecho)
                 )
                 .retrieve()
-                .bodyToMono(HechoInputDTO.class)
-                .doOnError(e -> System.err.println("Error al solicitar hecho: " + e.getMessage()));
+                .bodyToMono(String.class)
+                .map(json -> {
+                    try {
+                        java.util.Map<String, Object> hechoMap = mapper.readValue(json, java.util.Map.class);
+                        System.out.println("JSON recibido del agregador: " + json);
+                        
+                        // Convertir Map del JSON a HechoOutputDTO de gestiónUsuario
+                        HechoOutputDTO hecho = new HechoOutputDTO();
+                        
+                        // Extraer campos básicos
+                        if (hechoMap.get("id") != null) {
+                            Object idObj = hechoMap.get("id");
+                            if (idObj instanceof Number) {
+                                hecho.setId(((Number) idObj).longValue());
+                            }
+                        }
+                        hecho.setTitulo((String) hechoMap.get("titulo"));
+                        hecho.setDescripcion((String) hechoMap.get("descripcion"));
+                        
+                        // Convertir categoría - puede venir como objeto del agregador o como string de dinámica
+                        Object categoriaObj = hechoMap.get("categoria");
+                        if (categoriaObj != null) {
+                            if (categoriaObj instanceof java.util.Map) {
+                                // Viene como objeto del agregador
+                                @SuppressWarnings("unchecked")
+                                java.util.Map<String, Object> categoriaMap = (java.util.Map<String, Object>) categoriaObj;
+                                String categoriaStr = (String) categoriaMap.get("categoria");
+                                hecho.setCategoria(categoriaStr);
+                            } else if (categoriaObj instanceof String) {
+                                // Viene como string de dinámica
+                                hecho.setCategoria((String) categoriaObj);
+                            }
+                        }
+                        
+                        // Convertir ubicación
+                        Object ubicacionObj = hechoMap.get("ubicacion");
+                        if (ubicacionObj != null && ubicacionObj instanceof java.util.Map) {
+                            @SuppressWarnings("unchecked")
+                            java.util.Map<String, Object> ubicacionMap = (java.util.Map<String, Object>) ubicacionObj;
+                            UbicacionDTO ubicacionDTO = new UbicacionDTO();
+                            
+                            // El agregador tiene calleAltura en lugar de calle y altura separados
+                            String calleAltura = (String) ubicacionMap.get("calleAltura");
+                            if (calleAltura != null && !calleAltura.isEmpty()) {
+                                String[] partes = calleAltura.split("\\s+");
+                                if (partes.length > 0) {
+                                    ubicacionDTO.setCalle(partes[0]);
+                                    if (partes.length > 1) {
+                                        try {
+                                            ubicacionDTO.setAltura(Long.parseLong(partes[1]));
+                                        } catch (NumberFormatException e) {
+                                            ubicacionDTO.setCalle(calleAltura);
+                                        }
+                                    } else {
+                                        ubicacionDTO.setCalle(calleAltura);
+                                    }
+                                } else {
+                                    ubicacionDTO.setCalle(calleAltura);
+                                }
+                            }
+                            
+                            ubicacionDTO.setLatitud((String) ubicacionMap.get("latitud"));
+                            ubicacionDTO.setLongitud((String) ubicacionMap.get("longitud"));
+                            
+                            // Convertir localidad
+                            Object localidadObj = ubicacionMap.get("localidad");
+                            if (localidadObj != null && localidadObj instanceof java.util.Map) {
+                                @SuppressWarnings("unchecked")
+                                java.util.Map<String, Object> localidadMap = (java.util.Map<String, Object>) localidadObj;
+                                LocalidadDTO localidadDTO = new LocalidadDTO();
+                                localidadDTO.setNombre((String) localidadMap.get("nombre"));
+                                ubicacionDTO.setLocalidad(localidadDTO);
+                            }
+                            
+                            hecho.setUbicacion(ubicacionDTO);
+                        }
+                        
+                        // Convertir fechaAcontecimiento (puede venir como LocalDateTime serializado o como String)
+                        Object fechaObj = hechoMap.get("fechaAcontecimiento");
+                        if (fechaObj != null) {
+                            if (fechaObj instanceof java.util.List) {
+                                // Formato ISO-8601 como array [año, mes, día, hora, minuto, segundo]
+                                @SuppressWarnings("unchecked")
+                                java.util.List<Number> fechaArray = (java.util.List<Number>) fechaObj;
+                                if (fechaArray.size() >= 3) {
+                                    java.time.LocalDateTime fecha = java.time.LocalDateTime.of(
+                                        fechaArray.get(0).intValue(),
+                                        fechaArray.get(1).intValue(),
+                                        fechaArray.size() > 2 ? fechaArray.get(2).intValue() : 1,
+                                        fechaArray.size() > 3 ? fechaArray.get(3).intValue() : 0,
+                                        fechaArray.size() > 4 ? fechaArray.get(4).intValue() : 0,
+                                        fechaArray.size() > 5 ? fechaArray.get(5).intValue() : 0
+                                    );
+                                    hecho.setFechaAcontecimiento(fecha.toString());
+                                } else {
+                                    hecho.setFechaAcontecimiento(fechaObj.toString());
+                                }
+                            } else {
+                                // Intentar parsear como String o LocalDateTime
+                                String fechaStr = fechaObj.toString();
+                                try {
+                                    java.time.LocalDateTime fecha = java.time.LocalDateTime.parse(fechaStr);
+                                    hecho.setFechaAcontecimiento(fecha.toString());
+                                } catch (Exception e) {
+                                    hecho.setFechaAcontecimiento(fechaStr);
+                                }
+                            }
+                        }
+                        
+                        // Otros campos
+                        Object fechaAltaObj = hechoMap.get("fechaAlta");
+                        if (fechaAltaObj != null) {
+                            try {
+                                String fechaAltaStr = fechaAltaObj.toString();
+                                hecho.setFechaAlta(java.time.LocalDateTime.parse(fechaAltaStr));
+                            } catch (Exception e) {
+                                // Ignorar error de parsing
+                            }
+                        }
+                        
+                        Object idContribObj = hechoMap.get("idContribuyente");
+                        if (idContribObj != null && idContribObj instanceof Number) {
+                            hecho.setIdContribuyente(((Number) idContribObj).longValue());
+                        }
+                        
+                        Object multimediaObj = hechoMap.get("multimedia");
+                        if (multimediaObj instanceof java.util.List) {
+                            @SuppressWarnings("unchecked")
+                            List<String> multimedia = (List<String>) multimediaObj;
+                            hecho.setMultimedia(multimedia);
+                        }
+                        
+                        Object eliminadoObj = hechoMap.get("eliminado");
+                        if (eliminadoObj instanceof Boolean) {
+                            hecho.setEliminado((Boolean) eliminadoObj);
+                        }
+                        
+                        Object updateAtObj = hechoMap.get("updateAt");
+                        if (updateAtObj != null) {
+                            try {
+                                String updateAtStr = updateAtObj.toString();
+                                hecho.setUpdateAt(java.time.LocalDateTime.parse(updateAtStr));
+                            } catch (Exception e) {
+                                // Ignorar error de parsing
+                            }
+                        }
+                        
+                        return hecho;
+                    } catch (Exception e) {
+                        System.err.println("Error deserializando JSON del agregador: " + e.getMessage());
+                        e.printStackTrace();
+                        throw new RuntimeException("Error deserializando JSON del agregador", e);
+                    }
+                })
+                .doOnError(e -> {
+                    System.err.println("Error al solicitar hecho: " + e.getMessage());
+                    e.printStackTrace();
+                });
     }
 
     @Override
@@ -171,7 +337,27 @@ public class HechoService implements IHechoService {
                 .bodyToFlux(HechoOutputDTO.class)
                 .filter(hecho -> hecho.getIdContribuyente() != null && 
                                 hecho.getIdContribuyente().equals(idContribuyente))
+                .flatMap(hecho -> verificarSolicitudEliminacionPendiente(hecho))
                 .doOnError(e -> System.err.println("Error al obtener hechos del contribuyente: " + e.getMessage()));
+    }
+    
+    /**
+     * Verifica si un hecho tiene una solicitud de eliminación pendiente
+     */
+    private Mono<HechoOutputDTO> verificarSolicitudEliminacionPendiente(HechoOutputDTO hecho) {
+        return solicitudesService.obtenerSolicitudesEliminacion()
+                .filter(solicitud -> solicitud.getIdHecho().equals(hecho.getId()))
+                .hasElements()
+                .map(tieneSolicitud -> {
+                    hecho.setTieneSolicitudEliminacionPendiente(tieneSolicitud);
+                    return hecho;
+                })
+                .defaultIfEmpty(hecho)
+                .onErrorResume(error -> {
+                    System.err.println("Error verificando solicitud de eliminación para hecho " + hecho.getId() + ": " + error.getMessage());
+                    hecho.setTieneSolicitudEliminacionPendiente(false);
+                    return Mono.just(hecho);
+                });
     }
 
     @Override

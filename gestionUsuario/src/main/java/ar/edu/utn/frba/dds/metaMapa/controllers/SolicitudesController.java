@@ -31,14 +31,14 @@ public class SolicitudesController {
         if (email != null) {
             return contribuyenteService.obtenerContribuyentePorEmail(email)
                     .flatMap(contribuyenteDTO ->
-                            solicitudesService.obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
+                            solicitudesService.obtenerTodasLasSolicitudes(contribuyenteDTO.getIdContribuyente())
                                     .collectList()
                                     .flatMap(listaCompleta -> {
                                         model.addAttribute("SolicitudesModificacion", listaCompleta);
                                         System.out.println("SolicitudesModificacion: " + listaCompleta);
 
                                         if (idSeleccionado != null) {
-                                            return solicitudesService.buscarSolicitudPorId(idSeleccionado)
+                                            return solicitudesService.buscarSolicitudPorIdComoAdmin(idSeleccionado, contribuyenteDTO.getIdContribuyente())
                                                     .doOnSuccess(solicitud -> {
                                                         model.addAttribute("solicitudSeleccionada", solicitud);
                                                     })
@@ -96,7 +96,7 @@ public class SolicitudesController {
         return solicitudesService.obtenerSolicitudesEliminacion()
                 .collectList()
                 .flatMap(listaCompleta -> {
-                    model.addAttribute("SolicitudesEliminacion", listaCompleta);
+                    model.addAttribute("solicitudesEliminacion", listaCompleta);
 
                     if (idSeleccionado != null) {
                         return solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado)
@@ -139,13 +139,8 @@ public class SolicitudesController {
                     
                     // Determinar el tipo de error y mostrar mensaje apropiado
                     String mensajeError = error.getMessage();
-                    if (mensajeError != null && (
-                            mensajeError.contains("HechoAlreadyRequested") || 
-                            mensajeError.contains("ya ha sido solicitado") ||
-                            mensajeError.contains("solicitado para eliminar")
-                        )) {
-                        return Mono.just("redirect:/?error=solicitudYaExiste");
-                    } else if (mensajeError != null && mensajeError.contains("spam")) {
+                    // Nota: Ya no se verifica si ya existe solicitud, se permiten múltiples solicitudes
+                    if (mensajeError != null && mensajeError.contains("spam")) {
                         return Mono.just("redirect:/?error=solicitudSpam");
                     } else {
                         return Mono.just("redirect:/?error=solicitudEliminacionFallida");
@@ -154,17 +149,25 @@ public class SolicitudesController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/solicitudesEliminacion/{idSolicitud}/aprobar")
+    @PostMapping("/eliminacion/{idSolicitud}/aprobar")
     public Mono<String> aprobarSolicitudEliminacion(@PathVariable Long idSolicitud) {
         return solicitudesService.aprobarSolicitudEliminacion(idSolicitud)
-                .then(Mono.just("redirect:/solicitudes/eliminacion"));
+                .then(Mono.just("redirect:/solicitudes/eliminacion?success=aprobada"))
+                .onErrorResume(error -> {
+                    System.err.println("Error al aprobar solicitud: " + error.getMessage());
+                    return Mono.just("redirect:/solicitudes/eliminacion?error=aprobar");
+                });
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/solicitudesEliminacion/{idSolicitud}/rechazar")
+    @PostMapping("/eliminacion/{idSolicitud}/rechazar")
     public Mono<String> rechazarSolicitudEliminacion(@PathVariable Long idSolicitud) {
         return solicitudesService.rechazarSolicitudEliminacion(idSolicitud)
-                .then(Mono.just("redirect:/solicitudes/eliminacion"));
+                .then(Mono.just("redirect:/solicitudes/eliminacion?success=rechazada"))
+                .onErrorResume(error -> {
+                    System.err.println("Error al rechazar solicitud: " + error.getMessage());
+                    return Mono.just("redirect:/solicitudes/eliminacion?error=rechazar");
+                });
     }
 
     /**
@@ -237,7 +240,7 @@ public class SolicitudesController {
                                 .then(Mono.defer(() -> {
                                     if (idSeleccionado != null && tipo != null) {
                                         if ("modificacion".equals(tipo)) {
-                                            return solicitudesService.buscarSolicitudPorId(idSeleccionado)
+                                            return solicitudesService.buscarSolicitudPorId(idSeleccionado, contribuyenteDTO.getIdContribuyente())
                                                     .doOnSuccess(solicitud -> {
                                                         model.addAttribute("solicitudSeleccionada", solicitud);
                                                         model.addAttribute("solicitudSeleccionadaElim", null);
@@ -300,7 +303,7 @@ public class SolicitudesController {
                     .flatMap(contribuyenteDTO -> {
                         // Obtener todas las solicitudes de modificación con manejo de errores
                         Mono<Void> solicitudesModificacion = solicitudesService
-                                .obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente())
+                                .obtenerTodasLasSolicitudes(contribuyenteDTO.getIdContribuyente())
                                 .collectList()
                                 .doOnSuccess(lista -> {
                                     model.addAttribute("solicitudesModificacion", lista != null ? lista : List.of());
@@ -330,7 +333,7 @@ public class SolicitudesController {
                                 .then(Mono.defer(() -> {
                                     if (idSeleccionado != null && tipo != null) {
                                         if ("modificacion".equals(tipo)) {
-                                            return solicitudesService.buscarSolicitudPorId(idSeleccionado)
+                                            return solicitudesService.buscarSolicitudPorIdComoAdmin(idSeleccionado, contribuyenteDTO.getIdContribuyente())
                                                     .doOnSuccess(solicitud -> {
                                                         model.addAttribute("solicitudSeleccionada", solicitud);
                                                         model.addAttribute("solicitudSeleccionadaElim", null);
@@ -359,7 +362,7 @@ public class SolicitudesController {
                                     }
                                     model.addAttribute("solicitudSeleccionada", null);
                                     model.addAttribute("solicitudSeleccionadaElim", null);
-                                    return Mono.just("misSolicitudesAdmin");
+                                    return Mono.just("solicitudes/administrador/mis-solicitudes");
                                 }));
                     })
                     .onErrorResume(error -> {
@@ -369,7 +372,7 @@ public class SolicitudesController {
                         model.addAttribute("solicitudesEliminacion", List.of());
                         model.addAttribute("solicitudSeleccionada", null);
                         model.addAttribute("solicitudSeleccionadaElim", null);
-                        return Mono.just("misSolicitudesAdmin");
+                        return Mono.just("solicitudes/administrador/mis-solicitudes");
                     });
         }
         return Mono.just("redirect:/error/403");

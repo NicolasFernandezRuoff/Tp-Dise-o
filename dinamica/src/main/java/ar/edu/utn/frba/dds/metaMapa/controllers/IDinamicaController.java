@@ -24,7 +24,9 @@ public interface IDinamicaController {
     Mono<HechoDTO> actualizarHecho(Long idFuente, Long idHecho, String hechoJson, Flux<FilePart> imagenes) throws JsonProcessingException;
     Mono<SolicitudDeModificacionDTO> crearSolicitud(Long idFuente, SolicitudDeModificacionDTO solicitud);
     Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idFuente,Long idAdministrador);
+    Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPorContribuyente(Long idFuente, Long idContribuyente);
     Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorId(Long idFuente,Long idSolicitud, Long idAdministrador);
+    Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorIdParaContribuyente(Long idFuente, Long idSolicitud, Long idContribuyente);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idFuente,Long idSolicitud, Long idAdministrador);
     Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idFuente,Long idSolicitud, Long idAdministrador);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idFuente,Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);

@@ -148,6 +148,14 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.obtenerSolicitudes(idAdministrador);
     }
 
+    @Override
+    @GetMapping("{idFuente}/solicitudes/contribuyente/{idContribuyente}")
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPorContribuyente(
+            @PathVariable Long idFuente,
+            @PathVariable Long idContribuyente
+    ){
+        return this.dinamicaService.obtenerSolicitudesPorContribuyente(idContribuyente);
+    }
 
     @Override
     @GetMapping("{idFuente}/solicitudes/{idsolicitud}")
@@ -157,6 +165,16 @@ public class DinamicaController implements IDinamicaController {
             @RequestParam Long idAdministrador
     ){
         return this.dinamicaService.obtenerSolicitudesPorId(idAdministrador, idsolicitud);
+    }
+
+    @Override
+    @GetMapping("{idFuente}/solicitudes/{idsolicitud}/contribuyente/{idContribuyente}")
+    public Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorIdParaContribuyente(
+            @PathVariable Long idFuente,
+            @PathVariable Long idsolicitud,
+            @PathVariable Long idContribuyente
+    ){
+        return this.dinamicaService.obtenerSolicitudesPorIdParaContribuyente(idContribuyente, idsolicitud);
     }
 
     @Override

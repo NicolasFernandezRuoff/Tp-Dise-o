@@ -211,18 +211,84 @@
             <div id="hechosColumna" class="col-12">
                 <div class="row g-3">
                     <div class="col-md-6" th:each="hecho : ${coleccion.hechosPorColeccion}">
-                        <form th:action="@{'/colecciones/' + ${coleccion.id} + '/hecho/' + ${hecho.id}}" method="get">
-                            <button type="submit" class="card h-100 shadow-sm border-0 w-100 text-start p-0"
-                                    style="background:none; border:none; cursor:pointer;">
-                                <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"
-                                     class="card-img-top" th:alt="${hecho.titulo}">
-                                <div class="card-body">
-                                    <h5 class="card-title" th:text="${hecho.titulo}"></h5>
-                                    <p class="card-text text-muted" th:text="${hecho.descripcion}"></p>
-                                    <small class="text-secondary" th:text="${hecho.fechaAcontecimiento}"></small>
+                        <div class="card h-100 shadow-sm border-0">
+                            <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"
+                                 class="card-img-top" th:alt="${hecho.titulo}">
+                            <div class="card-body">
+                                <h5 class="card-title" th:text="${hecho.titulo}"></h5>
+                                <p class="card-text text-muted" th:text="${hecho.descripcion}"></p>
+                                <small class="text-secondary" th:text="${hecho.fechaAcontecimiento}"></small>
+                            </div>
+                            <div class="card-footer bg-light border-0">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <form th:action="@{'/colecciones/' + ${coleccion.id} + '/hecho/' + ${hecho.id}}" method="get" class="flex-grow-1">
+                                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                                            <i class="bi bi-eye"></i> Ver Detalle
+                                        </button>
+                                    </form>
+                                    
+                                    <button type="button" 
+                                            class="btn btn-outline-danger btn-sm"
+                                            data-bs-toggle="modal" 
+                                            th:attr="data-bs-target='#modalSolicitarEliminacionColeccion' + ${hecho.id}">
+                                        <i class="bi bi-trash3"></i> Eliminar
+                                    </button>
                                 </div>
-                            </button>
-                        </form>
+                            </div>
+                        </div>
+
+                        <!-- Modal de solicitud de eliminación -->
+                        <div class="modal fade" th:id="'modalSolicitarEliminacionColeccion' + ${hecho.id}" 
+                             tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form th:action="@{/solicitudes/eliminacion}" method="post">
+                                        <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+                                        
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" 
+                                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        
+                                        <div class="modal-body">
+                                            <div class="alert alert-warning">
+                                                <i class="bi bi-info-circle"></i> 
+                                                <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
+                                            </div>
+                                            
+                                            <h6 th:text="${hecho.titulo}">Título del hecho</h6>
+                                            
+                                            <div class="mb-3 mt-3">
+                                                <label for="motivoEliminacion" class="form-label">
+                                                    Motivo de eliminación <span class="text-danger">*</span>
+                                                </label>
+                                                <textarea class="form-control" 
+                                                          th:id="'motivoEliminacion' + ${hecho.id}"
+                                                          name="motivoDeEliminacion" 
+                                                          rows="5" 
+                                                          placeholder="Explica por qué solicitas la eliminación de este hecho..."
+                                                          required></textarea>
+                                                <div class="form-text">
+                                                    Proporciona una razón clara para que el administrador pueda evaluar tu solicitud.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                Cancelar
+                                            </button>
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="bi bi-send"></i> Enviar Solicitud
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -259,6 +325,7 @@
                 }
             });
         }
+
     });
 </script>
 </body>

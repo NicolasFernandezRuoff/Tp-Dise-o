@@ -300,53 +300,129 @@
     margin-top: 30px;
 }
 
-.spam-info {
-    padding: 20px;
+.spam-card {
+    max-width: 100%;
 }
 
-.spam-item {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 15px;
-    border-left: 4px solid #e74c3c;
-}
-
-.spam-stat {
-    display: flex;
-    justify-content: space-between;
+.spam-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
     align-items: center;
-    margin-bottom: 10px;
-    padding: 8px 0;
-    border-bottom: 1px solid #e9ecef;
 }
 
-.spam-stat:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
+.spam-chart-wrapper {
+    position: relative;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.spam-label {
-    font-weight: 500;
-    color: #495057;
+.spam-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
 }
 
-.spam-value {
-    font-weight: 600;
-    font-size: 1.1rem;
-    color: #2c3e50;
+.stat-box {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-left: 4px solid;
 }
 
-.spam-highlight {
+.stat-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stat-total {
+    border-left-color: #3498db;
+}
+
+.stat-spam {
+    border-left-color: #e74c3c;
+}
+
+.stat-clean {
+    border-left-color: #27ae60;
+}
+
+.stat-percentage {
+    border-left-color: #f39c12;
+}
+
+.stat-icon {
+    font-size: 2rem;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stat-total .stat-icon {
+    color: #3498db;
+}
+
+.stat-spam .stat-icon {
     color: #e74c3c;
-    background: rgba(231, 76, 60, 0.1);
-    padding: 4px 8px;
-    border-radius: 4px;
 }
 
-.spam-percentage {
+.stat-clean .stat-icon {
     color: #27ae60;
-    background: rgba(39, 174, 96, 0.1);
-    padding: 4px 8px;
-    border-radius: 4px;
+}
+
+.stat-percentage .stat-icon {
+    color: #f39c12;
+}
+
+.stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1;
+}
+
+/* Responsive para estadísticas de spam */
+@media (max-width: 992px) {
+    .spam-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .spam-chart-wrapper {
+        height: 250px;
+    }
+}
+
+@media (max-width: 576px) {
+    .spam-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+    }
 }

@@ -22,10 +22,19 @@ public class SolicitudInputDTO {
     private EstadoRecienteDTO estadoReciente;
     
     public Solicitud fromEntity() {
+        // Logging para debug
+        if (estadoReciente == null) {
+            System.out.println("[SolicitudInputDTO] estadoReciente es null para solicitud ID=" + id);
+        } else {
+            System.out.println("[SolicitudInputDTO] estadoReciente no es null. Estado=" + estadoReciente.getEstado() + " para solicitud ID=" + id);
+        }
+        
         // Obtener el estado desde estadoReciente si existe, si no, usar null
         EstadoSolicitud estado = estadoReciente != null && estadoReciente.getEstado() != null
                 ? convertirEstado(estadoReciente.getEstado())
                 : null;
+        
+        System.out.println("[SolicitudInputDTO] Estado convertido: " + estado + " para solicitud ID=" + id);
         
         return Solicitud.builder()
                 .estadoSolicitud(estado)

@@ -46,9 +46,7 @@ public class SolicitudDeEliminacion {
     public SolicitudDeEliminacion(Hecho hecho, // ← Cambiado de Long a Hecho
                                   String motivoDeEliminacion,
                                   Long idContribuyente) throws CampoObligatorioException {
-        if(motivoDeEliminacion.length() < caracteresMinimos)
-            throw new CampoObligatorioException(motivoDeEliminacion);
-
+        // Sin validación de caracteres mínimos en producción
         this.hecho = hecho;
         this.motivoDeEliminacion = motivoDeEliminacion;
         this.idContribuyente = idContribuyente;

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.EstadoModificacion;
 import ar.edu.utn.frba.dds.metaMapa.service.*;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
@@ -183,7 +184,7 @@ public class HechosController {
     }
 
     /**
-     * Vista de edición de un hecho propio (solo si tiene menos de 7 días)
+     * Vista de solicitud de modificación de un hecho propio (solo si tiene menos de 7 días)
      */
     @GetMapping("/{idHecho}/editar")
     public Mono<String> editarHecho(
@@ -197,53 +198,106 @@ public class HechosController {
         }
 
         return contribuyenteService.obtenerContribuyentePorEmail(email)
-                .flatMap(contribuyenteDTO ->
-                        hechosService.obtenerHechoPorId(idHecho)
-                                .flatMap(hecho -> {
-                                    // Verificar que el hecho pertenece al contribuyente
-                                    if (!hecho.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente())) {
-                                        return Mono.just("redirect:/error/403");
-                                    }
+                .flatMap(contribuyenteDTO -> {
+                    return hechosService.obtenerHechoPorId(idHecho)
+                            .flatMap(hecho -> {
+                                // Verificar pertenencia y plazo
+                                if (!hecho.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente())) {
+                                    return Mono.just("redirect:/error/403");
+                                }
 
-                                    // Verificar que tiene menos de 7 días
-                                    if (!hecho.puedeSerEditado()) {
-                                        model.addAttribute("error", "Este hecho ya no puede ser editado. Han pasado más de 7 días desde su creación.");
-                                        return Mono.just("redirect:/hechos/mis-hechos?error=tiempoExpirado");
-                                    }
+                                if (!hecho.puedeSerEditado()) {
+                                    model.addAttribute("error", "Este hecho ya no puede ser modificado. Han pasado más de 7 días desde su creación.");
+                                    return Mono.just("redirect:/hechos/mis-hechos?error=tiempoExpirado");
+                                }
 
-                                    // Cargar categorías
-                                    return categoriaService.obtenerCategorias()
-                                            .collectList()
-                                            .flatMap(categorias -> {
-                                                // Formatear fecha para el input date (YYYY-MM-DD)
-                                                String fechaFormateada = null;
-                                                if (hecho.getFechaAcontecimiento() != null) {
-                                                    try {
-                                                        // Intentar parsear como LocalDateTime
-                                                        LocalDateTime fecha = LocalDateTime.parse(hecho.getFechaAcontecimiento());
-                                                        fechaFormateada = fecha.toLocalDate().toString();
-                                                    } catch (Exception e) {
-                                                        // Si falla, intentar extraer solo la parte de fecha
-                                                        String fechaStr = hecho.getFechaAcontecimiento();
-                                                        if (fechaStr.length() >= 10) {
-                                                            fechaFormateada = fechaStr.substring(0, 10);
-                                                        }
+                                // Cargar categorías
+                                return categoriaService.obtenerCategorias()
+                                        .collectList()
+                                        .flatMap(categorias -> {
+                                            // Formatear fecha para el input date (YYYY-MM-DD)
+                                            String fechaFormateada = null;
+                                            if (hecho.getFechaAcontecimiento() != null) {
+                                                try {
+                                                    LocalDateTime fecha = LocalDateTime.parse(hecho.getFechaAcontecimiento());
+                                                    fechaFormateada = fecha.toLocalDate().toString();
+                                                } catch (Exception e) {
+                                                    String fechaStr = hecho.getFechaAcontecimiento();
+                                                    if (fechaStr.length() >= 10) {
+                                                        fechaFormateada = fechaStr.substring(0, 10);
                                                     }
                                                 }
-                                                
-                                                model.addAttribute("hecho", hecho);
-                                                model.addAttribute("fechaFormateada", fechaFormateada);
-                                                model.addAttribute("categorias", categorias);
-                                                model.addAttribute("diasRestantes", hecho.diasRestantesParaEditar());
-                                                return Mono.just("editarHecho");
-                                            });
-                                })
-                )
+                                            }
+                                            
+                                            model.addAttribute("hecho", hecho);
+                                            model.addAttribute("fechaFormateada", fechaFormateada);
+                                            model.addAttribute("categorias", categorias);
+                                            model.addAttribute("diasRestantes", hecho.diasRestantesParaEditar());
+                                            return Mono.just("editarHecho");
+                                        });
+                            });
+                })
                 .switchIfEmpty(Mono.just("redirect:/error/404"));
     }
 
     /**
-     * Actualizar un hecho propio (solo si tiene menos de 7 días)
+     * Vista para aceptar con modificaciones (solo administradores)
+     */
+    @GetMapping("/solicitudes/{solicitudId}/aceptar-con-modificaciones")
+    public Mono<String> aceptarConModificaciones(
+            @PathVariable Long solicitudId,
+            Model model,
+            Authentication authentication
+    ) {
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email == null) {
+            return Mono.just("redirect:/login");
+        }
+
+        boolean esAdmin = authentication.getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!esAdmin) {
+            return Mono.just("redirect:/error/403");
+        }
+
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
+                .flatMap(contribuyenteDTO -> {
+                    return solicitudesService.buscarSolicitudPorIdComoAdmin(solicitudId, contribuyenteDTO.getIdContribuyente())
+                            .flatMap(solicitud -> {
+                                // Usar los datos de la solicitud (cambios propuestos)
+                                HechoInputDTO hechoConCambios = solicitud.getSolicitudDehecho();
+                                
+                                return categoriaService.obtenerCategorias()
+                                        .collectList()
+                                        .flatMap(categorias -> {
+                                            // Formatear fecha para el input date (YYYY-MM-DD)
+                                            String fechaFormateada = null;
+                                            if (hechoConCambios.getFechaAcontecimiento() != null) {
+                                                try {
+                                                    LocalDateTime fecha = LocalDateTime.parse(hechoConCambios.getFechaAcontecimiento());
+                                                    fechaFormateada = fecha.toLocalDate().toString();
+                                                } catch (Exception e) {
+                                                    String fechaStr = hechoConCambios.getFechaAcontecimiento();
+                                                    if (fechaStr.length() >= 10) {
+                                                        fechaFormateada = fechaStr.substring(0, 10);
+                                                    }
+                                                }
+                                            }
+                                            
+                                            model.addAttribute("hecho", hechoConCambios);
+                                            model.addAttribute("fechaFormateada", fechaFormateada);
+                                            model.addAttribute("categorias", categorias);
+                                            model.addAttribute("solicitudId", solicitudId);
+                                            return Mono.just("aceptarConModificaciones");
+                                        });
+                            });
+                })
+                .switchIfEmpty(Mono.just("redirect:/error/404"));
+    }
+
+    /**
+     * Crear solicitud de modificación de un hecho propio (solo si tiene menos de 7 días)
      */
     @PostMapping("/{idHecho}/actualizar")
     public Mono<String> actualizarHecho(
@@ -261,7 +315,7 @@ public class HechosController {
                 .flatMap(contribuyenteDTO ->
                         hechosService.obtenerHechoPorId(idHecho)
                                 .flatMap(hecho -> {
-                                    // Verificar pertenencia y plazo de 7 días
+                                    // Verificar pertenencia y plazo
                                     if (!hecho.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente())) {
                                         return Mono.just("redirect:/error/403");
                                     }
@@ -270,16 +324,69 @@ public class HechosController {
                                         return Mono.just("redirect:/hechos/mis-hechos?error=tiempoExpirado");
                                     }
 
-                                    // Actualizar el hecho
+                                    // Establecer el contribuyente
                                     hechoActualizado.setIdContribuyente(contribuyenteDTO.getIdContribuyente());
-                                    return hechosService.actualizarHecho(idHecho, hechoActualizado, fotos)
-                                            .thenReturn("redirect:/hechos/mis-hechos?success=actualizado");
+                                    
+                                    SolicitudDeModificacionDTO solicitudDTO = SolicitudDeModificacionDTO.builder()
+                                            .idHecho(idHecho)
+                                            .solicitudDehecho(hechoActualizado)
+                                            .estado(EstadoModificacion.PENDIENTE)
+                                            .build();
+                                    
+                                    // Crear solicitud normal
+                                    return solicitudesService.crearSolicitudDeModificacion(solicitudDTO)
+                                            .thenReturn("redirect:/hechos/mis-hechos?success=solicitudCreada");
                                 })
                 )
                 .switchIfEmpty(Mono.just("redirect:/error/404"))
                 .onErrorResume(error -> {
-                    System.err.println("Error actualizando hecho: " + error.getMessage());
-                    return Mono.just("redirect:/hechos/mis-hechos?error=actualizacion");
+                    System.err.println("Error al procesar solicitud de modificación: " + error.getMessage());
+                    return Mono.just("redirect:/hechos/mis-hechos?error=solicitudModificacion");
+                });
+    }
+
+    /**
+     * Aceptar con modificaciones - endpoint para administradores
+     */
+    @PostMapping("/solicitudes/{solicitudId}/aceptar-con-sugerencia")
+    public Mono<String> aceptarConSugerencia(
+            @PathVariable Long solicitudId,
+            @ModelAttribute HechoInputDTO hechoActualizado,
+            @RequestParam("imagenes") List<MultipartFile> fotos,
+            Authentication authentication
+    ) {
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email == null) {
+            return Mono.just("redirect:/login");
+        }
+
+        boolean esAdmin = authentication.getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!esAdmin) {
+            return Mono.just("redirect:/error/403");
+        }
+
+        return contribuyenteService.obtenerContribuyentePorEmail(email)
+                .flatMap(contribuyenteDTO -> {
+                    return solicitudesService.buscarSolicitudPorIdComoAdmin(solicitudId, contribuyenteDTO.getIdContribuyente())
+                            .flatMap(solicitudOriginal -> {
+                                // Establecer el contribuyente original del hecho
+                                hechoActualizado.setIdContribuyente(solicitudOriginal.getSolicitudDehecho().getIdContribuyente());
+                                
+                                SolicitudDeModificacionDTO solicitudConSugerencia = SolicitudDeModificacionDTO.builder()
+                                        .idHecho(solicitudOriginal.getIdHecho())
+                                        .solicitudDehecho(hechoActualizado)
+                                        .estado(EstadoModificacion.ACEPTADO_CON_SUGERENCIA)
+                                        .build();
+                                
+                                return solicitudesService.aceptarConSugerencia(1L, solicitudId, contribuyenteDTO.getIdContribuyente(), solicitudConSugerencia)
+                                        .thenReturn("redirect:/solicitudes/pendientes?success=aceptadoConSugerencia");
+                            });
+                })
+                .onErrorResume(error -> {
+                    System.err.println("Error al aceptar con sugerencia: " + error.getMessage());
+                    return Mono.just("redirect:/solicitudes/pendientes?error=aceptarConSugerencia");
                 });
     }
 }

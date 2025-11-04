@@ -55,7 +55,7 @@
                 
                 <!-- Solicitudes de Modificación -->
                 <a th:each="solicitud : ${solicitudesModificacion}"
-                   th:href="@{/administrador/mis-solicitudes(id=${solicitud.idModificacion}, tipo='modificacion')}"
+                   th:href="@{/solicitudes/administrador/mis-solicitudes(id=${solicitud.idModificacion}, tipo='modificacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
                    th:attr="data-tipo='modificacion', data-estado=${solicitud.estado}"
                    th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
@@ -90,7 +90,7 @@
 
                 <!-- Solicitudes de Eliminación -->
                 <a th:each="solicitud : ${solicitudesEliminacion}"
-                   th:href="@{/administrador/mis-solicitudes(id=${solicitud.idSolicitud}, tipo='eliminacion')}"
+                   th:href="@{/solicitudes/administrador/mis-solicitudes(id=${solicitud.idSolicitud}, tipo='eliminacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
                    th:attr="data-tipo='eliminacion', data-estado=${solicitud.estadoReciente != null ? solicitud.estadoReciente.estado : 'PENDIENTE'}"
                    th:classappend="${solicitudSeleccionadaElim != null and solicitud.idSolicitud == solicitudSeleccionadaElim.idSolicitud} ? ' active'">
@@ -350,13 +350,13 @@
                     <!-- Acciones -->
                     <div class="d-flex gap-3 justify-content-end mt-4">
                         <div th:if="${solicitudSeleccionadaElim.estadoReciente == null or solicitudSeleccionadaElim.estadoReciente.estado == 'PENDIENTE'}">
-                            <form th:action="@{/solicitudesEliminacion/{id}/aprobar(id=${solicitudSeleccionadaElim.idSolicitud})}" method="post" class="d-inline">
+                            <form th:action="@{/solicitudes/eliminacion/{id}/aprobar(id=${solicitudSeleccionadaElim.idSolicitud})}" method="post" class="d-inline">
                                 <button class="btn btn-success btn-lg" type="submit">
                                     <i class="bi bi-check-circle"></i> Aprobar
                                 </button>
                             </form>
 
-                            <form th:action="@{/solicitudesEliminacion/{id}/rechazar(id=${solicitudSeleccionadaElim.idSolicitud})}" method="post" class="d-inline">
+                            <form th:action="@{/solicitudes/eliminacion/{id}/rechazar(id=${solicitudSeleccionadaElim.idSolicitud})}" method="post" class="d-inline">
                                 <button class="btn btn-danger btn-lg" type="submit">
                                     <i class="bi bi-x-circle"></i> Rechazar
                                 </button>

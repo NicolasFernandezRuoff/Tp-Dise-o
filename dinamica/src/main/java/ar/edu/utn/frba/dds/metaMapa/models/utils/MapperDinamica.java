@@ -283,12 +283,16 @@ public class MapperDinamica {
 
     public static HechoPropuesto hechoInputDTOToHechoPropuesto(HechoInputDTO hechoInputDTO){
         Ubicacion ubicacion = MapperDinamica.factoryUbicacion(hechoInputDTO.getUbicacion());
+        
+        // Parsear la fecha manejando diferentes formatos
+        LocalDateTime fechaAcontecimiento = parseFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
+        
         return HechoPropuesto.builder()
                 .titulo(hechoInputDTO.getTitulo())
                 .descripcion(hechoInputDTO.getDescripcion())
                 .categoria(hechoInputDTO.getCategoria().getCategoria())
                 .ubicacion(ubicacion)
-                .fechaAcontecimiento(LocalDateTime.parse(hechoInputDTO.getFechaAcontecimiento()))
+                .fechaAcontecimiento(fechaAcontecimiento)
                 .idContribuyente(hechoInputDTO.getIdContribuyente())
                 .build();
     }
