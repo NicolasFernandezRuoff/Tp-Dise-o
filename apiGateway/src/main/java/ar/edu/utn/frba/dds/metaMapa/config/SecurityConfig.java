@@ -76,7 +76,8 @@ public class SecurityConfig {
 */
                         .anyExchange().authenticated()
                 )
-                // Esto se ejecuta SIEMPRE antes que lo de arriba, por cuestiones internas de Spring Filters
+                // Esto se ejecuta SIEMPRE antes que lo de arriba, por cuestiones internas de Spring Filters,
+                // es lo mismo que el JwtAuthenticationFilter de Auth pero particular del gateway de cloud
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtSpec ->
                         jwtSpec.jwtAuthenticationConverter(jwtAuthenticationConverter())
                 ));
