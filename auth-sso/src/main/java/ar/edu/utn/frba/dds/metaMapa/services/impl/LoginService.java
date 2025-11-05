@@ -5,35 +5,27 @@ import ar.edu.utn.frba.dds.metaMapa.exceptions.InvalidPasswordException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.Usuario;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.UserRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ILoginService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IUserService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class LoginService implements ILoginService {
-    private final UserRepository userRepository;
+    private final IUserService userService;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
-    public LoginService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public LoginService(IUserService userService) {
+        this.userService = userService;
         this.bCryptPasswordEncoder = new BCryptPasswordEncoder();
     }
 
     @Override
     public Usuario authenticateUser(String email, String password) {
-        Usuario user = findIfExistUserByEmail(email);
+        Usuario user = userService.findIfExistUserByEmail(email);
         if(!bCryptPasswordEncoder.matches(user.getContrasenia(), password))
             throw new InvalidPasswordException();
 
         return user;
     }
 
-    @Override
-    public Usuario findIfExistUserByEmail(String email) {
-        Optional<Usuario> userOpt = userRepository.findByEmail(email);
-        if(userOpt.isEmpty()) throw new EmailNotFoundException(email);
-
-        return userOpt.get();
-    }
 }

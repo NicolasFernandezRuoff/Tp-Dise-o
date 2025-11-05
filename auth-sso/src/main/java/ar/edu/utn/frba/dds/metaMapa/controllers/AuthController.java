@@ -1,11 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
+import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailAlreadyExistsException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.InvalidPasswordException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.Usuario;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.LoginService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ILoginService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRegisterService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IUserService;
 import ar.edu.utn.frba.dds.metaMapa.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -26,18 +30,24 @@ import java.util.Optional;
 @RequestMapping("api/auth")
 public class AuthController implements IAuthController {
     private final ILoginService loginService;
+    private final IRegisterService registerService;
+    private final IUserService userService;
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
-    public AuthController(LoginService loginService) {
+    public AuthController(LoginService loginService,
+                          IUserService userService,
+                          IRegisterService registerService) {
         this.loginService = loginService;
+        this.userService = userService;
+        this.registerService = registerService;
     }
 
     @Override
     @PostMapping("/register")
     public ResponseEntity<UserRegisterOutputDTO> signUp(@Valid @RequestBody UserRegisterInputDTO inputData) {
-        try {
-
-        }
+        if(areInvalidCredentials(inputData)) return ResponseEntity.badRequest().build();
+        UserRegisterOutputDTO outputDTO = this.registerService.register(inputData);
+        return ResponseEntity.status(HttpStatus.CREATED).body(outputDTO);
     }
 
     @Override
@@ -46,7 +56,7 @@ public class AuthController implements IAuthController {
         try {
             String email = credentials.get("email");
             String password = credentials.get("password");
-            if(!areValidCredentials(email, password)) return ResponseEntity.badRequest().build();
+            if(areInvalidCredentials(email, password)) return ResponseEntity.badRequest().build();
 
             Usuario user = loginService.authenticateUser(email, password);
             String token = JwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
@@ -82,7 +92,7 @@ public class AuthController implements IAuthController {
 
             if (!"refresh".equals(claims.get("type"))) return ResponseEntity.badRequest().build();
 
-            Usuario user = loginService.findIfExistUserByEmail(email);
+            Usuario user = userService.findIfExistUserByEmail(email);
 
             // Generamos nuevo token
             String newAccessToken = JwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
@@ -94,7 +104,15 @@ public class AuthController implements IAuthController {
         }
     }
 
-    private boolean areValidCredentials(String username, String password) {
-        return password == null || username == null || username.trim().isEmpty() || password.trim().isEmpty();
+    private boolean areInvalidCredentials(String email, String password) {
+        return password == null || email == null || email.trim().isEmpty() || password.trim().isEmpty();
+    }
+
+    private boolean areInvalidCredentials(UserRegisterInputDTO input) {
+        return areInvalidCredentials(input.getEmail(), input.getPassword()) &&
+                input.getApellido() == null || input.getApellido().trim().isEmpty() &&
+                input.getNombre() == null || input.getNombre().trim().isEmpty() &&
+                input.getRol() == null || input.getRol().toString().isEmpty();
+
     }
 }

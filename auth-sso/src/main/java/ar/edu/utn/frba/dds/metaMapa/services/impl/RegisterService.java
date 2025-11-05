@@ -1,8 +1,48 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailAlreadyExistsException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Usuario;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.UserRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRegisterService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class RegisterService implements IRegisterService {
+    private final UserRepository userRepository;
+    private final BCryptPasswordEncoder bCryptPasswordEncoder;
+
+    public RegisterService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+        this.bCryptPasswordEncoder = new BCryptPasswordEncoder();
+    }
+
+    public UserRegisterOutputDTO register(UserRegisterInputDTO userRegisterInputDTO) {
+        String email = userRegisterInputDTO.getEmail();
+        String password = userRegisterInputDTO.getPassword();
+        String nombre = userRegisterInputDTO.getNombre();
+        String apellido = userRegisterInputDTO.getApellido();
+        Rol rol = userRegisterInputDTO.getRol();
+
+        if(userRepository.findByEmail(email).isPresent()) throw new EmailAlreadyExistsException();
+        Usuario usuarioNuevo = Usuario.builder()
+                .email(email)
+                .rol(rol)
+                .apellido(apellido)
+                .contrasenia(bCryptPasswordEncoder.encode(password))
+                .nombre(nombre)
+                .build();
+
+        Usuario usuarioGuardado = userRepository.save(usuarioNuevo);
+        return UserRegisterOutputDTO.builder()
+                .email(usuarioGuardado.getEmail())
+                .id(usuarioGuardado.getId())
+                .nombre(usuarioGuardado.getNombre())
+                .apellido(usuarioGuardado.getApellido())
+                .rol(usuarioGuardado.getRol())
+                .build();
+    }
 }

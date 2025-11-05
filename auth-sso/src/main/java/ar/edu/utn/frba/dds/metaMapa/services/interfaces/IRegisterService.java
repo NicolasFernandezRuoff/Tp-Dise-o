@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.interfaces;
 
-public interface IRegisterService {
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterOutputDTO;
 
+public interface IRegisterService {
+    UserRegisterOutputDTO register(UserRegisterInputDTO inputData);
 }
