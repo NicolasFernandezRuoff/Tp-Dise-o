@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -20,18 +21,11 @@ import java.util.List;
 public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-        JwtAuthenticationConverter jwtAuthConverter = new JwtAuthenticationConverter();
-        jwtAuthConverter.setJwtGrantedAuthoritiesConverter(
-                new RolesAndScopesAuthoritiesConverter()
-        );
 
-        String ROL_ADMIN = "SCOPE_ADMIN";
-        String ROL_USUARIO = "SCOPE_USER";
-        String ROL_SERVICIO = "SCOPE_SERVICE";
+        String ROL_ADMIN = "ADMIN";
+        String ROL_CONTRIBUYENTE = "CONTRIBUYENTE";
+        // String ROL_SERVICIO = "SCOPE_SERVICE";
 
-
-        ReactiveJwtAuthenticationConverterAdapter reactiveAdapter =
-                new ReactiveJwtAuthenticationConverterAdapter(jwtAuthConverter);
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -54,11 +48,11 @@ public class SecurityConfig {
                         // -- RUTAS DE CONTRIBUYENTE (podes ser admin o user y acceder) -- //
                         .pathMatchers(HttpMethod.POST,
                                 "/api/agregacion/solicitudes" // Crear solicitud
-                        ).hasAnyAuthority(ROL_ADMIN, ROL_USUARIO)
+                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
                         .pathMatchers(HttpMethod.POST,
                                 "/api/agregacion/hechos" // Agregar un hecho
-                        ).hasAnyAuthority(ROL_ADMIN, ROL_USUARIO)
+                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
                         // -- RUTAS DE ADMINISTRADOR -- //
                         .pathMatchers(
@@ -72,20 +66,43 @@ public class SecurityConfig {
                                 "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}/aceptacion",
                                 "/api/agregacion/solicitudes/{id}/cancelacion"
-                        ).hasAuthority(ROL_ADMIN)
+                        ).hasRole(ROL_ADMIN)
 
-
+/*
                         // -- RUTAS DE MICROSERVICIOS -- //
                         .pathMatchers(HttpMethod.GET,
-                                "/api/agregacion/hechos" // El 'findAll' que usa Estadisticas
-                        ).hasAuthority(ROL_SERVICIO) // ¡Solo para máquinas!
-
-
+                                "/api/agregacion/hechos"
+                        ).hasAuthority(ROL_SERVICIO)
+*/
                         .anyExchange().authenticated()
                 )
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtSpec -> jwtSpec.jwtAuthenticationConverter(reactiveAdapter)));
+                // Esto se ejecuta SIEMPRE antes que lo de arriba, por cuestiones internas de Spring Filters
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtSpec ->
+                        jwtSpec.jwtAuthenticationConverter(jwtAuthenticationConverter())
+                ));
 
         return http.build();
+    }
+
+    @Bean
+    public ReactiveJwtAuthenticationConverterAdapter jwtAuthenticationConverter() {
+        var jwtConverter = new JwtAuthenticationConverter();
+
+        // Agarramos el claim "rol" y ponemos ROLE_rol
+        jwtConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            String ROL_PREFIX = "ROLE_";
+            String claimValue = jwt.getClaim("rol");
+
+            if (claimValue == null) {
+                return List.of(); // No hay rol, devuelve lista vacía
+            }
+
+            // Creamos la autoridad ROLE_ADMIN x poner ej
+            return List.of(new SimpleGrantedAuthority(ROL_PREFIX + claimValue.toUpperCase()));
+        });
+
+        // Lo adaptamos a reactivoo
+        return new ReactiveJwtAuthenticationConverterAdapter(jwtConverter);
     }
 
     @Bean
