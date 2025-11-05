@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -20,18 +21,11 @@ import java.util.List;
 public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-        JwtAuthenticationConverter jwtAuthConverter = new JwtAuthenticationConverter();
-        jwtAuthConverter.setJwtGrantedAuthoritiesConverter(
-                new RolesAndScopesAuthoritiesConverter()
-        );
 
-        String ROL_ADMIN = "SCOPE_ADMIN";
-        String ROL_USUARIO = "SCOPE_USER";
-        String ROL_SERVICIO = "SCOPE_SERVICE";
+        String ROL_ADMIN = "ADMIN";
+        String ROL_CONTRIBUYENTE = "CONTRIBUYENTE";
+        // String ROL_SERVICIO = "SCOPE_SERVICE";
 
-
-        ReactiveJwtAuthenticationConverterAdapter reactiveAdapter =
-                new ReactiveJwtAuthenticationConverterAdapter(jwtAuthConverter);
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -54,11 +48,11 @@ public class SecurityConfig {
                         // -- RUTAS DE CONTRIBUYENTE (podes ser admin o user y acceder) -- //
                         .pathMatchers(HttpMethod.POST,
                                 "/api/agregacion/solicitudes" // Crear solicitud
-                        ).hasAnyAuthority(ROL_ADMIN, ROL_USUARIO)
+                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
                         .pathMatchers(HttpMethod.POST,
                                 "/api/agregacion/hechos" // Agregar un hecho
-                        ).hasAnyAuthority(ROL_ADMIN, ROL_USUARIO)
+                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
                         // -- RUTAS DE ADMINISTRADOR -- //
                         .pathMatchers(
@@ -72,38 +66,75 @@ public class SecurityConfig {
                                 "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}/aceptacion",
                                 "/api/agregacion/solicitudes/{id}/cancelacion"
-                        ).hasAuthority(ROL_ADMIN)
+                        ).hasRole(ROL_ADMIN)
 
-
+/*
                         // -- RUTAS DE MICROSERVICIOS -- //
                         .pathMatchers(HttpMethod.GET,
-                                "/api/agregacion/hechos" // El 'findAll' que usa Estadisticas
-                        ).hasAuthority(ROL_SERVICIO) // ¡Solo para máquinas!
-
-
+                                "/api/agregacion/hechos"
+                        ).hasAuthority(ROL_SERVICIO)
+*/
                         .anyExchange().authenticated()
                 )
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtSpec -> jwtSpec.jwtAuthenticationConverter(reactiveAdapter)));
+                // Esto se ejecuta SIEMPRE antes que lo de arriba, por cuestiones internas de Spring Filters,
+                // es lo mismo que el JwtAuthenticationFilter de Auth pero particular del gateway de cloud
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwtSpec ->
+                        jwtSpec.jwtAuthenticationConverter(jwtAuthenticationConverter())
+                ));
 
         return http.build();
+    }
+
+    @Bean
+    public ReactiveJwtAuthenticationConverterAdapter jwtAuthenticationConverter() {
+        var jwtConverter = new JwtAuthenticationConverter();
+
+        // Agarramos el claim "rol" y ponemos ROLE_rol
+        jwtConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            String ROL_PREFIX = "ROLE_";
+            String claimValue = jwt.getClaim("rol");
+
+            if (claimValue == null) {
+                return List.of(); // No hay rol, devuelve lista vacía
+            }
+
+            // Creamos la autoridad ROLE_ADMIN x poner ej
+            return List.of(new SimpleGrantedAuthority(ROL_PREFIX + claimValue.toUpperCase()));
+        });
+
+        // Lo adaptamos a reactivoo
+        return new ReactiveJwtAuthenticationConverterAdapter(jwtConverter);
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Acá lo que hacemos es permitirle al front ingresar a este servicio
-        // (OJO QUE SI CAMBIA HAY QUE CAMBIARLO TAMBIEN)
+        // Define la "Lista de Invitados"
+        // Solo los frontends que corran en estos orígenes (dominios) tienen permiso.
+        // Es vital para que el navegador confíe en las peticiones
         configuration.setAllowedOriginPatterns(List.of("http://127.0.0.1:3000","http://localhost:3000"));
 
+        // 'OPTIONS' es crucial: es la petición de "pre-vuelo" (preflight) que
+        // el navegador envía ANTES de un POST o PUT para "pedir permiso".
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
+        // Define los Encabezados (Headers) Permitidos:
+        // Permite que el frontend nos envíe CUALQUIER encabezado.
+        // El "*" (wildcard) es fundamental para permitir 'Content-Type: application/json'
+        // y, lo más importante, el header 'Authorization' con el token JWT.
         configuration.setAllowedHeaders(List.of("*"));
 
+        // 5. Permite el Envío de Credenciales:
+        // MUY IMPORTANTE. Esto autoriza al navegador a enviar "credenciales".
+        // Para las APIs modernas, esto incluye el header 'Authorization'.
+        // Si fuera 'false', el navegador enviaría la petición pero sin el token.
         configuration.setAllowCredentials(true);
 
+        // Es para decirle al navegador que puede leer el header 'Authorization'. Se hace en la llamada de OPTIONS
         configuration.setExposedHeaders(List.of("Authorization"));
 
+        // El /** dice: "Che, todas estas reglas que establecimos, aplicáselas a cualquier persona, que no se escape ni una"
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
 
