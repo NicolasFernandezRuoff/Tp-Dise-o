@@ -109,18 +109,31 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Acá lo que hacemos es permitirle al front ingresar a este servicio
-        // (OJO QUE SI CAMBIA HAY QUE CAMBIARLO TAMBIEN)
+        // Define la "Lista de Invitados"
+        // Solo los frontends que corran en estos orígenes (dominios) tienen permiso.
+        // Es vital para que el navegador confíe en las peticiones
         configuration.setAllowedOriginPatterns(List.of("http://127.0.0.1:3000","http://localhost:3000"));
 
+        // 'OPTIONS' es crucial: es la petición de "pre-vuelo" (preflight) que
+        // el navegador envía ANTES de un POST o PUT para "pedir permiso".
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
+        // Define los Encabezados (Headers) Permitidos:
+        // Permite que el frontend nos envíe CUALQUIER encabezado.
+        // El "*" (wildcard) es fundamental para permitir 'Content-Type: application/json'
+        // y, lo más importante, el header 'Authorization' con el token JWT.
         configuration.setAllowedHeaders(List.of("*"));
 
+        // 5. Permite el Envío de Credenciales:
+        // MUY IMPORTANTE. Esto autoriza al navegador a enviar "credenciales".
+        // Para las APIs modernas, esto incluye el header 'Authorization'.
+        // Si fuera 'false', el navegador enviaría la petición pero sin el token.
         configuration.setAllowCredentials(true);
 
+        // Es para decirle al navegador que puede leer el header 'Authorization'. Se hace en la llamada de OPTIONS
         configuration.setExposedHeaders(List.of("Authorization"));
 
+        // El /** dice: "Che, todas estas reglas que establecimos, aplicáselas a cualquier persona, que no se escape ni una"
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
 
