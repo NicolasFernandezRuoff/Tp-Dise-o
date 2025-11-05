@@ -2,15 +2,14 @@ package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.InvalidPasswordException;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.AuthResponseDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.Usuario;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.RefreshTokenDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.TokenResponse;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.LoginService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ILoginService;
 import ar.edu.utn.frba.dds.metaMapa.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -31,6 +30,14 @@ public class AuthController implements IAuthController {
 
     public AuthController(LoginService loginService) {
         this.loginService = loginService;
+    }
+
+    @Override
+    @PostMapping("/register")
+    public ResponseEntity<UserRegisterOutputDTO> signUp(@Valid @RequestBody UserRegisterInputDTO inputData) {
+        try {
+
+        }
     }
 
     @Override
