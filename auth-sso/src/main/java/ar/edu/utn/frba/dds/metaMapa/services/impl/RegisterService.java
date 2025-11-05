@@ -25,12 +25,11 @@ public class RegisterService implements IRegisterService {
         String password = userRegisterInputDTO.getPassword();
         String nombre = userRegisterInputDTO.getNombre();
         String apellido = userRegisterInputDTO.getApellido();
-        Rol rol = userRegisterInputDTO.getRol();
 
         if(userRepository.findByEmail(email).isPresent()) throw new EmailAlreadyExistsException();
         Usuario usuarioNuevo = Usuario.builder()
                 .email(email)
-                .rol(rol)
+                .rol(Rol.CONTRIBUYENTE) // Supongo que nos vamos a quedar con que los admins se setean en scripts de SQL
                 .apellido(apellido)
                 .contrasenia(bCryptPasswordEncoder.encode(password))
                 .nombre(nombre)

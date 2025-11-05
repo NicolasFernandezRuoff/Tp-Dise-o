@@ -22,7 +22,7 @@ public class LoginService implements ILoginService {
     @Override
     public Usuario authenticateUser(String email, String password) {
         Usuario user = userService.findIfExistUserByEmail(email);
-        if(!bCryptPasswordEncoder.matches(user.getContrasenia(), password))
+        if(!bCryptPasswordEncoder.matches(password, user.getContrasenia()))
             throw new InvalidPasswordException();
 
         return user;
