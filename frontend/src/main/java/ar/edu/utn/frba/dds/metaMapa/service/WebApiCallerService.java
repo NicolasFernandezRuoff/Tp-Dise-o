@@ -18,15 +18,13 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 @Service
 public class WebApiCallerService {
 
-    private final WebClient webClient;
-    private final String authServiceUrl;
-    private final String gatewayServiceUrl;
+    private final WebClient webClientAuth;
+    private final WebClient webClientGateway;
 
     public WebApiCallerService(@Value("${auth.service.url}") String authServiceUrl,
                                @Value("${gateway.service.url}") String gatewayServiceUrl) {
-        this.webClient = WebClient.builder().build();
-        this.authServiceUrl = authServiceUrl;
-        this.gatewayServiceUrl = gatewayServiceUrl;
+        this.webClientAuth = WebClient.builder().baseUrl(authServiceUrl).build();
+        this.webClientGateway = WebClient.builder().baseUrl(gatewayServiceUrl).build();
     }
 
     /**
@@ -71,7 +69,7 @@ public class WebApiCallerService {
      */
     public <T> T get(String url, Class<T> responseType) {
         return executeWithTokenRetry(accessToken ->
-                webClient
+                webClientGateway
                         .get()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
@@ -86,7 +84,7 @@ public class WebApiCallerService {
      */
     public <T> java.util.List<T> getList(String url, Class<T> responseType) {
         return executeWithTokenRetry(accessToken ->
-                webClient
+                webClientGateway
                         .get()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
@@ -102,7 +100,7 @@ public class WebApiCallerService {
      */
     public <T> T getWithAuth(String url, String accessToken, Class<T> responseType) {
         try {
-            return webClient
+            return webClientGateway
                     .get()
                     .uri(url)
                     .header("Authorization", "Bearer " + accessToken)
@@ -119,7 +117,7 @@ public class WebApiCallerService {
      */
     public <T> T post(String url, Object body, Class<T> responseType) {
         return executeWithTokenRetry(accessToken ->
-                webClient
+                webClientGateway
                         .post()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
@@ -135,7 +133,7 @@ public class WebApiCallerService {
      */
     public <T> T put(String url, Object body, Class<T> responseType) {
         return executeWithTokenRetry(accessToken ->
-                webClient
+                webClientGateway
                         .put()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
@@ -151,7 +149,7 @@ public class WebApiCallerService {
      */
     public void delete(String url) {
         executeWithTokenRetry(accessToken -> {
-            webClient
+            webClientGateway
                     .delete()
                     .uri(url)
                     .header("Authorization", "Bearer " + accessToken)
@@ -171,9 +169,9 @@ public class WebApiCallerService {
                     .refreshToken(refreshToken)
                     .build();
 
-            AuthResponseDTO response = webClient
+            AuthResponseDTO response = webClientAuth
                     .post()
-                    .uri(authServiceUrl + "/auth/refresh")
+                    .uri("/refresh")
                     .bodyValue(refreshRequest)
                     .retrieve()
                     .bodyToMono(AuthResponseDTO.class)
