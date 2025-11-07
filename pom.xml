@@ -29,7 +29,8 @@
     <module>proxy</module>
     <module>serviceRegistry</module>
     <module>apiGateway</module>
-      <module>auth-sso</module>
+    <module>auth-sso</module>
+    <module>frontend</module>
   </modules>
 
 

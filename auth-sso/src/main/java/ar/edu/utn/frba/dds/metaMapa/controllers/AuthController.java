@@ -32,14 +32,17 @@ public class AuthController implements IAuthController {
     private final ILoginService loginService;
     private final IRegisterService registerService;
     private final IUserService userService;
+    private final JwtUtil jwtUtil;
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     public AuthController(LoginService loginService,
                           IUserService userService,
-                          IRegisterService registerService) {
+                          IRegisterService registerService,
+                          JwtUtil jwtUtil) {
         this.loginService = loginService;
         this.userService = userService;
         this.registerService = registerService;
+        this.jwtUtil = jwtUtil;
     }
 
     @Override
@@ -59,8 +62,8 @@ public class AuthController implements IAuthController {
             if(areInvalidCredentials(email, password)) return ResponseEntity.badRequest().build();
 
             Usuario user = loginService.authenticateUser(email, password);
-            String token = JwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
-            String refreshToken = JwtUtil.generarRefreshToken(email);
+            String token = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
+            String refreshToken = jwtUtil.generarRefreshToken(email);
 
             AuthResponseDTO authResponseDTO = AuthResponseDTO.builder()
                     .token(token)
@@ -81,11 +84,11 @@ public class AuthController implements IAuthController {
     public ResponseEntity<TokenResponse> refresh(@RequestBody RefreshTokenDTO refreshToken) {
         // En el código que pasó eze, se obtiene el sujeto que se asignó al refresh
         try {
-            String email = JwtUtil.validarToken(refreshToken.getRefreshToken());
+            String email = jwtUtil.validarToken(refreshToken.getRefreshToken());
 
             // Obtenemos los claims del refresh para validar si es de tipo refresh
             Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(JwtUtil.getKey())
+                    .setSigningKey(jwtUtil.getKey())
                     .build()
                     .parseClaimsJws(refreshToken.getRefreshToken())
                     .getBody();
@@ -95,7 +98,7 @@ public class AuthController implements IAuthController {
             Usuario user = userService.findIfExistUserByEmail(email);
 
             // Generamos nuevo token
-            String newAccessToken = JwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
+            String newAccessToken = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
             TokenResponse response = new TokenResponse(newAccessToken, refreshToken.getRefreshToken());
 
             return ResponseEntity.ok(response);

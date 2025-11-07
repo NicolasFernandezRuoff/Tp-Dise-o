@@ -10,7 +10,7 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>gestionUsuario</artifactId>
+    <artifactId>frontend</artifactId>
 
     <dependencies>
 

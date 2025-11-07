@@ -1,4 +1,4 @@
-package filters;
+package ar.edu.utn.frba.dds.metaMapa.filters;
 
 import ar.edu.utn.frba.dds.metaMapa.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
