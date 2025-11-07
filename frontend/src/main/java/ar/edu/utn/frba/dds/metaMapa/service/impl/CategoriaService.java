@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -10,8 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.List;
 
 @Service
 public class CategoriaService implements ICategoriaService {

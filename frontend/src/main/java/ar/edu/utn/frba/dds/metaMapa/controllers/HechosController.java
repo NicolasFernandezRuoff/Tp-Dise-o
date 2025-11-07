@@ -1,19 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.*;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;

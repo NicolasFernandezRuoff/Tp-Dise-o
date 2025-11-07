@@ -1,11 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.enums.Permisos;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
-import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.IUsuariosService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuariosService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -16,7 +14,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;

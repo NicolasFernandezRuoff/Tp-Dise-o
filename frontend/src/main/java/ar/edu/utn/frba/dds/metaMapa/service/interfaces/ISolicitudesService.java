@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.service;
+package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 

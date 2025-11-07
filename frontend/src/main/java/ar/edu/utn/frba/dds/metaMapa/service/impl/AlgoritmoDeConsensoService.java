@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.AlgoritmoConsensoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IAlgoritmoDeConsensoService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAlgoritmoDeConsensoService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -14,7 +13,6 @@ import reactor.core.publisher.Mono;
 @Service
 public class AlgoritmoDeConsensoService implements IAlgoritmoDeConsensoService {
     private final WebClient webClient;
-
 
     public AlgoritmoDeConsensoService(
             @Value("${APIAgregacion.api.base-url}") String baseUrl

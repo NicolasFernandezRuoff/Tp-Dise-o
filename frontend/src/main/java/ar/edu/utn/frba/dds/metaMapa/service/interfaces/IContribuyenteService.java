@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.service;
+package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import reactor.core.publisher.Mono;
 
 public interface IContribuyenteService {

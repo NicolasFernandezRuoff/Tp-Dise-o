@@ -1,18 +1,16 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.AlgoritmoConsensoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteOutputAgregador;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteProxy;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteOutputAgregador;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteProxy;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.TipoFuente;
-import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IFuenteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
-import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.BodyInserters;

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;

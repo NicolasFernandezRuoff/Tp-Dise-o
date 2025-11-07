@@ -1,6 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dto;
-
-import ar.edu.utn.frba.dds.metaMapa.models.enums.AlgoritmoConsenso;
+package ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos;
 
 import lombok.*;
 

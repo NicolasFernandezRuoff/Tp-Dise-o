@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;

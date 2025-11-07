@@ -1,14 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IFuenteService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;

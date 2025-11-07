@@ -1,9 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.service;
+package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import org.springframework.http.codec.multipart.FilePart;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;

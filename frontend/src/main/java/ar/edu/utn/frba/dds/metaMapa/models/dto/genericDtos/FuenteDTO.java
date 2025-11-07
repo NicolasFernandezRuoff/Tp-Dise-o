@@ -1,6 +1,5 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dto;
+package ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Builder

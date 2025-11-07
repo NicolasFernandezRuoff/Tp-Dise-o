@@ -1,11 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
-import ar.edu.utn.frba.dds.metaMapa.service.IUbicacionService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionesService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUbicacionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

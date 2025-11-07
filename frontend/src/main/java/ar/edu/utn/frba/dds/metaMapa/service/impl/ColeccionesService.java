@@ -1,11 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
-import ar.edu.utn.frba.dds.metaMapa.models.enums.AlgoritmoConsenso;
-import ar.edu.utn.frba.dds.metaMapa.models.enums.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.service.IColeccionesService;
-import ar.edu.utn.frba.dds.metaMapa.service.IFuenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionesService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
