@@ -132,7 +132,6 @@ public class ColeccionController {
         model.addAttribute("categorias", categorias);
 
         return "nuevaColeccion";
-
     }
 
 

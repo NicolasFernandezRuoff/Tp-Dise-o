@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.ModelColeccionVO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionAgregacion;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
@@ -21,7 +22,7 @@ public class ColeccionService implements IColeccionService {
 
 
     @Override
-    public Mono<ColeccionDTO> findById(Long idColeccion, FiltroColeccionDTO filtros) {
+    public Mono<ModelColeccionVO> findById(Long idColeccion, FiltroColeccionDTO filtros) {
         return null;
     }
 
