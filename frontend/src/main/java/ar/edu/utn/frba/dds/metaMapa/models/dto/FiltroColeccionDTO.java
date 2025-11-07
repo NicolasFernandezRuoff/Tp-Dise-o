@@ -1,0 +1,23 @@
+package ar.edu.utn.frba.dds.metaMapa.models.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class FiltroColeccionDTO {
+    List<String> categorias;
+    List<String> titulos;
+    List<String> provincias;
+    List<String> municipios;
+    List<String> localidades;
+    String fechaInicio;
+    String fechaFin;
+}
