@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.service.viejos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionesService;

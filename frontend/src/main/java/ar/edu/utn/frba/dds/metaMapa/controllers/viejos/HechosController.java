@@ -1,11 +1,10 @@
-package ar.edu.utn.frba.dds.metaMapa.controllers;
+package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -48,8 +47,7 @@ public class HechosController {
     @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String  registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
-            @RequestParam("imagenes") List<MultipartFile> fotos,
-            Authentication authentication
+            @RequestParam("imagenes") List<MultipartFile> fotos
     ) {
         Mono<Void> guardarHechoMono;
         try {
@@ -76,8 +74,7 @@ public class HechosController {
     @PostMapping("/{idHecho}/solicitudes/modificacion")
     public Mono<String> crearUnaSolicitudModificacion(
             @PathVariable Long idHecho,
-            @ModelAttribute SolicitudDeModificacionDTO solicitudDeModificacionDTO,
-            Authentication authentication
+            @ModelAttribute SolicitudDeModificacionDTO solicitudDeModificacionDTO
     ) {
         solicitudDeModificacionDTO.setIdHecho(idHecho);
         System.out.println("Solicitud de modificación: " + solicitudDeModificacionDTO);
