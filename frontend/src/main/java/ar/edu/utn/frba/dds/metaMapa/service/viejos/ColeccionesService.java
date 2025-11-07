@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionesService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IFuenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;

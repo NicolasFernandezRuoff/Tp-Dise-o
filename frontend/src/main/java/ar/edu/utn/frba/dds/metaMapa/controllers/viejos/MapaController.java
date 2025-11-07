@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionesService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUbicacionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

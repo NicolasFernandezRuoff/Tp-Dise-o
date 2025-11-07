@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionesService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
