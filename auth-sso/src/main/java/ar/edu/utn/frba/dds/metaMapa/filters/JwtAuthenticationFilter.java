@@ -8,6 +8,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,8 +19,9 @@ import java.io.IOException;
 import java.util.Collections;
 
 @Component
-
+@RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private final JwtUtil jwtUtil;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -36,10 +38,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = header.substring(7);
             try {
                 Claims claims = Jwts.parserBuilder()
-                        .setSigningKey(JwtUtil.getKey())
+                        .setSigningKey(jwtUtil.getKey())
                         .build()
                         .parseClaimsJws(token)
                         .getBody();
+
                 String email = claims.getSubject();
                 String rol = claims.get("rol", String.class);
 
@@ -67,7 +70,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        // No aplicar el filtro JWT solo a los endpoints públicos de autenticación
-        return path.equals("/api/auth") || path.equals("/api/auth/refresh");
+
+        return path.equals("/api/auth/login") ||
+                path.equals("/api/auth/register") ||
+                path.equals("/api/auth/refresh");
     }
 }
