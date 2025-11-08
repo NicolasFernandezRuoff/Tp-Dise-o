@@ -9,5 +9,5 @@ import reactor.core.publisher.Mono;
 public interface IColeccionController {
     Mono<String> verUnaColeccion(Long idColeccion, FiltroColeccionDTO filtros, Model model);
     Mono<String> crear(ColeccionDTO nuevaColeccion);
-    Mono<String> formCreacion();
+    Mono<String> formCreacion(Model model);
 }

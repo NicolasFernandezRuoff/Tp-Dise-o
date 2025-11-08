@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
+import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
@@ -22,13 +23,16 @@ public class ColeccionController implements IColeccionController {
     private final IColeccionService coleccionService;
     private final IUbicacionService ubicacionService;
     private final ICategoriaService categoriaService;
+    private final BasicModelColeccionProvider basicModelColeccionProvider;
 
     public ColeccionController(IColeccionService coleccionService,
                                IUbicacionService ubicacionService,
-                               ICategoriaService categoriaService) {
+                               ICategoriaService categoriaService,
+                               BasicModelColeccionProvider basicModelColeccionProvider) {
         this.coleccionService = coleccionService;
         this.ubicacionService = ubicacionService;
         this.categoriaService = categoriaService;
+        this.basicModelColeccionProvider = basicModelColeccionProvider;
     }
 
     @GetMapping("/{id}")
@@ -36,25 +40,12 @@ public class ColeccionController implements IColeccionController {
                                         FiltroColeccionDTO filtros,
                                         Model model) {
         Mono<List<HechoInputDTO>> hechosMono = this.coleccionService.obtenerHechosDe(id).collectList();
-        Mono<List<CategoriaDTO>> categoriasMono = this.categoriaService.obtenerCategorias().collectList();
-        Mono<List<LocalidadDTO>> localidadesMono = this.ubicacionService.getLocalidades().collectList();
-        Mono<List<MunicipioDTO>> municipiosMono = this.ubicacionService.getMunicipios().collectList();
-        Mono<List<ProvinciaDTO>> provinciasMono = this.ubicacionService.getProvincias().collectList();
 
         // Mono zip para evitar haduken code
-        return Mono.zip(hechosMono,
-                        categoriasMono,
-                        localidadesMono,
-                        municipiosMono,
-                        provinciasMono)
-                .flatMap(tupla -> {
-                    model.addAttribute("hechos", tupla.getT1());
-                    model.addAttribute("categorias", tupla.getT2());
-                    model.addAttribute("localidades", tupla.getT3());
-                    model.addAttribute("municipios", tupla.getT4());
-                    model.addAttribute("provincias", tupla.getT5());
+        return Mono.zip(hechosMono, basicModelColeccionProvider.poblarModelConFiltros(model))
+                .flatMap(tuple -> {
+                    model.addAttribute("hechos", tuple.getT1());
                     model.addAttribute("param", filtros); // Solo son para que no se borre lo elegido en cada busqueda
-
                     return Mono.just("coleccion");
                 });
     }
@@ -64,8 +55,15 @@ public class ColeccionController implements IColeccionController {
         return null;
     }
 
-    @PostMapping("/form-coleccion-nueva")
-    public Mono<String> formCreacion() {
-        return null;
+    @GetMapping("/form-coleccion-nueva")
+    public Mono<String> formCreacion(Model model) {
+        Mono<List<AlgoritmoConsensoDTO>> algoritmosMono = this.coleccionService.obtenerAlgoritmosConsenso().collectList();
+
+        // Mono zip para evitar haduken code
+        return Mono.zip(algoritmosMono, basicModelColeccionProvider.poblarModelConFiltros(model))
+                .flatMap(tupla -> {
+                    model.addAttribute("algoritmosConsenso", tupla.getT1());
+                    return Mono.just("coleccion");
+                });
     }
 }
