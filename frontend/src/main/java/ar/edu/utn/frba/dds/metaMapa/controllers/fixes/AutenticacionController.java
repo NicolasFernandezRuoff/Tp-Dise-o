@@ -16,7 +16,6 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AutenticacionController implements IAutenticationController {
-    private final IUsuarioService usuarioService;
 
     @GetMapping("/login")
     public String login() {

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.providers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -52,19 +53,15 @@ public class CustomAuthProvider implements AuthenticationProvider {
             // No se lee directamente de los claims del token porque el frontend debería tener la clave de la firma
             // y esto es peligrosísimo xq hay ataques que permiten leer el .properties, pudiendo saber la clave y chau.
             log.info("Buscando roles y permisos del usuario");
-            RolesPermisosDTO rolesPermisos = externalAuthService.getRolesPermisos(authResponse.getAccessToken());
+            Rol rol = externalAuthService.getRolBy(authResponse.getAccessToken());
 
             log.info("Cargando roles y permisos del usuario en sesión");
-            request.getSession().setAttribute("rol", rolesPermisos.getRol());
-            request.getSession().setAttribute("permisos", rolesPermisos.getPermisos());
+            request.getSession().setAttribute("rol", rol.name());
 
             List<GrantedAuthority> authorities = new ArrayList<>();
-            rolesPermisos.getPermisos().forEach(permiso -> {
-                authorities.add(new SimpleGrantedAuthority(permiso.name()));
-            });
-            authorities.add(new SimpleGrantedAuthority("ROLE_" + rolesPermisos.getRol().name()));
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + rol.name()));
 
-            return new UsernamePasswordAuthenticationToken(username, password, authorities);
+            return new UsernamePasswordAuthenticationToken(email, password, authorities);
 
         } catch (RuntimeException e) {
             throw new BadCredentialsException("Error en el sistema de autenticación: " + e.getMessage());
