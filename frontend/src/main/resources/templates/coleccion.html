@@ -37,7 +37,7 @@
             <div class="row g-4">
                 <!-- Categorías -->
                 <div class="col-lg-4 col-md-6">
-                    <label class="form-label fw-semibold">Categorías</label>
+                    <label class="form-label fw-semibold">Categoría</label>
                     <select class="form-select select2" name="categorias" multiple data-placeholder="Buscar categoría...">
                         <option th:each="cat : ${categorias}"
                                 th:value="${cat.categoria}"
@@ -49,7 +49,7 @@
 
                 <!-- Títulos -->
                 <div class="col-lg-4 col-md-6">
-                    <label class="form-label fw-semibold">Títulos</label>
+                    <label class="form-label fw-semibold">Título</label>
                     <input type="text" class="form-control" name="titulos"
                            placeholder="Buscar por título"
                            th:value="${#lists.isEmpty(param.titulos) ? '' : param.titulos[0]}">

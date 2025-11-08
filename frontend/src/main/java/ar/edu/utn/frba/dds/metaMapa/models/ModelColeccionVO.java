@@ -17,5 +17,4 @@ public class ModelColeccionVO {
     private List<ProvinciaDTO> todasLasProvincias;
     private List<MunicipioDTO> todosLosMunicipios;
     private List<LocalidadDTO> todasLasLocalidades;
-    private FiltroColeccionDTO filtrosAplicados; // ToDo
 }
