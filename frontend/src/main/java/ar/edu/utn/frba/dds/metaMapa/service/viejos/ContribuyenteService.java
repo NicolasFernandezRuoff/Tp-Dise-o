@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,3 +55,5 @@ public class ContribuyenteService implements IContribuyenteService {
                 });
     }
 }
+
+ */

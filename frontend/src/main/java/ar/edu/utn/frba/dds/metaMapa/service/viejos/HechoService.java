@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
@@ -134,3 +134,6 @@ public class HechoService implements IHechoService {
     }
 
 }
+
+
+ */

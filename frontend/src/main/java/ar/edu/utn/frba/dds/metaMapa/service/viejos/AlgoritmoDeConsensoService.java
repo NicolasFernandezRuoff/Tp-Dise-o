@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAlgoritmoDeConsensoService;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,3 +37,6 @@ public class AlgoritmoDeConsensoService implements IAlgoritmoDeConsensoService {
     }
 }
 
+
+
+ */

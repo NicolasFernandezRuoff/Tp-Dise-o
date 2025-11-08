@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
@@ -165,3 +165,6 @@ public class SolicitudesService implements ISolicitudesService {
     }
 
 }
+
+
+ */
