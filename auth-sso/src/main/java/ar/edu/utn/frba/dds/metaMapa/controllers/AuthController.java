@@ -46,7 +46,6 @@ public class AuthController implements IAuthController {
     @Override
     @PostMapping("/register")
     public ResponseEntity<UserRegisterOutputDTO> signUp(@Valid @RequestBody UserRegisterInputDTO inputData) {
-        if(areInvalidCredentials(inputData)) return ResponseEntity.badRequest().build();
         UserRegisterOutputDTO outputDTO = this.registerService.register(inputData);
         return ResponseEntity.status(HttpStatus.CREATED).body(outputDTO);
     }
@@ -57,7 +56,6 @@ public class AuthController implements IAuthController {
         try {
             String email = credentials.get("email");
             String password = credentials.get("password");
-            if(areInvalidCredentials(email, password)) return ResponseEntity.badRequest().build();
 
             Usuario user = loginService.authenticateUser(email, password);
             String token = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
@@ -125,14 +123,4 @@ public class AuthController implements IAuthController {
         }
     }
 
-    private boolean areInvalidCredentials(String email, String password) {
-        return password == null || email == null || email.trim().isEmpty() || password.trim().isEmpty();
-    }
-
-    private boolean areInvalidCredentials(UserRegisterInputDTO input) {
-        return areInvalidCredentials(input.getEmail(), input.getPassword()) &&
-                input.getApellido() == null || input.getApellido().trim().isEmpty() &&
-                input.getNombre() == null || input.getNombre().trim().isEmpty();
-
-    }
 }

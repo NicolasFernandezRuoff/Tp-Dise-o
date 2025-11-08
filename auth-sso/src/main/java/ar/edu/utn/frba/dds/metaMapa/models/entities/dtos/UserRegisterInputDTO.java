@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,10 +19,8 @@ public class UserRegisterInputDTO {
     @NotBlank(message = "El apellido no puede estar vacío")
     String apellido;
 
-    // --- Validación de Email ---
     @NotNull(message = "El email no puede ser nulo")
     @NotBlank(message = "El email no puede estar vacío")
-    // @Email es una validación simple y estándar
     @Email(message = "El formato del email no es válido")
     String email;
 

@@ -20,24 +20,36 @@ import java.util.Map;
 public class UsuarioService implements IUsuarioService {
     private final WebApiCallerService webApiCallerService;
     private final WebClient webClient;
-    private final String gatewayUrl;
     private final String authUrl;
     private static final Logger log = LoggerFactory.getLogger(UsuarioService.class);
 
 
     public UsuarioService(WebApiCallerService webApiCallerService,
-                          @Value("${auth.service.url}") String authUrl,
-                          @Value("${gateway.service.url}") String gatewayUrl) {
+                          @Value("${auth.service.url}") String authUrl) {
         this.webApiCallerService = webApiCallerService;
         this.webClient = WebClient.builder().build();
-        this.gatewayUrl = gatewayUrl;
         this.authUrl = authUrl;
     }
 
     @Override
     public UserRegisterDTO registrarUsuario(UserRegisterDTO user) {
-        String registerUrl = this.authUrl + "/register";
-        return this.webApiCallerService.post(registerUrl, user, UserRegisterDTO.class);
+        String registerUrl = "/register";
+
+        try {
+            return this.webClient.post()
+                    .uri(authUrl + registerUrl)
+                    .bodyValue(user)
+                    .retrieve()
+                    .bodyToMono(UserRegisterDTO.class)
+                    .block();
+        } catch (WebClientResponseException e) {
+            log.error("Error al registrar usuario: {}", e.getResponseBodyAsString());
+            // Lanza una excepción que el controlador pueda atrapar y mostrar en el modal
+            throw new RuntimeException("Error al registrar: " + e.getResponseBodyAsString());
+        } catch (Exception e) {
+            log.error("Error de conexión al registrar: {}", e.getMessage());
+            throw new RuntimeException("Error de conexión con el servicio de autenticación.");
+        }
     }
 
     @Override
@@ -70,7 +82,7 @@ public class UsuarioService implements IUsuarioService {
     public Rol getRolBy(String accessToken) {
         try {
             return webApiCallerService.getWithAuth(
-                    authUrl + "/user/roles-permisos",
+                    authUrl + "/user/rol",
                     accessToken,
                     Rol.class
             );

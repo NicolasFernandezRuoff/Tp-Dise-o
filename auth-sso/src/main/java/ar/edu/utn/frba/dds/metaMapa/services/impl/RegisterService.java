@@ -8,16 +8,18 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.UserRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRegisterService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class RegisterService implements IRegisterService {
     private final UserRepository userRepository;
-    private final BCryptPasswordEncoder bCryptPasswordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    public RegisterService(UserRepository userRepository) {
+    public RegisterService(UserRepository userRepository,
+                           PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
-        this.bCryptPasswordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
     }
 
     public UserRegisterOutputDTO register(UserRegisterInputDTO userRegisterInputDTO) {
@@ -31,7 +33,7 @@ public class RegisterService implements IRegisterService {
                 .email(email)
                 .rol(Rol.CONTRIBUYENTE) // Supongo que nos vamos a quedar con que los admins se setean en scripts de SQL
                 .apellido(apellido)
-                .contrasenia(bCryptPasswordEncoder.encode(password))
+                .contrasenia(passwordEncoder.encode(password))
                 .nombre(nombre)
                 .build();
 
