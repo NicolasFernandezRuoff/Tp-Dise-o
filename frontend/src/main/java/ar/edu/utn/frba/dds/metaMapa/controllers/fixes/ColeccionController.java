@@ -1,19 +1,18 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -33,7 +32,7 @@ public class ColeccionController implements IColeccionController {
     public Mono<String> verUnaColeccion(@PathVariable Long id,
                                         FiltroColeccionDTO filtros,
                                         Model model) {
-        Mono<List<HechoInputDTO>> hechosMono = this.coleccionService.obtenerHechosDe(id, filtros.modo).collectList();
+        Mono<List<HechoInputDTO>> hechosMono = this.coleccionService.obtenerHechosDe(id, filtros.getModo()).collectList();
 
         // Mono zip para evitar haduken code
         return Mono.zip(hechosMono, basicModelColeccionProvider.poblarModelConFiltros(model))
@@ -47,7 +46,7 @@ public class ColeccionController implements IColeccionController {
     @PostMapping("/crear")
     public Mono<String> crear(ColeccionDTO nuevaColeccion) {
         return this.coleccionService.crearColeccion(nuevaColeccion)
-                .then(Mono.just("coleccion"));
+                .thenReturn("redirect:/administrador?success=coleccionCreada");
     }
 
     @GetMapping("/form-coleccion-nueva")

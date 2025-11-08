@@ -61,7 +61,7 @@ public class ColeccionService implements IColeccionService {
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
     }
-    
+
     @Override
     public Flux<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso() {
         return algoritmoDeConsensoService.getAlgoritmosConsenso();
