@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
@@ -73,3 +73,5 @@ public class UsuarioService implements IUsuariosService, UserDetailsService {
 
 
 }
+
+ */

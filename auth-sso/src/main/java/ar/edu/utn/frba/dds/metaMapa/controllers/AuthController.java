@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
-import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailAlreadyExistsException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.InvalidPasswordException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
@@ -16,15 +15,14 @@ import io.jsonwebtoken.Jwts;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("api/auth")
@@ -48,7 +46,6 @@ public class AuthController implements IAuthController {
     @Override
     @PostMapping("/register")
     public ResponseEntity<UserRegisterOutputDTO> signUp(@Valid @RequestBody UserRegisterInputDTO inputData) {
-        if(areInvalidCredentials(inputData)) return ResponseEntity.badRequest().build();
         UserRegisterOutputDTO outputDTO = this.registerService.register(inputData);
         return ResponseEntity.status(HttpStatus.CREATED).body(outputDTO);
     }
@@ -59,7 +56,6 @@ public class AuthController implements IAuthController {
         try {
             String email = credentials.get("email");
             String password = credentials.get("password");
-            if(areInvalidCredentials(email, password)) return ResponseEntity.badRequest().build();
 
             Usuario user = loginService.authenticateUser(email, password);
             String token = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
@@ -75,6 +71,7 @@ public class AuthController implements IAuthController {
         } catch (EmailNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (InvalidPasswordException e) {
+            System.out.println("Se, petee");
             return ResponseEntity.badRequest().build();
         }
     }
@@ -107,15 +104,24 @@ public class AuthController implements IAuthController {
         }
     }
 
-    private boolean areInvalidCredentials(String email, String password) {
-        return password == null || email == null || email.trim().isEmpty() || password.trim().isEmpty();
+    @GetMapping("/user/rol")
+    public ResponseEntity<Rol> getUserRol(Authentication authentication) {
+        try {
+            // Gracias al SecurityConfig y el Filter tenemos el rol en authentication
+            String rolCompleto = authentication.getAuthorities().stream()
+                    .findFirst() // agarramos el rol q es unico
+                    .map(GrantedAuthority::getAuthority) // lo pasamos a string
+                    .orElseThrow(() -> new Exception("El usuario no tiene un rol asignado"));
+
+            // Le sacamos el ROLE_
+            String rolString = rolCompleto.substring(5);
+            Rol response = Rol.valueOf(rolString.toUpperCase());
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            log.error("Error al obtener rol desde el SecurityContext (Authentication)", e);
+            return ResponseEntity.badRequest().build();
+        }
     }
 
-    private boolean areInvalidCredentials(UserRegisterInputDTO input) {
-        return areInvalidCredentials(input.getEmail(), input.getPassword()) &&
-                input.getApellido() == null || input.getApellido().trim().isEmpty() &&
-                input.getNombre() == null || input.getNombre().trim().isEmpty() &&
-                input.getRol() == null || input.getRol().toString().isEmpty();
-
-    }
 }

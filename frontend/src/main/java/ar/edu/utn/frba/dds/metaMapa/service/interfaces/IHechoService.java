@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,3 +13,6 @@ public interface IHechoService {
     Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO);
     Mono<HechoInputDTO> conseguirHechoPorColeccion(Long idHcho);
 }
+
+
+ */

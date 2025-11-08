@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -131,7 +132,6 @@ public class ColeccionController {
         model.addAttribute("categorias", categorias);
 
         return "nuevaColeccion";
-
     }
 
 
@@ -154,8 +154,12 @@ public class ColeccionController {
 
                     System.out.println("Colección creada: " + coleccionDTO);
 
-                    return coleccionesService.crearColeccion(coleccionDTO)
+                    return null;
+                    /* coleccionesService.crearColeccion(coleccionDTO)
                             .thenReturn("redirect:/administrador?success=coleccionCreada");
+
+
                 });
     }
 }
+*/

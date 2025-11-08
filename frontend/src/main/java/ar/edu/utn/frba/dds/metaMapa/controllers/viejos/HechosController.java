@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -104,3 +105,5 @@ public class HechosController {
         }
     }
 }
+
+ */

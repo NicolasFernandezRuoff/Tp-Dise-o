@@ -50,7 +50,7 @@ public class WebApiCallerService {
                     AuthResponseDTO newTokens = refreshToken(refreshToken);
 
                     // Segundo intento con el nuevo token
-                    return apiCall.execute(newTokens.getAccessToken());
+                    return apiCall.execute(newTokens.getToken());
                 } catch (Exception refreshError) {
                     throw new RuntimeException("Error al refrescar token y reintentar: " + refreshError.getMessage(), refreshError);
                 }
@@ -178,7 +178,7 @@ public class WebApiCallerService {
                     .block();
 
             // Actualizar tokens en sesión
-            updateTokensInSession(response.getAccessToken(), response.getRefreshToken());
+            updateTokensInSession(response.getToken(), response.getRefreshToken());
             return response;
         } catch (Exception e) {
             throw new RuntimeException("Error al refrescar token: " + e.getMessage(), e);

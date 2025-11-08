@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.InvalidPasswordException;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.Usuario;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.UserRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ILoginService;
@@ -26,6 +27,12 @@ public class LoginService implements ILoginService {
             throw new InvalidPasswordException();
 
         return user;
+    }
+
+    @Override
+    public Rol obtenerRolDe(String email) {
+        Usuario user = userService.findIfExistUserByEmail(email);
+        return user.getRol();
     }
 
 }

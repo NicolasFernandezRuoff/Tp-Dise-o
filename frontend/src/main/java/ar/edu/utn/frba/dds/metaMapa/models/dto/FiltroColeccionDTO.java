@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto;
 
+import ar.edu.utn.frba.dds.metaMapa.models.enums.ModoNavegacion;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,4 +21,6 @@ public class FiltroColeccionDTO {
     List<String> localidades;
     String fechaInicio;
     String fechaFin;
+    ModoNavegacion modo = ModoNavegacion.IRRESTRICTOS;
+
 }

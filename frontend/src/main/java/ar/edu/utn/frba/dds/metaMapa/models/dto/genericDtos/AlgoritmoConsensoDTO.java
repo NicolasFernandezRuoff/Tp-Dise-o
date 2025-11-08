@@ -8,8 +8,6 @@ import lombok.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class AlgoritmoConsensoInputDTO {
-
+public class AlgoritmoConsensoDTO {
     private String nombre;
-
 }

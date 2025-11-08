@@ -11,17 +11,11 @@
 
     <!-- CSS propio -->
     <link th:href="@{/css/variables.css}" rel="stylesheet">
-    <link th:href="@{/css/navbar.css}" rel="stylesheet">
     <link th:href="@{/css/footer.css}" rel="stylesheet">
     <link th:href="@{/css/login.css}" rel="stylesheet">
 
-    <!-- JS propio -->
-    <script th:src="@{/js/login.js}" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
-
-<!-- Navbar -->
-<div th:replace="~{layout/navbar :: navbar}"></div>
 
 <!-- Contenido Principal -->
 <main class="flex-grow-1 d-flex justify-content-center align-items-center py-5">
@@ -31,6 +25,11 @@
             <form th:action="@{/login}" method="post" id="loginForm">
                 <h2 class="text-center mb-4 custom-navbar">Iniciar Sesión</h2>
 
+                <div th:if="${alertaMensaje}" class="alert alert-dismissible fade show text-center py-2"
+                     th:classappend="'alert-' + ${alertaTipo}" role="alert">
+                    <span th:text="${alertaMensaje}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
                 <div th:if="${param.error}" class="alert alert-danger text-center py-2">
                     Usuario o contraseña incorrectos.
                 </div>
@@ -59,7 +58,7 @@
                         <input class="form-check-input" type="checkbox" id="rememberMe" name="remember-me" checked>
                         <label class="form-check-label" for="rememberMe">Recordar sesión</label>
                     </div>
-                    <a href="#!" class="text-decoration-none small">¿Olvidaste tu contraseña?</a>
+                    <a href="#!" class="text-decoration-none small"> ¿Olvidaste tu contraseña?</a>
                 </div>
 
                 <!-- Submit -->
@@ -67,55 +66,12 @@
 
                 <!-- Register link -->
                 <p class="text-center mt-3 mb-0">
-                    ¿No estás registrado? <a href="#" id="showRegister" class="text-decoration-none">Regístrate</a>
+                    ¿No estás registrado? <a th:href="@{/registration}" class="text-decoration-none">Regístrate</a>
                 </p>
             </form>
 
-            <!-- Register Form (oculto al inicio) -->
-            <form id="registerForm" action="/register" method="POST" style="display:none;">
-                <h2 class="text-center mb-4 custom-navbar">Registrarse</h2>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="registerName" class="form-label">Nombre</label>
-                        <input type="text" class="form-control" id="registerName" name="nombre" placeholder="Nombre" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="registerLastName" class="form-label">Apellido</label>
-                        <input type="text" class="form-control" id="registerLastName" name="apellido" placeholder="Apellido" required>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label for="registerEmail" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="registerEmail" name="email" placeholder="example@domain.com" required>
-                </div>
-
-                <div class="mb-3">
-                    <label for="registerPassword" class="form-label">Contraseña</label>
-                    <input type="password" class="form-control" id="registerPassword" name="password" placeholder="********" required>
-                </div>
-
-                <div class="mb-3">
-                    <label for="registerConfirm" class="form-label">Confirmar Contraseña</label>
-                    <input type="password" class="form-control" id="registerConfirm" placeholder="********" required>
-                    <small id="passwordError" class="text-danger" style="display:none;">Las contraseñas no coinciden.</small>
-                </div>
-
-                <div class="mb-3">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="administrador" name="administrador">
-                        <label class="form-check-label" for="administrador">Solicitar acceso de Administrador</label>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-personalizado w-100 py-2">Registrarse</button>
-
-                <p class="text-center mt-3 mb-0">
-                    ¿Ya tenés cuenta? <a href="#" id="showLogin" class="text-decoration-none">Iniciar sesión</a>
-                </p>
-            </form>
         </div>
+
     </div>
 </main>
 
