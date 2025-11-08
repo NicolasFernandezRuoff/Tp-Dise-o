@@ -21,17 +21,11 @@ import java.util.List;
 @RequestMapping("/colecciones")
 public class ColeccionController implements IColeccionController {
     private final IColeccionService coleccionService;
-    private final IUbicacionService ubicacionService;
-    private final ICategoriaService categoriaService;
     private final BasicModelColeccionProvider basicModelColeccionProvider;
 
     public ColeccionController(IColeccionService coleccionService,
-                               IUbicacionService ubicacionService,
-                               ICategoriaService categoriaService,
                                BasicModelColeccionProvider basicModelColeccionProvider) {
         this.coleccionService = coleccionService;
-        this.ubicacionService = ubicacionService;
-        this.categoriaService = categoriaService;
         this.basicModelColeccionProvider = basicModelColeccionProvider;
     }
 
@@ -39,7 +33,7 @@ public class ColeccionController implements IColeccionController {
     public Mono<String> verUnaColeccion(@PathVariable Long id,
                                         FiltroColeccionDTO filtros,
                                         Model model) {
-        Mono<List<HechoInputDTO>> hechosMono = this.coleccionService.obtenerHechosDe(id).collectList();
+        Mono<List<HechoInputDTO>> hechosMono = this.coleccionService.obtenerHechosDe(id, filtros.modo).collectList();
 
         // Mono zip para evitar haduken code
         return Mono.zip(hechosMono, basicModelColeccionProvider.poblarModelConFiltros(model))
@@ -52,7 +46,8 @@ public class ColeccionController implements IColeccionController {
 
     @PostMapping("/crear")
     public Mono<String> crear(ColeccionDTO nuevaColeccion) {
-        return null;
+        return this.coleccionService.crearColeccion(nuevaColeccion)
+                .then(Mono.just("coleccion"));
     }
 
     @GetMapping("/form-coleccion-nueva")

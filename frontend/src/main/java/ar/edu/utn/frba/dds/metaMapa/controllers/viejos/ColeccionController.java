@@ -154,8 +154,11 @@ public class ColeccionController {
 
                     System.out.println("Colección creada: " + coleccionDTO);
 
-                    return coleccionesService.crearColeccion(coleccionDTO)
+                    return null;
+                    /* coleccionesService.crearColeccion(coleccionDTO)
                             .thenReturn("redirect:/administrador?success=coleccionCreada");
+
+                     */
                 });
     }
 }
