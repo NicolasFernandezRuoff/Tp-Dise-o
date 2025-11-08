@@ -46,14 +46,14 @@ public class CustomAuthProvider implements AuthenticationProvider {
             ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
             HttpServletRequest request = attributes.getRequest();
 
-            request.getSession().setAttribute("accessToken", authResponse.getAccessToken());
+            request.getSession().setAttribute("accessToken", authResponse.getToken());
             request.getSession().setAttribute("refreshToken", authResponse.getRefreshToken());
             request.getSession().setAttribute("email", email);
 
             // No se lee directamente de los claims del token porque el frontend debería tener la clave de la firma
             // y esto es peligrosísimo xq hay ataques que permiten leer el .properties, pudiendo saber la clave y chau.
             log.info("Buscando roles y permisos del usuario");
-            Rol rol = externalAuthService.getRolBy(authResponse.getAccessToken());
+            Rol rol = externalAuthService.getRolBy(authResponse.getToken());
 
             log.info("Cargando roles y permisos del usuario en sesión");
             request.getSession().setAttribute("rol", rol.name());

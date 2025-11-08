@@ -71,6 +71,7 @@ public class AuthController implements IAuthController {
         } catch (EmailNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (InvalidPasswordException e) {
+            System.out.println("Se, petee");
             return ResponseEntity.badRequest().build();
         }
     }

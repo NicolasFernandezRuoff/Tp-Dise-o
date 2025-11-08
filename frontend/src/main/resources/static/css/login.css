@@ -92,8 +92,6 @@ input.form-control:focus {
   transform: translateY(1px);
 }
 
-
-/* Links */
 a {
   color: var(--primary400);
   text-decoration: none;
@@ -106,7 +104,7 @@ a:hover {
 
 .alert {
   position: relative;
-  padding-right: 2.5rem !important; /* Deja espacio para la cruz */
+  padding-right: 2.5rem !important;
 }
 
 .alert .btn-close {
@@ -120,7 +118,7 @@ a:hover {
 
 /* FOOTER más oscuro */
 footer {
-  background-color: #00152d !important; /* un tono más oscuro que el fondo */
+  background-color: #00152d !important;
   color: #e0e6ef;
   padding: 1rem 0;
   text-align: center;
