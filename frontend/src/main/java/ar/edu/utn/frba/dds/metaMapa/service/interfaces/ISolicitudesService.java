@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import reactor.core.publisher.Flux;
@@ -22,3 +22,6 @@ public interface ISolicitudesService {
     Mono<Void> crearSolicitudDeModificacion (SolicitudDeModificacionDTO solicitudDeModificacionDTO);
 
 }
+
+
+ */

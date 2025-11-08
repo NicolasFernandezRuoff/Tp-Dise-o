@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
 import lombok.RequiredArgsConstructor;

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/auth")
+@RequestMapping()
 @RequiredArgsConstructor
 public class AutenticacionController implements IAutenticationController {
     private final IUsuarioService usuarioService;
@@ -25,12 +25,10 @@ public class AutenticacionController implements IAutenticationController {
         return "registration";
     }
 
-    @PostMapping("/registration")
-    public String register(
-            UserRegisterDTO data,
-            RedirectAttributes redirectAttributes
-    ) {
+    @PostMapping("/register")
+    public String register(UserRegisterDTO data, RedirectAttributes redirectAttributes) {
         try {
+            System.out.println(data.getEmail());
             usuarioService.registrarUsuario(data);
 
             redirectAttributes.addFlashAttribute("alertaTipo", "success");

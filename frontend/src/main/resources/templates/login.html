@@ -11,15 +11,11 @@
 
     <!-- CSS propio -->
     <link th:href="@{/css/variables.css}" rel="stylesheet">
-    <link th:href="@{/css/navbar.css}" rel="stylesheet">
     <link th:href="@{/css/footer.css}" rel="stylesheet">
     <link th:href="@{/css/login.css}" rel="stylesheet">
 
 </head>
 <body class="d-flex flex-column min-vh-100">
-
-<!-- Navbar -->
-<div th:replace="~{layout/navbar :: navbar}"></div>
 
 <!-- Contenido Principal -->
 <main class="flex-grow-1 d-flex justify-content-center align-items-center py-5">
@@ -29,6 +25,11 @@
             <form th:action="@{/login}" method="post" id="loginForm">
                 <h2 class="text-center mb-4 custom-navbar">Iniciar Sesión</h2>
 
+                <div th:if="${alertaMensaje}" class="alert alert-dismissible fade show text-center py-2"
+                     th:classappend="'alert-' + ${alertaTipo}" role="alert">
+                    <span th:text="${alertaMensaje}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
                 <div th:if="${param.error}" class="alert alert-danger text-center py-2">
                     Usuario o contraseña incorrectos.
                 </div>
@@ -57,7 +58,7 @@
                         <input class="form-check-input" type="checkbox" id="rememberMe" name="remember-me" checked>
                         <label class="form-check-label" for="rememberMe">Recordar sesión</label>
                     </div>
-                    <a href="#!" class="text-decoration-none small">¿Olvidaste tu contraseña?</a>
+                    <a href="#!" class="text-decoration-none small"> ¿Olvidaste tu contraseña?</a>
                 </div>
 
                 <!-- Submit -->
@@ -65,11 +66,12 @@
 
                 <!-- Register link -->
                 <p class="text-center mt-3 mb-0">
-                    ¿No estás registrado? <a th:href="@{/register}" class="text-decoration-none">Regístrate</a>
+                    ¿No estás registrado? <a th:href="@{/registration}" class="text-decoration-none">Regístrate</a>
                 </p>
             </form>
 
         </div>
+
     </div>
 </main>
 

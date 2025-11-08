@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-
+/*
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.web.servlet.error.ErrorController;
@@ -34,3 +34,5 @@ public class CustomErrorController implements ErrorController {
         return "error/error";
     }
 }
+
+ */

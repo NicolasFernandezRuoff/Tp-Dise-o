@@ -34,7 +34,7 @@ public class UsuarioService implements IUsuarioService {
     @Override
     public UserRegisterDTO registrarUsuario(UserRegisterDTO user) {
         String registerUrl = "/register";
-
+        System.out.println(user.getEmail());
         try {
             return this.webClient.post()
                     .uri(authUrl + registerUrl)

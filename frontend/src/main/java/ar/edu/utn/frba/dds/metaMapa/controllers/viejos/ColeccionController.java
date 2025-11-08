@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
@@ -158,7 +158,8 @@ public class ColeccionController {
                     /* coleccionesService.crearColeccion(coleccionDTO)
                             .thenReturn("redirect:/administrador?success=coleccionCreada");
 
-                     */
+
                 });
     }
 }
+*/
