@@ -8,9 +8,12 @@ import ar.edu.utn.frba.dds.metaMapa.models.enums.ModoNavegacion;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 public interface IColeccionService {
-    Flux<ColeccionDTO> buscarTodas(FiltroColeccionDTO filtros);
-    Mono<ColeccionDTO> crearColeccion(ColeccionDTO nuevaColeccion);
-    Flux<HechoInputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo);
-    Flux<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();
+    List<ColeccionDTO> buscarTodas(FiltroColeccionDTO filtros);
+    ColeccionDTO crearColeccion(ColeccionDTO nuevaColeccion);
+    List<HechoInputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo);
+    List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();
+    ColeccionDTO obtenerColeccionPorId(Long id);
 }

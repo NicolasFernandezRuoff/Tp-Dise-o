@@ -4,41 +4,36 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
-import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class BasicModelColeccionProvider {
+
     private final ICategoriaService categoriaService;
     private final IUbicacionService ubicacionService;
 
-    public Mono<Model> poblarModelConFiltros(Model model) {
-        Mono<List<CategoriaDTO>> categoriasMono = categoriaService.getAllCategorias().collectList();
-        Mono<List<LocalidadDTO>> localidadesMono = ubicacionService.getLocalidades().collectList();
-        Mono<List<MunicipioDTO>> municipiosMono = ubicacionService.getMunicipios().collectList();
-        Mono<List<ProvinciaDTO>> provinciasMono = ubicacionService.getProvincias().collectList();
+    public void poblarModelConFiltros(Model model) {
 
-        return Mono.zip(
-                        categoriasMono,
-                        localidadesMono,
-                        municipiosMono,
-                        provinciasMono
-                )
-                .map(tupla -> {
-                    model.addAttribute("categorias", tupla.getT1());
-                    model.addAttribute("localidades", tupla.getT2());
-                    model.addAttribute("municipios", tupla.getT3());
-                    model.addAttribute("provincias", tupla.getT4());
+        // 1. Asumimos que los servicios ahora devuelven Listas (no Flux)
+        //    (Ya que ambos llaman al WebApiCallerService bloqueante)
+        List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
+        List<LocalidadDTO> localidades = ubicacionService.getLocalidades();
+        List<MunicipioDTO> municipios = ubicacionService.getMunicipios();
+        List<ProvinciaDTO> provincias = ubicacionService.getProvincias();
 
-                    return model;
-                });
+        // 2. No hay Mono.zip. Solo poblamos el modelo.
+        model.addAttribute("categorias", categorias);
+        model.addAttribute("localidades", localidades);
+        model.addAttribute("municipios", municipios);
+        model.addAttribute("provincias", provincias);
     }
 }
-

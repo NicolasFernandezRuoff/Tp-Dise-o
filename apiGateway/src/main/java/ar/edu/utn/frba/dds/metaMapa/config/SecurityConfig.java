@@ -1,12 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.config;
 
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -14,6 +17,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
+import javax.crypto.spec.SecretKeySpec;
+import java.util.Base64;
 import java.util.List;
 
 @Configuration
@@ -39,7 +44,7 @@ public class SecurityConfig {
                                 "/api/agregacion/navegacion/colecciones/{idColeccion}/**",
                                 "/api/agregacion/navegacion/hechos/{idHecho}",
                                 "/api/agregacion/categorias/**",
-                                "/api/agregacion/fuentes/{id]/hechos",
+                                "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
                                 "/api/estadisticas/**"
@@ -57,10 +62,6 @@ public class SecurityConfig {
                         // -- RUTAS DE ADMINISTRADOR -- //
                         .pathMatchers(
                                 "/api/agregacion/categorias/**",
-                                "/api/agregacion/colecciones",
-                                "/api/agregacion/colecciones/{id}",
-                                "/api/agregacion/colecciones/{id}/algoritmo",
-                                "/api/agregacion/colecciones/{id}/fuentes",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/fuentes/{id}",
                                 "/api/agregacion/solicitudes",
@@ -83,6 +84,16 @@ public class SecurityConfig {
                 ));
 
         return http.build();
+    }
+
+    @Bean
+    public ReactiveJwtDecoder jwtDecoder(@Value("${jwt-key}") String secretKey) {
+        // Decodifica el Base64 (igual que en el Auth Service)
+        byte[] keyBytes = Base64.getDecoder().decode(secretKey);
+
+        return NimbusReactiveJwtDecoder.withSecretKey(
+                new SecretKeySpec(keyBytes, "HmacSHA256")
+        ).build();
     }
 
     @Bean

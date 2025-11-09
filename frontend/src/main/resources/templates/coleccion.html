@@ -120,10 +120,10 @@
     <!-- Carousel de Hechos -->
     <div th:if="${coleccion}" id="hechosCarousel" class="carousel slide container my-4" data-bs-ride="carousel">
         <div class="carousel-inner">
-            <div th:each="i : ${#numbers.sequence(0, coleccion.hechosPorColeccion.size() - 1, 3)}"
+            <div th:each="i : ${#numbers.sequence(0, hechos.size() - 1, 3)}"
                  th:class="'carousel-item ' + (${i == 0} ? 'active' : '')">
                 <div class="d-flex justify-content-center gap-3 flex-wrap">
-                    <div th:each="hecho : ${coleccion.hechosPorColeccion.subList(i, (i + 3 > coleccion.hechosPorColeccion.size()) ? coleccion.hechosPorColeccion.size() : i + 3)}"
+                    <div th:each="hecho : ${hechos.subList(i, (i + 3 > hechos.size()) ? hechos.size() : i + 3)}"
                          class="card shadow-sm border-0 rounded"
                          style="width: 22rem;">
                         <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"
@@ -154,7 +154,7 @@
         <div id="mainRow" class="row g-3">
             <div id="hechosColumna" class="col-12">
                 <div class="row g-3">
-                    <div class="col-md-6" th:each="hecho : ${coleccion.hechosPorColeccion}">
+                    <div class="col-md-6" th:each="hecho : ${hechos}">
                         <form th:action="@{'/colecciones/' + ${coleccion.id} + '/hecho/' + ${hecho.id}}" method="get">
                             <button type="submit" class="card h-100 shadow-sm border-0 w-100 text-start p-0"
                                     style="background:none; border:none; cursor:pointer;">

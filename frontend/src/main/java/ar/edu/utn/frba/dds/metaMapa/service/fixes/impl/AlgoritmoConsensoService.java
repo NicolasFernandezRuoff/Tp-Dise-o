@@ -8,6 +8,8 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.List;
+
 @Service
 public class AlgoritmoConsensoService implements IAlgoritmoConsensoService {
     private final WebApiCallerService webApiCallerService;
@@ -23,10 +25,8 @@ public class AlgoritmoConsensoService implements IAlgoritmoConsensoService {
     }
 
     @Override
-    public Flux<AlgoritmoConsensoDTO> getAlgoritmosConsenso() {
+    public List<AlgoritmoConsensoDTO> getAlgoritmosConsenso() {
         String finalUrl = agregadorUrl + algoritmoConsensoUrl;
-        return Mono.fromCallable(() -> webApiCallerService.getList(finalUrl, AlgoritmoConsensoDTO.class))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMapMany(Flux::fromIterable);
+        return webApiCallerService.getList(finalUrl, AlgoritmoConsensoDTO.class);
     }
 }

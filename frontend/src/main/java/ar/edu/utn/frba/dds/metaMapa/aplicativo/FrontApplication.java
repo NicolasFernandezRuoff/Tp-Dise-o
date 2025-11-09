@@ -6,8 +6,8 @@ import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
 @ComponentScan(basePackages = "ar.edu.utn.frba.dds")
-public class GestionUsuarioApplication {
+public class FrontApplication {
     public static void main(String[] args) {
-        SpringApplication.run(GestionUsuarioApplication.class, args);
+        SpringApplication.run(FrontApplication.class, args);
     }
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
+// ... (imports)
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
@@ -8,17 +9,16 @@ import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import reactor.core.publisher.Mono;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
 @RequestMapping("/colecciones")
 public class ColeccionController implements IColeccionController {
+
     private final IColeccionService coleccionService;
     private final BasicModelColeccionProvider basicModelColeccionProvider;
 
@@ -29,35 +29,50 @@ public class ColeccionController implements IColeccionController {
     }
 
     @GetMapping("/{id}")
-    public Mono<String> verUnaColeccion(@PathVariable Long id,
-                                        FiltroColeccionDTO filtros,
-                                        Model model) {
-        Mono<List<HechoInputDTO>> hechosMono = this.coleccionService.obtenerHechosDe(id, filtros.getModo()).collectList();
+    public String verUnaColeccion(@PathVariable Long id,
+                                  FiltroColeccionDTO filtros,
+                                  Model model) {
+        ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
+        List<HechoInputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
+        basicModelColeccionProvider.poblarModelConFiltros(model);
+        model.addAttribute("coleccion", coleccion);
+        model.addAttribute("hechos", hechos);
+        model.addAttribute("param", filtros);
 
-        // Mono zip para evitar haduken code
-        return Mono.zip(hechosMono, basicModelColeccionProvider.poblarModelConFiltros(model))
-                .flatMap(tuple -> {
-                    model.addAttribute("hechos", tuple.getT1());
-                    model.addAttribute("param", filtros); // Solo son para que no se borre lo elegido en cada busqueda
-                    return Mono.just("coleccion");
-                });
+        return "coleccion";
     }
 
     @PostMapping("/crear")
-    public Mono<String> crear(ColeccionDTO nuevaColeccion) {
-        return this.coleccionService.crearColeccion(nuevaColeccion)
-                .thenReturn("redirect:/administrador?success=coleccionCreada");
+    public String crear(ColeccionDTO nuevaColeccion, // El RedirectAttributes es para manejar errores
+                        RedirectAttributes redirectAttributes) {
+        try {
+            this.coleccionService.crearColeccion(nuevaColeccion);
+
+            redirectAttributes.addAttribute("alertaTipo", "success");
+            redirectAttributes.addAttribute("alertaMensaje", "Colección creada correctamente.");
+            return "redirect:/administrador?success=coleccionCreada";
+        } catch (Exception e) {
+            if(e.getMessage().contains("401") || e.getMessage().contains("403"))
+                return "redirect:error/403";
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al crear la colección. Vuelve a intentarlo.");
+            return "redirect:/colecciones/form-coleccion-nueva";
+        }
+
     }
 
     @GetMapping("/form-coleccion-nueva")
-    public Mono<String> formCreacion(Model model) {
-        Mono<List<AlgoritmoConsensoDTO>> algoritmosMono = this.coleccionService.obtenerAlgoritmosConsenso().collectList();
+    public String formCreacion(Model model) {
+        List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
+        ColeccionDTO coleccion = new ColeccionDTO();
+        coleccion.setCriterioDePertenencia(new ArrayList<>());
+        coleccion.setFuentes(new ArrayList<>());
 
-        // Mono zip para evitar haduken code
-        return Mono.zip(algoritmosMono, basicModelColeccionProvider.poblarModelConFiltros(model))
-                .flatMap(tupla -> {
-                    model.addAttribute("algoritmosConsenso", tupla.getT1());
-                    return Mono.just("coleccion");
-                });
+        basicModelColeccionProvider.poblarModelConFiltros(model);
+        model.addAttribute("coleccion", coleccion);
+        model.addAttribute("algoritmosConsenso", algoritmos);
+
+        return "nuevaColeccion";
     }
 }
