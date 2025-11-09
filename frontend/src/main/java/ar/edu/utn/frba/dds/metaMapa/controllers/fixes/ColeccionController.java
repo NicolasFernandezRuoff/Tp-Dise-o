@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -49,11 +50,14 @@ public class ColeccionController implements IColeccionController {
     @GetMapping("/form-coleccion-nueva")
     public String formCreacion(Model model) {
         List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
+        ColeccionDTO coleccion = new ColeccionDTO();
+        coleccion.setCriterioDePertenencia(new ArrayList<>());
+        coleccion.setFuentes(new ArrayList<>());
 
         basicModelColeccionProvider.poblarModelConFiltros(model);
-
+        model.addAttribute("coleccion", coleccion);
         model.addAttribute("algoritmosConsenso", algoritmos);
 
-        return "form-coleccion-nueva";
+        return "nuevaColeccion";
     }
 }
