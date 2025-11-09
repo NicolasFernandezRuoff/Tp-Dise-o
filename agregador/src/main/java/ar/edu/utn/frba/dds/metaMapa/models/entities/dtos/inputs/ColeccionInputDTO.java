@@ -24,7 +24,6 @@ public class ColeccionInputDTO {
     
     private AlgoritmoConsenso algoritmoConsenso;
     
-    @NotNull(message = "La lista de fuentes no puede ser nula")
     private List<FuenteInputDTO> fuentes;
 
 }
