@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -21,42 +22,52 @@ public class ColeccionController implements IColeccionController {
         this.coleccionService = coleccionService;
     }
 
+    // El parámetro Authentication solo sirve si queremos sacar datos del user,
+    // mas no necesario para evaluar roles, para eso ya está el PreAuthorize :D
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping()
     public Mono<ColeccionOutputDTO> crearColeccion(@Valid @RequestBody ColeccionInputDTO coleccionInput) {
         System.out.println(coleccionInput);
         return coleccionService.createColeccion(coleccionInput);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @GetMapping("/{id}")
     public Mono<ColeccionOutputDTO> obtenerColeccion(@PathVariable Long id) {
         return coleccionService.getColeccion(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @GetMapping
     public Flux<ColeccionOutputDTO> listarColecciones() {
         return coleccionService.getAllColecciones();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public Mono<ColeccionOutputDTO> modificarColeccion(@PathVariable Long id, @Valid @RequestBody ColeccionInputDTO coleccionInput) {
         return coleccionService.updateColeccion(id, coleccionInput);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public Mono<Void> eliminarColeccion(@PathVariable Long id) {
         return coleccionService.deleteColeccion(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/algoritmo")
     public Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(@PathVariable Long id, @RequestBody AlgoritmoConsensoInputDTO algoritmoInput) {
         return coleccionService.modificarAlgoritmoConsenso(id, algoritmoInput);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/fuentes")
     public Mono<ColeccionOutputDTO> agregarFuente(@PathVariable Long id, @RequestBody FuenteInputDTO fuente) {
         return coleccionService.agregarFuente(id, fuente);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}/fuentes")
     public Mono<ColeccionOutputDTO> quitarFuente(@PathVariable Long id, @RequestBody FuenteInputDTO fuente) {
         return coleccionService.quitarFuente(id, fuente);
