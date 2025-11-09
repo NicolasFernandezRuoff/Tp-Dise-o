@@ -9,6 +9,8 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.List;
+
 @Service
 public class CategoriaService implements ICategoriaService {
     private final WebApiCallerService webApiCallerService;
@@ -24,10 +26,8 @@ public class CategoriaService implements ICategoriaService {
     }
 
     @Override
-    public Flux<CategoriaDTO> getAllCategorias() {
+    public List<CategoriaDTO> getAllCategorias() {
         String finalUrl = agregadorUrl + categoriasUrl;
-        return Mono.fromCallable(() -> webApiCallerService.getList(finalUrl, CategoriaDTO.class))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMapMany(Flux::fromIterable);
+        return webApiCallerService.getList(finalUrl, CategoriaDTO.class);
     }
 }

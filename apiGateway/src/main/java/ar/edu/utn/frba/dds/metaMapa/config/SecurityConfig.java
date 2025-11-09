@@ -18,6 +18,7 @@ import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
 import javax.crypto.spec.SecretKeySpec;
+import java.util.Base64;
 import java.util.List;
 
 @Configuration
@@ -61,10 +62,6 @@ public class SecurityConfig {
                         // -- RUTAS DE ADMINISTRADOR -- //
                         .pathMatchers(
                                 "/api/agregacion/categorias/**",
-                                "/api/agregacion/colecciones",
-                                "/api/agregacion/colecciones/{id}",
-                                "/api/agregacion/colecciones/{id}/algoritmo",
-                                "/api/agregacion/colecciones/{id}/fuentes",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/fuentes/{id}",
                                 "/api/agregacion/solicitudes",
@@ -89,11 +86,13 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Para decodear la clave y poder comparar
     @Bean
-    public ReactiveJwtDecoder jwtDecoder(@Value("${jwt-key}") String key) {
+    public ReactiveJwtDecoder jwtDecoder(@Value("${jwt-key}") String secretKey) {
+        // Decodifica el Base64 (igual que en el Auth Service)
+        byte[] keyBytes = Base64.getDecoder().decode(secretKey);
+
         return NimbusReactiveJwtDecoder.withSecretKey(
-                new SecretKeySpec(key.getBytes(), "HmacSHA256")
+                new SecretKeySpec(keyBytes, "HmacSHA256")
         ).build();
     }
 

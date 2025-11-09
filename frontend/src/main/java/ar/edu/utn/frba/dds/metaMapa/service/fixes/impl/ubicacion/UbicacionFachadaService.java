@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
+
 @Service
 public class UbicacionFachadaService implements IUbicacionService {
     private final IProvinciaService provinciaService;
@@ -28,15 +30,15 @@ public class UbicacionFachadaService implements IUbicacionService {
         this.agregadorUrl = agregadorUrl;
     }
 
-    public Flux<ProvinciaDTO> getProvincias() {
+    public List<ProvinciaDTO> getProvincias() {
         return this.provinciaService.getProvincias(agregadorUrl);
     }
 
-    public Flux<MunicipioDTO> getMunicipios() {
+    public List<MunicipioDTO> getMunicipios() {
         return this.municipioService.getMunicipios(agregadorUrl);
     }
 
-    public Flux<LocalidadDTO> getLocalidades() {
+    public List<LocalidadDTO> getLocalidades() {
         return this.localidadService.getLocalidades(agregadorUrl);
     }
 }

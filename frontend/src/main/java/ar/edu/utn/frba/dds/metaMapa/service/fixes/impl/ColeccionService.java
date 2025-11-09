@@ -14,6 +14,8 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.List;
+
 @Service
 public class ColeccionService implements IColeccionService {
     private final IAlgoritmoConsensoService algoritmoDeConsensoService;
@@ -35,35 +37,30 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Flux<ColeccionDTO> buscarTodas(FiltroColeccionDTO filtros) {
+    public List<ColeccionDTO> buscarTodas(FiltroColeccionDTO filtros) {
         String finalUrl = agregadorUrl + coleccionUrl;
-        return Mono.fromCallable(() -> this.webApiCallerService.getList(finalUrl, ColeccionDTO.class))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMapMany(Flux::fromIterable);
+        return this.webApiCallerService.getList(finalUrl, ColeccionDTO.class);
     }
 
     @Override
-    public Mono<ColeccionDTO> crearColeccion(ColeccionDTO nuevaColeccion) {
+    public ColeccionDTO crearColeccion(ColeccionDTO nuevaColeccion) {
         String finalUrl = agregadorUrl + coleccionUrl;
-        return Mono.fromCallable(() -> this.webApiCallerService.post(finalUrl, nuevaColeccion, ColeccionDTO.class))
-                .subscribeOn(Schedulers.boundedElastic());
+        return this.webApiCallerService.post(finalUrl, nuevaColeccion, ColeccionDTO.class);
     }
 
     @Override
-    public Flux<HechoInputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo) {
+    public List<HechoInputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo) {
         String finalUrl = navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/";
         String modoUrl = switch (modo) {
             case CONSENSUADOS -> "consensuados";
             default -> "irrestrictos";
         };
 
-        return Mono.fromCallable(() -> webApiCallerService.getList(finalUrl + modoUrl, HechoInputDTO.class))
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMapMany(Flux::fromIterable);
+        return this.webApiCallerService.getList(finalUrl + modoUrl, HechoInputDTO.class);
     }
 
     @Override
-    public Flux<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso() {
+    public List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso() {
         return algoritmoDeConsensoService.getAlgoritmosConsenso();
     }
 }
