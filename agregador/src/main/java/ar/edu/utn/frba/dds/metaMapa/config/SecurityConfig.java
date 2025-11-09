@@ -19,12 +19,12 @@ import java.util.Base64;
 import java.util.List;
 
 @Configuration
-@EnableWebFluxSecurity // <-- 1. Seguridad de WebFlux
-@EnableReactiveMethodSecurity // <-- 2. Habilita @PreAuthorize para 'Mono' y 'Flux'
+@EnableWebFluxSecurity
+@EnableReactiveMethodSecurity // Habilita @PreAuthorize para 'Mono' y 'Flux'
 public class SecurityConfig {
 
     /**
-     * Este es el "guardia" reactivo.
+     * Este es el middleware reactivo => hay que ponerlo asi porque sino no funciona con el mvc
      * Es idéntico al del Gateway.
      */
     @Bean
