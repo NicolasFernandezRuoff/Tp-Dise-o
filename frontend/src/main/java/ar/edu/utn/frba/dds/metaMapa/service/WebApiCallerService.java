@@ -3,7 +3,6 @@ package ar.edu.utn.frba.dds.metaMapa.service;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.RefreshTokenDTO;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.ws.rs.NotFoundException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -56,7 +55,7 @@ public class WebApiCallerService {
                 }
             }
             if(e.getStatusCode() == HttpStatus.NOT_FOUND){
-                throw new NotFoundException(e.getMessage());
+                throw new RuntimeException("Recurso no encontrado (404): " + e.getMessage());
             }
             throw new RuntimeException("Error en llamada al API: " + e.getMessage(), e);
         } catch (Exception e) {

@@ -15,4 +15,5 @@ public interface IColeccionService {
     ColeccionDTO crearColeccion(ColeccionDTO nuevaColeccion);
     List<HechoInputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo);
     List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();
+    ColeccionDTO obtenerColeccionPorId(Long id);
 }

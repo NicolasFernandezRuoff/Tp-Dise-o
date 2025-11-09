@@ -30,9 +30,10 @@ public class ColeccionController implements IColeccionController {
     public String verUnaColeccion(@PathVariable Long id,
                                   FiltroColeccionDTO filtros,
                                   Model model) {
+        ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
         List<HechoInputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
         basicModelColeccionProvider.poblarModelConFiltros(model);
-
+        model.addAttribute("coleccion", coleccion);
         model.addAttribute("hechos", hechos);
         model.addAttribute("param", filtros);
 

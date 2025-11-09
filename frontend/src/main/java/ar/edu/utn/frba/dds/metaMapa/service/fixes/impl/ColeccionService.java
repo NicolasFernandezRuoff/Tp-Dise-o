@@ -49,8 +49,13 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    public ColeccionDTO obtenerColeccionPorId(Long id) {
+        return this.webApiCallerService.get(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
+    }
+
+    @Override
     public List<HechoInputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo) {
-        String finalUrl = navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/";
+        String finalUrl = agregadorUrl + navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/";
         String modoUrl = switch (modo) {
             case CONSENSUADOS -> "consensuados";
             default -> "irrestrictos";
