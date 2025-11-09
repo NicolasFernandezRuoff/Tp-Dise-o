@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,9 +43,23 @@ public class ColeccionController implements IColeccionController {
     }
 
     @PostMapping("/crear")
-    public String crear(ColeccionDTO nuevaColeccion) {
-        this.coleccionService.crearColeccion(nuevaColeccion);
-        return "redirect:/administrador?success=coleccionCreada";
+    public String crear(ColeccionDTO nuevaColeccion, // El RedirectAttributes es para manejar errores
+                        RedirectAttributes redirectAttributes) {
+        try {
+            this.coleccionService.crearColeccion(nuevaColeccion);
+
+            redirectAttributes.addAttribute("alertaTipo", "success");
+            redirectAttributes.addAttribute("alertaMensaje", "Colección creada correctamente.");
+            return "redirect:/administrador?success=coleccionCreada";
+        } catch (Exception e) {
+            if(e.getMessage().contains("401") || e.getMessage().contains("403"))
+                return "redirect:error/403";
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al crear la colección. Vuelve a intentarlo.");
+            return "redirect:/colecciones/form-coleccion-nueva";
+        }
+
     }
 
     @GetMapping("/form-coleccion-nueva")
