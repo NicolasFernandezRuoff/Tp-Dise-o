@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
+import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +21,7 @@ public class AutenticacionController implements IAutenticationController {
         return "login";
     }
 
-    @GetMapping("/registration")
+    @GetMapping("/register")
     public String registration() {
         return "registration";
     }
@@ -28,20 +29,24 @@ public class AutenticacionController implements IAutenticationController {
     @PostMapping("/register")
     public String register(UserRegisterDTO data, RedirectAttributes redirectAttributes) {
         try {
-            System.out.println(data.getEmail());
             usuarioService.registrarUsuario(data);
 
             redirectAttributes.addFlashAttribute("alertaTipo", "success");
             redirectAttributes.addFlashAttribute("alertaMensaje", "¡Registro exitoso! Por favor, inicia sesión.");
 
-            return "redirect:/login"; // Redirige al GET /login
+            return "redirect:/login";
+        } catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", e.getMessage());
+            return "redirect:/register";
 
         } catch (Exception e) {
-            // x ej el email que ya existe
-            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
-            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al registrar: " + e.getMessage());
 
-            return "redirect:/register"; // Devuelve al GET /register
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", e.getMessage());
+            return "redirect:/register";
         }
     }
 }
