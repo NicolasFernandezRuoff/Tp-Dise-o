@@ -103,11 +103,11 @@ public class UsuarioService implements IUsuarioService {
     }
 
     @Override
-    public Long obtetenerIdUsuario(String accessToken) {
+    public Long obtetenerIdUsuario(String email) {
         try {
             UserRegisterDTO user = webApiCallerService.getWithAuth(
                     authUrl + "/users/email",
-                    accessToken,
+                    email,
                     UserRegisterDTO.class
             );
                 return user.getId();

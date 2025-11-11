@@ -45,7 +45,7 @@ public class HechoController {
             Authentication authentication
     ) {
         try {
-            Long id = usuarioService.obtetenerIdUsuario(authentication.getName());
+            Long id = usuarioService.obtetenerIdUsuario(authentication.getName()); // El email
             hechosService.guardarHecho(hechoInputDTO, fotos, id);
             return "redirect:/";
         } catch (Exception ex) {

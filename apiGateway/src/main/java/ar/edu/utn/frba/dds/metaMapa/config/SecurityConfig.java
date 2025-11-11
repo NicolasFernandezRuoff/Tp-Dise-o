@@ -60,6 +60,10 @@ public class SecurityConfig {
                         ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
                                 .pathMatchers(HttpMethod.POST,
+                                        "/api/dinamicas/fuentes/*/hechos"  // Se remplaza el {idFuente} por *
+                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+
+                                .pathMatchers(HttpMethod.POST,
                                         "/api/estaticas/path"
                                 ).hasAnyRole(ROL_ADMIN)
                                 .pathMatchers(HttpMethod.POST,
@@ -76,6 +80,7 @@ public class SecurityConfig {
                                 "/api/agregacion/solicitudes/{id}/aceptacion",
                                 "/api/agregacion/solicitudes/{id}/cancelacion"
                         ).hasRole(ROL_ADMIN)
+
 
 /*
                         // -- RUTAS DE MICROSERVICIOS -- //
