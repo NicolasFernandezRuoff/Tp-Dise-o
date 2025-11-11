@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/",
                                 "/login",
                                 "/register",
                                 "/registration",
@@ -44,7 +45,7 @@ public class SecurityConfig {
                                 "/images/**",
                                 "/error/**",
                                 "/mapa/**",
-                                "/colecciones/**" //
+                                "/colecciones" //
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
@@ -54,16 +55,16 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login") // La ruta POST que el <form> envía
                         .permitAll()
 
-                        // 4. ADAPTACIÓN: A dónde vas después de loguearte
-                        .defaultSuccessUrl("/", true) // (Tu home, no /alumnos)
+                        // 4. A dónde vas después de loguearte
+                        .defaultSuccessUrl("/", true)
                 )
-                // 5. Configuración de Logout (perfecta)
+                // 5. Configuración de Logout
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
                 )
-                // 6. Manejo de Errores (perfecto)
+                // 6. Manejo de Errores
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->
                                 response.sendRedirect("/login?unauthorized")

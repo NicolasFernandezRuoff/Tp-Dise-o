@@ -101,4 +101,18 @@ public class UsuarioService implements IUsuarioService {
             throw new RuntimeException("Error al obtener roles y permisos: " + e.getMessage(), e);
         }
     }
+
+    @Override
+    public Long obtetenerIdUsuario(String accessToken) {
+        try {
+            UserRegisterDTO user = webApiCallerService.getWithAuth(
+                    authUrl + "/users/email",
+                    accessToken,
+                    UserRegisterDTO.class
+            );
+                return user.getId();
+        } catch (Exception e) {
+            throw new RuntimeException("Error al buscar usuarios: " + e.getMessage(), e);
+        }
+    }
 }

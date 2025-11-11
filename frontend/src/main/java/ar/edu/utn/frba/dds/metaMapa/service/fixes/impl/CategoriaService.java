@@ -27,7 +27,15 @@ public class CategoriaService implements ICategoriaService {
 
     @Override
     public List<CategoriaDTO> getAllCategorias() {
+        System.out.println("Iniciando lista de categorias");
         String finalUrl = agregadorUrl + categoriasUrl;
-        return webApiCallerService.getList(finalUrl, CategoriaDTO.class);
+        List<CategoriaDTO> response = webApiCallerService.getListMono(finalUrl, CategoriaDTO.class);
+
+        List<CategoriaDTO> categorias = response.stream()
+                .map(r -> new CategoriaDTO(r.getCategoria()))
+                .toList();
+
+        System.out.println("Lista de categorias: " + categorias);
+        return categorias;
     }
 }

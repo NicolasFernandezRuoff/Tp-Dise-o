@@ -66,7 +66,8 @@ public class SecurityConfig {
                                 "/api/agregacion/fuentes/{id}",
                                 "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}/aceptacion",
-                                "/api/agregacion/solicitudes/{id}/cancelacion"
+                                "/api/agregacion/solicitudes/{id}/cancelacion",
+                                "/api/estaticas/path/**"
                         ).hasRole(ROL_ADMIN)
 
 /*

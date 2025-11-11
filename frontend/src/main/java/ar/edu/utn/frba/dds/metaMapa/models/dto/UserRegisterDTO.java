@@ -34,4 +34,5 @@ public class UserRegisterDTO {
             message = "Debe contener al menos 1 número, 1 minúscula, 1 mayúscula y 1 símbolo."
     )
     String password;
+    Long id;
 }

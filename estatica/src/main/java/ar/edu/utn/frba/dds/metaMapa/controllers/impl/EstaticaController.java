@@ -75,7 +75,6 @@ public class EstaticaController implements IEstaticaController {
             );
         }
 
-        // Si tu service espera MultipartFile, vas a tener que adaptarlo
         return this.estaticaService.agregarPath(file, tipoLector);
     }
 

@@ -2,14 +2,30 @@ package ar.edu.utn.frba.dds.metaMapa.service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.RefreshTokenDTO;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 /**
  * Servicio genérico para hacer llamadas HTTP con manejo automático de tokens
@@ -78,6 +94,9 @@ public class WebApiCallerService {
         );
     }
 
+
+
+
     /**
      * Ejecuta una llamada HTTP GET que retorna una lista
      */
@@ -94,6 +113,21 @@ public class WebApiCallerService {
         );
     }
 
+    public <T> List<T> getListMono(String url, Class<T> responseType) {
+        ParameterizedTypeReference<List<T>> typeRef = ParameterizedTypeReference.forType(
+                ResolvableType.forClassWithGenerics(List.class, responseType).getType()
+        );
+
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .get()
+                        .uri(url)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .retrieve()
+                        .bodyToMono(typeRef)
+                        .block()
+        );
+    }
     /**
      * Ejecuta una llamada HTTP GET con un token específico (sin usar sesión)
      */
@@ -121,6 +155,20 @@ public class WebApiCallerService {
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
                         .bodyValue(body)
+                        .retrieve()
+                        .bodyToMono(responseType)
+                        .block()
+        );
+    }
+
+    public <T> T postMultiPartReactive(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .post()
+                        .uri(url)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .body(BodyInserters.fromMultipartData(parts))
                         .retrieve()
                         .bodyToMono(responseType)
                         .block()
