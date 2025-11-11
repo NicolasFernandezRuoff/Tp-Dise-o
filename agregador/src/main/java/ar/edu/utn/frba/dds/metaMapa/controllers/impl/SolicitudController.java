@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeElim
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ICambioDeEstadoService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
@@ -23,29 +24,36 @@ public class SolicitudController implements ISolicitudController {
         this.cambioEstadoService = cambioEstadoService;
     }
 
+    // No necesita autenticación
     @Override
     @PostMapping(PATH_SOLICITUDES)
     public Mono<SolicitudDeEliminacionOutputDTO> create(@Valid @RequestBody SolicitudDeEliminacionInputDTO solicitud) {
         return solicitudService.create(solicitud);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/aceptacion")
     public Mono<SolicitudDeEliminacionOutputDTO> accept(@PathVariable Long id) {
         return cambioEstadoService.accept(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PatchMapping(PATH_SOLICITUDES + "/{id}/cancelacion")
         public Mono<SolicitudDeEliminacionOutputDTO> decline(@PathVariable Long id){
         return cambioEstadoService.decline(id);
     }
 
+    // TODO: Tengo duda si esto no nos serviría para que un usuario pueda ver su solicitudes en "Pendiente"
+    @PreAuthorize("permitAll()")
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> findById(@PathVariable Long id) {
         return solicitudService.findById(id);
     }
 
+    // TODO: Tengo duda si esto no nos serviría para que un usuario pueda ver su solicitudes activas
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping(PATH_SOLICITUDES)
     public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {

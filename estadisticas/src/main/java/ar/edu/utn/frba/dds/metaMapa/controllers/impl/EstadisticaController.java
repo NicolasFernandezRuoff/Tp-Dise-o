@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHecho
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoPorHoraYCategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoPorProvinciaYColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoProvinciaCategoriaService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,21 +37,25 @@ public class EstadisticaController implements IEstadisticaController {
         this.estadisticasHechoPorHoraYCategoriaService = estadisticasHechoPorHoraYCategoriaService;
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/hora-categoria")
     public List<EstadisticasHechosHoraCategorias> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
         return estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/categoria")
     public List<EstadisticasHechosCategorias> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
         return this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/prov-categoria")
     public List<EstadisticasHechosProvinciaCategorias> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
         return this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/prov-colec")
     public List<EstadisticasHechosProvinciasColecciones> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
         return this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(coleccion);

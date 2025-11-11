@@ -6,6 +6,7 @@ import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,7 @@ public class CsvDownloadController implements ICsvDownloadController {
         this.exportCsvService = exportCsvService;
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/categorias")
     public ResponseEntity<InputStreamResource> downloadCsvCategorias() throws IOException {
         InputStreamResource resource = exportCsvService.loadCategoriasCsv();
@@ -32,6 +34,7 @@ public class CsvDownloadController implements ICsvDownloadController {
                 .body(resource);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/hora-categorias")
     public ResponseEntity<InputStreamResource> downloadCsvHoraCategorias() throws IOException {
         InputStreamResource resource = exportCsvService.loadHoraCategoriasCsv();
@@ -41,6 +44,7 @@ public class CsvDownloadController implements ICsvDownloadController {
                 .body(resource);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/provincia-categorias")
     public ResponseEntity<InputStreamResource> downloadCsvProvinciaCategorias() throws IOException {
         InputStreamResource resource = exportCsvService.loadProvinciaCategoriasCsv();
@@ -50,6 +54,7 @@ public class CsvDownloadController implements ICsvDownloadController {
                 .body(resource);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/provincia-colecciones")
     public ResponseEntity<InputStreamResource> downloadCsvProvinciaColecciones() throws IOException {
         InputStreamResource resource = exportCsvService.loadProvinciaColeccionesCsv();
