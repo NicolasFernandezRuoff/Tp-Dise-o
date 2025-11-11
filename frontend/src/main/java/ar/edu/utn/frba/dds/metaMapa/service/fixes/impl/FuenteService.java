@@ -25,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -172,5 +173,14 @@ public class FuenteService implements IFuenteService {
             System.err.println("Error al obtener fuentes: " + e.getMessage());
             throw new RuntimeException("Error al obtener fuentes desde el agregador", e);
         }
+    }
+
+    @Override
+    public List<FuenteOutputAgregador> obtenerFuentesSeleccionadas(List<Long> fuentesSeleccionadas){
+        List<FuenteOutputAgregador> todasLasFuentes =  this.obtenerTodasLasFuentes();
+        todasLasFuentes.stream().filter(f -> fuentesSeleccionadas.contains(f.getIdExterno())).collect(Collectors.toList());
+        return todasLasFuentes.stream()
+                .peek(fuente -> fuente.setId(fuente.getIdExterno()))
+                .collect(Collectors.toList());
     }
 }

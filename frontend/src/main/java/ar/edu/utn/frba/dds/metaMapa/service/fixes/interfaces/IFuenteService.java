@@ -9,4 +9,5 @@ import java.util.List;
 public interface IFuenteService {
     Void crearFuente(FuenteDTO fuenteDTO, MultipartFile archivo);
     List<FuenteOutputAgregador> obtenerTodasLasFuentes();
+    List<FuenteOutputAgregador> obtenerFuentesSeleccionadas(List<Long> fuentesSeleccionadas);
 }
