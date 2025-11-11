@@ -93,16 +93,11 @@ public class FuenteService implements IFuenteService {
 
     private FuenteDTO crearFuenteEstatica(FuenteDTO fuenteDTO, MultipartFile archivo) {
         try {
-            System.out.println("===== INICIO crearFuenteEstatica =====");
 
             // Crear archivo temporal
             Path tempFile = Files.createTempFile("fuente-", archivo.getOriginalFilename());
             Files.copy(archivo.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
 
-            System.out.println("Archivo temporal creado en: " + tempFile);
-            System.out.println("Nombre original: " + archivo.getOriginalFilename());
-            System.out.println("Content-Type original: " + archivo.getContentType());
-            System.out.println("Tamaño: " + archivo.getSize() + " bytes");
 
             // Construir el multipart
             MultipartBodyBuilder builder = new MultipartBodyBuilder();
@@ -115,31 +110,13 @@ public class FuenteService implements IFuenteService {
 
             MultiValueMap<String, HttpEntity<?>> parts = builder.build();
 
-            System.out.println("Partes del multipart:");
-            parts.forEach((key, value) -> {
-                System.out.println("  - Key: " + key);
-                value.forEach(v -> {
-                    System.out.println("    → Tipo: " + v.getClass().getSimpleName());
-                    System.out.println("    → Headers: " + v.getHeaders());
-                    System.out.println("    → Body: " + v.getBody());
-                });
-            });
-
-            // Armar URL final
             String finalUrl = pathBaseEstatica + fuentesBaseEstatica;
-            System.out.println("URL final POST: " + finalUrl);
 
-            // Llamar al servicio
             Long idFuente = webApiCallerService.postMultiPartReactive(finalUrl, (MultiValueMap) parts, Long.class);
-            System.out.println("Respuesta del servicio (idFuente): " + idFuente);
 
             fuenteDTO.setIdExterno(idFuente);
 
-            // Limpiar archivo temporal
             Files.deleteIfExists(tempFile);
-            System.out.println("Archivo temporal eliminado correctamente.");
-
-            System.out.println("===== FIN crearFuenteEstatica =====");
 
             return fuenteDTO;
 
