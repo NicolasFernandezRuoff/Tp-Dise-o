@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
@@ -21,6 +22,8 @@ HechoController implements IHechoController {
         this.hechoService = hechoService;
     }
 
+    // No necesita autenticación
+    @PreAuthorize("permitAll()")
     @PostMapping
     public Mono<HechoOutputDTO> saveHecho(@Valid @RequestBody HechoInputDTO hechoDTO) {
         System.out.println("=== [CONTROLLER] Recibiendo hecho ===");
@@ -33,6 +36,8 @@ HechoController implements IHechoController {
                 });
     }
 
+    // No necesita autenticación
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Mono<List<HechoOutputDTO>> findAll() {
         return hechoService.findAll();

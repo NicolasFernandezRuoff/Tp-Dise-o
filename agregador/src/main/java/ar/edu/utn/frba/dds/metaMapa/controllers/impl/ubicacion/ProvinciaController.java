@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPaisRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.ProvinciasAdapterGeoref;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,9 +22,32 @@ public class ProvinciaController implements IProvinciaController {
 
     public ProvinciaController(IProvinciaRepository provinciaRepository) {
         this.provinciaRepository = provinciaRepository;
+        this.provinciasAdapterGeoref = provinciasAdapterGeoref;
+        this.paisRepository = paisRepository;
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    @PostMapping
+    public Flux<ProvinciaOutputDTO> uploadProvincias() {
+        return this.paisRepository.findById(1L) // traemos Argentina de la BD
+                .flatMapMany(pais ->
+                    this.provinciasAdapterGeoref.buscarProvincias()
+                            .map(p -> {
+                                Provincia prov = new Provincia();
+                                prov.setNombre(p.nombre());
+                                prov.setPais(pais); // usamos la instancia ya persistida
+                                return prov;
+                            })
+                            .collectList()
+                            .flatMapMany(provincias ->this.provinciaRepository.saveAll(provincias)
+                                        .map(p -> new ProvinciaOutputDTO(p.getNombre(), p.getId(), p.getPais().getId()))
+                            )
+                );
     }
 
     @Override
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Flux<ProvinciaOutputDTO> findAllProvincias() {
         return this.provinciaRepository.findAll()

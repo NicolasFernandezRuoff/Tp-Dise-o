@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.IProxyService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -23,6 +24,7 @@ public class ControllerProxy implements IControllerProxy {
     @Autowired
     private IProxyService proxyService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @GetMapping("/test")
     public String test() {
@@ -30,6 +32,7 @@ public class ControllerProxy implements IControllerProxy {
     }
 
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("/{id}/hechos")
     public Flux<HechoDTO> obtenerHechosAPI(
@@ -40,12 +43,14 @@ public class ControllerProxy implements IControllerProxy {
 
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PostMapping("")
     public Mono<Long> agregarFuente(@RequestBody FuenteDTOInput fuenteDTOInput) {
         return this.proxyService.agregarFuente(fuenteDTOInput);
     }
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("/{idFuente}/hechos/{idHecho}")
     public Mono<HechoDTO> obtenerHechoPorId(
@@ -56,6 +61,7 @@ public class ControllerProxy implements IControllerProxy {
     }
 
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("/{idFuente}/colecciones")
     public Flux<ColeccionOutputDTO> obtenerColeccionesPorIdMetaMapa(
@@ -64,6 +70,7 @@ public class ControllerProxy implements IControllerProxy {
         return proxyService.obtenerColeccionesPorIdMetaMapa(idFuente);
     }
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("/{idFuente}/colecciones/{idColeccion}/hechos")
     public Flux<HechoDTO> obtenerHechosPorIdMetaMapaYIdColeccion(
@@ -75,6 +82,7 @@ public class ControllerProxy implements IControllerProxy {
     }
 
 
+    @PreAuthorize("permitAll()")
     @Override
     @PostMapping("/{idFuente}/solicitudes")
     @ResponseStatus(HttpStatus.CREATED)

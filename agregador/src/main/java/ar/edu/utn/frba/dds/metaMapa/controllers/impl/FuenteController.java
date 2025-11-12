@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IFuenteService;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
@@ -21,29 +22,34 @@ public class FuenteController implements IFuenteController {
         this.fuenteService = fuenteService;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/healthCheck")
     public String healthCheck() {
         return "OK!";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     @Override
     public Mono<FuenteOutputDTO> save(@RequestBody FuenteInputDTO f) {
         return this.fuenteService.saveFuente(f);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @Override
     public Mono<Void> delete(@PathVariable Long id) {
         return null;
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/{id}")
     @Override
     public Mono<List<HechoInputDTO>> findHechosByFuente(@PathVariable Long id) {
         return this.fuenteService.findHechosByFuente(id);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Mono<List<FuenteOutputDTO>> findAllFuentes(){
         return this.fuenteService.findAllFuentes();

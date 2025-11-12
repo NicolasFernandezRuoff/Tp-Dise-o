@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMu
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.MunicipiosAdapterGeoref;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,9 +24,37 @@ public class MunicipioController implements IMunicipioController {
 
     public MunicipioController(IMunicipioRepository municipioRepository) {
         this.municipioRepository = municipioRepository;
+        this.municipiosAdapterGeoref = municipiosAdapterGeoref;
+        this.provinciaRepository = provinciaRepository;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
+    @PostMapping
+    public Flux<MunicipioOutputDTO> uploadMunicipios() {
+
+        return this.municipiosAdapterGeoref.buscarMunicipios()
+                .flatMap(m ->
+                        Mono.fromCallable(() -> this.provinciaRepository.findByNombre(m.provincia().nombre()))
+                                .subscribeOn(reactor.core.scheduler.Schedulers.boundedElastic())
+                                .flatMap(monoProv -> monoProv)
+                                .map(prov -> {
+                                    Municipio municipio = new Municipio();
+                                    municipio.setNombre(m.nombre());
+                                    municipio.setProvincia(prov);
+                                    return municipio;
+                                })
+                )
+                .collectList()
+                .flatMapMany(list ->
+                        this.municipioRepository.saveAll(list)
+                                .map(m -> new MunicipioOutputDTO(m.getNombre(), m.getId(), m.getProvincia().getId()))
+                );
+    }
+
+
+    @Override
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Flux<MunicipioOutputDTO> findAllMunicipios() {
         Specification<Municipio> spec = (root, query, criteriaBuilder) ->

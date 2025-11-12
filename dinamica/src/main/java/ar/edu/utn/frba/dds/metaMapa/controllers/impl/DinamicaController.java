@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -25,6 +26,7 @@ public class DinamicaController implements IDinamicaController {
     @Autowired
     private IDinamicaService dinamicaService;
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("{idFuente}/hechos")
     public Flux<HechoDTO> obtenerHechos(
@@ -38,6 +40,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.obtenerHechos(fechaActualizacion);
     }
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("{idFuente}/hechos/{idHechos}")
     public Mono<HechoDTO> obtenerHechosPorId(
@@ -48,6 +51,7 @@ public class DinamicaController implements IDinamicaController {
     }
 
 
+    @PreAuthorize("permitAll()")
     @Override
     @PostMapping(value = "{idFuente}/hechos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -128,6 +132,8 @@ public class DinamicaController implements IDinamicaController {
                 });
     }
 
+
+    @PreAuthorize("permitAll()")
     @Override
     @PostMapping( "{idFuente}/solicitudes") //TODO comvertirlo a patch cuando haya base de datos (poder pasarlke parametro esfecificos)
     @ResponseStatus(HttpStatus.CREATED)
@@ -139,6 +145,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.generarSolicitud(solicitud);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @GetMapping("{idFuente}/solicitudes")
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(
@@ -157,6 +164,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.obtenerSolicitudesPorContribuyente(idContribuyente);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @GetMapping("{idFuente}/solicitudes/{idsolicitud}")
     public Mono<SolicitudDeModificacionDTO> obtenerSolicitudPorId(
@@ -177,6 +185,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.obtenerSolicitudesPorIdParaContribuyente(idContribuyente, idsolicitud);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PostMapping("{idFuente}/solicitudes/{idSolicitud}/aceptacion")
     @ResponseStatus(HttpStatus.CREATED)
@@ -188,6 +197,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.aceptarSolicitudes(idAdministrador, idSolicitud);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PostMapping("{idFuente}/solicitudes/{idSolicitud}/rechazo")
     @ResponseStatus(HttpStatus.CREATED)
@@ -199,6 +209,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.rechazarSolicitudes(idAdministrador, idSolicitud);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PostMapping("{idFuente}/solicitudes/{idSolicitud}/sugerencia")
     @ResponseStatus(HttpStatus.CREATED)
@@ -211,6 +222,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.aceptarSolicitudesConSugerencia(idAdministrador, idSolicitud, solicitudSugerida);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PatchMapping("{idFuente}/hechos/{idHecho}/eliminacion")
     public Mono<HechoDTO> eliminarHecho(
@@ -220,6 +232,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.eliminarHecho(idHecho);
     }
 
+    @PreAuthorize("permitAll()")
     @Override
     @PostMapping("contribuyentes")
     @ResponseStatus(HttpStatus.CREATED)
@@ -245,6 +258,7 @@ public class DinamicaController implements IDinamicaController {
                 });
     }
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("contribuyentes/id/{idContribuyente}")
     public ContribuyenteDTO obtenerContribuyentePorId(
@@ -265,6 +279,7 @@ public class DinamicaController implements IDinamicaController {
         return dto;
     }
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping("contribuyentes/email/{email}")
     public ContribuyenteDTO obtenerContribuyentePorEmail(

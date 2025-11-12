@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHecho
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoPorHoraYCategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoPorProvinciaYColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticasHechoProvinciaCategoriaService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticaService;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasHechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasSolicitudes;
@@ -54,6 +55,11 @@ public class EstadisticaController implements IEstadisticaController {
         this.estadisticasHechoPorProvinciaYColeccionService = estadisticasHechoPorProvinciaYColeccionService;
         this.estadisticasHechoProvinciaCategoriaService = estadisticasHechoProvinciaCategoriaService;
         this.estadisticasHechoPorHoraYCategoriaService = estadisticasHechoPorHoraYCategoriaService;
+    }
+
+    @PreAuthorize("permitAll()")
+    @GetMapping("/hora-categoria")
+    public List<EstadisticasHechosHoraCategorias> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
         this.estadisticaService = estadisticaService;
         this.estadisticaHechosPorCategoriaRepository = estadisticaHechosPorCategoriaRepository;
         this.estadisticaHechosPorHoraYCategoriaRepository = estadisticaHechosPorHoraYCategoriaRepository;
@@ -67,16 +73,19 @@ public class EstadisticaController implements IEstadisticaController {
         return estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
     }
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/categoria")
     public List<IEstadisticaDTO> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
         return this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
     }
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/prov-categoria")
     public List<IEstadisticaDTO> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
         return this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
     }
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/prov-colec")
     public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
         return this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(coleccion);
