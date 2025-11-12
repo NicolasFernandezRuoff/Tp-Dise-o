@@ -16,7 +16,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.4.5</version>
+    <version>3.3.0</version>
     <relativePath/>
   </parent>
 
@@ -27,7 +27,14 @@
     <module>estadisticas</module>
     <module>estatica</module>
     <module>proxy</module>
+<<<<<<< HEAD
     <module>gestionUsuario</module>
+=======
+    <module>serviceRegistry</module>
+    <module>apiGateway</module>
+    <module>auth-sso</module>
+    <module>frontend</module>
+>>>>>>> Entrega_05
   </modules>
 
 
