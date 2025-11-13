@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.Config;
 
-import ar.edu.utn.frba.dds.metaMapa.service.impl.OAuth2UserService;
-import ar.edu.utn.frba.dds.metaMapa.service.impl.CustomOidcUserService;
-import ar.edu.utn.frba.dds.metaMapa.service.impl.UsuarioService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.CustomOAuth2UserService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.CustomOidcUserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -15,8 +15,10 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final UsuarioService usuarioService;
-    private final OAuth2UserService oAuth2UserService;
+    @Qualifier("customOAuth2UserServiceFixes")
+    private final CustomOAuth2UserService oAuth2UserService;
+    
+    @Qualifier("customOidcUserServiceFixes")
     private final CustomOidcUserService oidcUserService;
 
     @Bean
@@ -47,7 +49,7 @@ public class SecurityConfig {
                         .permitAll()
                         .defaultSuccessUrl("/", true)
                 )
-                // Login OAuth2/SSO con Google y Facebook
+                // Login OAuth2/SSO con Google, Facebook, Microsoft, etc.
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login")
                         .userInfoEndpoint(userInfo -> userInfo

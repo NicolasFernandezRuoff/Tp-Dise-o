@@ -8,6 +8,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
@@ -15,13 +16,13 @@ import reactor.core.publisher.Mono;
 @RequestMapping("api/agregacion/pais")
 public class PaisController implements IPaisController {
     private final IPaisRepository paisRepository;
+    private static final String PAIS = "Argentina";
 
     public PaisController(IPaisRepository paisRepository) {
         this.paisRepository = paisRepository;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Override
     @PostMapping
     public Mono<PaisOutputDTO> uploadPais() {
         return this.paisRepository.save(Pais.builder()
@@ -36,7 +37,7 @@ public class PaisController implements IPaisController {
     @Override
     @PreAuthorize("permitAll()")
     @GetMapping
-    public Mono<PaisOutputDTO> findPais(Long id) {
+    public Mono<PaisOutputDTO> findPais(@RequestParam Long id) {
         return this.paisRepository.findById(id)
                 .map(p -> PaisOutputDTO.builder()
                         .nombre(p.getNombre())

@@ -1,15 +1,13 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/impl/CategoriaService.java
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.ICategoriaService;
-=======
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-/*
+
+public class CategoriaService {
+    // Clase deshabilitada - código comentado
+}
+
+/* 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/viejos/CategoriaService.java
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;

@@ -1,6 +1,8 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/HechosController.java
-package ar.edu.utn.frba.dds.metaMapa.controllers;
+package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
 
+public class HechosController {}
+
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.EstadoModificacion;
@@ -9,16 +11,14 @@ import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
-=======
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-/*
+
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/viejos/HechosController.java
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -62,11 +62,11 @@ public class HechosController {
                                 model.addAttribute("colecciones", colecciones);
                             })
                             .flatMap(colecciones -> {
-                                System.out.println("✅ Formulario cargado con " + categorias.size() + " categorías y " + colecciones.size() + " colecciones");
+                                System.out.println(" Formulario cargado con " + categorias.size() + " categorías y " + colecciones.size() + " colecciones");
                                 return Mono.just("cargaDeHechos");
                             })
                             .onErrorResume(error -> {
-                                System.err.println("❌ Error al cargar formulario: " + error.getMessage());
+                                System.err.println(" Error al cargar formulario: " + error.getMessage());
                                 error.printStackTrace();
                                 model.addAttribute("colecciones", java.util.Collections.emptyList());
                                 return Mono.just("cargaDeHechos");
@@ -77,13 +77,10 @@ public class HechosController {
     @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String  registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/HechosController.java
             @RequestParam("imagenes") List<MultipartFile> fotos,
             @RequestParam(value = "coleccion.nombre", required = false) String nombreColeccion,
             Authentication authentication
-=======
             @RequestParam("imagenes") List<MultipartFile> fotos
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/viejos/HechosController.java
     ) {
         System.out.println("=== [GESTIÓN USUARIO] Registrar Nuevo Hecho ===");
         System.out.println("HechoInputDTO recibido: " + hechoInputDTO);
@@ -161,11 +158,10 @@ public class HechosController {
             return Mono.just("redirect:/error/403");
         }
     }
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/HechosController.java
 
-    /**
-     * Vista "Mis Hechos" - Muestra los hechos del contribuyente con opción de editar dentro de 7 días
-     */
+    
+     //Vista "Mis Hechos" - Muestra los hechos del contribuyente con opción de editar dentro de 7 días
+     
     @GetMapping("/mis-hechos")
     public Mono<String> misHechos(Model model, Authentication authentication) {
         String email = AuthenticationUtils.obtenerEmail(authentication);
@@ -198,9 +194,9 @@ public class HechosController {
                 });
     }
 
-    /**
-     * Vista de solicitud de modificación de un hecho propio (solo si tiene menos de 7 días)
-     */
+    
+     //Vista de solicitud de modificación de un hecho propio (solo si tiene menos de 7 días)
+     
     @GetMapping("/{idHecho}/editar")
     public Mono<String> editarHecho(
             @PathVariable Long idHecho,
@@ -255,9 +251,9 @@ public class HechosController {
                 .switchIfEmpty(Mono.just("redirect:/error/404"));
     }
 
-    /**
-     * Vista para aceptar con modificaciones (solo administradores)
-     */
+    
+     //Vista para aceptar con modificaciones (solo administradores)
+     
     @GetMapping("/solicitudes/{solicitudId}/aceptar-con-modificaciones")
     public Mono<String> aceptarConModificaciones(
             @PathVariable Long solicitudId,
@@ -311,9 +307,8 @@ public class HechosController {
                 .switchIfEmpty(Mono.just("redirect:/error/404"));
     }
 
-    /**
-     * Crear solicitud de modificación de un hecho propio (solo si tiene menos de 7 días)
-     */
+
+     //Crear solicitud de modificación de un hecho propio (solo si tiene menos de 7 días)
     @PostMapping("/{idHecho}/actualizar")
     public Mono<String> actualizarHecho(
             @PathVariable Long idHecho,
@@ -360,9 +355,9 @@ public class HechosController {
                 });
     }
 
-    /**
-     * Aceptar con modificaciones - endpoint para administradores
-     */
+    
+     //Aceptar con modificaciones - endpoint para administradores
+     
     @PostMapping("/solicitudes/{solicitudId}/aceptar-con-sugerencia")
     public Mono<String> aceptarConSugerencia(
             @PathVariable Long solicitudId,
@@ -405,8 +400,6 @@ public class HechosController {
                 });
     }
 }
-=======
 }
 
  */
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/viejos/HechosController.java

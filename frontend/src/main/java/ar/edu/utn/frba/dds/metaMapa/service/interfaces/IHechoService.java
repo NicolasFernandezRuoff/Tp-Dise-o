@@ -1,15 +1,12 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/IHechoService.java
-package ar.edu.utn.frba.dds.metaMapa.service;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoOutputDTO;
-=======
 package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
+
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 /*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/interfaces/IHechoService.java
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;

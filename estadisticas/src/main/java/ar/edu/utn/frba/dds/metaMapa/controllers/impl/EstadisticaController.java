@@ -55,11 +55,6 @@ public class EstadisticaController implements IEstadisticaController {
         this.estadisticasHechoPorProvinciaYColeccionService = estadisticasHechoPorProvinciaYColeccionService;
         this.estadisticasHechoProvinciaCategoriaService = estadisticasHechoProvinciaCategoriaService;
         this.estadisticasHechoPorHoraYCategoriaService = estadisticasHechoPorHoraYCategoriaService;
-    }
-
-    @PreAuthorize("permitAll()")
-    @GetMapping("/hora-categoria")
-    public List<EstadisticasHechosHoraCategorias> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
         this.estadisticaService = estadisticaService;
         this.estadisticaHechosPorCategoriaRepository = estadisticaHechosPorCategoriaRepository;
         this.estadisticaHechosPorHoraYCategoriaRepository = estadisticaHechosPorHoraYCategoriaRepository;
@@ -68,6 +63,7 @@ public class EstadisticaController implements IEstadisticaController {
         this.estadisticasSolicitudesSpamService = estadisticasSolicitudesSpamService;
     }
 
+    @PreAuthorize("permitAll()")
     @PostMapping("/hora-categoria")
     public List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
         return estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);

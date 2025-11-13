@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.metaMapa.controllers;
+package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
 
-import ar.edu.utn.frba.dds.metaMapa.service.impl.EstadisticaService;
+import ar.edu.utn.frba.dds.metaMapa.service.viejos.EstadisticaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;

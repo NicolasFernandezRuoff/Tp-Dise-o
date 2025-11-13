@@ -1,16 +1,7 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/impl/ContribuyenteService.java
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-=======
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
 /*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/viejos/ContribuyenteService.java
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;

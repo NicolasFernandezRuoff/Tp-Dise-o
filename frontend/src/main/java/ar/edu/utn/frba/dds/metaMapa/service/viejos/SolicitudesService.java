@@ -327,11 +327,11 @@ public class SolicitudesService implements ISolicitudesService {
                 });
     }
 
-    /**
-     * Extrae el mensaje de error del ExceptionDTO del cuerpo de la respuesta
-     * @param responseBody Cuerpo de la respuesta JSON
-     * @return Mensaje de error extraído o null si no se puede parsear
-     */
+    //
+    // Extrae el mensaje de error del ExceptionDTO del cuerpo de la respuesta
+    // @param responseBody Cuerpo de la respuesta JSON
+    // @return Mensaje de error extraído o null si no se puede parsear
+    //
     private String extraerMensajeError(String responseBody) {
         if (responseBody == null || responseBody.isEmpty()) {
             return null;

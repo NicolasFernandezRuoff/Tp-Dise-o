@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.service;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionAgregacion;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosDTO;
-import org.springframework.web.bind.annotation.RequestParam;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionAgregacion;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosDTO;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 

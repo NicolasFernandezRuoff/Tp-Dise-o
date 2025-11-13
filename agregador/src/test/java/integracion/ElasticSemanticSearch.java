@@ -1,4 +1,4 @@
-package integracion;
+/*package integracion;
 
 import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionApplication;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
@@ -68,3 +68,4 @@ public class ElasticSemanticSearch {
     }
 
 }
+*/

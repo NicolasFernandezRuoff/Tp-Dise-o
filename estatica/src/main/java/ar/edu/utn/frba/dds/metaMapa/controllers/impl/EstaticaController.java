@@ -27,7 +27,7 @@ public class EstaticaController implements IEstaticaController {
         this.estaticaService = estaticaService;
     }
 
-    @PreAuthorize("permitAll()")
+    //@PreAuthorize("permitAll()")
     @Override
     @GetMapping("/fuentes/hechos")
     public List<HechoDTO> obternerTodosHechosDeEstatica(
@@ -41,7 +41,7 @@ public class EstaticaController implements IEstaticaController {
         return estaticaService.obternerTodosLosHechosDeEstatica(fechaActualizacion);
     }
 
-    @PreAuthorize("permitAll()")
+    //@PreAuthorize("permitAll()")
     @Override
     @GetMapping("/fuentes/{id}/hechos")
     public List<HechoDTO> obternerHechosDestatica(
@@ -55,7 +55,7 @@ public class EstaticaController implements IEstaticaController {
         return estaticaService.obtenerHechosPorFuente(id, fechaActualizacion);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN')")
     @Override
     @PostMapping(
             value = "/path",
@@ -81,7 +81,7 @@ public class EstaticaController implements IEstaticaController {
         return this.estaticaService.agregarPath(file, tipoLector);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    //@PreAuthorize("hasRole('ADMIN')")
     @Override
     @GetMapping("/test")
     public String test() {

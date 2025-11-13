@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dto;
+package ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

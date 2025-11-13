@@ -1,16 +1,12 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/ColeccionController.java
-package ar.edu.utn.frba.dds.metaMapa.controllers;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.*;
-import ar.edu.utn.frba.dds.metaMapa.service.*;
-import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
-=======
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
+public class ColeccionController {
+    // Clase deshabilitada - código comentado
+}
+
 /*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/viejos/ColeccionController.java
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -162,7 +158,6 @@ public class ColeccionController {
         // Asegurar que cada Mono siempre retorne una lista, incluso si está vacío o falla
         Mono<List<CategoriaDTO>> categoriasMono = categoriaService.obtenerCategorias()
                 .collectList()
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/ColeccionController.java
                 .defaultIfEmpty(new ArrayList<>())
                 .onErrorReturn(new ArrayList<>());
         
@@ -201,7 +196,7 @@ public class ColeccionController {
                 })
                 .thenReturn("nuevaColeccion")
                 .onErrorResume(error -> {
-                    System.err.println("❌ Error al cargar página de gestión de colecciones: " + error.getMessage());
+                    System.err.println("Error al cargar página de gestión de colecciones: " + error.getMessage());
                     error.printStackTrace();
                     // Aún así retornar la página con datos vacíos
                     model.addAttribute("coleccion", coleccion);
@@ -211,7 +206,6 @@ public class ColeccionController {
                     model.addAttribute("categorias", new ArrayList<>());
                     return Mono.just("nuevaColeccion");
                 });
-=======
                 .block();
         List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes().collectList().block();
         System.out.println(fuentes);
@@ -222,7 +216,6 @@ public class ColeccionController {
         model.addAttribute("categorias", categorias);
 
         return "nuevaColeccion";
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/viejos/ColeccionController.java
     }
 
 
@@ -253,9 +246,8 @@ public class ColeccionController {
                 });
     }
 
-    /**
-     * Vista "Mis Colecciones" - Muestra todas las colecciones del administrador
-     */
+    // Vista "Mis Colecciones" - Muestra todas las colecciones del administrador
+
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/mis-colecciones")
     public Mono<String> misColecciones(Model model, Authentication authentication) {
@@ -292,9 +284,9 @@ public class ColeccionController {
                 }));
     }
 
-    /**
-     * Vista para modificar una colección existente
-     */
+    
+     //Vista para modificar una colección existente
+     
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}/modificar")
     public Mono<String> modificarColeccion(
@@ -326,9 +318,9 @@ public class ColeccionController {
                 .switchIfEmpty(Mono.just("redirect:/colecciones/mis-colecciones?error=noEncontrada"));
     }
 
-    /**
-     * Actualizar una colección existente
-     */
+    
+     //Actualizar una colección existente
+     
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/actualizar")
     public Mono<String> actualizarColeccion(
@@ -360,9 +352,9 @@ public class ColeccionController {
                 });
     }
 
-    /**
-     * Eliminar una colección
-     */
+    
+     //Eliminar una colección
+     
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/eliminar")
     public Mono<String> eliminarColeccion(@PathVariable Long id) {

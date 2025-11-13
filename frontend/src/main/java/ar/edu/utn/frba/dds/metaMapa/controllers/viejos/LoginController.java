@@ -1,14 +1,11 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/LoginController.java
-package ar.edu.utn.frba.dds.metaMapa.controllers;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IUsuariosService;
-=======
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
 /*
+import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.IUsuariosService;
+package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
+
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuariosService;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/viejos/LoginController.java
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;

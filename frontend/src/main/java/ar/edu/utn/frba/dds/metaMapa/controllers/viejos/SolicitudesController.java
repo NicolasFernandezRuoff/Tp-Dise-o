@@ -1,17 +1,14 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/SolicitudesController.java
-package ar.edu.utn.frba.dds.metaMapa.controllers;
-
+package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
-=======
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-/*
+
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/controllers/viejos/SolicitudesController.java
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -178,10 +175,9 @@ public class SolicitudesController {
                 });
     }
 
-    /**
-     * Vista "Mis Solicitudes" para Contribuyente
-     * Muestra todas las solicitudes (modificación y eliminación) del contribuyente logueado
-     */
+    //Vista "Mis Solicitudes" para Contribuyente
+    //Muestra todas las solicitudes (modificación y eliminación) del contribuyente logueado
+     
     @GetMapping("/mis-solicitudes")
     public Mono<String> misSolicitudesContribuyente(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
@@ -293,10 +289,9 @@ public class SolicitudesController {
         return Mono.just("redirect:/error/403");
     }
 
-    /**
-     * Vista "Mis Solicitudes" para Administrador
-     * Muestra todas las solicitudes gestionadas por el administrador
-     */
+    //Vista "Mis Solicitudes" para Administrador
+    //Muestra todas las solicitudes gestionadas por el administrador
+     
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/administrador/mis-solicitudes")
     public Mono<String> misSolicitudesAdmin(

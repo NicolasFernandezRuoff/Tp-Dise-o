@@ -27,14 +27,11 @@
     <module>estadisticas</module>
     <module>estatica</module>
     <module>proxy</module>
-<<<<<<< HEAD
     <module>gestionUsuario</module>
-=======
     <module>serviceRegistry</module>
     <module>apiGateway</module>
     <module>auth-sso</module>
     <module>frontend</module>
->>>>>>> Entrega_05
   </modules>
 
 

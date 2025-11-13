@@ -21,8 +21,14 @@ import reactor.core.publisher.Flux;
 @RequestMapping("api/agregacion/localidades")
 public class LocalidadController implements ILocalidadController {
     private final ILocalidadRepository localidadRepository;
+    private final LocalidadAdapterGeoref localidadesAdapterGeoref;
+    private final IMunicipioRepository municipioRepository;
+    private final IProvinciaRepository provinciaRepository;
 
-    public LocalidadController(ILocalidadRepository localidadRepository) {
+    public LocalidadController(ILocalidadRepository localidadRepository,
+                               LocalidadAdapterGeoref localidadesAdapterGeoref,
+                               IMunicipioRepository municipioRepository,
+                               IProvinciaRepository provinciaRepository) {
         this.localidadRepository = localidadRepository;
         this.localidadesAdapterGeoref = localidadesAdapterGeoref;
         this.municipioRepository = municipioRepository;
@@ -30,14 +36,12 @@ public class LocalidadController implements ILocalidadController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Override
     @PostMapping
     public Flux<LocalidadOutputDTO> uploadLocalidades() {
         return this.localidadesAdapterGeoref.buscarLocalidades()
                 .flatMap(l -> this.provinciaRepository.findByNombre(l.provincia().nombre())
                         .flatMap(prov ->
-                                this.municipioRepository.findAllByNombreAndProvincia(l.municipio().nombre(), prov)
-                                        .next()
+                                this.municipioRepository.findByNombreAndProvincia(l.municipio().nombre(), prov)
                                         .switchIfEmpty(this.municipioRepository.save(Municipio.builder()
                                                 .nombre("DESCONOCIDO")
                                                 .provincia(prov)
@@ -51,7 +55,8 @@ public class LocalidadController implements ILocalidadController {
                 )
                 .collectList()
                 .flatMapMany(localidades ->
-                        this.localidadRepository.saveAll(localidades)
+                        Flux.fromIterable(localidades)
+                                .flatMap(this.localidadRepository::save)
                                 .map(loc -> new LocalidadOutputDTO(loc.getNombre(), loc.getId(), loc.getMunicipio().getId()))
                 );
     }

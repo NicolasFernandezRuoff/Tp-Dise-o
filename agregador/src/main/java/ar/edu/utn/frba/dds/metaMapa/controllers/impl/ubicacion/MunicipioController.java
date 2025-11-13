@@ -21,23 +21,24 @@ import reactor.core.publisher.Mono;
 @RequestMapping("api/agregacion/municipios")
 public class MunicipioController implements IMunicipioController {
     private final IMunicipioRepository municipioRepository;
+    private final MunicipiosAdapterGeoref municipiosAdapterGeoref;
+    private final IProvinciaRepository provinciaRepository;
 
-    public MunicipioController(IMunicipioRepository municipioRepository) {
+    public MunicipioController(IMunicipioRepository municipioRepository, 
+                                MunicipiosAdapterGeoref municipiosAdapterGeoref,
+                                IProvinciaRepository provinciaRepository) {
         this.municipioRepository = municipioRepository;
         this.municipiosAdapterGeoref = municipiosAdapterGeoref;
         this.provinciaRepository = provinciaRepository;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Override
     @PostMapping
     public Flux<MunicipioOutputDTO> uploadMunicipios() {
 
         return this.municipiosAdapterGeoref.buscarMunicipios()
                 .flatMap(m ->
-                        Mono.fromCallable(() -> this.provinciaRepository.findByNombre(m.provincia().nombre()))
-                                .subscribeOn(reactor.core.scheduler.Schedulers.boundedElastic())
-                                .flatMap(monoProv -> monoProv)
+                        this.provinciaRepository.findByNombre(m.provincia().nombre())
                                 .map(prov -> {
                                     Municipio municipio = new Municipio();
                                     municipio.setNombre(m.nombre());
@@ -45,9 +46,8 @@ public class MunicipioController implements IMunicipioController {
                                     return municipio;
                                 })
                 )
-                .collectList()
-                .flatMapMany(list ->
-                        this.municipioRepository.saveAll(list)
+                .flatMap(municipio ->
+                        this.municipioRepository.save(municipio)
                                 .map(m -> new MunicipioOutputDTO(m.getNombre(), m.getId(), m.getProvincia().getId()))
                 );
     }

@@ -1,4 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
+
+public class ColeccionesService {
+    // Clase deshabilitada - código comentado
+}
+
+
 /*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;

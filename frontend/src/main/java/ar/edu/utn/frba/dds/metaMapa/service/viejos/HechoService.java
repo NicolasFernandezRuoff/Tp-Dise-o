@@ -1,20 +1,8 @@
-<<<<<<< HEAD:gestionUsuario/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/impl/HechoService.java
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.service.ISolicitudesService;
-=======
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
 /*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
->>>>>>> Entrega_05:frontend/src/main/java/ar/edu/utn/frba/dds/metaMapa/service/viejos/HechoService.java
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -349,9 +337,8 @@ public class HechoService implements IHechoService {
                 .doOnError(e -> System.err.println("Error al obtener hechos del contribuyente: " + e.getMessage()));
     }
     
-    /**
-     * Verifica si un hecho tiene una solicitud de eliminación pendiente
-     */
+    //Verifica si un hecho tiene una solicitud de eliminación pendiente
+     
     private Mono<HechoOutputDTO> verificarSolicitudEliminacionPendiente(HechoOutputDTO hecho) {
         return solicitudesService.obtenerSolicitudesEliminacion()
                 .filter(solicitud -> solicitud.getIdHecho().equals(hecho.getId()))

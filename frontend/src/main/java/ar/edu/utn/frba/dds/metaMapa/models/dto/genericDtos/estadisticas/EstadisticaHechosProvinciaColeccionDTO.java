@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas;
+package ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

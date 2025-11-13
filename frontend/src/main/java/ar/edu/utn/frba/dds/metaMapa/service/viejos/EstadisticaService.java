@@ -1,11 +1,11 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
+package ar.edu.utn.frba.dds.metaMapa.service.viejos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosCategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosHoraCategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosProvinciaCategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticaHechosProvinciaColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosCategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosHoraCategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaCategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaColeccionDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
