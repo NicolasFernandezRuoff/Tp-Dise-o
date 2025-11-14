@@ -1,10 +1,21 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
+/* 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
-public class CategoriaService {
+import java.util.ArrayList;
+
+@Service
+public class CategoriaServiceViejo {
     // Clase deshabilitada - código comentado
+    // Método stub para que compile
+    public Flux<CategoriaDTO> obtenerCategorias() {
+        return Flux.fromIterable(new ArrayList<>());
+    }
 }
 
-/* 
+
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;

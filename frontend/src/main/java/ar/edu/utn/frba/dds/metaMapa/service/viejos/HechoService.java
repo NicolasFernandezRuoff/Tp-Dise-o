@@ -2,7 +2,11 @@ package ar.edu.utn.frba.dds.metaMapa.service.viejos;
 /*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -402,6 +406,4 @@ public class HechoService implements IHechoService {
     }
 
 }
-
-
- */
+*/

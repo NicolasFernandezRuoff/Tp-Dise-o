@@ -81,9 +81,8 @@ public class MapperDinamica {
 
     public static HechoDTO inputToHechoDTO(HechoInputDTO input, Contribuyente contribuyente) {
         System.out.println("=== MAPPER: Creando categoría desde HechoInputDTO ===");
-        System.out.println("Categoría recibida del frontend: " + input.getCategoria().getCategoria());
         
-        // Validar que los campos requeridos no sean null
+        // Validar que los campos requeridos no sean null ANTES de acceder a sus propiedades
         if (input.getTitulo() == null || input.getTitulo().trim().isEmpty()) {
             throw new IllegalArgumentException("El título del hecho es obligatorio");
         }
@@ -96,6 +95,8 @@ public class MapperDinamica {
         if (input.getUbicacion() == null) {
             throw new IllegalArgumentException("La ubicación del hecho es obligatoria");
         }
+        
+        System.out.println("Categoría recibida del frontend: " + input.getCategoria().getCategoria());
         
         // Usar el constructor que acepta descripción directamente
         Categoria categoria = new Categoria(input.getCategoria().getCategoria());

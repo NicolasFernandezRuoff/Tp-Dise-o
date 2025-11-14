@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
                     // (Esta lógica de rutas está mal, debería ser específica)
-                    auth.requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/refresh").permitAll();
+                    auth.requestMatchers("/api/auth/login", "/api/auth/sso/login", "/api/auth/register", "/api/auth/refresh").permitAll();
                     auth.anyRequest().authenticated();
                 })
                 // 5. USAR EL FILTRO INYECTADO (no 'new()')

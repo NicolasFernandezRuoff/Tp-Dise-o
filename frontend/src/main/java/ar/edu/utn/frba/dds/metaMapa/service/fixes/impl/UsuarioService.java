@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UserLoginDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
@@ -75,6 +74,27 @@ public class UsuarioService implements IUsuarioService {
             throw new RuntimeException("Error en el servicio de autenticación: " + e.getMessage(), e);
         } catch (Exception e) {
             throw new RuntimeException("Error de conexión con el servicio de autenticación: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public AuthResponseDTO generarTokenParaSSO(String email) {
+        try {
+            return webClient
+                    .post()
+                    .uri(authUrl + "/sso/login")
+                    .bodyValue(Map.of("email", email))
+                    .retrieve()
+                    .bodyToMono(AuthResponseDTO.class)
+                    .block();
+        } catch (WebClientResponseException e) {
+            log.error("Error al generar token SSO: {}", e.getMessage());
+            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+                throw new RuntimeException("Usuario no encontrado para SSO: " + email);
+            }
+            throw new RuntimeException("Error en el servicio de autenticación SSO: " + e.getMessage(), e);
+        } catch (Exception e) {
+            throw new RuntimeException("Error de conexión con el servicio de autenticación SSO: " + e.getMessage(), e);
         }
     }
 

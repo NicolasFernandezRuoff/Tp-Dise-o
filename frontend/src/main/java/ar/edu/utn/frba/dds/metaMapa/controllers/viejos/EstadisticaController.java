@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.service.viejos.EstadisticaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -82,3 +82,4 @@ public class EstadisticaController {
     }
 
 }
+ */

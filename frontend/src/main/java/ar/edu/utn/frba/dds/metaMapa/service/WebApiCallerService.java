@@ -128,6 +128,23 @@ public class WebApiCallerService {
     }
 
     /**
+     * Ejecuta una llamada HTTP POST que retorna una lista
+     */
+    public <T> java.util.List<T> postList(String url, Object body, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .post()
+                        .uri(url)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .bodyValue(body)
+                        .retrieve()
+                        .bodyToFlux(responseType)
+                        .collectList()
+                        .block()
+        );
+    }
+
+    /**
      * Ejecuta una llamada HTTP PUT
      */
     public <T> T put(String url, Object body, Class<T> responseType) {

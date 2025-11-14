@@ -15,7 +15,6 @@ import io.jsonwebtoken.Jwts;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -73,6 +72,40 @@ public class AuthController implements IAuthController {
         } catch (InvalidPasswordException e) {
             System.out.println("Se, petee");
             return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @Override
+    @PostMapping("/sso/login")
+    public ResponseEntity<AuthResponseDTO> ssoLogin(@RequestBody Map<String, String> credentials) {
+        try {
+            String email = credentials.get("email");
+            
+            if (email == null || email.isEmpty()) {
+                log.warn("Intento de login SSO sin email");
+                return ResponseEntity.badRequest().build();
+            }
+
+            // Validar que el usuario existe (sin validar password)
+            Usuario user = userService.findIfExistUserByEmail(email);
+            
+            // Generar tokens JWT igual que en el login tradicional
+            String token = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
+            String refreshToken = jwtUtil.generarRefreshToken(email);
+
+            AuthResponseDTO authResponseDTO = AuthResponseDTO.builder()
+                    .token(token)
+                    .refreshToken(refreshToken)
+                    .build();
+
+            log.info("El usuario de email {} está loggeado por SSO. El token generado es {}", email, token);
+            return ResponseEntity.ok(authResponseDTO);
+        } catch (EmailNotFoundException e) {
+            log.warn("Intento de login SSO con email no encontrado: {}", credentials.get("email"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            log.error("Error inesperado en login SSO: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 

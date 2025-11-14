@@ -1,34 +1,37 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Servicio customizado para autenticación OIDC (Google principalmente)
- * Integrado con el nuevo sistema de autenticación basado en auth-sso
- */
-@Service("customOidcUserServiceFixes")
+
+@Service
 @RequiredArgsConstructor
-public class CustomOidcUserService extends org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService {
+public class CustomOidcUserService extends OidcUserService {
 
     private static final Logger logger = LoggerFactory.getLogger(CustomOidcUserService.class);
     private final IContribuyenteService contribuyenteService;
+    private final IUsuarioService usuarioService;
 
     @Override
     public OidcUser loadUser(OidcUserRequest userRequest) throws OAuth2AuthenticationException {
@@ -52,9 +55,6 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         }
     }
 
-    /**
-     * Procesa la información del usuario OIDC y crea/actualiza el registro en la base de datos
-     */
     private OidcUser procesarUsuarioOidc(OidcUser oidcUser, String provider) {
         Map<String, Object> attributes = oidcUser.getAttributes();
         
@@ -89,7 +89,7 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
                 
                 logger.info("Usuario creado exitosamente (OIDC): ID={}, Email={}", usuarioCreado.getIdContribuyente(), usuarioCreado.getEmail());
                 usuario = usuarioCreado;
-            } catch (UsuarioYaExisteException e) {
+            } catch (ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException e) {
                 // Si el usuario ya existe, intentar obtenerlo nuevamente
                 logger.warn("El usuario ya existía al intentar crearlo desde {} (OIDC), obteniéndolo: {}", provider, e.getMessage());
                 usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
@@ -112,9 +112,35 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         // Construir authorities para Spring Security
         List<GrantedAuthority> authorities = construirAuthorities(usuario);
 
+        // Generar token JWT para la sesión (igual que en login tradicional)
+        try {
+            logger.info("Generando token JWT para usuario SSO: {}", email);
+            AuthResponseDTO authResponse = usuarioService.generarTokenParaSSO(email);
+            
+            if (authResponse != null && authResponse.getToken() != null) {
+                // Guardar tokens en la sesión
+                ServletRequestAttributes requestAttributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
+                HttpServletRequest request = requestAttributes.getRequest();
+                request.getSession().setAttribute("accessToken", authResponse.getToken());
+                request.getSession().setAttribute("refreshToken", authResponse.getRefreshToken());
+                request.getSession().setAttribute("email", email);
+                
+                // Obtener y guardar rol
+                Rol rol = usuarioService.getRolBy(authResponse.getToken());
+                request.getSession().setAttribute("rol", rol.name());
+                
+                logger.info("Token JWT generado y guardado en sesión para usuario SSO: {}", email);
+            } else {
+                logger.warn("No se pudo generar token JWT para usuario SSO: {}", email);
+            }
+        } catch (Exception e) {
+            logger.error("Error al generar token JWT para usuario SSO {}: {}", email, e.getMessage(), e);
+            // No lanzamos excepción para no bloquear la autenticación SSO
+        }
+
         // Crear un mapa de atributos modificado con email como nombre principal
         Map<String, Object> modifiedAttributes = new java.util.HashMap<>(oidcUser.getAttributes());
-        modifiedAttributes.put("name", email); // Reemplazar el nombre con el email
+        modifiedAttributes.put("name", email);
         
         // Retornar OidcUser con atributos modificados
         logger.info("Autenticación OIDC completada para: {}", email);
@@ -122,94 +148,50 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
                 authorities,
                 oidcUser.getIdToken(),
                 oidcUser.getUserInfo(),
-                "name" // Usar "name" como atributo principal (que ahora contiene el email)
+                "name"
         );
     }
 
-    /**
-     * Crea un nuevo ContribuyenteDTO desde información de OAuth2
-     */
     private ContribuyenteDTO crearNuevoUsuarioDesdeOAuth2(String email, String nombre, String apellido) {
         ContribuyenteDTO nuevoUsuario = new ContribuyenteDTO();
         nuevoUsuario.setEmail(email);
         nuevoUsuario.setNombre(nombre != null ? nombre : "Usuario");
-        nuevoUsuario.setApellido(apellido != null ? apellido : "OIDC");
-        
-        // Por defecto, los usuarios de OAuth2 son CONTRIBUYENTES sin permisos especiales
+        nuevoUsuario.setApellido(apellido != null ? apellido : "OAuth2");
         nuevoUsuario.setRol(Rol.CONTRIBUYENTE);
-        nuevoUsuario.setPermisos(List.of()); // Sin permisos especiales
-        
-        // No necesitamos contraseña porque se autentica vía OAuth2
+        nuevoUsuario.setPermisos(List.of());
         nuevoUsuario.setContraseña(null);
-        
         return nuevoUsuario;
     }
 
-    /**
-     * Construye la lista de authorities (roles y permisos) para Spring Security
-     */
     private List<GrantedAuthority> construirAuthorities(ContribuyenteDTO usuario) {
         List<GrantedAuthority> authorities = new ArrayList<>();
-        
-        // Agregar rol
         authorities.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name()));
-        
-        // Agregar permisos
         if (usuario.getPermisos() != null) {
             usuario.getPermisos().forEach(permiso -> 
                 authorities.add(new SimpleGrantedAuthority(permiso.name()))
             );
         }
-        
         return authorities;
     }
 
-    /**
-     * Extrae el email desde los atributos OIDC
-     */
     private String extraerEmail(Map<String, Object> attributes) {
         String email = (String) attributes.get("email");
-        
-        if (email == null) {
-            email = (String) attributes.get("mail");
-        }
-        
-        if (email == null) {
-            email = (String) attributes.get("userPrincipalName");
-        }
-        
-        if (email == null) {
-            email = (String) attributes.get("preferred_username");
-        }
+        if (email == null) email = (String) attributes.get("mail");
+        if (email == null) email = (String) attributes.get("userPrincipalName");
+        if (email == null) email = (String) attributes.get("preferred_username");
         
         if (email == null) {
             logger.error("No se encontró el email en ningún atributo. Atributos disponibles: {}", attributes.keySet());
             throw new IllegalArgumentException("No se pudo obtener el email del usuario OIDC. Atributos disponibles: " + attributes.keySet());
         }
-        
-        // Normalizar el email (lowercase, trim)
         return email.toLowerCase().trim();
     }
 
-    /**
-     * Extrae el nombre desde los atributos OIDC
-     */
     private String extraerNombre(Map<String, Object> attributes) {
-        // Intentar "givenName" (Microsoft Graph API)
         String nombre = (String) attributes.get("givenName");
-        
+        if (nombre == null) nombre = (String) attributes.get("first_name");
+        if (nombre == null) nombre = (String) attributes.get("given_name");
         if (nombre == null) {
-            // Intentar "first_name" (Facebook Graph API)
-            nombre = (String) attributes.get("first_name");
-        }
-        
-        if (nombre == null) {
-            // Intentar "given_name" (OpenID Connect estándar - Google)
-            nombre = (String) attributes.get("given_name");
-        }
-        
-        if (nombre == null) {
-            // Intentar "displayName" (Microsoft Graph API) y dividir
             String displayName = (String) attributes.get("displayName");
             if (displayName != null && displayName.contains(" ")) {
                 nombre = displayName.split(" ")[0];
@@ -217,9 +199,7 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
                 nombre = displayName;
             }
         }
-        
         if (nombre == null) {
-            // Intentar "name" y dividir
             String nombreCompleto = (String) attributes.get("name");
             if (nombreCompleto != null && nombreCompleto.contains(" ")) {
                 nombre = nombreCompleto.split(" ")[0];
@@ -227,29 +207,14 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
                 nombre = nombreCompleto;
             }
         }
-        
         return nombre;
     }
 
-    /**
-     * Extrae el apellido desde los atributos OIDC
-     */
     private String extraerApellido(Map<String, Object> attributes) {
-        // Intentar "surname" (Microsoft Graph API)
         String apellido = (String) attributes.get("surname");
-        
+        if (apellido == null) apellido = (String) attributes.get("last_name");
+        if (apellido == null) apellido = (String) attributes.get("family_name");
         if (apellido == null) {
-            // Intentar "last_name" (Facebook Graph API)
-            apellido = (String) attributes.get("last_name");
-        }
-        
-        if (apellido == null) {
-            // Intentar "family_name" (OpenID Connect estándar - Google)
-            apellido = (String) attributes.get("family_name");
-        }
-        
-        if (apellido == null) {
-            // Intentar "displayName" (Microsoft Graph API) y dividir
             String displayName = (String) attributes.get("displayName");
             if (displayName != null && displayName.contains(" ")) {
                 String[] partes = displayName.split(" ");
@@ -258,9 +223,7 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
                 }
             }
         }
-        
         if (apellido == null) {
-            // Intentar "name" y dividir
             String nombreCompleto = (String) attributes.get("name");
             if (nombreCompleto != null && nombreCompleto.contains(" ")) {
                 String[] partes = nombreCompleto.split(" ");
@@ -269,13 +232,9 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
                 }
             }
         }
-        
-        // Si no se encuentra apellido, usar un valor por defecto
         if (apellido == null) {
-            apellido = "OIDCUser";
+            apellido = "OAuth2";
         }
-        
         return apellido;
     }
 }
-

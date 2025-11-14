@@ -1,11 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionOutputDTO;
+/* 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosHoraCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticasSolicitudesSpamDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -20,11 +21,11 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 public class EstadisticaService {
 
     private final WebClient webClient;
-    private final CategoriaService categoriaService;
+    private final CategoriaServiceViejo categoriaService;
     private final ColeccionesService coleccionesService;
 
-    public EstadisticaService(@Value("${APIEstadistica.api.base-url}") String baseUrl, 
-                             CategoriaService categoriaService,
+    public EstadisticaService(@Value("${APIEstadistica.api.base-url}") String baseUrl,
+                              CategoriaServiceViejo categoriaService,
                              ColeccionesService coleccionesService) {
         this.webClient = WebClient.builder().baseUrl(baseUrl).build();
         this.categoriaService = categoriaService;
@@ -114,13 +115,13 @@ public class EstadisticaService {
                 .block();
     }
 
-    public List<ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticasSolicitudesSpamDTO> getEstadisticasSpam() {
+    public List<EstadisticasSolicitudesSpamDTO> getEstadisticasSpam() {
         System.out.println("[EstadisticaService] Llamando endpoint /spam...");
         try {
             var resultado = webClient.get()
                     .uri("/spam")
                     .retrieve()
-                    .bodyToFlux(ar.edu.utn.frba.dds.metaMapa.models.dto.estadisticas.EstadisticasSolicitudesSpamDTO.class)
+                    .bodyToFlux(EstadisticasSolicitudesSpamDTO.class)
                     .collectList()
                     .block();
             System.out.println("[EstadisticaService] Respuesta del endpoint /spam: " + (resultado != null ? resultado.size() : 0) + " elementos");
@@ -257,4 +258,4 @@ public class EstadisticaService {
         return this.getPorProvinciaYColeccion(coleccionId);
     }
 
-}
+}*/

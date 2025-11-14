@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-
+/*
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
-import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,30 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Servicio que maneja la autenticación y creación automática de usuarios mediante OIDC (Google).
- */
-@Service
-@RequiredArgsConstructor
-public class CustomOidcUserService extends org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService {
 
-    private static final Logger logger = LoggerFactory.getLogger(CustomOidcUserService.class);
-    private final IContribuyenteService contribuyenteService;
-
-    @Override
-    public OidcUser loadUser(OidcUserRequest userRequest) throws OAuth2AuthenticationException {
-        String provider = userRequest.getClientRegistration().getRegistrationId();
-        logger.info("Iniciando autenticación OIDC con proveedor: {}", provider);
-        
-        OidcUser oidcUser;
-        try {
-            oidcUser = super.loadUser(userRequest);
-            logger.info("Usuario OIDC obtenido exitosamente de {}", provider);
-        } catch (Exception e) {
-            logger.error("Error al obtener usuario OIDC de {}: {}", provider, e.getMessage());
-            throw new OAuth2AuthenticationException("Error al obtener usuario OIDC de " + provider + ": " + e.getMessage());
-        }
-
+ // Servicio que maneja la autenticación y creación automática de usuarios mediante OIDC (Google).
+ 
         try {
             return procesarUsuarioOidc(oidcUser, provider);
         } catch (Exception e) {
@@ -50,9 +29,8 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         }
     }
 
-    /**
-     * Procesa la información del usuario OIDC y crea/actualiza el registro en la base de datos
-     */
+     // Procesa la información del usuario OIDC y crea/actualiza el registro en la base de datos
+     
     private OidcUser procesarUsuarioOidc(OidcUser oidcUser, String provider) {
         Map<String, Object> attributes = oidcUser.getAttributes();
         
@@ -124,9 +102,9 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         );
     }
 
-    /**
-     * Crea un nuevo ContribuyenteDTO desde información de OAuth2
-     */
+        
+     // Crea un nuevo ContribuyenteDTO desde información de OAuth2
+     
     private ContribuyenteDTO crearNuevoUsuarioDesdeOAuth2(String email, String nombre, String apellido) {
         ContribuyenteDTO nuevoUsuario = new ContribuyenteDTO();
         nuevoUsuario.setEmail(email);
@@ -143,9 +121,9 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         return nuevoUsuario;
     }
 
-    /**
-     * Construye la lista de authorities (roles y permisos) para Spring Security
-     */
+    
+     // Construye la lista de authorities (roles y permisos) para Spring Security
+     
     private List<GrantedAuthority> construirAuthorities(ContribuyenteDTO usuario) {
         List<GrantedAuthority> authorities = new ArrayList<>();
         
@@ -162,9 +140,9 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         return authorities;
     }
 
-    /**
-     * Extrae el email desde los atributos OIDC
-     */
+    
+     // Extrae el email desde los atributos OIDC
+     
     private String extraerEmail(Map<String, Object> attributes) {
         String email = (String) attributes.get("email");
         
@@ -189,9 +167,9 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         return email.toLowerCase().trim();
     }
 
-    /**
-     * Extrae el nombre desde los atributos OIDC
-     */
+    /*
+     // Extrae el nombre desde los atributos OIDC
+     
     private String extraerNombre(Map<String, Object> attributes) {
         // Intentar "givenName" (Microsoft Graph API)
         String nombre = (String) attributes.get("givenName");
@@ -229,9 +207,9 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         return nombre;
     }
 
-    /**
-     * Extrae el apellido desde los atributos OIDC
-     */
+    
+     // Extrae el apellido desde los atributos OIDC
+     
     private String extraerApellido(Map<String, Object> attributes) {
         // Intentar "surname" (Microsoft Graph API)
         String apellido = (String) attributes.get("surname");
@@ -276,3 +254,4 @@ public class CustomOidcUserService extends org.springframework.security.oauth2.c
         return apellido;
     }
 }
+*/

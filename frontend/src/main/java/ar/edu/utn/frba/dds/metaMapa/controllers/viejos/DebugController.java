@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
-
+/* 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.Map;
 
-/**
- * Controller temporal para debugging de OAuth2/SSO
- * Muestra información detallada sobre los atributos que llegan desde Casdoor
- */
+
+ // Controller temporal para debugging de OAuth2/SSO
+ //Muestra información detallada sobre los atributos que llegan desde Casdoor
+  
 @Controller
 public class DebugController {
 
@@ -72,4 +72,4 @@ public class DebugController {
         return html.toString();
     }
 }
-
+*/

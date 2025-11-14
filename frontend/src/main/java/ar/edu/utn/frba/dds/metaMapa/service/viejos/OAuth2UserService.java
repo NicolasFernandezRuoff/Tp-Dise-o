@@ -1,8 +1,8 @@
-package ar.edu.utn.frba.dds.metaMapa.service.impl;
-
-import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
+package ar.edu.utn.frba.dds.metaMapa.service.viejos;
+/* 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
-import ar.edu.utn.frba.dds.metaMapa.service.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IContribuyenteService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,9 +54,8 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
         }
     }
 
-    /**
-     * Procesa específicamente usuarios de Microsoft Graph API
-     */
+     // Procesa específicamente usuarios de Microsoft Graph API
+     
     private OAuth2User procesarUsuarioMicrosoft(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
         String provider = userRequest.getClientRegistration().getRegistrationId();
         logger.info("Procesando usuario Microsoft");
@@ -78,9 +77,8 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
         }
     }
 
-    /**
-     * Procesa la información del usuario OAuth2 y crea/actualiza el registro en la base de datos
-     */
+     // Procesa la información del usuario OAuth2 y crea/actualiza el registro en la base de datos
+
     private OAuth2User procesarUsuarioOAuth2(OAuth2User oauth2User, String provider) {
         Map<String, Object> attributes = oauth2User.getAttributes();
         
@@ -152,9 +150,9 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
     }
 
 
-    /**
-     * Crea un nuevo ContribuyenteDTO desde información de OAuth2
-     */
+        
+     // Crea un nuevo ContribuyenteDTO desde información de OAuth2
+     
     private ContribuyenteDTO crearNuevoUsuarioDesdeOAuth2(String email, String nombre, String apellido) {
         ContribuyenteDTO nuevoUsuario = new ContribuyenteDTO();
         nuevoUsuario.setEmail(email);
@@ -171,9 +169,9 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
         return nuevoUsuario;
     }
 
-    /**
-     * Construye la lista de authorities (roles y permisos) para Spring Security
-     */
+    /*
+     // Construye la lista de authorities (roles y permisos) para Spring Security
+     
     private List<GrantedAuthority> construirAuthorities(ContribuyenteDTO usuario) {
         List<GrantedAuthority> authorities = new ArrayList<>();
         
@@ -190,12 +188,9 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
         return authorities;
     }
 
-    /**
-     * Extrae el email desde los atributos OAuth2
-     * [Inference] Google usa el atributo "email" estándar de OpenID Connect
-     * [Inference] Facebook también usa "email" en su Graph API
-     * [Inference] Discord con scope "email" proporciona el atributo "email" estándar
-     */
+
+     // Extrae el email desde los atributos OAuth2
+     
     private String extraerEmail(Map<String, Object> attributes) {
         String email = (String) attributes.get("email");
         
@@ -220,12 +215,9 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
         return email.toLowerCase().trim();
     }
 
-    /**
-     * Extrae el nombre desde los atributos OAuth2
-     * [Inference] Intenta múltiples atributos comunes en proveedores OAuth2
-     * [Inference] Facebook usa "first_name" en su Graph API
-     * [Inference] Discord con scope "identify" proporciona "username" y "global_name"
-     */
+    /*
+     // Extrae el nombre desde los atributos OAuth2
+     
     private String extraerNombre(Map<String, Object> attributes) {
         // Intentar "givenName" (Microsoft Graph API)
         String nombre = (String) attributes.get("givenName");
@@ -273,12 +265,9 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
         return nombre;
     }
 
-    /**
-     * Extrae el apellido desde los atributos OAuth2
-     * [Inference] Intenta múltiples atributos comunes en proveedores OAuth2
-     * [Inference] Facebook usa "last_name" en su Graph API
-     * [Inference] Discord con scope "identify" puede tener "global_name" que se puede dividir
-     */
+    /*
+     // Extrae el apellido desde los atributos OAuth2
+     
     private String extraerApellido(Map<String, Object> attributes) {
         // Intentar "surname" (Microsoft Graph API)
         String apellido = (String) attributes.get("surname");
@@ -336,3 +325,4 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
 
 }
 
+*/

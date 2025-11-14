@@ -25,6 +25,11 @@ public class AutenticacionController implements IAutenticationController {
         return "registration";
     }
 
+    @GetMapping("/register")
+    public String registerGet() {
+        return "registration";
+    }
+
     @PostMapping("/register")
     public String register(UserRegisterDTO data, RedirectAttributes redirectAttributes) {
         try {
