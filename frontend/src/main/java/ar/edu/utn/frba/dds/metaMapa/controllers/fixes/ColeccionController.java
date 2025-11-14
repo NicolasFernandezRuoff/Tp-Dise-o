@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
-// ... (imports)
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
