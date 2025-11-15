@@ -44,8 +44,14 @@ public class SecurityConfig {
                                 "/api/agregacion/categorias/**",
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
-                                "/api/agregacion/tipos-fuente"
+                                "/api/agregacion/tipos-fuente",
+                                "/api/agregacion/hechos",
+                                "/api/agregacion/solicitudes"
                         ).permitAll()
+
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/agregacion/hechos")
+                        .permitAll()
 
                         // Zero Trust --> Como MINIMO deben estar autenticadas
                         // 3. Todas las rutas del agregador requieren autenticación
