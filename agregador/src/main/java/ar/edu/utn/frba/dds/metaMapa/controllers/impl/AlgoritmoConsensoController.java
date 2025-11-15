@@ -16,13 +16,11 @@ public class AlgoritmoConsensoController implements IAlgoritmoConsensoController
 
     @Override
     @GetMapping
-    public Flux<String> findAll() {
+    public Flux<AlgoritmoConsensoOutputDTO> findAll() {
         return Flux.fromIterable(Arrays.stream(AlgoritmoConsenso.values()).toList())
-                .map(a -> {
-                    String[] partesTipoFuente = a.toString().toLowerCase().replace("_", " ").split(" ");
-                    String primeraParte = partesTipoFuente[0];
-                    partesTipoFuente[0] = primeraParte.substring(0, 1).toUpperCase() + primeraParte.substring(1);
-                    return partesTipoFuente[0] + " " + partesTipoFuente[1];
-                });
+                .map(a -> AlgoritmoConsensoOutputDTO.builder()
+                        .nombre(a.toString())
+                        .build()
+                );
     }
 }

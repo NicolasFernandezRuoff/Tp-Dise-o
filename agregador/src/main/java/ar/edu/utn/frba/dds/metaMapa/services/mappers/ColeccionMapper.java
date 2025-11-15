@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioSmoke;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,14 +41,14 @@ public class ColeccionMapper {
                 .build();
     }
 
-    public static Coleccion toDomainSinFuentes(ColeccionInputDTO coleccionDTO) {
+    public static Coleccion toDomainSinFuentes(ColeccionInputDTO coleccionDTO, ICategoriaRepository categoriaRepository) {
 
         return Coleccion.builder()
                 .titulo(coleccionDTO.getTitulo())
                 .criterios(
                         (coleccionDTO.getCriterioDePertenencia() != null && !coleccionDTO.getCriterioDePertenencia().isEmpty())
                                 ? coleccionDTO.getCriterioDePertenencia().stream()
-                                .map(FactoryCriterio::crearCriterio)
+                                .map(c -> FactoryCriterio.crearCriterio(c, categoriaRepository))
                                 .collect(Collectors.toList())
                                 : List.of(new CriterioSmoke())
                 )
