@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.ubicacion.IPaisContro
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.PaisOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Pais;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPaisRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +21,7 @@ public class PaisController implements IPaisController {
     }
 
     @Override
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Mono<PaisOutputDTO> findPais(Long id) {
         return this.paisRepository.findById(id)

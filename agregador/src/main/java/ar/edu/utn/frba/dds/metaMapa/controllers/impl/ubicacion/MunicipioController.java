@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMu
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.MunicipiosAdapterGeoref;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +27,7 @@ public class MunicipioController implements IMunicipioController {
     }
 
     @Override
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Flux<MunicipioOutputDTO> findAllMunicipios() {
         Specification<Municipio> spec = (root, query, criteriaBuilder) ->

@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILo
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.LocalidadAdapterGeoref;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +26,7 @@ public class LocalidadController implements ILocalidadController {
         this.localidadRepository = localidadRepository;
     }
 
+    @PreAuthorize("permitAll()")
     @Override
     @GetMapping
     public Flux<LocalidadOutputDTO> findAllLocalidades() {
