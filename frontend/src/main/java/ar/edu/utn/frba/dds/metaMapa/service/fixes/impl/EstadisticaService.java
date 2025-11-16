@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Service
+@Service("estadisticaServiceFrontend")
 public class EstadisticaService implements IEstadisticaService {
 
     private final WebApiCallerService webApiCallerService;

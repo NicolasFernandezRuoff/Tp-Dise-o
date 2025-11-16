@@ -7,24 +7,15 @@ import ar.edu.utn.frba.dds.metaMapa.models.enums.TipoFuente;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IFuenteService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.http.*;
-import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class FuenteService implements IFuenteService {
     private final WebApiCallerService webApiCallerService;
-    private final RestTemplate restTemplate;
     private final String baseUrlEstatica;
     private final String baseUrlAgregador;
     private final String baseUrlProxy;
@@ -33,11 +24,9 @@ public class FuenteService implements IFuenteService {
             WebApiCallerService webApiCallerService,
             @Value("${APIAgregacion.api.base-url}") String baseUrlAgregador,
             @Value("${APIEstatica.api.base-url}") String baseUrlEstatica,
-            @Value("${APIProxy.api.base-url}") String baseUrlProxy,
-            RestTemplate restTemplate
+            @Value("${APIProxy.api.base-url}") String baseUrlProxy
     ) {
         this.webApiCallerService = webApiCallerService;
-        this.restTemplate = restTemplate;
         this.baseUrlEstatica = baseUrlEstatica;
         this.baseUrlAgregador = baseUrlAgregador;
         this.baseUrlProxy = baseUrlProxy;
@@ -62,36 +51,19 @@ public class FuenteService implements IFuenteService {
 
     private FuenteDTO crearFuenteEstatica(FuenteDTO fuenteDTO, MultipartFile archivo) {
         try {
-            // Crear archivo temporal
-            Path tempFile = Files.createTempFile("fuente-", archivo.getOriginalFilename());
-            try (FileOutputStream fos = new FileOutputStream(tempFile.toFile())) {
-                fos.write(archivo.getBytes());
-            }
+            // Crear mapa de partes para multipart
+            Map<String, Object> parts = new HashMap<>();
+            parts.put("file", archivo);
+            parts.put("tipoLector", "CSV");
 
-            // Crear MultiValueMap para multipart
-            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-            body.add("file", new FileSystemResource(tempFile.toFile()));
-            body.add("tipoLector", "CSV");
-
-            // Headers
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-
-            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
-
-            // Llamar a la API estática
-            ResponseEntity<Long> response = restTemplate.postForEntity(
+            // Llamar a la API estática usando WebApiCallerService
+            Long idFuente = webApiCallerService.postMultipartFlexible(
                     baseUrlEstatica + "/path",
-                    requestEntity,
+                    parts,
                     Long.class
             );
 
-            Long idFuente = response.getBody();
             fuenteDTO.setIdExterno(idFuente);
-
-            // Limpiar archivo temporal
-            Files.deleteIfExists(tempFile);
-
             return fuenteDTO;
         } catch (Exception e) {
             throw new RuntimeException("Error al crear fuente estática: " + e.getMessage(), e);

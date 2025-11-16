@@ -2,13 +2,11 @@ package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,31 +14,31 @@ import java.util.stream.Collectors;
 @Service("solicitudesServiceFixes")
 public class SolicitudModificacionService implements ISolicitudesService {
     
-    private final WebClient webClientAgregador;
-    private final WebClient webClientDinamica;
+    private final WebApiCallerService webApiCallerService;
     private final IContribuyenteService contribuyenteService;
     private final Long idFuenteDinamica;
+    private final String dinamicaGatewayPath;
+    private final String agregacionGatewayPath;
 
     public SolicitudModificacionService(
-            @Value("${APIAgregacion.api.base-url}") String baseUrlAgregador,
-            @Value("${APIDinamica.api.base-url}") String baseUrlDinamica,
             @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
+            @Value("${gateway.service.url}") String gatewayBaseUrl,
+            WebApiCallerService webApiCallerService,
             IContribuyenteService contribuyenteService) {
-        this.webClientAgregador = WebClient.builder().baseUrl(baseUrlAgregador).build();
-        this.webClientDinamica = WebClient.builder().baseUrl(baseUrlDinamica).build();
+        this.webApiCallerService = webApiCallerService;
         this.contribuyenteService = contribuyenteService;
         this.idFuenteDinamica = idFuenteDinamica;
+        // Las rutas son relativas al gateway base URL
+        this.dinamicaGatewayPath = "/api/dinamicas/fuentes";
+        this.agregacionGatewayPath = "/api/agregacion";
     }
 
     @Override
     public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacion() {
         System.out.println("=== [SOLICITUDES SERVICE FIXES] Obtener Solicitudes Eliminación ===");
         
-        List<SolicitudDeEliminacionDTO> solicitudes = webClientAgregador.get()
-                .uri("/solicitudes")
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<SolicitudDeEliminacionDTO>>() {})
-                .block();
+        String url = agregacionGatewayPath + "/solicitudes";
+        List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
         
         if (solicitudes == null) {
             return List.of();
@@ -66,12 +64,8 @@ public class SolicitudModificacionService implements ISolicitudesService {
 
     @Override
     public List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente) {
-        List<SolicitudDeModificacionDTO> solicitudes = webClientDinamica.get()
-                .uri("/1/solicitudes/contribuyente/{idContribuyente}", idContribuyente)
-                .retrieve()
-                .bodyToFlux(SolicitudDeModificacionDTO.class)
-                .collectList()
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/contribuyente/" + idContribuyente;
+        List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
         
         if (solicitudes == null) {
             return List.of();
@@ -97,15 +91,8 @@ public class SolicitudModificacionService implements ISolicitudesService {
 
     @Override
     public List<SolicitudDeModificacionDTO> obtenerTodasLasSolicitudes(Long idAdministrador) {
-        List<SolicitudDeModificacionDTO> solicitudes = webClientDinamica.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/1/solicitudes")
-                        .queryParam("idAdministrador", idAdministrador)
-                        .build())
-                .retrieve()
-                .bodyToFlux(SolicitudDeModificacionDTO.class)
-                .collectList()
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
+        List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
         
         if (solicitudes == null) {
             return List.of();
@@ -131,11 +118,8 @@ public class SolicitudModificacionService implements ISolicitudesService {
 
     @Override
     public SolicitudDeModificacionDTO buscarSolicitudPorId(Long idSolicitud, Long idContribuyente) {
-        SolicitudDeModificacionDTO solicitud = webClientDinamica.get()
-                .uri("/1/solicitudes/{id}/contribuyente/{idContribuyente}", idSolicitud, idContribuyente)
-                .retrieve()
-                .bodyToMono(SolicitudDeModificacionDTO.class)
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" + idSolicitud + "/contribuyente/" + idContribuyente;
+        SolicitudDeModificacionDTO solicitud = webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
         
         if (solicitud != null) {
             Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
@@ -156,11 +140,8 @@ public class SolicitudModificacionService implements ISolicitudesService {
 
     @Override
     public SolicitudDeModificacionDTO buscarSolicitudPorIdComoAdmin(Long idSolicitud, Long idAdministrador) {
-        SolicitudDeModificacionDTO solicitud = webClientDinamica.get()
-                .uri("/1/solicitudes/{id}?idAdministrador={idAdministrador}", idSolicitud, idAdministrador)
-                .retrieve()
-                .bodyToMono(SolicitudDeModificacionDTO.class)
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" + idSolicitud + "?idAdministrador=" + idAdministrador;
+        SolicitudDeModificacionDTO solicitud = webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
         
         if (solicitud != null) {
             Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
@@ -181,11 +162,8 @@ public class SolicitudModificacionService implements ISolicitudesService {
 
     @Override
     public SolicitudDeEliminacionDTO buscarSolicitudPorIdEliminacion(Long idSolicitud) {
-        SolicitudDeEliminacionDTO solicitud = webClientAgregador.get()
-                .uri("/solicitudes/{id}", idSolicitud)
-                .retrieve()
-                .bodyToMono(SolicitudDeEliminacionDTO.class)
-                .block();
+        String url = agregacionGatewayPath + "/solicitudes/" + idSolicitud;
+        SolicitudDeEliminacionDTO solicitud = webApiCallerService.get(url, SolicitudDeEliminacionDTO.class);
         
         if (solicitud != null) {
             Long idContribuyente = solicitud.getIdContribuyente();
@@ -206,93 +184,64 @@ public class SolicitudModificacionService implements ISolicitudesService {
 
     @Override
     public SolicitudDeModificacionDTO aprobarSolicitudPendiente(Long idFuente, Long idSolicitud, Long idAdministrador) {
-        return webClientDinamica.post()
-                .uri("/{idFuente}/solicitudes/{idSolicitud}/aceptacion?idAdministrador={idAdministrador}",
-                        idFuente, idSolicitud, idAdministrador)
-                .retrieve()
-                .bodyToMono(SolicitudDeModificacionDTO.class)
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuente + "/solicitudes/" + idSolicitud + "/aceptacion?idAdministrador=" + idAdministrador;
+        return webApiCallerService.post(url, null, SolicitudDeModificacionDTO.class);
     }
 
     @Override
     public SolicitudDeModificacionDTO rechazarSolicitudPendiente(Long idFuente, Long idSolicitud, Long idAdministrador) {
-        return webClientDinamica.post()
-                .uri("/{idFuente}/solicitudes/{idSolicitud}/rechazo?idAdministrador={idAdministrador}",
-                        idFuente, idSolicitud, idAdministrador)
-                .retrieve()
-                .bodyToMono(SolicitudDeModificacionDTO.class)
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuente + "/solicitudes/" + idSolicitud + "/rechazo?idAdministrador=" + idAdministrador;
+        return webApiCallerService.post(url, null, SolicitudDeModificacionDTO.class);
     }
 
     @Override
     public SolicitudDeModificacionDTO aceptarConSugerencia(Long idFuente, Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida) {
-        return webClientDinamica.post()
-                .uri("/{idFuente}/solicitudes/{idSolicitud}/sugerencia?idAdministrador={idAdministrador}",
-                        idFuente, idSolicitud, idAdministrador)
-                .bodyValue(solicitudSugerida)
-                .retrieve()
-                .bodyToMono(SolicitudDeModificacionDTO.class)
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuente + "/solicitudes/" + idSolicitud + "/sugerencia?idAdministrador=" + idAdministrador;
+        return webApiCallerService.post(url, solicitudSugerida, SolicitudDeModificacionDTO.class);
     }
 
     @Override
     public SolicitudDeModificacionDTO aprobarSolicitudEliminacion(Long idSolicitud) {
-        webClientAgregador.patch()
-                .uri("/solicitudes/{idSolicitud}/aceptacion", idSolicitud)
-                .retrieve()
-                .bodyToMono(SolicitudDeEliminacionDTO.class)
-                .block();
-        
+        String url = agregacionGatewayPath + "/solicitudes/" + idSolicitud + "/aceptacion";
+        webApiCallerService.patch(url, null, SolicitudDeEliminacionDTO.class);
         return null;
     }
 
     @Override
     public SolicitudDeModificacionDTO rechazarSolicitudEliminacion(Long idSolicitud) {
-        webClientAgregador.patch()
-                .uri("/solicitudes/{idSolicitud}/cancelacion", idSolicitud)
-                .retrieve()
-                .bodyToMono(SolicitudDeEliminacionDTO.class)
-                .block();
-        
+        String url = agregacionGatewayPath + "/solicitudes/" + idSolicitud + "/cancelacion";
+        webApiCallerService.patch(url, null, SolicitudDeEliminacionDTO.class);
         return null;
     }
 
     @Override
     public SolicitudDeEliminacionDTO crearSolicitudEliminacion(SolicitudDeEliminacionDTO solicitudDeEliminacionDTO) {
         try {
-            return webClientAgregador.post()
-                    .uri("/solicitudes")
-                    .bodyValue(solicitudDeEliminacionDTO)
-                    .retrieve()
-                    .bodyToMono(SolicitudDeEliminacionDTO.class)
-                    .block();
-        } catch (WebClientResponseException e) {
-            String responseBody = e.getResponseBodyAsString();
+            String url = agregacionGatewayPath + "/solicitudes";
+            return webApiCallerService.post(url, solicitudDeEliminacionDTO, SolicitudDeEliminacionDTO.class);
+        } catch (RuntimeException e) {
+            String message = e.getMessage();
             
-            if (responseBody != null && (responseBody.contains("RECHAZADO_SPAM") || responseBody.contains("RECHAZADA_SPAM") || responseBody.contains("spam"))) {
+            if (message != null && (message.contains("RECHAZADO_SPAM") || message.contains("RECHAZADA_SPAM") || message.contains("spam"))) {
                 throw new RuntimeException("La solicitud fue rechazada automáticamente por detección de spam. Por favor, verifica el contenido del motivo de eliminación.");
             }
             
-            if (e.getStatusCode().value() == 400) {
-                String mensajeError = extraerMensajeError(responseBody);
+            if (message != null && message.contains("400")) {
+                String mensajeError = extraerMensajeError(message);
                 if (mensajeError != null && !mensajeError.isEmpty()) {
                     throw new RuntimeException(mensajeError);
                 }
-                throw new RuntimeException("Error al crear solicitud: " + responseBody);
+                throw new RuntimeException("Error al crear solicitud: " + message);
             }
             
-            throw new RuntimeException("Error al crear solicitud: " + e.getMessage());
+            throw e;
         }
     }
 
     @Override
     public void crearSolicitudDeModificacion(SolicitudDeModificacionDTO solicitudDeModificacionDTO) {
-        webClientDinamica.post()
-                .uri("/1/solicitudes")
-                .bodyValue(solicitudDeModificacionDTO)
-                .retrieve()
-                .bodyToMono(Void.class)
-                .block();
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes";
+        webApiCallerService.post(url, solicitudDeModificacionDTO, Void.class);
     }
     
     private String extraerMensajeError(String responseBody) {

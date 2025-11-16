@@ -45,7 +45,14 @@ public class SecurityConfig {
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
-                                "/api/agregacion/hechos"
+                                "/api/agregacion/hechos",
+                                "/api/agregacion/solicitudes",
+                                "/api/agregacion/solicitudes/{id}"
+                        ).permitAll()
+                        
+                        // Permitir POST de solicitudes sin autenticación
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/agregacion/solicitudes"
                         ).permitAll()
 
                         // Zero Trust --> Como MINIMO deben estar autenticadas
