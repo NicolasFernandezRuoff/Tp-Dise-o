@@ -18,7 +18,7 @@ public class Provincia {
     @Column(name="nombre", columnDefinition = "TEXT")
     private String nombre;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name="pais", referencedColumnName = "id")
+    @ManyToOne
+    @JoinColumn(name="pais_id", referencedColumnName = "id")
     private Pais pais;
 }

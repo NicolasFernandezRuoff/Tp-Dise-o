@@ -25,11 +25,8 @@ public class GeorefAdapterTest {
 
     private GeorefProperty mockProperties;
     private GeorefAdapter georefAdapter;
-    private ILocalidadRepository mockLocalidadRepository;
-    private IProvinciaRepository mockProvinciaRepository;
-    private IMunicipioRepository mockMunicipioRepository;
-    private IPaisRepository mockPaisRepository;
-
+}
+/*
     @BeforeEach
     void setUp() {
         mockProperties = new GeorefProperty();

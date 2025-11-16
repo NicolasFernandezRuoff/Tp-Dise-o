@@ -55,6 +55,10 @@ public class SecurityConfig {
                                 "/api/agregacion/solicitudes"
                         ).permitAll()
 
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/agregacion/hechos")
+                        .permitAll()
+
                         // Zero Trust --> Como MINIMO deben estar autenticadas
                         // 3. Todas las rutas del agregador requieren autenticación
                         .anyExchange().authenticated()

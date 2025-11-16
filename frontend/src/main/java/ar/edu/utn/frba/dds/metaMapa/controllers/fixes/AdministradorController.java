@@ -29,19 +29,20 @@ public class AdministradorController {
             @RequestParam(name = "archivo", required = false) MultipartFile archivo,
             RedirectAttributes redirectAttributes) {
         try {
+
             System.out.println("Archivo recibido: " + (archivo != null ? archivo.getOriginalFilename() : "null"));
 
             fuenteService.crearFuente(fuenteDTO, archivo);
+            // Los busque en interneto y estan re facheros
             redirectAttributes.addFlashAttribute("alertaTipo", "success");
             redirectAttributes.addFlashAttribute("alertaMensaje", "Fuente creada correctamente.");
             return "redirect:/administrador";
 
         } catch (Exception ex) {
             ex.printStackTrace();
+            // Los busque en interneto y estan re facheros
             redirectAttributes.addFlashAttribute("alertaTipo", "danger");
             redirectAttributes.addFlashAttribute("alertaMensaje", "Error al crear la fuente: " + ex.getMessage());
-            return "redirect:/administrador";
-        }
+            return "redirect:/administrador"; }
     }
 }
-

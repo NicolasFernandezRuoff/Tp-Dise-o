@@ -9,6 +9,8 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 
 @Repository
 @Profile("dev")
@@ -24,6 +26,7 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
         return Mono.fromCallable(jpaCategoriaRepository::findAll);
     }
 
+
     @Override
     public Mono<Categoria> findById(Long id) {
         return Mono.fromCallable(() -> this.jpaCategoriaRepository.findById(id).orElse(null))
@@ -34,6 +37,11 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
     public Mono<Categoria> findByDescripcion(String descripcion) {
         return Mono.fromCallable(() -> this.jpaCategoriaRepository.findByDescripcion(descripcion).orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Optional<Categoria> findByDescripcionOptional(String descripcion){
+        return this.jpaCategoriaRepository.findByDescripcion(descripcion);
     }
 
     @Override

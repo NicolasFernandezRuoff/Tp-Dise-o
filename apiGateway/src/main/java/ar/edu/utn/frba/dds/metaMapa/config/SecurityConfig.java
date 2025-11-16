@@ -59,7 +59,19 @@ public class SecurityConfig {
                                 "/api/agregacion/hechos" // Agregar un hecho
                         ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
-                        // -- RUTAS DE ADMINISTRADOR -- //
+                                .pathMatchers(HttpMethod.POST,
+                                        "/api/dinamicas/fuentes/*/hechos"  // Se remplaza el {idFuente} por *
+                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+
+                                .pathMatchers(HttpMethod.POST,
+                                        "/api/estaticas/path"
+                                ).hasAnyRole(ROL_ADMIN)
+                                .pathMatchers(HttpMethod.POST,
+                                        "/api/estaticas"
+                                ).hasAnyRole(ROL_ADMIN)
+
+
+                                // -- RUTAS DE ADMINISTRADOR -- //
                         .pathMatchers(
                                 "/api/agregacion/categorias/**",
                                 "/api/agregacion/fuentes",
@@ -68,6 +80,7 @@ public class SecurityConfig {
                                 "/api/agregacion/solicitudes/{id}/aceptacion",
                                 "/api/agregacion/solicitudes/{id}/cancelacion"
                         ).hasRole(ROL_ADMIN)
+
 
 /*
                         // -- RUTAS DE MICROSERVICIOS -- //

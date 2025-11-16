@@ -16,22 +16,9 @@ import reactor.core.publisher.Mono;
 @RequestMapping("api/agregacion/pais")
 public class PaisController implements IPaisController {
     private final IPaisRepository paisRepository;
-    private static final String PAIS = "Argentina";
 
     public PaisController(IPaisRepository paisRepository) {
         this.paisRepository = paisRepository;
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping
-    public Mono<PaisOutputDTO> uploadPais() {
-        return this.paisRepository.save(Pais.builder()
-                .nombre(PAIS)
-                .build())
-                .map(p -> PaisOutputDTO.builder()
-                        .nombre(p.getNombre())
-                        .id(p.getId())
-                        .build());
     }
 
     @Override

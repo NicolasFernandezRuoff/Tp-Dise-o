@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,8 +45,16 @@ public class UsuarioService implements IUsuarioService {
                     .block();
         } catch (WebClientResponseException e) {
             log.error("Error al registrar usuario: {}", e.getResponseBodyAsString());
-            // Lanza una excepción que el controlador pueda atrapar y mostrar en el modal
-            throw new RuntimeException("Error al registrar: " + e.getResponseBodyAsString());
+            String message;
+            try {
+                ObjectMapper mapper = new ObjectMapper();
+                JsonNode json = mapper.readTree(e.getResponseBodyAsString());
+                message = json.get("message").asText();
+
+            } catch (Exception parseException) {
+                throw new RuntimeException(e.getResponseBodyAsString());
+            }
+            throw new RuntimeException(message);
         } catch (Exception e) {
             log.error("Error de conexión al registrar: {}", e.getMessage());
             throw new RuntimeException("Error de conexión con el servicio de autenticación.");
@@ -109,6 +119,20 @@ public class UsuarioService implements IUsuarioService {
         } catch (Exception e) {
             log.error(e.getMessage());
             throw new RuntimeException("Error al obtener roles y permisos: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Long obtetenerIdUsuario(String email) {
+        try {
+            UserRegisterDTO user = webApiCallerService.getWithAuth(
+                    authUrl + "/users/email",
+                    email,
+                    UserRegisterDTO.class
+            );
+                return user.getId();
+        } catch (Exception e) {
+            throw new RuntimeException("Error al buscar usuarios: " + e.getMessage(), e);
         }
     }
 }

@@ -1,13 +1,14 @@
-package ar.edu.utn.frba.dds.metaMapa.service.viejos;
-/*
+/* package ar.edu.utn.frba.dds.metaMapa.service.viejos;
+
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUbicacionService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
+
+import java.util.List;
 
 @Service
 public class UbicacionService implements IUbicacionService {
@@ -19,8 +20,10 @@ public class UbicacionService implements IUbicacionService {
         this.webClientAgregador = WebClient.builder().baseUrl(baseUrlAgregador).build();
     }
 
+
+
     @Override
-    public Flux<ProvinciaDTO> obtenerTodasLasProvincias() {
+    public List<ProvinciaDTO> getAllprovincias() {
         return webClientAgregador.get()
                 .uri("/provincias")
                 .retrieve()
@@ -31,8 +34,11 @@ public class UbicacionService implements IUbicacionService {
                 });
     }
 
+
+
+
     @Override
-    public Flux<MunicipioDTO> obtenerTodosLosMunicipios() {
+    public List<MunicipioDTO> getAllmunicipios() {
         return webClientAgregador.get()
                 .uri("/municipios") // corregido el typo
                 .retrieve()
@@ -44,7 +50,7 @@ public class UbicacionService implements IUbicacionService {
     }
 
     @Override
-    public Flux<LocalidadDTO> obtenerTodasLasLocalidades() {
+    public List<LocalidadDTO> getAlllocalidades() {
         return webClientAgregador.get()
                 .uri("/localidades")
                 .retrieve()
@@ -57,5 +63,4 @@ public class UbicacionService implements IUbicacionService {
 
 }
 
-
- */
+*/

@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.impl.EstaticaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
@@ -77,7 +78,6 @@ public class EstaticaController implements IEstaticaController {
             );
         }
 
-        // Si tu service espera MultipartFile, vas a tener que adaptarlo
         return this.estaticaService.agregarPath(file, tipoLector);
     }
 

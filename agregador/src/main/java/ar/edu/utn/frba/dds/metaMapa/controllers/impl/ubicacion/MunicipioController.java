@@ -21,37 +21,10 @@ import reactor.core.publisher.Mono;
 @RequestMapping("api/agregacion/municipios")
 public class MunicipioController implements IMunicipioController {
     private final IMunicipioRepository municipioRepository;
-    private final MunicipiosAdapterGeoref municipiosAdapterGeoref;
-    private final IProvinciaRepository provinciaRepository;
 
-    public MunicipioController(IMunicipioRepository municipioRepository, 
-                                MunicipiosAdapterGeoref municipiosAdapterGeoref,
-                                IProvinciaRepository provinciaRepository) {
+    public MunicipioController(IMunicipioRepository municipioRepository) {
         this.municipioRepository = municipioRepository;
-        this.municipiosAdapterGeoref = municipiosAdapterGeoref;
-        this.provinciaRepository = provinciaRepository;
     }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping
-    public Flux<MunicipioOutputDTO> uploadMunicipios() {
-
-        return this.municipiosAdapterGeoref.buscarMunicipios()
-                .flatMap(m ->
-                        this.provinciaRepository.findByNombre(m.provincia().nombre())
-                                .map(prov -> {
-                                    Municipio municipio = new Municipio();
-                                    municipio.setNombre(m.nombre());
-                                    municipio.setProvincia(prov);
-                                    return municipio;
-                                })
-                )
-                .flatMap(municipio ->
-                        this.municipioRepository.save(municipio)
-                                .map(m -> new MunicipioOutputDTO(m.getNombre(), m.getId(), m.getProvincia().getId()))
-                );
-    }
-
 
     @Override
     @PreAuthorize("permitAll()")

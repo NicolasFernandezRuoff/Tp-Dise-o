@@ -157,4 +157,10 @@ public class AuthController implements IAuthController {
         }
     }
 
+    @GetMapping("/users/email")
+    public UserRegisterOutputDTO getUserByEmail(String email){
+        return this.userService.findUserByEmailToDTO(email);
+    }
+
+
 }

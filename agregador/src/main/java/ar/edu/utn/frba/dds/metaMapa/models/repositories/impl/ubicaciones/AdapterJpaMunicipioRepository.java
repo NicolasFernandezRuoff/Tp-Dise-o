@@ -29,7 +29,6 @@ public class AdapterJpaMunicipioRepository implements IMunicipioRepository {
                 .flatMapMany(Flux::fromIterable);
     }
 
-
     @Override
     public Mono<Municipio> findByNombreAndProvincia(String nombre, Provincia provincia) {
         return Mono.fromCallable(() -> this.jpaMunicipioRepository.findByNombreAndProvincia(nombre, provincia).orElse(null))

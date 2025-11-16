@@ -3,164 +3,188 @@ package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 
-@Service("hechoServiceFixes")
+
+@Service
 public class HechoService implements IHechoService {
-    
     private final WebApiCallerService webApiCallerService;
-    private final ISolicitudesService solicitudesService;
-    private final Long idFuenteDinamica;
-    private final String dinamicaGatewayPath;
-    private final String agregacionGatewayPath;
+    private final String baseUrlHecho;
+    private final String dinamicaBaseUrl;
+    private final String navegacionUrl;
 
     public HechoService(
-            @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
             @Value("${gateway.service.url}") String gatewayBaseUrl,
-            WebApiCallerService webApiCallerService,
-            ISolicitudesService solicitudesService) {
+            @Value("${navegacion.url}") String navegacionUrl,
+            @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
+            WebApiCallerService webApiCallerService) {
         this.webApiCallerService = webApiCallerService;
-        this.solicitudesService = solicitudesService;
-        this.idFuenteDinamica = idFuenteDinamica;
-        // Las rutas son relativas al gateway base URL
-        this.dinamicaGatewayPath = "/api/dinamicas/fuentes";
-        this.agregacionGatewayPath = "/api/agregacion";
+        this.baseUrlHecho = "/hechos";
+        this.dinamicaBaseUrl = "/api/dinamicas/fuentes/" + idFuenteDinamica;
+        this.navegacionUrl = navegacionUrl;
     }
 
     @Override
     public void guardarHecho(HechoInputDTO hecho, List<MultipartFile> imagenes, Long idUsuario) {
-        System.out.println("=== [HECHO SERVICE FIXES] Guardar Hecho ===");
+        ObjectMapper mapper = new ObjectMapper();
         hecho.setIdContribuyente(idUsuario);
-        
+
         try {
-            String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/hechos";
-            webApiCallerService.postMultipart(url, hecho, imagenes, Void.class);
-        } catch (Exception e) {
-            System.err.println("Error al guardar hecho: " + e.getMessage());
-            throw new RuntimeException("Error al guardar hecho: " + e.getMessage(), e);
+            String hechoJson = mapper.writeValueAsString(hecho);
+
+            MultipartBodyBuilder builder = new MultipartBodyBuilder();
+            builder.part("hecho", hechoJson).contentType(MediaType.APPLICATION_JSON);
+
+            if (imagenes != null && !imagenes.isEmpty()) {
+                for (MultipartFile file : imagenes) {
+                    // Copiar archivo temporalmente
+                    Path tempFile = Files.createTempFile("upload-", file.getOriginalFilename());
+                    Files.copy(file.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
+
+                    builder.part("file", new FileSystemResource(tempFile.toFile()))
+                            .filename(file.getOriginalFilename())
+                            .contentType(MediaType.parseMediaType(file.getContentType()));
+                }
+            }
+
+            MultiValueMap<String, Object> parts = (MultiValueMap<String, Object>)(Object) builder.build();
+
+
+            String finalUrl = dinamicaBaseUrl + baseUrlHecho;
+
+            webApiCallerService.postMultiPartReactive(finalUrl, parts, Void.class);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error al procesar el hecho o archivos: " + e.getMessage(), e);
         }
     }
 
     @Override
     public List<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
         String modoPath = filtrosDTO.getModoCurado() ? "curados" : "irrestrictos";
-        
-        StringBuilder urlBuilder = new StringBuilder(agregacionGatewayPath);
-        urlBuilder.append("/navegacion/colecciones/").append(idColeccion).append("/hechos/").append(modoPath);
-        
-        final boolean[] firstParam = {true};
+        StringBuilder urlBuilder = new StringBuilder(navegacionUrl)
+                .append("/colecciones/")
+                .append(idColeccion)
+                .append("/hechos/")
+                .append(modoPath);
+
+        boolean firstParam = true;
         if (filtrosDTO.getCategorias() != null && !filtrosDTO.getCategorias().isEmpty()) {
-            urlBuilder.append(firstParam[0] ? "?" : "&");
-            firstParam[0] = false;
-            filtrosDTO.getCategorias().forEach(c -> urlBuilder.append("categorias=").append(c).append("&"));
-            urlBuilder.setLength(urlBuilder.length() - 1);
+            for (String categoria : filtrosDTO.getCategorias()) {
+                urlBuilder.append(firstParam ? "?" : "&").append("categorias=").append(categoria);
+                firstParam = false;
+            }
         }
-        
         if (filtrosDTO.getTitulos() != null && !filtrosDTO.getTitulos().isEmpty()) {
-            urlBuilder.append(firstParam[0] ? "?" : "&");
-            firstParam[0] = false;
-            filtrosDTO.getTitulos().forEach(t -> urlBuilder.append("titulos=").append(t).append("&"));
-            urlBuilder.setLength(urlBuilder.length() - 1);
+            for (String titulo : filtrosDTO.getTitulos()) {
+                urlBuilder.append(firstParam ? "?" : "&").append("titulos=").append(titulo);
+                firstParam = false;
+            }
         }
-        
         if (filtrosDTO.getProvincias() != null && !filtrosDTO.getProvincias().isEmpty()) {
-            urlBuilder.append(firstParam[0] ? "?" : "&");
-            firstParam[0] = false;
-            filtrosDTO.getProvincias().forEach(p -> urlBuilder.append("provincias=").append(p).append("&"));
-            urlBuilder.setLength(urlBuilder.length() - 1);
+            for (String provincia : filtrosDTO.getProvincias()) {
+                urlBuilder.append(firstParam ? "?" : "&").append("provincias=").append(provincia);
+                firstParam = false;
+            }
         }
-        
         if (filtrosDTO.getMunicipios() != null && !filtrosDTO.getMunicipios().isEmpty()) {
-            urlBuilder.append(firstParam[0] ? "?" : "&");
-            firstParam[0] = false;
-            filtrosDTO.getMunicipios().forEach(m -> urlBuilder.append("municipios=").append(m).append("&"));
-            urlBuilder.setLength(urlBuilder.length() - 1);
+            for (String municipio : filtrosDTO.getMunicipios()) {
+                urlBuilder.append(firstParam ? "?" : "&").append("municipios=").append(municipio);
+                firstParam = false;
+            }
         }
-        
         if (filtrosDTO.getLocalidades() != null && !filtrosDTO.getLocalidades().isEmpty()) {
-            urlBuilder.append(firstParam[0] ? "?" : "&");
-            firstParam[0] = false;
-            filtrosDTO.getLocalidades().forEach(l -> urlBuilder.append("localidades=").append(l).append("&"));
-            urlBuilder.setLength(urlBuilder.length() - 1);
+            for (String localidad : filtrosDTO.getLocalidades()) {
+                urlBuilder.append(firstParam ? "?" : "&").append("localidades=").append(localidad);
+                firstParam = false;
+            }
         }
-        
         if (filtrosDTO.getFuentes() != null && !filtrosDTO.getFuentes().isEmpty()) {
-            urlBuilder.append(firstParam[0] ? "?" : "&");
-            firstParam[0] = false;
-            filtrosDTO.getFuentes().forEach(f -> urlBuilder.append("fuentes=").append(f).append("&"));
-            urlBuilder.setLength(urlBuilder.length() - 1);
+            for (Long fuente : filtrosDTO.getFuentes()) {
+                urlBuilder.append(firstParam ? "?" : "&").append("fuentes=").append(fuente);
+                firstParam = false;
+            }
         }
-        
-        filtrosDTO.getFechaInicio().filter(f -> !f.isBlank())
-                .ifPresent(fi -> {
-                    urlBuilder.append(firstParam[0] ? "?" : "&");
-                    firstParam[0] = false;
-                    urlBuilder.append("fechaInicio=").append(fi);
-                });
-        
-        filtrosDTO.getFechaFin().filter(f -> !f.isBlank())
-                .ifPresent(ff -> {
-                    urlBuilder.append(firstParam[0] ? "?" : "&");
-                    urlBuilder.append("fechaFin=").append(ff);
-                });
-        
+        if (filtrosDTO.getFechaInicio().isPresent() && !filtrosDTO.getFechaInicio().get().isBlank()) {
+            urlBuilder.append(firstParam ? "?" : "&").append("fechaInicio=").append(filtrosDTO.getFechaInicio().get());
+            firstParam = false;
+        }
+        if (filtrosDTO.getFechaFin().isPresent() && !filtrosDTO.getFechaFin().get().isBlank()) {
+            urlBuilder.append(firstParam ? "?" : "&").append("fechaFin=").append(filtrosDTO.getFechaFin().get());
+        }
+
         return webApiCallerService.getList(urlBuilder.toString(), HechoInputDTO.class);
     }
 
     @Override
     public HechoOutputDTO conseguirHechoPorColeccion(Long idHecho) {
-        String url = agregacionGatewayPath + "/navegacion/hechos/" + idHecho;
+        String url = navegacionUrl + "/hechos/" + idHecho;
         return webApiCallerService.get(url, HechoOutputDTO.class);
     }
 
     @Override
     public List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente) {
-        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/hechos";
-        List<HechoOutputDTO> todosHechos = webApiCallerService.getList(url, HechoOutputDTO.class);
+        String url = dinamicaBaseUrl + baseUrlHecho;
+        List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);
         
-        if (todosHechos == null) {
+        if (hechos == null) {
             return List.of();
         }
         
-        return todosHechos.stream()
-                .filter(hecho -> hecho.getIdContribuyente() != null && 
-                                hecho.getIdContribuyente().equals(idContribuyente))
-                .map(hecho -> {
-                    try {
-                        List<SolicitudDeEliminacionDTO> solicitudes = solicitudesService.obtenerSolicitudesEliminacion();
-                        boolean tieneSolicitud = solicitudes.stream()
-                                .anyMatch(s -> s.getIdHecho().equals(hecho.getId()));
-                        hecho.setTieneSolicitudEliminacionPendiente(tieneSolicitud);
-                    } catch (Exception e) {
-                        hecho.setTieneSolicitudEliminacionPendiente(false);
-                    }
-                    return hecho;
-                })
+        return hechos.stream()
+                .filter(hecho -> hecho.getIdContribuyente() != null && hecho.getIdContribuyente().equals(idContribuyente))
                 .toList();
     }
 
     @Override
     public HechoOutputDTO obtenerHechoPorId(Long idHecho) {
-        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/hechos/" + idHecho;
+        String url = dinamicaBaseUrl + baseUrlHecho + "/" + idHecho;
         return webApiCallerService.get(url, HechoOutputDTO.class);
     }
 
     @Override
     public void actualizarHecho(Long idHecho, HechoInputDTO hechoActualizado, List<MultipartFile> fotos) {
+        ObjectMapper mapper = new ObjectMapper();
+
         try {
-            String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/hechos/" + idHecho;
-            webApiCallerService.putMultipart(url, hechoActualizado, fotos, Void.class);
-        } catch (Exception e) {
-            System.err.println("Error al actualizar hecho: " + e.getMessage());
-            throw new RuntimeException("Error al actualizar hecho: " + e.getMessage(), e);
+            String hechoJson = mapper.writeValueAsString(hechoActualizado);
+
+            MultipartBodyBuilder builder = new MultipartBodyBuilder();
+            builder.part("hecho", hechoJson).contentType(MediaType.APPLICATION_JSON);
+
+            if (fotos != null && !fotos.isEmpty()) {
+                for (MultipartFile file : fotos) {
+                    Path tempFile = Files.createTempFile("upload-", file.getOriginalFilename());
+                    Files.copy(file.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
+
+                    builder.part("file", new FileSystemResource(tempFile.toFile()))
+                            .filename(file.getOriginalFilename())
+                            .contentType(MediaType.parseMediaType(file.getContentType()));
+                }
+            }
+
+            MultiValueMap<String, Object> parts = (MultiValueMap<String, Object>)(Object) builder.build();
+            String finalUrl = dinamicaBaseUrl + baseUrlHecho + "/" + idHecho;
+
+            webApiCallerService.putMultiPart(finalUrl, parts, Void.class);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error al procesar el hecho o archivos: " + e.getMessage(), e);
         }
     }
 }

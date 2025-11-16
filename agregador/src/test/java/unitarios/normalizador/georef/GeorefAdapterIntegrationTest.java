@@ -24,6 +24,8 @@ import static org.mockito.Mockito.*;
 public class GeorefAdapterIntegrationTest {
 }
 /*
+}
+/*
     @Test
     @DisplayName("Test de integración con mocks - simula respuesta de API GeoRef")
     void testGeorefAdapterWithMocks() {
