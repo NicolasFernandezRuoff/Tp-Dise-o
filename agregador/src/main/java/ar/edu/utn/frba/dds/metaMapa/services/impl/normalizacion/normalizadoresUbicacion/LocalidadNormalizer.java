@@ -20,6 +20,14 @@ public class LocalidadNormalizer {
     }
 
     public Mono<Localidad> obtenerLocalidad(String nombreLocalidad, Municipio municipio) {
+        // Si el nombre es null o vacío, usar DEFAULT directamente
+        if (nombreLocalidad == null || nombreLocalidad.trim().isEmpty() || nombreLocalidad.equals("-")) {
+            return localidadRepository.findByNombreAndMunicipio(DEFAULT, municipio)
+                    .switchIfEmpty(localidadRepository.save(
+                            Localidad.builder().nombre(DEFAULT).municipio(municipio).build()
+                    ));
+        }
+        
         return localidadRepository.findByNombreAndMunicipio(nombreLocalidad, municipio)
                 .switchIfEmpty(
                         localidadAdapter.searchLocalidad(nombreLocalidad)

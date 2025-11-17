@@ -30,8 +30,10 @@ public class SecurityConfig {
                     auth.requestMatchers(
                             "/api/auth/login",
                             "/api/auth/sso/login", "/api/auth/register",
+                            "/api/auth/sso/register",
                             "/api/auth/refresh",
-                            "/users/email"
+                            "/api/auth/users/email",
+                            "/api/auth/users/**"
                     ).permitAll();
                     auth.anyRequest().authenticated();
                 })

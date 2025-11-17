@@ -10,4 +10,6 @@ public interface IUsuarioService {
     AuthResponseDTO generarTokenParaSSO(String email);
     Rol getRolBy(String accessToken);
     Long obtetenerIdUsuario(String email);
+    UserRegisterDTO obtenerUsuarioPorEmail(String email);
+    UserRegisterDTO registrarUsuarioSSO(String email, String nombre, String apellido);
 }

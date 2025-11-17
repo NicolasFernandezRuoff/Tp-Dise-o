@@ -20,7 +20,7 @@ public class MapperDinamica {
 
     }
 
-    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Contribuyente contribuyente) {
+    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Long idContribuyente) {
         Categoria categoria = new Categoria(hechoDTO.getCategoria());
         Ubicacion ubicacion = factoryUbicacion(hechoDTO.getUbicacion());
 
@@ -35,12 +35,12 @@ public class MapperDinamica {
                 .idFuente(hechoDTO.getIdFuente())
                 .eliminado(hechoDTO.isEliminado())
                 .multimedia(hechoDTO.getMultimedia())
-                .contribuyente(contribuyente)
+                .idContribuyente(idContribuyente) // ID del usuario de auth-sso
                 .updateAt(LocalDateTime.now()) // Se modifica cuando se acepta
                 .build();
     }
 
-    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Contribuyente contribuyente, Categoria categoria) {
+    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Long idContribuyente, Categoria categoria) {
         Ubicacion ubicacion = factoryUbicacion(hechoDTO.getUbicacion());
 
         return Hecho.builder()
@@ -54,7 +54,7 @@ public class MapperDinamica {
                 .idFuente(hechoDTO.getIdFuente())
                 .eliminado(hechoDTO.isEliminado())
                 .multimedia(hechoDTO.getMultimedia())
-                .contribuyente(contribuyente)
+                .idContribuyente(idContribuyente) // ID del usuario de auth-sso
                 .updateAt(LocalDateTime.now()) // Se modifica cuando se acepta
                 .build();
     }
@@ -73,57 +73,109 @@ public class MapperDinamica {
                 .idHechoExterno(hecho.getId())
                 .eliminado(hecho.isEliminado())
                 .multimedia(hecho.getMultimedia())
-                .idContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getIdContribuyente() : null)
+                .idContribuyente(hecho.getIdContribuyente()) // ID del usuario de auth-sso
                 .updateAt(hecho.getUpdateAt())
                 .build();
     }
 
 
-    public static HechoDTO inputToHechoDTO(HechoInputDTO input, Contribuyente contribuyente) {
+    public static HechoDTO inputToHechoDTO(HechoInputDTO input, Long idContribuyente) {
         System.out.println("=== MAPPER: Creando categoría desde HechoInputDTO ===");
         
-        // Validar que los campos requeridos no sean null ANTES de acceder a sus propiedades
-        if (input.getTitulo() == null || input.getTitulo().trim().isEmpty()) {
-            throw new IllegalArgumentException("El título del hecho es obligatorio");
+        try {
+            // Validar que los campos requeridos no sean null ANTES de acceder a sus propiedades
+            String titulo = input.getTitulo();
+            System.out.println("[MAPPER] Título recibido: '" + titulo + "'");
+            if (titulo == null || titulo.trim().isEmpty()) {
+                throw new IllegalArgumentException("El título del hecho es obligatorio");
+            }
+            
+            String descripcion = input.getDescripcion();
+            System.out.println("[MAPPER] Descripción recibida: '" + (descripcion != null ? descripcion.substring(0, Math.min(50, descripcion.length())) : "null") + "'");
+            if (descripcion == null || descripcion.trim().isEmpty()) {
+                throw new IllegalArgumentException("La descripción del hecho es obligatoria");
+            }
+            
+            if (input.getCategoria() == null || input.getCategoria().getCategoria() == null) {
+                throw new IllegalArgumentException("La categoría del hecho es obligatoria");
+            }
+            
+            UbicacionDTO ubicacion = input.getUbicacion();
+            System.out.println("[MAPPER] Ubicación recibida: " + (ubicacion != null ? "no null" : "null"));
+            if (ubicacion == null) {
+                throw new IllegalArgumentException("La ubicación del hecho es obligatoria");
+            }
+            
+            System.out.println("Categoría recibida del frontend: " + input.getCategoria().getCategoria());
+            
+            // Usar el constructor que acepta descripción directamente
+            Categoria categoria = new Categoria(input.getCategoria().getCategoria());
+            System.out.println("Categoría creada con descripción: " + categoria.getDescripcion());
+            
+            String categoriaDescripcion = categoria.getDescripcion();
+            if (categoriaDescripcion == null || categoriaDescripcion.trim().isEmpty()) {
+                throw new IllegalArgumentException("La descripción de la categoría no puede estar vacía");
+            }
+            
+            // Usar la fecha del acontecimiento del input, o la fecha actual si no está presente
+            String fechaAcontecimientoStr;
+            if (input.getFechaAcontecimiento() != null && !input.getFechaAcontecimiento().trim().isEmpty()) {
+                fechaAcontecimientoStr = input.getFechaAcontecimiento();
+            } else {
+                fechaAcontecimientoStr = LocalDateTime.now().toString();
+            }
+            
+            // Asegurar que fechaAcontecimientoStr no sea null
+            if (fechaAcontecimientoStr == null) {
+                fechaAcontecimientoStr = LocalDateTime.now().toString();
+            }
+            
+            LocalDateTime fechaAlta = LocalDateTime.now();
+            Long idHechoExterno = IdHechosGenerador.generarId();
+            Long idFuente = 1L;
+            
+            System.out.println("[MAPPER] Valores antes de construir HechoDTO:");
+            System.out.println("  - Título: '" + titulo + "' (null? " + (titulo == null) + ")");
+            System.out.println("  - Descripción: '" + descripcion + "' (null? " + (descripcion == null) + ")");
+            System.out.println("  - Categoría: '" + categoriaDescripcion + "' (null? " + (categoriaDescripcion == null) + ")");
+            System.out.println("  - Ubicación: " + (ubicacion != null ? "no null" : "null"));
+            System.out.println("  - Fecha Acontecimiento: '" + fechaAcontecimientoStr + "' (null? " + (fechaAcontecimientoStr == null) + ")");
+            System.out.println("  - Fecha Alta: " + fechaAlta + " (null? " + (fechaAlta == null) + ")");
+            System.out.println("  - Origen: " + OrigenHecho.DINAMICA + " (null? " + (OrigenHecho.DINAMICA == null) + ")");
+            System.out.println("  - ID Fuente: " + idFuente + " (null? " + (idFuente == null) + ")");
+            System.out.println("  - ID Hecho Externo: " + idHechoExterno + " (null? " + (idHechoExterno == null) + ")");
+            
+            // Validar que todos los valores requeridos no sean null antes de construir
+            if (titulo == null || categoriaDescripcion == null || fechaAcontecimientoStr == null || 
+                fechaAlta == null || idHechoExterno == null || idFuente == null || ubicacion == null) {
+                throw new IllegalArgumentException("Error: Algunos campos requeridos son null. Título: " + titulo + 
+                    ", Categoría: " + categoriaDescripcion + ", Fecha: " + fechaAcontecimientoStr + 
+                    ", Ubicación: " + ubicacion);
+            }
+            
+            System.out.println("[MAPPER] Construyendo HechoDTO...");
+            HechoDTO hechoDTO = HechoDTO.builder()
+                    .idFuente(idFuente)
+                    .idHechoExterno(idHechoExterno)
+                    .titulo(titulo)
+                    .descripcion(descripcion)
+                    .categoria(categoriaDescripcion)
+                    .ubicacion(ubicacion)
+                    .fechaAlta(fechaAlta)
+                    .origen(OrigenHecho.DINAMICA)
+                    .fechaAcontecimiento(fechaAcontecimientoStr)
+                    .updateAt(LocalDateTime.now())
+                    .eliminado(false)
+                    .idContribuyente(idContribuyente) // ID del usuario de auth-sso
+                    .build();
+            
+            System.out.println("[MAPPER] HechoDTO construido exitosamente");
+            return hechoDTO;
+        } catch (Exception e) {
+            System.err.println("[MAPPER] Error al construir HechoDTO: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            e.printStackTrace();
+            throw e;
         }
-        if (input.getDescripcion() == null || input.getDescripcion().trim().isEmpty()) {
-            throw new IllegalArgumentException("La descripción del hecho es obligatoria");
-        }
-        if (input.getCategoria() == null || input.getCategoria().getCategoria() == null) {
-            throw new IllegalArgumentException("La categoría del hecho es obligatoria");
-        }
-        if (input.getUbicacion() == null) {
-            throw new IllegalArgumentException("La ubicación del hecho es obligatoria");
-        }
-        
-        System.out.println("Categoría recibida del frontend: " + input.getCategoria().getCategoria());
-        
-        // Usar el constructor que acepta descripción directamente
-        Categoria categoria = new Categoria(input.getCategoria().getCategoria());
-        System.out.println("Categoría creada con descripción: " + categoria.getDescripcion());
-        
-        // Usar la fecha del acontecimiento del input, o la fecha actual si no está presente
-        String fechaAcontecimientoStr;
-        if (input.getFechaAcontecimiento() != null && !input.getFechaAcontecimiento().trim().isEmpty()) {
-            fechaAcontecimientoStr = input.getFechaAcontecimiento();
-        } else {
-            fechaAcontecimientoStr = LocalDateTime.now().toString();
-        }
-        
-        return HechoDTO.builder()
-                .idFuente(1L)
-                .idHechoExterno(IdHechosGenerador.generarId())
-                .titulo(input.getTitulo())
-                .descripcion(input.getDescripcion())
-                .categoria(categoria.getDescripcion())
-                .ubicacion(input.getUbicacion())
-                .fechaAlta(LocalDateTime.now())
-                .origen(OrigenHecho.DINAMICA)
-                .fechaAcontecimiento(fechaAcontecimientoStr)
-                .updateAt(LocalDateTime.now())
-                .eliminado(false)
-                .idContribuyente(contribuyente != null ? contribuyente.getIdContribuyente() : null)
-                .build();
     }
 
     private static Ubicacion factoryUbicacion(UbicacionDTO ubicacion) {
@@ -247,7 +299,7 @@ public class MapperDinamica {
                 .build();
     }
 
-    public static Hecho hechoAModificarDTOToHecho(HechoInputDTO input, Contribuyente contribuyente) {
+    public static Hecho hechoAModificarDTOToHecho(HechoInputDTO input, Long idContribuyente) {
         Categoria categoria = new Categoria(input.getCategoria().getCategoria());
         Ubicacion ubicacion = MapperDinamica.factoryUbicacion(input.getUbicacion());
 
@@ -256,7 +308,7 @@ public class MapperDinamica {
                 .descripcion(input.getDescripcion())
                 .categoria(categoria)
                 .ubicacion(ubicacion)
-                .contribuyente(contribuyente)
+                .idContribuyente(idContribuyente) // ID del usuario de auth-sso
                 .build();
     }
 
@@ -310,7 +362,7 @@ public class MapperDinamica {
                 .build();
     }
 
-    public static Hecho sobreescribirHecho(Hecho original, HechoPropuesto modificado, Contribuyente contribuyente) {
+    public static Hecho sobreescribirHecho(Hecho original, HechoPropuesto modificado, Long idContribuyente) {
         Categoria categoria = new Categoria(modificado.getCategoria());
 
         return Hecho.builder()
@@ -325,12 +377,12 @@ public class MapperDinamica {
                 .fechaAcontecimiento(original.getFechaAcontecimiento())
                 .updateAt(LocalDateTime.now())
                 .multimedia(original.getMultimedia())
-                .contribuyente(contribuyente)
+                .idContribuyente(idContribuyente) // ID del usuario de auth-sso
                 .eliminado(original.isEliminado())
                 .build();
     }
 
-    public static Hecho sobreescribirHechoConCategoria(Hecho original, HechoPropuesto modificado, Contribuyente contribuyente, Categoria categoria) {
+    public static Hecho sobreescribirHechoConCategoria(Hecho original, HechoPropuesto modificado, Long idContribuyente, Categoria categoria) {
         return Hecho.builder()
                 .id(original.getId())
                 .idFuente(original.getIdFuente())
@@ -343,7 +395,7 @@ public class MapperDinamica {
                 .fechaAcontecimiento(original.getFechaAcontecimiento())
                 .updateAt(LocalDateTime.now())
                 .multimedia(original.getMultimedia())
-                .contribuyente(contribuyente)
+                .idContribuyente(idContribuyente) // ID del usuario de auth-sso
                 .eliminado(original.isEliminado())
                 .build();
     }

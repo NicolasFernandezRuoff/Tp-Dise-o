@@ -64,7 +64,7 @@ public class ProcesadorEstadisticasHechos {
             System.out.println(" [ProcesadorEstadisticasHechos] Estadísticas generadas exitosamente");
         } catch (Exception e) {
             System.out.println(" [ProcesadorEstadisticasHechos] Error al obtener estadísticas: " + e.getMessage());
-            throw e;
+            throw new RuntimeException("No se pudieron obtener las estadísticas. Verifique que el servicio del agregador esté disponible en el puerto 8081.", e);
         }
     }
 

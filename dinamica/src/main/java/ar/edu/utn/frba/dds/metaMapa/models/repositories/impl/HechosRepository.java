@@ -33,6 +33,17 @@ public class HechosRepository implements IHechosRepository {
         return Flux.fromIterable(hechos);
     }
 
+    @Override
+    public Flux<Hecho> BuscarHechosPorContribuyente(Long idContribuyente, LocalDateTime lastUpdate) {
+        List<Hecho> hechos;
+        if (lastUpdate == null) {
+            hechos = jpaRepo.findByIdContribuyente(idContribuyente);
+        } else {
+            hechos = jpaRepo.findByIdContribuyenteAndUpdateAtAfter(idContribuyente, lastUpdate);
+        }
+        return Flux.fromIterable(hechos);
+    }
+
 
     @Override
     public Mono<Hecho> buscarHechoPorId(Long idHecho) {

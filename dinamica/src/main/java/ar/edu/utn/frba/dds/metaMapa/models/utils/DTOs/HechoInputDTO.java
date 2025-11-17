@@ -17,6 +17,7 @@ public class HechoInputDTO {
     private CategoriaDTO categoria;
     private UbicacionDTO ubicacion;
     private Long idContribuyente;
+    private String emailContribuyente;
 
     @JsonProperty("fechaAcontecimiento")
     private String fechaAcontecimiento;

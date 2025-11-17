@@ -139,6 +139,8 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente) {
+        // El backend ahora filtra automáticamente por el contribuyente del token JWT
+        // Solo necesitamos llamar al endpoint y el backend se encargará del filtrado
         String url = dinamicaBaseUrl + baseUrlHecho;
         List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);
         
@@ -146,6 +148,7 @@ public class HechoService implements IHechoService {
             return List.of();
         }
         
+        // El backend ya filtra por contribuyente, pero mantenemos el filtro como respaldo
         return hechos.stream()
                 .filter(hecho -> hecho.getIdContribuyente() != null && hecho.getIdContribuyente().equals(idContribuyente))
                 .toList();

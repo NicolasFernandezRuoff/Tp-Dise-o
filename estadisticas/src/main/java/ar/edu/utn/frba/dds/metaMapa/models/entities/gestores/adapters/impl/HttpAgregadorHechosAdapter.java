@@ -47,7 +47,7 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos, BasicAdapterI
             return hechos;
         } catch (Exception e) {
             System.out.println(" [HttpAgregadorHechosAdapter] Error al obtener hechos: " + e.getMessage());
-            throw e;
+            throw new RuntimeException("No se pudo conectar con el servicio del agregador en " + baseUrl + PATH_HECHOS + ". Verifique que el servicio esté corriendo.", e);
         }
     }
 }

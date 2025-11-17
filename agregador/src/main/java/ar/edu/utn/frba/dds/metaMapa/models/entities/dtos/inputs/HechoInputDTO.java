@@ -39,5 +39,6 @@ public class HechoInputDTO {
     private List<Etiqueta> etiquetas;
     private List<String> multimedia;
     private Long idContribuyente;
+    private String emailContribuyente;
     private LocalDateTime updateAt;
 }

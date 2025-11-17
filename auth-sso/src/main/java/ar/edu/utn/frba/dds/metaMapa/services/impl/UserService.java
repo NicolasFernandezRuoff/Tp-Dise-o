@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exceptions.UserNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.Usuario;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.UserRepository;
@@ -32,6 +33,21 @@ public class UserService implements IUserService {
     public UserRegisterOutputDTO findUserByEmailToDTO(String email) {
         Usuario usuario = this.findIfExistUserByEmail(email);
 
+        return UserRegisterOutputDTO.builder()
+                .email(usuario.getEmail())
+                .id(usuario.getId())
+                .nombre(usuario.getNombre())
+                .apellido(usuario.getApellido())
+                .rol(usuario.getRol())
+                .build();
+    }
+
+    @Override
+    public UserRegisterOutputDTO findUserByIdToDTO(Long id) {
+        Optional<Usuario> userOpt = userRepository.findById(id);
+        if(userOpt.isEmpty()) throw new UserNotFoundException(id);
+
+        Usuario usuario = userOpt.get();
         return UserRegisterOutputDTO.builder()
                 .email(usuario.getEmail())
                 .id(usuario.getId())

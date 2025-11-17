@@ -21,6 +21,7 @@ public class SolicitudesController {
     private final IContribuyenteService contribuyenteService;
     private final ISolicitudesService solicitudesService;
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/mis-solicitudes")
     public String misSolicitudesContribuyente(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
@@ -28,10 +29,19 @@ public class SolicitudesController {
             Model model,
             Authentication authentication
     ) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
+        if (authentication == null) {
+            System.err.println("=== [SOLICITUDES CONTROLLER] Usuario no autenticado ===");
             return "redirect:/login";
         }
+        
+        String email = AuthenticationUtils.obtenerEmail(authentication);
+        if (email == null) {
+            System.err.println("=== [SOLICITUDES CONTROLLER] No se pudo obtener email del token JWT ===");
+            System.err.println("Principal type: " + (authentication.getPrincipal() != null ? authentication.getPrincipal().getClass().getName() : "null"));
+            return "redirect:/login";
+        }
+        
+        System.out.println("=== [SOLICITUDES CONTROLLER] Usuario autenticado. Email: " + email + " ===");
 
         try {
             var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();

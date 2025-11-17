@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.utils;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 public class AuthenticationUtils {
     public static String obtenerEmail(Authentication authentication) {
@@ -11,14 +12,25 @@ public class AuthenticationUtils {
         
         Object principal = authentication.getPrincipal();
         
+        // Manejar tokens JWT
+        if (principal instanceof Jwt jwt) {
+            String email = jwt.getClaimAsString("email");
+            if (email != null) {
+                return email;
+            }
+        }
+        
+        // Manejar OidcUser (para OAuth2)
         if (principal instanceof OidcUser oidcUser) {
             return oidcUser.getEmail();
         }
         
+        // Manejar String (caso simple)
         if (principal instanceof String) {
             return (String) principal;
         }
         
+        // Fallback: usar getName()
         return authentication.getName();
     }
 }

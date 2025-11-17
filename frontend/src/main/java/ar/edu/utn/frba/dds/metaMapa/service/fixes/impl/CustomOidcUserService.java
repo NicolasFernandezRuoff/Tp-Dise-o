@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +29,6 @@ import java.util.Map;
 public class CustomOidcUserService extends OidcUserService {
 
     private static final Logger logger = LoggerFactory.getLogger(CustomOidcUserService.class);
-    private final IContribuyenteService contribuyenteService;
     private final IUsuarioService usuarioService;
 
     @Override
@@ -65,52 +63,32 @@ public class CustomOidcUserService extends OidcUserService {
 
         logger.info("Procesando usuario OIDC de {}: {}", provider, email);
 
-        // Verificar si el usuario ya existe
-        ContribuyenteDTO usuarioExistente = null;
+        // Buscar en auth-sso (donde está la DB de usuarios)
+        UserRegisterDTO usuarioAuthSSO = null;
         try {
-            usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-        } catch (Exception e) {
-            logger.warn("Error al buscar usuario (se creará uno nuevo): {}", e.getMessage());
-        }
-
-        ContribuyenteDTO usuario;
-        
-        if (usuarioExistente == null) {
-            // Crear nuevo usuario automáticamente
-            logger.info("Creando nuevo usuario desde {} (OIDC): {}", provider, email);
-            usuario = crearNuevoUsuarioDesdeOAuth2(email, nombre, apellido);
-            
-            try {
-                ContribuyenteDTO usuarioCreado = contribuyenteService.crearUsuario(usuario).block();
-                
-                if (usuarioCreado == null) {
-                    throw new RuntimeException("Error: La creación del usuario retornó null");
-                }
-                
-                logger.info("Usuario creado exitosamente (OIDC): ID={}, Email={}", usuarioCreado.getIdContribuyente(), usuarioCreado.getEmail());
-                usuario = usuarioCreado;
-            } catch (ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException e) {
-                // Si el usuario ya existe, intentar obtenerlo nuevamente
-                logger.warn("El usuario ya existía al intentar crearlo desde {} (OIDC), obteniéndolo: {}", provider, e.getMessage());
-                usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-                if (usuarioExistente != null) {
-                    logger.info("Usuario existente recuperado (OIDC): ID={}, Email={}", usuarioExistente.getIdContribuyente(), usuarioExistente.getEmail());
-                    usuario = usuarioExistente;
-                } else {
-                    logger.error("No se pudo recuperar el usuario existente después del error (OIDC)");
-                    throw new RuntimeException("El usuario ya existe pero no se pudo recuperar: " + e.getMessage(), e);
-                }
-            } catch (Exception e) {
-                logger.error("Error al crear usuario desde {} (OIDC): {}", provider, e.getMessage());
-                throw new RuntimeException("Error al crear usuario en la base de datos desde " + provider + " (OIDC): " + e.getMessage(), e);
+            usuarioAuthSSO = usuarioService.obtenerUsuarioPorEmail(email);
+            if (usuarioAuthSSO != null) {
+                logger.info("Usuario encontrado en auth-sso (OIDC): ID={}, Email={}", usuarioAuthSSO.getId(), usuarioAuthSSO.getEmail());
             }
-        } else {
-            logger.info("Usuario existente encontrado (OIDC): ID={}", usuarioExistente.getIdContribuyente());
-            usuario = usuarioExistente;
+        } catch (Exception e) {
+            logger.warn("Error al buscar usuario en auth-sso: {}", e.getMessage());
         }
 
-        // Construir authorities para Spring Security
-        List<GrantedAuthority> authorities = construirAuthorities(usuario);
+        // Si no existe en auth-sso, crearlo allí primero
+        if (usuarioAuthSSO == null) {
+            logger.info("Usuario no existe en auth-sso, creándolo desde {} (OIDC): {}", provider, email);
+            try {
+                UserRegisterDTO nuevoUsuario = crearUsuarioEnAuthSSO(email, nombre, apellido);
+                usuarioAuthSSO = nuevoUsuario;
+                logger.info("Usuario creado exitosamente en auth-sso (OIDC): ID={}, Email={}", usuarioAuthSSO.getId(), usuarioAuthSSO.getEmail());
+            } catch (Exception e) {
+                logger.error("Error al crear usuario en auth-sso desde {} (OIDC): {}", provider, e.getMessage());
+                throw new RuntimeException("Error al crear usuario en auth-sso desde " + provider + " (OIDC): " + e.getMessage(), e);
+            }
+        }
+
+        // Construir authorities para Spring Security basado en el usuario de auth-sso
+        List<GrantedAuthority> authorities = construirAuthoritiesDesdeAuthSSO(usuarioAuthSSO);
 
         // Generar token JWT para la sesión (igual que en login tradicional)
         try {
@@ -152,25 +130,18 @@ public class CustomOidcUserService extends OidcUserService {
         );
     }
 
-    private ContribuyenteDTO crearNuevoUsuarioDesdeOAuth2(String email, String nombre, String apellido) {
-        ContribuyenteDTO nuevoUsuario = new ContribuyenteDTO();
-        nuevoUsuario.setEmail(email);
-        nuevoUsuario.setNombre(nombre != null ? nombre : "Usuario");
-        nuevoUsuario.setApellido(apellido != null ? apellido : "OAuth2");
-        nuevoUsuario.setRol(Rol.CONTRIBUYENTE);
-        nuevoUsuario.setPermisos(List.of());
-        nuevoUsuario.setContraseña(null);
-        return nuevoUsuario;
+    private UserRegisterDTO crearUsuarioEnAuthSSO(String email, String nombre, String apellido) {
+        logger.info("Creando usuario SSO en auth-sso: Email={}, Nombre={}, Apellido={}", email, nombre, apellido);
+        
+        // Usar el método específico para registro SSO que no requiere password
+        return usuarioService.registrarUsuarioSSO(email, nombre, apellido);
     }
 
-    private List<GrantedAuthority> construirAuthorities(ContribuyenteDTO usuario) {
+    private List<GrantedAuthority> construirAuthoritiesDesdeAuthSSO(UserRegisterDTO usuario) {
         List<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name()));
-        if (usuario.getPermisos() != null) {
-            usuario.getPermisos().forEach(permiso -> 
-                authorities.add(new SimpleGrantedAuthority(permiso.name()))
-            );
-        }
+        // Por defecto todos los usuarios creados desde SSO tienen rol CONTRIBUYENTE
+        // (según RegisterService en auth-sso)
+        authorities.add(new SimpleGrantedAuthority("ROLE_CONTRIBUYENTE"));
         return authorities;
     }
 

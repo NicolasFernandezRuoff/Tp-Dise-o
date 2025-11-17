@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers;
 
+import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailAlreadyExistsException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.EmailNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.exceptions.InvalidPasswordException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
@@ -158,8 +159,42 @@ public class AuthController implements IAuthController {
     }
 
     @GetMapping("/users/email")
-    public UserRegisterOutputDTO getUserByEmail(String email){
+    public UserRegisterOutputDTO getUserByEmail(@RequestParam String email){
         return this.userService.findUserByEmailToDTO(email);
+    }
+
+    @GetMapping("/users/{id}")
+    public UserRegisterOutputDTO getUserById(@PathVariable Long id){
+        return this.userService.findUserByIdToDTO(id);
+    }
+
+    @PostMapping("/sso/register")
+    public ResponseEntity<UserRegisterOutputDTO> registerSSO(@RequestBody Map<String, String> userData) {
+        try {
+            String email = userData.get("email");
+            String nombre = userData.get("nombre");
+            String apellido = userData.get("apellido");
+            
+            if (email == null || email.isEmpty()) {
+                log.warn("Intento de registro SSO sin email");
+                return ResponseEntity.badRequest().build();
+            }
+            
+            UserRegisterOutputDTO outputDTO = this.registerService.registerSSO(
+                    email,
+                    nombre != null ? nombre : "Usuario",
+                    apellido != null ? apellido : "SSO"
+            );
+            
+            log.info("Usuario SSO registrado exitosamente: {}", email);
+            return ResponseEntity.status(HttpStatus.CREATED).body(outputDTO);
+        } catch (EmailAlreadyExistsException e) {
+            log.warn("Intento de registro SSO con email ya existente: {}", userData.get("email"));
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (Exception e) {
+            log.error("Error inesperado en registro SSO: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
 

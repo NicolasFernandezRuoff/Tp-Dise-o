@@ -4,7 +4,7 @@ package ar.edu.utn.frba.dds.metaMapa.services;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
-
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterOutputDTO;
 
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.SolicitudDeModificacionDTO;
@@ -18,6 +18,7 @@ import java.util.List;
 public interface IDinamicaService {
 
     Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion);
+    Flux<HechoDTO> obtenerHechosPorContribuyente(Long idContribuyente, LocalDateTime fechaActualizacion);
     Mono<HechoDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes);
     Mono<HechoDTO> obtenerHechosPorId(Long idHechos);
     Mono<HechoDTO> actualizarHecho(Long idHecho, HechoInputDTO hecho, List<FilePart> imagenes);
@@ -35,5 +36,6 @@ public interface IDinamicaService {
     Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO);
     Contribuyente obtenerContribuyentePorId(Long idContribuyente);
     Contribuyente obtenerContribuyentePorEmail(String email);
+    UserRegisterOutputDTO obtenerUsuarioDesdeAuthSSO(String email);
 }
 
