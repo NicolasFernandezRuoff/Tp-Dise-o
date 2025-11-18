@@ -19,7 +19,9 @@ public class FuenteInputDTO {
     private Long idExterno;
 
     @JsonProperty("origen")
+    @NotNull(message = "El origen de la fuente es obligatorio")
     private OrigenHecho tipoFuente;
 
+    @JsonProperty("path")
     private String path;
 }

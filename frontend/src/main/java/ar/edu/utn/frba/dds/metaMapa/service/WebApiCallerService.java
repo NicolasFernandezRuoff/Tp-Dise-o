@@ -101,16 +101,21 @@ public class WebApiCallerService {
      * Ejecuta una llamada HTTP GET que retorna una lista
      */
     public <T> java.util.List<T> getList(String url, Class<T> responseType) {
-        return executeWithTokenRetry(accessToken ->
-                webClientGateway
-                        .get()
-                        .uri(url)
-                        .header("Authorization", "Bearer " + accessToken)
-                        .retrieve()
-                        .bodyToFlux(responseType)
-                        .collectList()
-                        .block()
-        );
+        return executeWithTokenRetry(accessToken -> {
+            System.out.println("[WebApiCallerService.getList] URL recibida: " + url);
+            System.out.println("[WebApiCallerService.getList] Construyendo petición GET...");
+            
+            return webClientGateway
+                    .get()
+                    .uri(url)
+                    .header("Authorization", "Bearer " + accessToken)
+                    .retrieve()
+                    .bodyToFlux(responseType)
+                    .collectList()
+                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getList] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
+                    .doOnError(error -> System.err.println("[WebApiCallerService.getList] Error en petición: " + error.getMessage()))
+                    .block();
+        });
     }
 
     public <T> List<T> getListMono(String url, Class<T> responseType) {

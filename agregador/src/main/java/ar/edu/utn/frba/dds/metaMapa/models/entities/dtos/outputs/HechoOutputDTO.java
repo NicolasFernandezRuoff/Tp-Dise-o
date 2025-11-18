@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
@@ -19,8 +20,11 @@ public class HechoOutputDTO {
     private final String titulo;
     @NotNull(message = "¡La descripción es obligatoria para la creación de un hecho!")
     private String descripcion;
+    
+    @JsonIgnore  // No serializar el objeto completo
     @NotNull(message = "¡La categoría es obligatoria para la creación de un hecho!")
-    private CategoriaOutputDTO categoria;
+    private CategoriaOutputDTO categoriaDTO;
+    
     @NotNull(message = "¡La ubicación es obligatoria para la creación de un hecho!")
     private Ubicacion ubicacion;
     @NotNull(message = "¡La fecha del acontecimiento es obligatoria para la creación de un hecho!")
@@ -37,5 +41,17 @@ public class HechoOutputDTO {
     private List<String> multimedia;
     private Long idContribuyente;
     private LocalDateTime updateAt;
+
+    // Serializar la categoría como String para compatibilidad con el frontend
+    @JsonProperty("categoria")
+    public String getCategoria() {
+        return categoriaDTO != null ? categoriaDTO.getCategoria() : null;
+    }
+    
+    // Método para mantener compatibilidad con código interno que usa el objeto
+    @JsonIgnore
+    public CategoriaOutputDTO getCategoriaDTO() {
+        return categoriaDTO;
+    }
 
 }

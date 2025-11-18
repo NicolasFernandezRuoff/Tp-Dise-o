@@ -151,21 +151,30 @@ public class HechoController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO != null) {
-                List<HechoOutputDTO> hechos = hechosService.obtenerHechosPorContribuyente(contribuyenteDTO.getIdContribuyente());
-                
-                model.addAttribute("hechos", hechos != null ? hechos : java.util.Collections.emptyList());
-                model.addAttribute("contribuyente", contribuyenteDTO);
+            // El servicio de hechos ya llama directamente al agregador que busca el contribuyente por email del JWT
+            // No necesitamos buscar el contribuyente aquí, el agregador lo hace automáticamente
+            System.out.println("=== [FRONTEND CONTROLLER] Obteniendo mis hechos ===");
+            System.out.println("  - Email del usuario: " + email);
+            
+            // Pasamos null como ID porque el servicio ya no lo usa, el agregador obtiene el email del JWT
+            List<HechoOutputDTO> hechos = hechosService.obtenerHechosPorContribuyente(null);
+            
+            System.out.println("  - Hechos obtenidos: " + (hechos != null ? hechos.size() : 0));
+            
+            model.addAttribute("hechos", hechos != null ? hechos : java.util.Collections.emptyList());
+            
+            // Si necesitas el contribuyente para mostrar en la vista, puedes obtenerlo del primer hecho
+            if (hechos != null && !hechos.isEmpty() && hechos.get(0).getIdContribuyente() != null) {
+                // El contribuyente ya está asociado a los hechos, no necesitamos buscarlo por separado
+                model.addAttribute("contribuyente", null);
             } else {
-                System.err.println("  No se encontró contribuyente para el usuario: " + authentication.getName());
-                System.err.println("Esto puede deberse a que el usuario no está registrado en dinámicas");
-                model.addAttribute("hechos", java.util.Collections.emptyList());
+                model.addAttribute("contribuyente", null);
             }
         } catch (Exception error) {
             System.err.println("Error al obtener hechos del contribuyente: " + error.getMessage());
             error.printStackTrace();
             model.addAttribute("hechos", java.util.Collections.emptyList());
+            model.addAttribute("contribuyente", null);
         }
         
         return "misHechos";

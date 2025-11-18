@@ -139,19 +139,37 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente) {
-        // El backend ahora filtra automáticamente por el contribuyente del token JWT
-        // Solo necesitamos llamar al endpoint y el backend se encargará del filtrado
-        String url = dinamicaBaseUrl + baseUrlHecho;
-        List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);
+        System.out.println("========================================");
+        System.out.println("=== [FRONTEND SERVICE FIXES] obtenerHechosPorContribuyente INICIADO ===");
+        System.out.println("========================================");
         
-        if (hechos == null) {
+        // Usar el endpoint del agregador que filtra automáticamente por el contribuyente del token JWT
+        // El endpoint /api/agregacion/hechos/mis-hechos obtiene el email del JWT y busca los hechos del contribuyente
+        String url = "/api/agregacion/hechos/mis-hechos";
+        System.out.println("=== [FRONTEND SERVICE] Obteniendo hechos del contribuyente ===");
+        System.out.println("  - URL: " + url);
+        System.out.println("  - ID Contribuyente (ignorado): " + idContribuyente);
+        System.out.println("  - Usando endpoint del AGREGADOR, no dinámicas");
+        
+        try {
+            System.out.println("  - Llamando a webApiCallerService.getList()...");
+            List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);
+            System.out.println("  - Respuesta recibida de webApiCallerService");
+            
+            if (hechos == null) {
+                System.out.println("  - No se encontraron hechos (lista null)");
+                return List.of();
+            }
+            
+            System.out.println("  - Hechos obtenidos: " + hechos.size());
+            System.out.println("=== [FRONTEND SERVICE] Método completado exitosamente ===");
+            return hechos;
+        } catch (Exception e) {
+            System.err.println("  - ERROR al obtener hechos: " + e.getMessage());
+            System.err.println("  - Tipo de error: " + e.getClass().getName());
+            e.printStackTrace();
             return List.of();
         }
-        
-        // El backend ya filtra por contribuyente, pero mantenemos el filtro como respaldo
-        return hechos.stream()
-                .filter(hecho -> hecho.getIdContribuyente() != null && hecho.getIdContribuyente().equals(idContribuyente))
-                .toList();
     }
 
     @Override
