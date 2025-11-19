@@ -29,16 +29,32 @@ public class SolicitudesController {
             Model model,
             Authentication authentication
     ) {
-        if (authentication == null) {
+        System.out.println("=== [SOLICITUDES CONTROLLER] Accediendo a /mis-solicitudes ===");
+        System.out.println("  - Authentication presente: " + (authentication != null));
+        System.out.println("  - Authentication isAuthenticated: " + (authentication != null && authentication.isAuthenticated()));
+        
+        if (authentication == null || !authentication.isAuthenticated()) {
             System.err.println("=== [SOLICITUDES CONTROLLER] Usuario no autenticado ===");
-            return "redirect:/login";
+            System.err.println("  - Authentication es null o no está autenticado");
+            return "redirect:/login?unauthorized";
         }
+        
+        System.out.println("  - Principal type: " + (authentication.getPrincipal() != null ? authentication.getPrincipal().getClass().getName() : "null"));
+        System.out.println("  - Principal name: " + authentication.getName());
         
         String email = AuthenticationUtils.obtenerEmail(authentication);
         if (email == null) {
             System.err.println("=== [SOLICITUDES CONTROLLER] No se pudo obtener email del token JWT ===");
-            System.err.println("Principal type: " + (authentication.getPrincipal() != null ? authentication.getPrincipal().getClass().getName() : "null"));
-            return "redirect:/login";
+            System.err.println("  - Principal type: " + (authentication.getPrincipal() != null ? authentication.getPrincipal().getClass().getName() : "null"));
+            System.err.println("  - Principal name: " + authentication.getName());
+            
+            // Intentar usar el nombre del principal como email si es String
+            if (authentication.getName() != null && authentication.getName().contains("@")) {
+                email = authentication.getName();
+                System.out.println("  - Usando authentication.getName() como email: " + email);
+            } else {
+                return "redirect:/login?error=noEmail";
+            }
         }
         
         System.out.println("=== [SOLICITUDES CONTROLLER] Usuario autenticado. Email: " + email + " ===");
@@ -46,7 +62,16 @@ public class SolicitudesController {
         try {
             var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
             if (contribuyenteDTO == null) {
-                return "redirect:/login";
+                System.err.println("=== [SOLICITUDES CONTROLLER] No se encontró contribuyente para email: " + email + " ===");
+                System.err.println("  - El usuario está autenticado pero no existe en la base de datos");
+                System.err.println("  - Esto puede pasar si el usuario se logueó con OAuth2 pero no se sincronizó con dinámicas");
+                // En lugar de redirigir a login, mostrar página vacía con mensaje
+                model.addAttribute("solicitudesModificacion", List.of());
+                model.addAttribute("solicitudesEliminacion", List.of());
+                model.addAttribute("solicitudSeleccionada", null);
+                model.addAttribute("solicitudSeleccionadaElim", null);
+                model.addAttribute("error", "No se pudo obtener tu información de usuario. Por favor, intenta cerrar sesión y volver a iniciar sesión.");
+                return "solicitudes/mis-solicitudes";
             }
 
             // Obtener solicitudes de modificación
@@ -56,19 +81,33 @@ public class SolicitudesController {
 
             // Obtener solicitudes de eliminación y filtrar por contribuyente
             var todasSolicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacion();
+            System.out.println("=== [SOLICITUDES CONTROLLER] Filtrando solicitudes de eliminación ===");
+            System.out.println("  - Total solicitudes obtenidas: " + (todasSolicitudesEliminacion != null ? todasSolicitudesEliminacion.size() : 0));
+            System.out.println("  - ID Contribuyente del usuario: " + contribuyenteDTO.getIdContribuyente());
+            
+            if (todasSolicitudesEliminacion != null) {
+                todasSolicitudesEliminacion.forEach(s -> {
+                    System.out.println("    Solicitud ID=" + s.getIdSolicitud() + 
+                                     ", idContribuyente=" + s.getIdContribuyente() + 
+                                     ", idHecho=" + s.getIdHecho());
+                });
+            }
+            
             var solicitudesEliminacion = todasSolicitudesEliminacion != null 
                     ? todasSolicitudesEliminacion.stream()
                             .filter(solicitud -> solicitud.getIdContribuyente() != null 
                                     && solicitud.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente()))
                             .toList()
                     : List.of();
+            
+            System.out.println("  - Solicitudes después del filtro: " + solicitudesEliminacion.size());
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion);
 
             // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null && tipo != null) {
                 if ("modificacion".equals(tipo)) {
                     var solicitud = solicitudesService
-                            .buscarSolicitudPorIdComoAdmin(idSeleccionado, contribuyenteDTO.getIdContribuyente());
+                            .buscarSolicitudPorId(idSeleccionado, contribuyenteDTO.getIdContribuyente());
                     model.addAttribute("solicitudSeleccionada", solicitud);
                     model.addAttribute("solicitudSeleccionadaElim", null);
                 } else if ("eliminacion".equals(tipo)) {
@@ -119,6 +158,17 @@ public class SolicitudesController {
 
             // Obtener todas las solicitudes de eliminación
             var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacion();
+            System.out.println("=== [ADMIN SOLICITUDES CONTROLLER] Obteniendo solicitudes de eliminación ===");
+            System.out.println("  - Total solicitudes obtenidas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
+            
+            if (solicitudesEliminacion != null && !solicitudesEliminacion.isEmpty()) {
+                solicitudesEliminacion.forEach(s -> {
+                    System.out.println("    Solicitud ID=" + s.getIdSolicitud() + 
+                                     ", idContribuyente=" + s.getIdContribuyente() + 
+                                     ", idHecho=" + s.getIdHecho());
+                });
+            }
+            
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
 
             // Si hay una solicitud seleccionada, cargarla

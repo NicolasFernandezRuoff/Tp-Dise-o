@@ -59,7 +59,8 @@ public class WebApiCallerService {
             // Primer intento con el token actual
             return apiCall.execute(accessToken);
         } catch (WebClientResponseException e) {
-            if ((e.getStatusCode() == HttpStatus.UNAUTHORIZED || e.getStatusCode() == HttpStatus.FORBIDDEN) && refreshToken != null) {
+            // IMPORTANTE: Solo intentar refresh en 401 (token expirado), NO en 403 (sin permisos)
+            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED && refreshToken != null) {
                 try {
                     // Token expirado, intentar refresh
                     AuthResponseDTO newTokens = refreshToken(refreshToken);
@@ -69,6 +70,10 @@ public class WebApiCallerService {
                 } catch (Exception refreshError) {
                     throw new RuntimeException("Error al refrescar token y reintentar: " + refreshError.getMessage(), refreshError);
                 }
+            }
+            // 403 Forbidden = Usuario autenticado pero sin permisos (no intentar refresh)
+            if(e.getStatusCode() == HttpStatus.FORBIDDEN){
+                throw new RuntimeException("No tienes permisos para acceder a este recurso");
             }
             if(e.getStatusCode() == HttpStatus.NOT_FOUND){
                 throw new RuntimeException("Recurso no encontrado (404): " + e.getMessage());
@@ -94,6 +99,26 @@ public class WebApiCallerService {
         );
     }
 
+    /**
+     * Ejecuta una llamada HTTP GET SIN autenticación (para endpoints públicos)
+     */
+    public <T> T getPublic(String url, Class<T> responseType) {
+        System.out.println("[WebApiCallerService.getPublic] URL recibida: " + url);
+        System.out.println("[WebApiCallerService.getPublic] Llamando sin autenticación...");
+        
+        try {
+            return webClientGateway
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(responseType)
+                    .block();
+        } catch (Exception e) {
+            System.err.println("[WebApiCallerService.getPublic] Error sin autenticación: " + e.getMessage());
+            throw new RuntimeException("Error en llamada sin autenticación: " + e.getMessage(), e);
+        }
+    }
+
 
 
 
@@ -116,6 +141,29 @@ public class WebApiCallerService {
                     .doOnError(error -> System.err.println("[WebApiCallerService.getList] Error en petición: " + error.getMessage()))
                     .block();
         });
+    }
+
+    /**
+     * Ejecuta una llamada HTTP GET que retorna una lista SIN autenticación (para endpoints públicos)
+     */
+    public <T> java.util.List<T> getListPublic(String url, Class<T> responseType) {
+        System.out.println("[WebApiCallerService.getListPublic] URL recibida: " + url);
+        System.out.println("[WebApiCallerService.getListPublic] Llamando sin autenticación...");
+        
+        try {
+            return webClientGateway
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToFlux(responseType)
+                    .collectList()
+                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getListPublic] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
+                    .doOnError(error -> System.err.println("[WebApiCallerService.getListPublic] Error en petición: " + error.getMessage()))
+                    .block();
+        } catch (Exception e) {
+            System.err.println("[WebApiCallerService.getListPublic] Error sin autenticación: " + e.getMessage());
+            throw new RuntimeException("Error en llamada sin autenticación: " + e.getMessage(), e);
+        }
     }
 
     public <T> List<T> getListMono(String url, Class<T> responseType) {

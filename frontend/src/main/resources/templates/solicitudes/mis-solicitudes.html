@@ -101,8 +101,15 @@
 
         <main class="col p-4" id="contenidoPrincipal">
 
+            <!-- Mensaje de error si hay problema con el usuario -->
+            <div th:if="${error != null}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <strong>Advertencia:</strong> <span th:text="${error}">Error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
             <!-- Placeholder sin selección -->
-            <div class="placeholder-detalle text-center p-5" th:if="${solicitudSeleccionada == null and solicitudSeleccionadaElim == null}">
+            <div class="placeholder-detalle text-center p-5" th:if="${solicitudSeleccionada == null and solicitudSeleccionadaElim == null and error == null}">
                 <i class="bi bi-inbox display-1 text-muted mb-3"></i>
                 <h4 class="text-secondary">Selecciona una solicitud</h4>
                 <p class="text-muted fs-5">

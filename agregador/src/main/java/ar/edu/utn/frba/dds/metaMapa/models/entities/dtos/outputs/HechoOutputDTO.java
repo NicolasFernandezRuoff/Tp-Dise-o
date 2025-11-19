@@ -15,6 +15,7 @@ import java.util.List;
 @Data
 public class HechoOutputDTO {
     @NotNull
+    @JsonProperty("idHecho")  // Serializar como "idHecho" para el frontend
     private final Long id;
     @NotNull(message = "¡El título es obligatorio para la creación de un hecho!")
     private final String titulo;

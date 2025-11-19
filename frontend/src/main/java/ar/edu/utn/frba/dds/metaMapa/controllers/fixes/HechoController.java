@@ -14,6 +14,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -107,6 +108,7 @@ public class HechoController {
         }
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{idHecho}/solicitudes/modificacion")
     public String crearUnaSolicitudModificacion(
             @PathVariable Long idHecho,
@@ -143,6 +145,7 @@ public class HechoController {
         return "redirect:/error/403";
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/mis-hechos")
     public String misHechos(Model model, Authentication authentication) {
         String email = AuthenticationUtils.obtenerEmail(authentication);
@@ -180,6 +183,7 @@ public class HechoController {
         return "misHechos";
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{idHecho}/editar")
     public String editarHecho(
             @PathVariable Long idHecho,
@@ -238,6 +242,7 @@ public class HechoController {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/solicitudes/{solicitudId}/aceptar-con-modificaciones")
     public String aceptarConModificaciones(
             @PathVariable Long solicitudId,
@@ -295,6 +300,7 @@ public class HechoController {
         }
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{idHecho}/actualizar")
     public String actualizarHecho(
             @PathVariable Long idHecho,
@@ -343,6 +349,7 @@ public class HechoController {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudes/{solicitudId}/aceptar-con-sugerencia")
     public String aceptarConSugerencia(
             @PathVariable Long solicitudId,

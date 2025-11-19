@@ -47,7 +47,9 @@ public class SecurityConfig {
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
-                                "/api/estadisticas/**"
+                                "/api/estadisticas/**",
+                                "/api/agregacion/solicitudes",
+                                "/api/agregacion/solicitudes/{id}"
                         ).permitAll()
 
                         // -- RUTAS DE CONTRIBUYENTE (podes ser admin o user y acceder) -- //
@@ -63,6 +65,12 @@ public class SecurityConfig {
                                         "/api/dinamicas/fuentes/*/hechos"  // Se remplaza el {idFuente} por *
                                 ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
+                                // -- RUTAS DE SOLICITUDES DE MODIFICACIÓN (DINAMICAS) -- //
+                                .pathMatchers(HttpMethod.GET,
+                                        "/api/dinamicas/fuentes/*/solicitudes",      // Listar solicitudes (admin/contribuyente)
+                                        "/api/dinamicas/fuentes/*/solicitudes/**"    // Detalle de solicitud y subrutas
+                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+
                                 .pathMatchers(HttpMethod.POST,
                                         "/api/estaticas/path"
                                 ).hasAnyRole(ROL_ADMIN)
@@ -76,7 +84,6 @@ public class SecurityConfig {
                                 "/api/agregacion/categorias/**",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/fuentes/{id}",
-                                "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}/aceptacion",
                                 "/api/agregacion/solicitudes/{id}/cancelacion"
                         ).hasRole(ROL_ADMIN)

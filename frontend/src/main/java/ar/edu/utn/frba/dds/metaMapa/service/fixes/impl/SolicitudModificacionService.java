@@ -38,10 +38,25 @@ public class SolicitudModificacionService implements ISolicitudesService {
         System.out.println("=== [SOLICITUDES SERVICE FIXES] Obtener Solicitudes Eliminación ===");
         
         String url = agregacionGatewayPath + "/solicitudes";
-        List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
+        System.out.println("  - URL: " + url);
+        
+        // Usar getListPublic porque el endpoint del agregador está configurado como público
+        List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getListPublic(url, SolicitudDeEliminacionDTO.class);
+        
+        System.out.println("  - Solicitudes recibidas del agregador: " + (solicitudes != null ? solicitudes.size() : 0));
         
         if (solicitudes == null) {
             return List.of();
+        }
+        
+        if (solicitudes != null && !solicitudes.isEmpty()) {
+            System.out.println("  - Detalles de cada solicitud recibida:");
+            solicitudes.forEach(s -> {
+                System.out.println("    Solicitud ID=" + s.getIdSolicitud() + 
+                                 ", idContribuyente=" + s.getIdContribuyente() + 
+                                 ", idHecho=" + s.getIdHecho() +
+                                 ", estado=" + (s.getEstadoReciente() != null ? s.getEstadoReciente().getEstado() : "null"));
+            });
         }
         
         return solicitudes.stream()
@@ -92,7 +107,16 @@ public class SolicitudModificacionService implements ISolicitudesService {
     @Override
     public List<SolicitudDeModificacionDTO> obtenerTodasLasSolicitudes(Long idAdministrador) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
+        System.out.println("=== [obtenerTodasLasSolicitudes] ===");
+        System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
+        System.out.println("  - idFuenteDinamica: " + idFuenteDinamica);
+        System.out.println("  - idAdministrador: " + idAdministrador);
+        System.out.println("  - URL construida: " + url);
+        System.out.println("  - Llamando a webApiCallerService.getList()...");
+        
         List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
+        
+        System.out.println("  - Solicitudes recibidas: " + (solicitudes != null ? solicitudes.size() : "null"));
         
         if (solicitudes == null) {
             return List.of();
@@ -163,7 +187,15 @@ public class SolicitudModificacionService implements ISolicitudesService {
     @Override
     public SolicitudDeEliminacionDTO buscarSolicitudPorIdEliminacion(Long idSolicitud) {
         String url = agregacionGatewayPath + "/solicitudes/" + idSolicitud;
-        SolicitudDeEliminacionDTO solicitud = webApiCallerService.get(url, SolicitudDeEliminacionDTO.class);
+        
+        // Usar getPublic porque el endpoint del agregador está configurado como público
+        SolicitudDeEliminacionDTO solicitud = null;
+        try {
+            solicitud = webApiCallerService.getPublic(url, SolicitudDeEliminacionDTO.class);
+        } catch (Exception e) {
+            System.err.println("Error al buscar solicitud de eliminación: " + e.getMessage());
+            return null;
+        }
         
         if (solicitud != null) {
             Long idContribuyente = solicitud.getIdContribuyente();

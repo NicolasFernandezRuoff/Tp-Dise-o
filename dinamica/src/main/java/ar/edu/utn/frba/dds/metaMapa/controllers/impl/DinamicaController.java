@@ -233,7 +233,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.generarSolicitud(solicitud);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @Override
     @GetMapping("{idFuente}/solicitudes")
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(

@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,13 +17,16 @@ import reactor.core.publisher.Mono;
 public class ContribuyenteService implements IContribuyenteService {
     private static final Logger logger = LoggerFactory.getLogger(ContribuyenteService.class);
     private final WebApiCallerService webApiCallerService;
+    private final IUsuarioService usuarioService;
     private final String dinamicaGatewayPath;
 
     public ContribuyenteService(
             @Value("${gateway.service.url}") String gatewayBaseUrl,
-            WebApiCallerService webApiCallerService
+            WebApiCallerService webApiCallerService,
+            IUsuarioService usuarioService
     ) {
         this.webApiCallerService = webApiCallerService;
+        this.usuarioService = usuarioService;
         // Las rutas son relativas al gateway base URL
         this.dinamicaGatewayPath = "/api/dinamicas/fuentes";
         logger.info("ContribuyenteService inicializado con gateway URL: {}", gatewayBaseUrl);
@@ -48,21 +54,82 @@ public class ContribuyenteService implements IContribuyenteService {
 
     @Override
     public Mono<ContribuyenteDTO> obtenerContribuyentePorEmail(String email) {
-        String url = dinamicaGatewayPath + "/contribuyentes/email/" + email;
-        logger.info("Obteniendo contribuyente por email: {} desde gateway: {}", email, url);
+        logger.info("=== [CONTRIBUYENTE SERVICE] Obteniendo contribuyente por email: {} ===", email);
         
+        // PASO 1: Obtener usuario desde auth-sso (fuente de verdad)
+        UserRegisterDTO usuarioAuthSSO;
         try {
-            ContribuyenteDTO dto = webApiCallerService.get(url, ContribuyenteDTO.class);
-            if (dto != null) {
-                logger.info("Contribuyente encontrado: ID={}, Email={}", dto.getIdContribuyente(), dto.getEmail());
-                return Mono.just(dto);
+            logger.info("  - Buscando usuario en auth-sso...");
+            usuarioAuthSSO = usuarioService.obtenerUsuarioPorEmail(email);
+            
+            if (usuarioAuthSSO == null) {
+                logger.warn("  - Usuario no encontrado en auth-sso para email={}", email);
+                return Mono.empty();
+            }
+            
+            logger.info("  - Usuario encontrado en auth-sso: ID={}, Email={}", usuarioAuthSSO.getId(), usuarioAuthSSO.getEmail());
+        } catch (Exception e) {
+            logger.error("  - Error al obtener usuario desde auth-sso: {}", e.getMessage());
+            return Mono.empty();
+        }
+        
+        // PASO 2: Verificar si existe en dinámicas.contribuyente
+        String urlDinamica = dinamicaGatewayPath + "/contribuyentes/email/" + email;
+        logger.info("  - Verificando si existe en dinámicas.contribuyente...");
+        
+        ContribuyenteDTO contribuyenteDinamica = null;
+        try {
+            contribuyenteDinamica = webApiCallerService.get(urlDinamica, ContribuyenteDTO.class);
+            if (contribuyenteDinamica != null) {
+                logger.info("  - Contribuyente encontrado en dinámicas: ID={}, Email={}", 
+                    contribuyenteDinamica.getIdContribuyente(), contribuyenteDinamica.getEmail());
+                return Mono.just(contribuyenteDinamica);
+            }
+        } catch (Exception e) {
+            logger.info("  - Contribuyente NO existe en dinámicas (esto es normal si es nuevo usuario)");
+        }
+        
+        // PASO 3: Si no existe en dinámicas, crearlo allí
+        logger.info("  - Creando contribuyente en dinámicas.contribuyente...");
+        try {
+            ContribuyenteDTO nuevoContribuyente = new ContribuyenteDTO();
+            nuevoContribuyente.setEmail(usuarioAuthSSO.getEmail());
+            nuevoContribuyente.setNombre(usuarioAuthSSO.getNombre() != null ? usuarioAuthSSO.getNombre() : "Usuario");
+            nuevoContribuyente.setApellido(usuarioAuthSSO.getApellido() != null ? usuarioAuthSSO.getApellido() : "SSO");
+            nuevoContribuyente.setRol(Rol.CONTRIBUYENTE); // Por defecto todos son contribuyentes
+            
+            String urlCrear = dinamicaGatewayPath + "/contribuyentes";
+            ContribuyenteDTO creado = webApiCallerService.post(urlCrear, nuevoContribuyente, ContribuyenteDTO.class);
+            
+            if (creado != null) {
+                logger.info("  - Contribuyente creado exitosamente en dinámicas: ID={}, Email={}", 
+                    creado.getIdContribuyente(), creado.getEmail());
+                return Mono.just(creado);
             } else {
-                logger.warn("Contribuyente no encontrado para email={}", email);
+                logger.error("  - Error: La creación retornó null");
                 return Mono.empty();
             }
         } catch (Exception e) {
-            logger.warn("Error al buscar contribuyente con email={}: {}", email, e.getMessage());
+            logger.error("  - Error al crear contribuyente en dinámicas: {}", e.getMessage());
             logger.debug("Detalles del error:", e);
+            
+            // Si falla por duplicado, intentar obtenerlo nuevamente
+            if (e.getMessage() != null && (
+                e.getMessage().contains("ya existe") || 
+                e.getMessage().contains("duplicate") ||
+                e.getMessage().contains("already exists"))) {
+                logger.info("  - El contribuyente ya existía, obteniéndolo nuevamente...");
+                try {
+                    ContribuyenteDTO existente = webApiCallerService.get(urlDinamica, ContribuyenteDTO.class);
+                    if (existente != null) {
+                        logger.info("  - Contribuyente obtenido después del error de duplicado: ID={}", existente.getIdContribuyente());
+                        return Mono.just(existente);
+                    }
+                } catch (Exception e2) {
+                    logger.error("  - Error al obtener contribuyente después del error de duplicado: {}", e2.getMessage());
+                }
+            }
+            
             return Mono.empty();
         }
     }

@@ -28,8 +28,12 @@ public class UsuarioService implements IUsuarioService {
     public UsuarioService(WebApiCallerService webApiCallerService,
                           @Value("${auth.service.url}") String authUrl) {
         this.webApiCallerService = webApiCallerService;
-        this.webClient = WebClient.builder().build();
+        // Configurar WebClient con baseUrl para evitar problemas de "Host is not specified"
+        this.webClient = WebClient.builder()
+                .baseUrl(authUrl)
+                .build();
         this.authUrl = authUrl;
+        log.info("UsuarioService inicializado con auth URL: {}", authUrl);
     }
 
     @Override
@@ -191,11 +195,14 @@ public class UsuarioService implements IUsuarioService {
     @SuppressWarnings("unchecked")
     public UserRegisterDTO obtenerUsuarioPorEmail(String email) {
         try {
-            // El endpoint devuelve UserRegisterOutputDTO, pero lo mapeamos a UserRegisterDTO
+            log.info("Obteniendo usuario por email desde auth-sso: {}", email);
+            log.info("Auth URL base configurada: {}", authUrl);
+            
+            // Usar uriBuilder con la baseUrl ya configurada en el WebClient
             Map<String, Object> response = webClient
                     .get()
                     .uri(uriBuilder -> uriBuilder
-                            .path(authUrl + "/users/email")
+                            .path("/users/email")
                             .queryParam("email", email)
                             .build())
                     .retrieve()
