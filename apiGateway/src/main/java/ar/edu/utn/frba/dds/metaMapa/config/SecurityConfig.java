@@ -47,6 +47,7 @@ public class SecurityConfig {
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
+                                "/api/agregacion/hechos", // Permitir GET para comunicación entre servicios
                                 "/api/estadisticas/**",
                                 "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}"

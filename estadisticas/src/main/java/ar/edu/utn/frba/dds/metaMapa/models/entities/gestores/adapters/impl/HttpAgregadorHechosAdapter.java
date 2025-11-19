@@ -3,36 +3,31 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.BasicAdapterInterface;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
-public class HttpAgregadorHechosAdapter implements IAdapterHechos, BasicAdapterInterface {
+@Component
+public class HttpAgregadorHechosAdapter implements IAdapterHechos {
 
-    private static HttpAgregadorHechosAdapter instance;
     private final WebClient webClient;
+    private final String baseUrl;
 
-    private HttpAgregadorHechosAdapter() {
-        String baseUrl = this.loadBaseUrl(PROPERTY);
+    public HttpAgregadorHechosAdapter(@Value("${APIAgregacion.api.base-url}") String baseUrl) {
+        this.baseUrl = baseUrl;
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
                 .build();
+        System.out.println(" [HttpAgregadorHechosAdapter] Inicializado con baseUrl: " + baseUrl);
     }
-
-    public static synchronized HttpAgregadorHechosAdapter getInstance() {
-        if (instance == null) {
-            instance = new HttpAgregadorHechosAdapter();
-        }
-        return instance;
-    }
-
 
     @Override
     public List<Hecho> getHechos() {
         String PATH_HECHOS = "/hechos";
-        String baseUrl = this.loadBaseUrl(PROPERTY);
-        System.out.println(" [HttpAgregadorHechosAdapter] Intentando conectar a: " + baseUrl + PATH_HECHOS);
+        String fullUrl = baseUrl + PATH_HECHOS;
+        System.out.println(" [HttpAgregadorHechosAdapter] Intentando conectar a: " + fullUrl);
         
         try {
             List<Hecho> hechos = webClient.get()
@@ -47,7 +42,8 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos, BasicAdapterI
             return hechos;
         } catch (Exception e) {
             System.out.println(" [HttpAgregadorHechosAdapter] Error al obtener hechos: " + e.getMessage());
-            throw new RuntimeException("No se pudo conectar con el servicio del agregador en " + baseUrl + PATH_HECHOS + ". Verifique que el servicio esté corriendo.", e);
+            e.printStackTrace();
+            throw new RuntimeException("No se pudo conectar con el servicio del agregador en " + fullUrl + ". Verifique que el servicio esté corriendo.", e);
         }
     }
 }
