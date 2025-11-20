@@ -151,15 +151,6 @@
                         </div>
 
                         <div class="d-flex gap-2 mb-4 botones-hecho">
-                            <!-- Solo mostrar botón de modificación si el usuario es el propietario -->
-                            <button sec:authorize="isAuthenticated()"
-                                    th:if="${idContribuyenteActual != null and hecho.idContribuyente != null and idContribuyenteActual.equals(hecho.idContribuyente)}"
-                                    type="button"
-                                    id="btnSolicitarModificacion"
-                                    class="btn btn-modidificaion">
-                                <i class="bi bi-pencil"></i> Solicitar Modificación
-                            </button>
-
                             <!-- Botón de eliminación visible para todos los usuarios -->
                             <button type="button"
                                     id="btnSolicitarEliminacion"
