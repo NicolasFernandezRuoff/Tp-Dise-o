@@ -27,7 +27,7 @@ public class HttpAgregadorColeccionesAdapter implements IAdapterColecciones {
 
     @Override
     public List<Coleccion> getColecciones() {
-        String PATH_COLECCIONES = "/api/agregacion/colecciones";
+        String PATH_COLECCIONES = "/colecciones";
         return webClient.get()
                 .uri(PATH_COLECCIONES)
                 .retrieve()

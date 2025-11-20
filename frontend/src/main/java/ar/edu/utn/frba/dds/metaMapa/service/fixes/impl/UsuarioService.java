@@ -169,6 +169,10 @@ public class UsuarioService implements IUsuarioService {
             if (response.get("id") != null) {
                 dto.setId(Long.valueOf(response.get("id").toString()));
             }
+            // Mapear el rol desde auth-sso
+            if (response.get("rol") != null) {
+                dto.setRol(response.get("rol").toString());
+            }
             
             return dto;
         } catch (WebClientResponseException e) {
@@ -221,6 +225,10 @@ public class UsuarioService implements IUsuarioService {
             dto.setPassword((String) response.get("password"));
             if (response.get("id") != null) {
                 dto.setId(Long.valueOf(response.get("id").toString()));
+            }
+            // Mapear el rol desde auth-sso
+            if (response.get("rol") != null) {
+                dto.setRol(response.get("rol").toString());
             }
             
             return dto;

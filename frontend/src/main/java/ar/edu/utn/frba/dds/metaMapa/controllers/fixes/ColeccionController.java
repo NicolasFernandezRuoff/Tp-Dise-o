@@ -85,12 +85,14 @@ public class ColeccionController implements IColeccionController {
         coleccion.setFuentes(new ArrayList<>());
         List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes();
         List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
+        List<ColeccionDTO> colecciones = this.coleccionService.buscarTodas(null);
 
         basicModelColeccionProvider.poblarModelConFiltros(model);
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("algoritmosConsenso", algoritmos);
         model.addAttribute("categorias", categorias);
         model.addAttribute("fuentes", fuentes);
+        model.addAttribute("colecciones", colecciones);
 
         return "nuevaColeccion";
     }

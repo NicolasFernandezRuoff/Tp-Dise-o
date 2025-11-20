@@ -78,20 +78,21 @@ public class NormalizacionService implements INormalizacionService {
                                 .subscribeOn(Schedulers.boundedElastic())
                                 .flatMap((Optional<Contribuyente> contribuyenteOpt) -> {
                                     if (contribuyenteOpt.isPresent()) {
-                                        // Actualizar solo esAdmin (es lo único que puede cambiar)
+                                        // Actualizar esAdmin (sincronizar rol desde auth-sso)
                                         Contribuyente contribuyente = contribuyenteOpt.get();
                                         contribuyente.setEsAdmin(usuarioAuthSSO.getRol() != null && 
-                                                               usuarioAuthSSO.getRol().equals("ADMIN"));
+                                                               usuarioAuthSSO.getRol().equalsIgnoreCase("ADMIN"));
                                         return Mono.fromCallable(() -> contribuyenteRepository.save(contribuyente))
                                                 .subscribeOn(Schedulers.boundedElastic());
                                     } else {
                                         // Crear nuevo contribuyente
                                         Contribuyente nuevoContribuyente = Contribuyente.builder()
+                                                .contr_id(usuarioAuthSSO.getId()) // CRÍTICO: usar el ID de auth-sso
                                                 .nombre(usuarioAuthSSO.getNombre())
                                                 .apellido(usuarioAuthSSO.getApellido())
                                                 .email(usuarioAuthSSO.getEmail())
                                                 .esAdmin(usuarioAuthSSO.getRol() != null && 
-                                                        usuarioAuthSSO.getRol().equals("ADMIN"))
+                                                        usuarioAuthSSO.getRol().equalsIgnoreCase("ADMIN"))
                                                 .build();
                                         return Mono.fromCallable(() -> contribuyenteRepository.save(nuevoContribuyente))
                                                 .subscribeOn(Schedulers.boundedElastic());
@@ -116,20 +117,21 @@ public class NormalizacionService implements INormalizacionService {
                                 .subscribeOn(Schedulers.boundedElastic())
                                 .flatMap((Optional<Contribuyente> contribuyenteOpt) -> {
                                     if (contribuyenteOpt.isPresent()) {
-                                        // Actualizar solo esAdmin (es lo único que puede cambiar)
+                                        // Actualizar esAdmin (sincronizar rol desde auth-sso)
                                         Contribuyente contribuyente = contribuyenteOpt.get();
                                         contribuyente.setEsAdmin(usuarioAuthSSO.getRol() != null && 
-                                                               usuarioAuthSSO.getRol().equals("ADMIN"));
+                                                               usuarioAuthSSO.getRol().equalsIgnoreCase("ADMIN"));
                                         return Mono.fromCallable(() -> contribuyenteRepository.save(contribuyente))
                                                 .subscribeOn(Schedulers.boundedElastic());
                                     } else {
                                         // Crear nuevo contribuyente
                                         Contribuyente nuevoContribuyente = Contribuyente.builder()
+                                                .contr_id(usuarioAuthSSO.getId()) // CRÍTICO: usar el ID de auth-sso
                                                 .nombre(usuarioAuthSSO.getNombre())
                                                 .apellido(usuarioAuthSSO.getApellido())
                                                 .email(usuarioAuthSSO.getEmail())
                                                 .esAdmin(usuarioAuthSSO.getRol() != null && 
-                                                        usuarioAuthSSO.getRol().equals("ADMIN"))
+                                                        usuarioAuthSSO.getRol().equalsIgnoreCase("ADMIN"))
                                                 .build();
                                         return Mono.fromCallable(() -> contribuyenteRepository.save(nuevoContribuyente))
                                                 .subscribeOn(Schedulers.boundedElastic());

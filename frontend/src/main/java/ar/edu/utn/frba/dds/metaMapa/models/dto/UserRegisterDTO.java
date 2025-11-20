@@ -35,4 +35,5 @@ public class UserRegisterDTO {
     )
     String password;
     Long id;
+    String rol; // Rol del usuario desde auth-sso
 }

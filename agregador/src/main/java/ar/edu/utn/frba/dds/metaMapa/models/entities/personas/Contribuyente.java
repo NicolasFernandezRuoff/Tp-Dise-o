@@ -19,7 +19,7 @@ import java.time.Period;
 public class Contribuyente {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // NO usar @GeneratedValue - el ID viene de auth-sso (fuente de verdad)
     private Long contr_id;
 
     private String nombre;

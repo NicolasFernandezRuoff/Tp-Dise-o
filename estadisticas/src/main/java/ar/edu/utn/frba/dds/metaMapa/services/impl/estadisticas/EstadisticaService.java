@@ -62,6 +62,35 @@ public class EstadisticaService implements IEstadisticaService {
             
             var estadisticasProvinciaCategoria = procesadorEstadisticasHechos.getEstadisticasHechosProvinciaCategorias();
             System.out.println(" [EstadisticaService] Guardando estadísticas por provincia y categoría: " + (estadisticasProvinciaCategoria != null ? estadisticasProvinciaCategoria.size() : 0));
+            
+            // DEBUG: Mostrar detalles de cada estadística por provincia y categoría
+            if (estadisticasProvinciaCategoria != null && !estadisticasProvinciaCategoria.isEmpty()) {
+                System.out.println(" [EstadisticaService] DEBUG - Detalles de estadísticas por provincia y categoría:");
+                int contadorConHechos = 0;
+                long totalHechos = 0;
+                for (var est : estadisticasProvinciaCategoria) {
+                    if (est.getCantidadHechos() > 0) {
+                        contadorConHechos++;
+                        totalHechos += est.getCantidadHechos();
+                        System.out.println("   - Categoría: " + est.getCategoria().getNombre() + 
+                                " (ID: " + est.getCategoria().getId() + "), Provincia: " + 
+                                est.getNombreProvincia() + ", Cantidad: " + est.getCantidadHechos());
+                    }
+                }
+                System.out.println(" [EstadisticaService] Total de estadísticas con hechos > 0: " + contadorConHechos + " de " + estadisticasProvinciaCategoria.size());
+                System.out.println(" [EstadisticaService] Total de hechos contados: " + totalHechos);
+                
+                // Mostrar algunas estadísticas con cantidad 0 para debug
+                int muestrasCero = 0;
+                for (var est : estadisticasProvinciaCategoria) {
+                    if (est.getCantidadHechos() == 0 && muestrasCero < 5) {
+                        System.out.println("   [EJEMPLO CANTIDAD 0] Categoría: " + est.getCategoria().getNombre() + 
+                                " (ID: " + est.getCategoria().getId() + "), Provincia: " + est.getNombreProvincia());
+                        muestrasCero++;
+                    }
+                }
+            }
+            
             estadisticaHechosPorProvinciaYCategoriaRepository.saveAll(estadisticasProvinciaCategoria);
             
             var estadisticasProvinciaColeccion = procesadorEstadisticasHechos.getEstadisticasHechosProvinciasColecciones();

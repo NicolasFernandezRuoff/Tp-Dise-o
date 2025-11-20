@@ -15,18 +15,21 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.GestorCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.GestorColecciones;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.GestorHechos;
 import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Component
 @Getter
 public class ProcesadorEstadisticasHechos {
-    private GestorHechos gestorHechos;
-    private GestorCategorias gestorCategorias;
-    private GestorColecciones gestorColecciones;
-    private ElaboradorValueObject elaboradorValueObject;
+    private final GestorHechos gestorHechos;
+    private final GestorCategorias gestorCategorias;
+    private final GestorColecciones gestorColecciones;
+    private final ElaboradorValueObject elaboradorValueObject;
 
     private List<EstadisticasHechosCategorias> estadisticasHechosCategorias;
     private List<EstadisticasHechosProvinciaCategorias> estadisticasHechosProvinciaCategorias;
@@ -36,10 +39,13 @@ public class ProcesadorEstadisticasHechos {
     private List<Coleccion> colecciones;
     private List<Categoria> categorias;
 
-    public ProcesadorEstadisticasHechos() {
-        this.gestorHechos = new GestorHechos();
-        this.gestorCategorias = new GestorCategorias();
-        this.gestorColecciones = new GestorColecciones();
+    @Autowired
+    public ProcesadorEstadisticasHechos(GestorHechos gestorHechos, 
+                                       GestorCategorias gestorCategorias, 
+                                       GestorColecciones gestorColecciones) {
+        this.gestorHechos = gestorHechos;
+        this.gestorCategorias = gestorCategorias;
+        this.gestorColecciones = gestorColecciones;
         this.elaboradorValueObject = new ElaboradorValueObject();
     }
 

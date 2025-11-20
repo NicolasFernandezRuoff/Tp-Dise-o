@@ -47,6 +47,7 @@ public class SecurityConfig {
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
+                                "/api/agregacion/hechos", // Permitir GET para comunicación entre servicios
                                 "/api/estadisticas/**",
                                 "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}"
@@ -69,6 +70,10 @@ public class SecurityConfig {
                                 .pathMatchers(HttpMethod.GET,
                                         "/api/dinamicas/fuentes/*/solicitudes",      // Listar solicitudes (admin/contribuyente)
                                         "/api/dinamicas/fuentes/*/solicitudes/**"    // Detalle de solicitud y subrutas
+                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+
+                                .pathMatchers(HttpMethod.POST,
+                                        "/api/dinamicas/fuentes/*/solicitudes"       // Crear solicitudes de modificación
                                 ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
                                 .pathMatchers(HttpMethod.POST,

@@ -12,7 +12,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticaService;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasHechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasSolicitudes;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl.HttpAgregadorHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorCategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorHoraYCategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorProvinciaYCategoriaRepository;
@@ -40,6 +39,8 @@ public class EstadisticaController implements IEstadisticaController {
     private final EstadisticaHechosPorProvinciaYCategoriaRepository estadisticaHechosPorProvinciaYCategoriaRepository;
     private final EstadisticaHechosPorProvinciaYColeccionRepository estadisticaHechosPorProvinciaYColeccionRepository;
     private final EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService;
+    private final ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos httpAgregadorHechosAdapter;
+    private final ProcesadorEstadisticasHechos procesadorEstadisticasHechos;
 
     public EstadisticaController(EstadisticasHechoProvinciaCategoriaService estadisticasHechoProvinciaCategoriaService,
                                  EstadisticasHechoPorCategoriaService estadisticasHechoPorCategoriaService,
@@ -50,7 +51,9 @@ public class EstadisticaController implements IEstadisticaController {
                                  EstadisticaHechosPorHoraYCategoriaRepository estadisticaHechosPorHoraYCategoriaRepository,
                                  EstadisticaHechosPorProvinciaYCategoriaRepository estadisticaHechosPorProvinciaYCategoriaRepository,
                                  EstadisticaHechosPorProvinciaYColeccionRepository estadisticaHechosPorProvinciaYColeccionRepository,
-                                 EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService) {
+                                 EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService,
+                                 ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos httpAgregadorHechosAdapter,
+                                 ProcesadorEstadisticasHechos procesadorEstadisticasHechos) {
         this.estadisticasHechoPorCategoriaService = estadisticasHechoPorCategoriaService;
         this.estadisticasHechoPorProvinciaYColeccionService = estadisticasHechoPorProvinciaYColeccionService;
         this.estadisticasHechoProvinciaCategoriaService = estadisticasHechoProvinciaCategoriaService;
@@ -61,6 +64,8 @@ public class EstadisticaController implements IEstadisticaController {
         this.estadisticaHechosPorProvinciaYCategoriaRepository = estadisticaHechosPorProvinciaYCategoriaRepository;
         this.estadisticaHechosPorProvinciaYColeccionRepository = estadisticaHechosPorProvinciaYColeccionRepository;
         this.estadisticasSolicitudesSpamService = estadisticasSolicitudesSpamService;
+        this.httpAgregadorHechosAdapter = httpAgregadorHechosAdapter;
+        this.procesadorEstadisticasHechos = procesadorEstadisticasHechos;
     }
 
     @PreAuthorize("permitAll()")
@@ -90,13 +95,12 @@ public class EstadisticaController implements IEstadisticaController {
     @GetMapping("/actualizar")
     public String actualizarEstadisticas() {
         try {
-            ProcesadorEstadisticasHechos procesadorHechos = new ProcesadorEstadisticasHechos();
             ProcesadorEstadisticasSolicitudes procesadorSolicitudes = new ProcesadorEstadisticasSolicitudes();
             
-            procesadorHechos.obtenerEstadisticas();
+            procesadorEstadisticasHechos.obtenerEstadisticas();
             procesadorSolicitudes.obtenerEstadisticas();
             
-            estadisticaService.actualizarEstadisticas(procesadorHechos, procesadorSolicitudes);
+            estadisticaService.actualizarEstadisticas(procesadorEstadisticasHechos, procesadorSolicitudes);
             
             return "Estadísticas actualizadas exitosamente";
         } catch (Exception e) {
@@ -112,9 +116,8 @@ public class EstadisticaController implements IEstadisticaController {
     @GetMapping("/test-conexion-agregador")
     public String testConexionAgregador() {
         try {
-            HttpAgregadorHechosAdapter adapter = HttpAgregadorHechosAdapter.getInstance();
             // Intentar obtener hechos del agregador
-            var hechos = adapter.getHechos();
+            var hechos = httpAgregadorHechosAdapter.getHechos();
             return "Conexión exitosa con agregador. Hechos encontrados: " + hechos.size();
         } catch (Exception e) {
             return "Error conectando con agregador: " + e.getMessage();
@@ -134,8 +137,7 @@ public class EstadisticaController implements IEstadisticaController {
             
             // Test conexión con agregador
             try {
-                HttpAgregadorHechosAdapter adapter = HttpAgregadorHechosAdapter.getInstance();
-                var hechos = adapter.getHechos();
+                var hechos = httpAgregadorHechosAdapter.getHechos();
                 info.append(" Agregador: Conexión OK, hechos: ").append(hechos != null ? hechos.size() : 0).append("\n");
             } catch (Exception e) {
                 info.append(" Agregador: Error - ").append(e.getMessage()).append("\n");

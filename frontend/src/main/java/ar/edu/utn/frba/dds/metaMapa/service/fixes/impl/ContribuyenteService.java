@@ -81,8 +81,15 @@ public class ContribuyenteService implements IContribuyenteService {
         try {
             contribuyenteDinamica = webApiCallerService.get(urlDinamica, ContribuyenteDTO.class);
             if (contribuyenteDinamica != null) {
-                logger.info("  - Contribuyente encontrado en dinámicas: ID={}, Email={}", 
+                logger.info("  - Contribuyente encontrado en dinámicas: ID dinámicas={}, Email={}", 
                     contribuyenteDinamica.getIdContribuyente(), contribuyenteDinamica.getEmail());
+                
+                // FIX CRÍTICO: Usar el ID de auth-sso (fuente de verdad) en lugar del ID de dinámicas
+                // Esto asegura consistencia porque los hechos se guardan con el ID de auth-sso
+                logger.info("  - Reemplazando ID de dinámicas ({}) con ID de auth-sso ({})", 
+                    contribuyenteDinamica.getIdContribuyente(), usuarioAuthSSO.getId());
+                contribuyenteDinamica.setIdContribuyente(usuarioAuthSSO.getId());
+                
                 return Mono.just(contribuyenteDinamica);
             }
         } catch (Exception e) {
@@ -93,10 +100,23 @@ public class ContribuyenteService implements IContribuyenteService {
         logger.info("  - Creando contribuyente en dinámicas.contribuyente...");
         try {
             ContribuyenteDTO nuevoContribuyente = new ContribuyenteDTO();
+            // CRÍTICO: Asignar el ID de auth-sso (fuente de verdad)
+            nuevoContribuyente.setIdContribuyente(usuarioAuthSSO.getId());
             nuevoContribuyente.setEmail(usuarioAuthSSO.getEmail());
             nuevoContribuyente.setNombre(usuarioAuthSSO.getNombre() != null ? usuarioAuthSSO.getNombre() : "Usuario");
             nuevoContribuyente.setApellido(usuarioAuthSSO.getApellido() != null ? usuarioAuthSSO.getApellido() : "SSO");
-            nuevoContribuyente.setRol(Rol.CONTRIBUYENTE); // Por defecto todos son contribuyentes
+            
+            // CRÍTICO: Sincronizar el rol desde auth-sso
+            Rol rol = Rol.CONTRIBUYENTE; // Por defecto
+            if (usuarioAuthSSO.getRol() != null) {
+                try {
+                    rol = Rol.valueOf(usuarioAuthSSO.getRol().toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    logger.warn("  - Rol desconocido en auth-sso: {}, usando CONTRIBUYENTE", usuarioAuthSSO.getRol());
+                }
+            }
+            nuevoContribuyente.setRol(rol);
+            logger.info("  - Rol sincronizado desde auth-sso: {} -> {}", usuarioAuthSSO.getRol(), rol);
             
             String urlCrear = dinamicaGatewayPath + "/contribuyentes";
             ContribuyenteDTO creado = webApiCallerService.post(urlCrear, nuevoContribuyente, ContribuyenteDTO.class);

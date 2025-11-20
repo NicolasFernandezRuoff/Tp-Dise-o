@@ -17,6 +17,7 @@ public class ElaboradorEstadisticasPorProvinciaColeccion {
 
         Set<String> provincias = hechos.stream()
                 .map(Hecho::getNombreProvincia)
+                .filter(p -> p != null)
                 .collect(Collectors.toSet());
 
         // Para cada coleccion hacemos que la misma se transforme en un mapa de mapa

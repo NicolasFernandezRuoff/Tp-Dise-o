@@ -410,6 +410,7 @@ public class MapperDinamica {
 
     public static Contribuyente DTOToContribuyente(ContribuyenteDTO contribuyenteDTO) {
         return Contribuyente.builder()
+                .idContribuyente(contribuyenteDTO.getIdContribuyente()) // CRÍTICO: usar el ID de auth-sso
                 .nombre(contribuyenteDTO.getNombre())
                 .apellido(contribuyenteDTO.getApellido())
                 .email(contribuyenteDTO.getEmail())
