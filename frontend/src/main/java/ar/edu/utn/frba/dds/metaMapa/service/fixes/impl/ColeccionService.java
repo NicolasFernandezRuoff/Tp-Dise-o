@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.ModoNavegacion;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
@@ -51,14 +51,14 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<HechoInputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo) {
+    public List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo) {
         String finalUrl = agregadorUrl + navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/";
         String modoUrl = switch (modo) {
             case CONSENSUADOS -> "consensuados";
             default -> "irrestrictos";
         };
 
-        return this.webApiCallerService.getList(finalUrl + modoUrl, HechoInputDTO.class);
+        return this.webApiCallerService.getListPublic(finalUrl + modoUrl, HechoOutputDTO.class);
     }
 
     @Override

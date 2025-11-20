@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface IHechoService {
     void guardarHecho(HechoInputDTO hecho, List<MultipartFile> fotos, Long idUsuario);
-    List<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO);
+    List<HechoOutputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO);
     HechoOutputDTO conseguirHechoPorColeccion(Long idHcho);
     List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente);
     HechoOutputDTO obtenerHechoPorId(Long idHecho);

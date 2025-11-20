@@ -37,7 +37,7 @@ public class ColeccionController implements IColeccionController {
                                   FiltroColeccionDTO filtros,
                                   Model model) {
         ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
-        List<HechoInputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
+        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
         basicModelColeccionProvider.poblarModelConFiltros(model);
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("hechos", hechos);

@@ -75,7 +75,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
+    public List<HechoOutputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
         String modoPath = filtrosDTO.getModoCurado() ? "curados" : "irrestrictos";
         StringBuilder urlBuilder = new StringBuilder(navegacionUrl)
                 .append("/colecciones/")
@@ -128,7 +128,7 @@ public class HechoService implements IHechoService {
             urlBuilder.append(firstParam ? "?" : "&").append("fechaFin=").append(filtrosDTO.getFechaFin().get());
         }
 
-        return webApiCallerService.getList(urlBuilder.toString(), HechoInputDTO.class);
+        return webApiCallerService.getListPublic(urlBuilder.toString(), HechoOutputDTO.class);
     }
 
     @Override

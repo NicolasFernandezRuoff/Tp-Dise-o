@@ -219,15 +219,7 @@ public class HechoController {
             
             String fechaFormateada = null;
             if (hecho.getFechaAcontecimiento() != null) {
-                try {
-                    LocalDateTime fecha = LocalDateTime.parse(hecho.getFechaAcontecimiento());
-                    fechaFormateada = fecha.toLocalDate().toString();
-                } catch (Exception e) {
-                    String fechaStr = hecho.getFechaAcontecimiento();
-                    if (fechaStr != null && fechaStr.length() >= 10) {
-                        fechaFormateada = fechaStr.substring(0, 10);
-                    }
-                }
+                fechaFormateada = hecho.getFechaAcontecimiento().toLocalDate().toString();
             }
             
             model.addAttribute("hecho", hecho);

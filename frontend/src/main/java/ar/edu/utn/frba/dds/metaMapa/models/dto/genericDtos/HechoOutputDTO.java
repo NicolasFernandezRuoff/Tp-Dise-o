@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -22,7 +23,8 @@ public class HechoOutputDTO {
     private String descripcion;
     private String categoria;
     private UbicacionDTO ubicacion;
-    private String fechaAcontecimiento;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime fechaAcontecimiento;
     private LocalDateTime fechaAlta;
     private Long idContribuyente;
     private List<String> multimedia;
