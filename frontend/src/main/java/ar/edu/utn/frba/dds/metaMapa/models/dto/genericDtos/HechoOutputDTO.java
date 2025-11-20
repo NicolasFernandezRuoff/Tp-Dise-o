@@ -23,8 +23,7 @@ public class HechoOutputDTO {
     private String descripcion;
     private String categoria;
     private UbicacionDTO ubicacion;
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
-    private LocalDateTime fechaAcontecimiento;
+    private String fechaAcontecimiento;
     private LocalDateTime fechaAlta;
     private Long idContribuyente;
     private List<String> multimedia;
