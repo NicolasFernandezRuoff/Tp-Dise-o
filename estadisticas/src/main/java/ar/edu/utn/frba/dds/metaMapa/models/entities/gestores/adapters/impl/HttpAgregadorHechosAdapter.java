@@ -5,30 +5,21 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
 @Component
 public class HttpAgregadorHechosAdapter implements IAdapterHechos {
-@Component
-public class HttpAgregadorHechosAdapter implements IAdapterHechos {
 
     private final WebClient webClient;
     private final String baseUrl;
-    private final String baseUrl;
 
-    public HttpAgregadorHechosAdapter(@Value("${APIAgregacion.api.base-url}") String baseUrl) {
-        this.baseUrl = baseUrl;
     public HttpAgregadorHechosAdapter(@Value("${APIAgregacion.api.base-url}") String baseUrl) {
         this.baseUrl = baseUrl;
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
                 .build();
-        System.out.println(" [HttpAgregadorHechosAdapter] Inicializado con baseUrl: " + baseUrl);
-    }
         System.out.println(" [HttpAgregadorHechosAdapter] Inicializado con baseUrl: " + baseUrl);
     }
 
