@@ -26,7 +26,6 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class HechoInputDTO {
     @JsonProperty("idHecho")
-    @JsonProperty("idHecho")
     private Long id;
     private LocalDateTime fechaAcontecimiento;
 
