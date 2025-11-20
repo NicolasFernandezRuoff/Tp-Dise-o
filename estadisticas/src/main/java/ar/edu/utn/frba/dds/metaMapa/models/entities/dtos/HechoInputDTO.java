@@ -9,9 +9,15 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Builder;
 import lombok.Data;
 
+import java.io.IOException;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
@@ -20,12 +26,14 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class HechoInputDTO {
     @JsonProperty("idHecho")
+    @JsonProperty("idHecho")
     private Long id;
     private LocalDateTime fechaAcontecimiento;
 
     @JsonProperty("categoria")
     @JsonDeserialize(using = CategoriaDeserializer.class)
     private CategoriaInputDTO categoria;
+    
     
     private ProvinciaInputDTO provincia;
     
