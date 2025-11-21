@@ -23,6 +23,17 @@ spring:
           predicates:
             - Path=/api/agregacion/**
           filters:
+            - name: IpFilter
+              args:
+            # LISTA BLANCA (WHITELIST): IPs autorizadas
+                allowedList:
+                  - "127.0.0.1"
+                  - "0:0:0:0:0:0:0:1"
+            # LISTA NEGRA (BLACKLIST): IPs no autorizadas
+                bannedList:
+                  - "203.0.113.50"
+                  - "66.66.66.66"
+
             - name: RequestRateLimiter
               args:
                 key-resolver: "#{@ipKeyResolver}"
