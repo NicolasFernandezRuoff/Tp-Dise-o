@@ -25,33 +25,10 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-<!-- Layout principal con sidebar -->
-<div class="Organizacion flex-grow-1">
-    <div class="sidebar">
-        <ul class="list-unstyled">
-            <li><a th:href="@{/}"><i class="bi bi-house-door items-sidebar"></i> Inicio</a></li>
-        </ul>
-
-        <div class="section-title">Hechos</div>
-        <ul class="list-unstyled">
-            <li><a href="#"><i class="bi bi-info-circle"></i> Ver Detalles</a></li>
-            <li><a th:href="@{/hechos/cargaDeHechos}"><i class="bi bi-upload"></i> Cargar Hecho</a></li>
-        </ul>
-
-        <div class="section-title">Explorar</div>
-        <ul class="list-unstyled">
-            <li><a th:href="@{/mapa}"><i class="bi bi-map"></i> Mapa</a></li>
-            <li><a th:href="@{/contactenos}"><i class="bi bi-envelope"></i> Contacto / Soporte</a></li>
-        </ul>
-
-        <div class="section-title">Tus Hechos</div>
-        <ul class="list-unstyled">
-            <li><a th:href="@{/administrador}"><i class="bi bi-gear"></i> Administrar hechos</a></li>
-        </ul>
-    </div>
-
+<!-- Layout principal sin sidebar -->
+<div class="flex-grow-1">
     <!-- Contenido principal -->
-    <div class="main-content container-fluid estructura">
+    <div class="container estructura py-4" style="max-width: 1200px;">
                 <div class="mb-5 p-4 border rounded shadow-sm bg-white">
 
                     <form th:action="@{/hechos/{id}/solicitudes/modificacion(id=${hecho.id})}" method="post" id="formModificacion">
@@ -89,9 +66,11 @@
 
                             <!-- Vista de solo texto -->
                             <p id="ubicacionTexto">
-                                <strong th:text="${hecho.ubicacion.calle}"></strong>
-                                <span th:text="${hecho.ubicacion.altura}"></span>,
-                                <span th:text="${hecho.ubicacion.localidad.nombre}"></span>
+                                <strong th:text="${hecho.ubicacion?.calle ?: 'Desconocida'}"></strong>
+                                <span th:text="${hecho.ubicacion?.altura ?: ''}"></span>
+                                <span th:if="${hecho.ubicacion?.localidad != null}">
+                                    , <span th:text="${hecho.ubicacion.localidad.nombre}"></span>
+                                </span>
                             </p>
 
                             <!-- Vista editable -->
@@ -101,35 +80,35 @@
                                         <label class="form-label">Calle</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.calle"
-                                               th:value="${hecho.ubicacion.calle}">
+                                               th:value="${hecho.ubicacion?.calle}">
                                     </div>
 
                                     <div class="col-md-2">
                                         <label class="form-label">Altura</label>
                                         <input type="number" class="form-control"
                                                name="solicitudDehecho.ubicacion.altura"
-                                               th:value="${hecho.ubicacion.altura}">
+                                               th:value="${hecho.ubicacion?.altura}">
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-label">Localidad</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.localidad.nombre"
-                                               th:value="${hecho.ubicacion.localidad.nombre}">
+                                               th:value="${hecho.ubicacion?.localidad?.nombre}">
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-label">Latitud</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.latitud"
-                                               th:value="${hecho.ubicacion.latitud}">
+                                               th:value="${hecho.ubicacion?.latitud}">
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-label">Longitud</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.longitud"
-                                               th:value="${hecho.ubicacion.longitud}">
+                                               th:value="${hecho.ubicacion?.longitud}">
                                     </div>
                                 </div>
                             </div>
