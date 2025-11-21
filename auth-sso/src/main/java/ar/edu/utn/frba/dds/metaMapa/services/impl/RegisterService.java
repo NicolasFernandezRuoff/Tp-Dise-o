@@ -7,6 +7,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.UserRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRegisterService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class RegisterService implements IRegisterService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private static final Logger logger = LoggerFactory.getLogger(RegisterService.class);
 
     public RegisterService(UserRepository userRepository,
                            PasswordEncoder passwordEncoder) {
@@ -23,6 +26,7 @@ public class RegisterService implements IRegisterService {
     }
 
     public UserRegisterOutputDTO register(UserRegisterInputDTO userRegisterInputDTO) {
+        logger.info("Registrando usuario: {} {}, {}", userRegisterInputDTO.getNombre(), userRegisterInputDTO.getApellido(), userRegisterInputDTO.getEmail());
         String email = userRegisterInputDTO.getEmail();
         String password = userRegisterInputDTO.getPassword();
         String nombre = userRegisterInputDTO.getNombre();
@@ -38,6 +42,7 @@ public class RegisterService implements IRegisterService {
                 .build();
 
         Usuario usuarioGuardado = userRepository.save(usuarioNuevo);
+        logger.info("Usuario registrado: {}{}, {}", userRegisterInputDTO.getNombre(), userRegisterInputDTO.getApellido(), userRegisterInputDTO.getEmail());
         return UserRegisterOutputDTO.builder()
                 .email(usuarioGuardado.getEmail())
                 .id(usuarioGuardado.getId())

@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.exceptions;
 
+import ar.edu.utn.frba.dds.metaMapa.services.impl.RegisterService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +14,7 @@ import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * Este method se activa CADA VEZ que la validación (@Valid) de un @RequestBody falla.
@@ -28,12 +32,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EmailNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleEmailNotFoundException(EmailNotFoundException ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO dto = new ExceptionDTO("Email not found", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(dto);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<ExceptionDTO> handleEmailAlreadyExistsException(EmailAlreadyExistsException ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO dto = new ExceptionDTO("Email already exists", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(dto);
     }
