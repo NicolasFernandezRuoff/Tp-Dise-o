@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudesRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.JpaHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.JpaSolicitudRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -12,7 +14,7 @@ import reactor.core.publisher.Mono;
 
 @Repository
 public class SolicitudesRepository implements ISolicitudesRepository {
-
+    private final static Logger log = LoggerFactory.getLogger(SolicitudesRepository.class);
     private final JpaSolicitudRepository jpaRepo;
 
 
@@ -22,6 +24,7 @@ public class SolicitudesRepository implements ISolicitudesRepository {
 
     @Override
     public Mono<SolicitudDeModificacion> generarSolicitud(SolicitudDeModificacion solicitudHecho) {
+        log.info("Guardando solicitud de modificacion con id: {} y estado: {}", solicitudHecho.getIdSolicitud(), solicitudHecho.getEstado());
         return Mono.justOrEmpty(jpaRepo.save(solicitudHecho));
     }
 

@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -13,7 +15,6 @@ import java.util.Map;
 @Repository
 public class HechosRepository implements IHechosRepository {
     private final Map<Long, List<Hecho>> diccionarioHechosPorFuente = new HashMap<>();
-
     @Override
     public boolean perteneceLaFuente(Long idFuente){
         return diccionarioHechosPorFuente.containsKey(idFuente);
