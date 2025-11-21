@@ -24,16 +24,20 @@ public class RefrescoService implements IRefrescoService {
 
     @Override
     public Mono<Void> refreshAllHechos() {
-        logger.info("Refrescando...");
-
         return fuenteRepository.findAll()
                 .flatMapMany(Flux::fromIterable) // convertimos la lista a un flujo de fuentes
                 .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
                 .flatMap(f -> Flux.fromIterable(f.getHechos())
                         .collectList()
-                        .flatMap(hechoDTOs -> hechoService.saveAll(hechoDTOs).then(Mono.just(f)))
+                        .flatMap(hechoDTOs -> {
+                            int cantHechos = hechoDTOs.size();
+                            return hechoService.saveAll(hechoDTOs)
+                                    .doOnNext(nn -> logger.info("Hechos refrescados: {}", cantHechos))
+                                    .then(Mono.just(f));
+                        })
                 )
                 .flatMap(fuenteRepository::save)
+                .doOnNext(f -> logger.info("Actualización último refresco de la fuente: {}", f.getId()))
                 .then();
     }
 }

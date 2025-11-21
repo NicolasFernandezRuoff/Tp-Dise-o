@@ -66,12 +66,12 @@ public class AuthController implements IAuthController {
                     .refreshToken(refreshToken)
                     .build();
 
-            log.info("El usuario de email {} está loggeado. El token generado es {}", email, token);
+            log.info("El usuario de email {} está autenticado.", email);
+            System.out.println("Token: " + token);
             return ResponseEntity.ok(authResponseDTO);
         } catch (EmailNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (InvalidPasswordException e) {
-            System.out.println("Se, petee");
             return ResponseEntity.badRequest().build();
         }
     }
