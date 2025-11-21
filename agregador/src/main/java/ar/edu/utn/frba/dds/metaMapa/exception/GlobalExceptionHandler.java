@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.exception;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.*;
+import io.sentry.Sentry;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;

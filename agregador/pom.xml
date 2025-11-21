@@ -21,6 +21,34 @@
                 </includes>
             </resource>
         </resources>
+        <plugins>
+            <plugin>
+                <groupId>io.sentry</groupId>
+                <artifactId>sentry-maven-plugin</artifactId>
+                <version>0.0.4</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <org>utn-3n</org>
+                    <project>java-spring-boot</project>
+
+                    <authToken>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</authToken>
+
+                    <debugSentryCli>true</debugSentryCli>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>uploadSourceBundle</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
     </build>
 
     <artifactId>agregador</artifactId>
@@ -44,6 +72,17 @@
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-starter</artifactId>
+            <version>8.27.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-logback</artifactId>
+            <version>8.15.1</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>

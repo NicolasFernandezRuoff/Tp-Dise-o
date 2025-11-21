@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.aplicativo;
 
+import io.sentry.Sentry;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
