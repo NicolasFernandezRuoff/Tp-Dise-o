@@ -33,6 +33,7 @@ public class SecurityConfig {
         http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
+                        .pathMatchers("/actuator/**").permitAll()
                         // 3. Todas las rutas del agregador requieren autenticación
                         .anyExchange().authenticated()
                 )

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.exception;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.*;
+import co.elastic.clients.elasticsearch.nodes.Http;
 import io.sentry.Sentry;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
@@ -106,17 +107,19 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<String> handleIntegrityViolation(DataIntegrityViolationException ex) {
-        return ResponseEntity
-                .badRequest()
-                .body("Violación de integridad en la base de datos: " + ex.getMostSpecificCause().getMessage());
+    public ResponseEntity<ExceptionDTO> handleIntegrityViolation(DataIntegrityViolationException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), "Ya existe otro campo con el mismo nombre: campo con UNIQUE CONSTRAINT"
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<String> handleEntityNotFound(EntityNotFoundException ex) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Entidad no encontrada: " + ex.getMessage());
+    public ResponseEntity<ExceptionDTO> handleEntityNotFound(EntityNotFoundException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), ex.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(RollbackException.class)
