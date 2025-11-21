@@ -56,8 +56,6 @@
                     <authToken>sntrys_eyJpYXQiOjE3NjM3Mzc0MTguOTY1ODM0LCJ1cmwiOiJodHRwczovL3NlbnRyeS5pbyIsInJlZ2lvbl91cmwiOiJodHRwczovL3VzLnNlbnRyeS5pbyIsIm9yZyI6InV0bi0zbiJ9_4c2U8</authToken>
                     <!-- Enable debugging to see logs in case something goes wrong when uploading the source bundle -->
                     <debugSentryCli>true</debugSentryCli>
-                    <autoInstall>false</autoInstall>
-                    <debugSentryCli>true</debugSentryCli>
                 </configuration>
                 <executions>
                     <execution>

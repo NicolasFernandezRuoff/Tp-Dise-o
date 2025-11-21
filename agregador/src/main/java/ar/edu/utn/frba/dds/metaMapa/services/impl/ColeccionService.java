@@ -38,7 +38,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     @Transactional
     public Mono<ColeccionOutputDTO> createColeccion(ColeccionInputDTO coleccionInput) {
-        logger.info("Creando nueva colección: {}", coleccionInput.getTitulo());
+        logger.info("Creando nueva colección con Título: {}", coleccionInput.getTitulo());
         Coleccion coleccion = ColeccionMapper.toDomainSinFuentes(coleccionInput);
 
         return Flux.fromIterable(coleccionInput.getFuentes())
