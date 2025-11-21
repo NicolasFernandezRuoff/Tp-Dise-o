@@ -7,7 +7,7 @@ public interface ITipoFuenteController {
     /**
      * Obtiene todos los orígenes de hecho.
      *
-     * @return Flux<OrigenHecho> con la lista de los orígenes.
+     * @return Flux<String> con la lista de los orígenes.
      */
-    Flux<OrigenHecho> findAll();
+    Flux<String> findAll();
 }

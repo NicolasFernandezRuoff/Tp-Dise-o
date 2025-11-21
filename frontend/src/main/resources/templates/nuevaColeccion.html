@@ -23,13 +23,36 @@
 
 <main class="flex-grow-1 py-5">
     <div class="container">
-        <div class="card shadow-sm border-0 rounded-4 formulario-card">
-            <div class="card-body p-5">
-                <h2 class="fw-bold mb-4 text-primary500 text-center">
-                    <i class="bi bi-collection"></i> Crear Nueva Colección
-                </h2>
+        <!-- Tabs para crear o gestionar colecciones -->
+        <ul class="nav nav-tabs mb-4" id="coleccionesTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="crear-tab" data-bs-toggle="tab" data-bs-target="#crear" type="button" role="tab">
+                    <i class="bi bi-plus-circle"></i> Crear Nueva Colección
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="gestionar-tab" data-bs-toggle="tab" data-bs-target="#gestionar" type="button" role="tab">
+                    <i class="bi bi-gear"></i> Gestionar Colecciones Existentes
+                </button>
+            </li>
+        </ul>
 
-                <form th:action="@{/colecciones/crear}" method="post" th:object="${coleccion}">
+        <div class="tab-content" id="coleccionesTabsContent">
+            <!-- Tab Crear Nueva Colección -->
+            <div class="tab-pane fade show active" id="crear" role="tabpanel">
+                <div class="card shadow-sm border-0 rounded-4 formulario-card">
+                    <div class="card-body p-5">
+                        <h2 class="fw-bold mb-4 text-primary500 text-center">
+                            <i class="bi bi-collection"></i> Crear Nueva Colección
+                        </h2>
+
+                <div th:if="${alertaMensaje}" class="alert alert-dismissible fade show text-center py-2"
+                     th:classappend="'alert-' + ${alertaTipo}" role="alert">
+                    <span th:text="${alertaMensaje}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+
+                        <form th:action="@{/colecciones/crear}" method="post" th:object="${coleccion}">
 
                     <!-- Título -->
                     <div class="mb-3">
@@ -84,16 +107,123 @@
                         </div>
                     </div>
 
-                    <!-- Botones -->
-                    <div class="d-flex justify-content-center gap-3">
-                        <a th:href="@{/administrador}" class="btn btn-outline-secondary px-4">
-                            <i class="bi bi-arrow-left"></i> Volver
-                        </a>
-                        <button type="submit" class="btn btn-personalizado px-4">
-                            <i class="bi bi-check2-circle"></i> Crear Colección
-                        </button>
+                            <!-- Botones -->
+                            <div class="d-flex justify-content-center gap-3">
+                                <a th:href="@{/administrador}" class="btn btn-outline-secondary px-4">
+                                    <i class="bi bi-arrow-left"></i> Volver
+                                </a>
+                                <button type="submit" class="btn btn-personalizado px-4">
+                                    <i class="bi bi-check2-circle"></i> Crear Colección
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                </form>
+                </div>
+            </div>
+
+            <!-- Tab Gestionar Colecciones Existentes -->
+            <div class="tab-pane fade" id="gestionar" role="tabpanel">
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-body p-5">
+                        <h2 class="fw-bold mb-4 text-primary500 text-center">
+                            <i class="bi bi-gear"></i> Gestionar Colecciones Existentes
+                        </h2>
+
+                        <!-- Lista de colecciones existentes -->
+                        <div th:if="${colecciones == null or #lists.isEmpty(colecciones)}" class="text-center p-5">
+                            <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                            <h4 class="text-secondary">No hay colecciones existentes</h4>
+                            <p class="text-muted">Crea tu primera colección en la pestaña "Crear Nueva Colección"</p>
+                        </div>
+
+                        <div th:if="${colecciones != null and !#lists.isEmpty(colecciones)}" class="row g-3">
+                            <div th:each="coleccionExistente : ${colecciones}" class="col-md-6 col-lg-4">
+                                <div class="card h-100 shadow-sm border-0">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0" th:text="${coleccionExistente.titulo}">Título</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text text-muted small" 
+                                           th:text="${coleccionExistente.descripcion != null ? (#strings.length(coleccionExistente.descripcion) > 100 ? #strings.substring(coleccionExistente.descripcion, 0, 100) + '...' : coleccionExistente.descripcion) : 'Sin descripción'}">
+                                            Descripción
+                                        </p>
+                                        <div class="small">
+                                            <p class="mb-1">
+                                                <i class="bi bi-file-earmark-text"></i> 
+                                                <strong>Hechos:</strong> 
+                                                <span th:text="${coleccionExistente.cantidadHechos != null ? coleccionExistente.cantidadHechos : 0}">0</span>
+                                            </p>
+                                            <p class="mb-1">
+                                                <i class="bi bi-database"></i> 
+                                                <strong>Fuentes:</strong> 
+                                                <span th:text="${coleccionExistente.cantidadFuentes != null ? coleccionExistente.cantidadFuentes : 0}">0</span>
+                                            </p>
+                                            <p class="mb-1">
+                                                <i class="bi bi-funnel"></i> 
+                                                <strong>Criterios:</strong> 
+                                                <span th:text="${coleccionExistente.cantidadCriterios != null ? coleccionExistente.cantidadCriterios : 0}">0</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer bg-light">
+                                        <div class="d-flex gap-2">
+                                            <a th:href="@{'/colecciones/' + ${coleccionExistente.id}}" 
+                                               class="btn btn-primary btn-sm flex-grow-1">
+                                                <i class="bi bi-eye"></i> Ver
+                                            </a>
+                                            <a th:href="@{'/colecciones/' + ${coleccionExistente.id} + '/modificar'}" 
+                                               class="btn btn-warning btn-sm flex-grow-1">
+                                                <i class="bi bi-pencil-square"></i> Editar
+                                            </a>
+                                            <button type="button" 
+                                                    class="btn btn-danger btn-sm"
+                                                    data-bs-toggle="modal" 
+                                                    th:attr="data-bs-target='#modalEliminar' + ${coleccionExistente.id}"
+                                                    title="Eliminar colección">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Modal de confirmación de eliminación -->
+                                <div class="modal fade" th:id="'modalEliminar' + ${coleccionExistente.id}" 
+                                     tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title">
+                                                    <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Eliminación
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" 
+                                                        data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>¿Estás seguro de que deseas eliminar la colección 
+                                                   <strong th:text="${coleccionExistente.titulo}">título</strong>?</p>
+                                                <p class="text-danger">
+                                                    <i class="bi bi-info-circle"></i> Esta acción no se puede deshacer.
+                                                </p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                    Cancelar
+                                                </button>
+                                                <form th:action="@{'/colecciones/' + ${coleccionExistente.id} + '/eliminar'}" 
+                                                      method="post" class="d-inline">
+                                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                                    <button type="submit" class="btn btn-danger">
+                                                        <i class="bi bi-trash3"></i> Eliminar
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

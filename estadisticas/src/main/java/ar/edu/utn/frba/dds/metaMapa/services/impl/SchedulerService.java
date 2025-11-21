@@ -20,13 +20,19 @@ public class SchedulerService implements ISchedulerService {
     @Autowired
     private ColeccionRepository coleccionRepository;
 
+    @Autowired
+    private ProcesadorEstadisticasHechos procesadorEstadisticasHechos;
+
     @Override
     public void procesarEstadisticas() {
-        ProcesadorEstadisticasHechos procesadorHechos = new ProcesadorEstadisticasHechos();
-        procesadorHechos.obtenerEstadisticas();
-        ProcesadorEstadisticasSolicitudes procesadorSolis = new ProcesadorEstadisticasSolicitudes();
-        procesadorSolis.obtenerEstadisticas();
-        this.actualizarDimensiones(procesadorHechos, procesadorSolis);
+        try {
+            procesadorEstadisticasHechos.obtenerEstadisticas();
+            ProcesadorEstadisticasSolicitudes procesadorSolis = new ProcesadorEstadisticasSolicitudes();
+            procesadorSolis.obtenerEstadisticas();
+            this.actualizarDimensiones(procesadorEstadisticasHechos, procesadorSolis);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al procesar estadísticas: " + e.getMessage(), e);
+        }
     }
 
     private void actualizarDimensiones(ProcesadorEstadisticasHechos procesadorHechos,

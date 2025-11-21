@@ -1,11 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 
 public class HechoMapper {
@@ -34,7 +31,7 @@ public class HechoMapper {
                         .build())
                 .descripcion(hecho.getDescripcion())
                 .titulo(hecho.getTitulo())
-                .categoria(CategoriaOutputDTO.builder()
+                .categoriaDTO(CategoriaOutputDTO.builder()
                         .categoria(hecho.getCategoria().getDescripcion())
                         .id(hecho.getCategoria().getId())
                         .build())
@@ -44,6 +41,8 @@ public class HechoMapper {
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento())
                 .fechaAlta(hecho.getFechaAlta())
                 .eliminado(hecho.isEliminado())
+                .idContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getContr_id() : null)
+                .updateAt(hecho.getUpdateAt())
                 .build();
     }
 }

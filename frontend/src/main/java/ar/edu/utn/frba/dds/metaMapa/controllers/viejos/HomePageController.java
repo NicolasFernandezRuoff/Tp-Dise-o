@@ -19,10 +19,24 @@ public class HomePageController {
 
     @GetMapping("/")
     public Mono<String> home(@RequestParam(name = "startIndex", defaultValue = "0") int startIndex,
+                             @RequestParam(name = "solicitudEliminacionCreada", required = false) Boolean solicitudEliminacionCreada,
+                             @RequestParam(name = "error", required = false) String error,
                              Model model, Authentication authentication) {
 
         if (authentication != null) {
             model.addAttribute("usuario", authentication.getPrincipal());
+        }
+
+        // Agregar mensajes de éxito/error
+        if (solicitudEliminacionCreada != null && solicitudEliminacionCreada) {
+            model.addAttribute("mensajeExito", "Solicitud de eliminación creada exitosamente");
+        }
+        if (error != null) {
+            if (error.equals("solicitudYaExiste")) {
+                model.addAttribute("mensajeError", "Este hecho ya tiene una solicitud de eliminación pendiente");
+            } else if (error.equals("solicitudEliminacionFallida")) {
+                model.addAttribute("mensajeError", "Error al crear la solicitud de eliminación");
+            }
         }
 
         int pageSize = 4; // !cantidad de colecciones por página!

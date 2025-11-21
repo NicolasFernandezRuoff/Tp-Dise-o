@@ -21,7 +21,12 @@ public class EstadisticasScheduler {
     public void ejecutarEstadisticas() {
         logger.info("Procesando estadisticas...");
         this.limpliarVistas();
-        schedulerService.procesarEstadisticas();
+        try {
+            schedulerService.procesarEstadisticas();
+        } catch (Exception e) {
+            logger.error("Error al procesar estadísticas. El servicio del agregador puede no estar disponible: {}", e.getMessage());
+            logger.debug("Stack trace completo:", e);
+        }
     }
 
     @CacheEvict(value = "hechosPorProvinciaYCategoria", allEntries = true)

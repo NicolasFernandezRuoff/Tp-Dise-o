@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
 import java.util.Arrays;
+import java.util.List;
 
 @RestController
 @RequestMapping("api/agregador/tipo-fuentes")
@@ -18,8 +19,11 @@ public class TipoFuenteController implements ITipoFuenteController {
     @PreAuthorize("permitAll()")
     @Override
     @GetMapping
-    public Flux<OrigenHecho> findAll() {
+    public Flux<String> findAll() {
         return Flux.fromIterable(Arrays.stream(OrigenHecho.values())
-                .toList());
+                .map(o -> {
+                    String tipoFuente = o.toString().toLowerCase();
+                    return tipoFuente.substring(0, 1).toUpperCase() + tipoFuente.substring(1);
+                }).toList());
     }
 }

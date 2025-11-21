@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.EstadoModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudesRepository;
@@ -36,7 +37,17 @@ public class SolicitudesRepository implements ISolicitudesRepository {
     }
 
     @Override
+    public Flux<SolicitudDeModificacion> obtenerSolicitudesPorContribuyente(Long idContribuyente) {
+        return Flux.fromIterable(jpaRepo.findByIdContribuyente(idContribuyente));
+    }
+
+    @Override
     public Boolean esValidaLaSolicitud(Long idSolicitud) {
         return jpaRepo.existsByIdSolicitud(idSolicitud);
+    }
+    
+    @Override
+    public Boolean existeSolicitudPendienteParaHecho(Long idHecho) {
+        return jpaRepo.existsSolicitudPendienteParaHecho(idHecho, EstadoModificacion.PENDIENTE);
     }
 }

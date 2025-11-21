@@ -6,10 +6,13 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHecho
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IProxyAdapter;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
 
+import java.time.Duration;
 import java.util.List;
 
 public class ProxyAdapter extends FuenteHechosAdapter implements IProxyAdapter {
     private static final ProxyAdapter instance = new ProxyAdapter();
+    private static final Duration PROXY_TIMEOUT = Duration.ofSeconds(10);
+    
     private ProxyAdapter() {}
 
     @Override
@@ -20,9 +23,10 @@ public class ProxyAdapter extends FuenteHechosAdapter implements IProxyAdapter {
                 .uri(uri)
                 .retrieve()
                 .bodyToFlux(ColeccionInputDTO.class)
+                .timeout(PROXY_TIMEOUT)
                 .map(ColeccionMapper::toDomain)
                 .collectList()
-                .block();
+                .block(PROXY_TIMEOUT);
     }
 
     public static ProxyAdapter getInstance() {

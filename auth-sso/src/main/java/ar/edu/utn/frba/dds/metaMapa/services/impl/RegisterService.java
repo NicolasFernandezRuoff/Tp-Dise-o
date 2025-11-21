@@ -9,7 +9,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.UserRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IRegisterService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +38,30 @@ public class RegisterService implements IRegisterService {
                 .apellido(apellido)
                 .contrasenia(passwordEncoder.encode(password))
                 .nombre(nombre)
+                .build();
+
+        Usuario usuarioGuardado = userRepository.save(usuarioNuevo);
+        return UserRegisterOutputDTO.builder()
+                .email(usuarioGuardado.getEmail())
+                .id(usuarioGuardado.getId())
+                .nombre(usuarioGuardado.getNombre())
+                .apellido(usuarioGuardado.getApellido())
+                .rol(usuarioGuardado.getRol())
+                .build();
+    }
+
+    @Override
+    public UserRegisterOutputDTO registerSSO(String email, String nombre, String apellido) {
+        if(userRepository.findByEmail(email).isPresent()) {
+            throw new EmailAlreadyExistsException();
+        }
+
+        Usuario usuarioNuevo = Usuario.builder()
+                .email(email)
+                .rol(Rol.CONTRIBUYENTE)
+                .apellido(apellido)
+                .nombre(nombre)
+                .contrasenia(null) // Usuarios SSO no tienen contraseña
                 .build();
 
         Usuario usuarioGuardado = userRepository.save(usuarioNuevo);

@@ -21,6 +21,12 @@
                 <form id="registerForm" action="/register" method="POST">
                     <h2 class="text-center mb-4 custom-navbar">Registrarse</h2>
 
+                    <div th:if="${alertaMensaje}" class="alert alert-dismissible fade show text-center py-2"
+                         th:classappend="'alert-' + ${alertaTipo}" role="alert">
+                        <span th:text="${alertaMensaje}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="registerName" class="form-label">Nombre</label>

@@ -43,8 +43,8 @@
                         <div class="icon-circle text-mostaza" style="background-color:#fff3cd;">
                             <i class="bi bi-envelope"></i>
                         </div>
-                        <h5 class="card-title fw-bold">Solicitudes pendientes</h5>
-                        <p class="card-text">Solicitudes de nuevos hechos que requieren revisión y aprobación.</p>
+                        <h5 class="card-title fw-bold">Solicitudes de Modificación</h5>
+                        <p class="card-text">Solicitudes de modificación de hechos que requieren revisión y aprobación.</p>
                         <a th:href="@{/solicitudes/pendientes}" class="btn btn-sm btn-mostaza">Gestionar</a>
                     </div>
                 </div>
@@ -128,6 +128,23 @@
                 </div>
             </div>
 
+            <!-- Tarjeta 5 - Mis Solicitudes -->
+            <div class="col-md-6">
+                <div class="card card-panel h-100">
+                    <div class="card-body">
+                        <div class="icon-circle text-info" style="background-color:#d1ecf1;">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Mis Solicitudes</h5>
+                        <p class="card-text">
+                            Revisa todas las solicitudes que has gestionado como administrador.
+                        </p>
+                        <a th:href="@{/solicitudes/administrador/mis-solicitudes}" class="btn btn-sm btn-info">Ver Mis Solicitudes</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta 6 - Colecciones -->
             <div class="col-md-6">
                 <div class="card card-panel h-100">
                     <div class="card-body">
@@ -138,7 +155,7 @@
                         <p class="card-text">
                             Crea y gestiona colecciones de hechos o elementos agrupados para su análisis.
                         </p>
-                        <a th:href="@{/colecciones/nuevaColeccion}" class="btn btn-sm btn-magenta">Ir a Colecciones</a>
+                        <a th:href="@{/colecciones/form-coleccion-nueva}" class="btn btn-sm btn-magenta">Ir a Colecciones</a>
                     </div>
                 </div>
             </div>

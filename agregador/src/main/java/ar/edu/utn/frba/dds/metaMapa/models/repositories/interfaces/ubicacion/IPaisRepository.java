@@ -6,4 +6,5 @@ import reactor.core.publisher.Mono;
 public interface IPaisRepository {
     Mono<Pais> save(Pais pais);
     Mono<Pais> findById(Long id);
+    Mono<Pais> findByNombre(String nombre);
 }

@@ -1,0 +1,310 @@
+/* Variables CSS */
+:root {
+    --primary-color: #007bff;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+    --light-gray: #f8f9fa;
+    --border-color: #dee2e6;
+}
+
+/* Sidebar */
+.sidebar {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-right: 2px solid var(--border-color);
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+}
+
+.sidebar h5 {
+    color: var(--primary-color);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.95rem;
+}
+
+.sidebar .form-label {
+    font-size: 0.85rem;
+    color: #495057;
+    margin-bottom: 0.3rem;
+}
+
+/* Lista de solicitudes */
+.list-group-item {
+    border-left: 4px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background-color: white;
+    border: 1px solid var(--border-color);
+}
+
+.list-group-item:hover {
+    background-color: #f0f7ff;
+    border-left-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.1);
+    transform: translateX(4px);
+}
+
+.list-group-item.active {
+    background-color: var(--primary-color) !important;
+    border-left-color: #0056b3;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.list-group-item.active .text-muted,
+.list-group-item.active small {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.list-group-item.active .badge {
+    background-color: white !important;
+    color: var(--primary-color) !important;
+}
+
+/* Items de solicitud */
+.solicitud-item {
+    padding: 12px 16px;
+}
+
+.solicitud-item .bi {
+    font-size: 1.3rem;
+}
+
+.solicitud-item strong {
+    font-size: 0.95rem;
+}
+
+.solicitud-item small {
+    font-size: 0.8rem;
+}
+
+/* Badges */
+.badge {
+    padding: 0.35em 0.7em;
+    font-size: 0.75rem;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.badge-sm {
+    padding: 0.25em 0.6em;
+    font-size: 0.7rem;
+}
+
+/* Estadísticas en sidebar */
+.sidebar .bg-white {
+    border: 1px solid var(--border-color);
+}
+
+.sidebar .bg-white h6 {
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.sidebar .bg-white .fw-bold {
+    font-size: 1.8rem;
+}
+
+/* Placeholder */
+.placeholder-detalle {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 16px;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.placeholder-detalle .bi-inbox {
+    opacity: 0.2;
+}
+
+/* Tarjetas de detalle */
+.card {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+}
+
+.card-body .card {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+/* Alerts personalizadas */
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffe5a0 100%);
+    border-color: #ffc107;
+    color: #856404;
+    border-radius: 12px;
+    border-left: 4px solid var(--warning-color);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #b8dde6 100%);
+    border-color: #17a2b8;
+    color: #0c5460;
+    border-radius: 12px;
+    border-left: 4px solid var(--info-color);
+}
+
+/* Botones */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    padding: 0.6rem 1.5rem;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border: none;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border: none;
+}
+
+/* Filtros */
+.form-select-sm,
+.form-control-sm {
+    border-radius: 8px;
+    border-color: var(--border-color);
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.form-select-sm:focus,
+.form-control-sm:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    transform: scale(1.02);
+}
+
+/* Iconos de estado */
+.bi-person-circle {
+    color: var(--info-color);
+}
+
+.bi-file-earmark-text {
+    color: var(--primary-color);
+}
+
+.bi-geo-alt {
+    color: var(--danger-color);
+}
+
+.bi-clock-history {
+    color: var(--warning-color);
+}
+
+/* Scrollbar personalizado */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .sidebar {
+        min-height: auto;
+        border-right: none;
+        border-bottom: 2px solid var(--border-color);
+    }
+    
+    .solicitud-item {
+        font-size: 0.85rem;
+        padding: 10px 12px;
+    }
+    
+    .card-body {
+        font-size: 0.9rem !important;
+        padding: 1rem;
+    }
+    
+    .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Animaciones */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.4s ease;
+}
+
+.solicitud-item {
+    animation: slideInRight 0.3s ease;
+}
+
+/* Definiciones (dl, dt, dd) */
+dl.row dt {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 0.95rem;
+}
+
+dl.row dd {
+    color: #495057;
+    font-size: 0.95rem;
+}
+
+/* Contador de estadísticas */
+#contadorPendientes,
+#contadorAceptadas {
+    font-family: 'Courier New', monospace;
+}
+

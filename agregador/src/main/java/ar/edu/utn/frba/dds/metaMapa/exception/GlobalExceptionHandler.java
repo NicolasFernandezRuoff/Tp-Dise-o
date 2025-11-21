@@ -5,14 +5,18 @@ import io.sentry.Sentry;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import org.hibernate.tool.schema.spi.CommandAcceptanceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -178,5 +182,71 @@ public class GlobalExceptionHandler {
                 ex.getClass().getSimpleName(), ex.getMessage()
         );
         return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(AsyncRequestTimeoutException.class)
+    public ResponseEntity<ExceptionDTO> handleAsyncRequestTimeoutException(AsyncRequestTimeoutException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(),
+                "La solicitud excedió el tiempo de espera. Esto puede deberse a servicios externos lentos o no disponibles."
+        );
+        System.err.println("AsyncRequestTimeoutException: La solicitud tardó demasiado tiempo");
+        return new ResponseEntity<>(exDTO, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ExceptionDTO> handleRuntimeException(RuntimeException ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), 
+                ex.getMessage() != null ? ex.getMessage() : "Error interno del servidor"
+        );
+        // Log del error completo para debugging
+        System.err.println("RuntimeException no manejada: " + ex.getMessage());
+        ex.printStackTrace();
+        return new ResponseEntity<>(exDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ExceptionDTO> handleValidationException(MethodArgumentNotValidException ex) {
+        StringBuilder mensajes = new StringBuilder();
+        ex.getBindingResult().getFieldErrors().forEach(error -> {
+            if (mensajes.length() > 0) {
+                mensajes.append("; ");
+            }
+            mensajes.append(error.getField()).append(": ").append(error.getDefaultMessage());
+        });
+        ExceptionDTO exDTO = new ExceptionDTO(
+                "ValidationError",
+                "Error de validación: " + mensajes.toString()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ExceptionDTO> handleConstraintViolationException(ConstraintViolationException ex) {
+        StringBuilder mensajes = new StringBuilder();
+        for (ConstraintViolation<?> violation : ex.getConstraintViolations()) {
+            if (mensajes.length() > 0) {
+                mensajes.append("; ");
+            }
+            mensajes.append(violation.getPropertyPath()).append(": ").append(violation.getMessage());
+        }
+        ExceptionDTO exDTO = new ExceptionDTO(
+                "ValidationError",
+                "Error de validación: " + mensajes.toString()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ExceptionDTO> handleGenericException(Exception ex) {
+        ExceptionDTO exDTO = new ExceptionDTO(
+                ex.getClass().getSimpleName(), 
+                ex.getMessage() != null ? ex.getMessage() : "Error interno del servidor"
+        );
+        // Log del error completo para debugging
+        System.err.println("Excepción no manejada: " + ex.getMessage());
+        ex.printStackTrace();
+        return new ResponseEntity<>(exDTO, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

@@ -9,6 +9,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 @Getter
@@ -199,4 +200,22 @@ public class Hecho {
         etiquetas.add(etiqueta);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Hecho hecho = (Hecho) o;
+        return Objects.equals(titulo, hecho.titulo) &&
+                Objects.equals(categoria, hecho.categoria) &&
+                Objects.equals(ubicacion.getLatitud(), hecho.ubicacion.getLatitud()) &&
+                Objects.equals(ubicacion.getLongitud(), hecho.ubicacion.getLongitud()) &&
+                Objects.equals(fechaAcontecimiento, hecho.fechaAcontecimiento);
+    }
+
+    @Override
+    public int hashCode() {
+        // 4. Generar un hash a partir de los MISMOS atributos usados en equals()
+        return Objects.hash(titulo, categoria, ubicacion.getLatitud(), ubicacion.getLongitud(), fechaAcontecimiento);
+    }
 }

@@ -5,9 +5,6 @@ import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
 
@@ -28,6 +25,12 @@ public class CategoriaService implements ICategoriaService {
     @Override
     public List<CategoriaDTO> getAllCategorias() {
         String finalUrl = agregadorUrl + categoriasUrl;
-        return webApiCallerService.getList(finalUrl, CategoriaDTO.class);
+        List<CategoriaDTO> response = webApiCallerService.getListMono(finalUrl, CategoriaDTO.class);
+
+        List<CategoriaDTO> categorias = response.stream()
+                .map(r -> new CategoriaDTO(r.getCategoria(), r.getId()))
+                .toList();
+
+        return categorias;
     }
 }

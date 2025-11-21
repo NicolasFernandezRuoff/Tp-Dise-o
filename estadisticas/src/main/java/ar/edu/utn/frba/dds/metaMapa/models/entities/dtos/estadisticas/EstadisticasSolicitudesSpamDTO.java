@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Builder
-public class EstadisticasSolicitudesSpamDTO {
+public class EstadisticasSolicitudesSpamDTO implements IEstadisticaDTO{
     private long cantidadSpam;
     private long cantidadSolicitudes;
     private LocalDateTime fechaElaboracion;

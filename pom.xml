@@ -27,6 +27,7 @@
     <module>estadisticas</module>
     <module>estatica</module>
     <module>proxy</module>
+    <module>gestionUsuario</module>
     <module>serviceRegistry</module>
     <module>apiGateway</module>
     <module>auth-sso</module>
@@ -77,6 +78,18 @@
       <dependency>
         <groupId>ar.edu.utn.frba.dds</groupId>
         <artifactId>agregador</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+
+      <dependency>
+        <groupId>ar.edu.utn.frba.dds</groupId>
+        <artifactId>estadisticas</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+      </dependency>
+
+      <dependency>
+        <groupId>ar.edu.utn.frba.dds</groupId>
+        <artifactId>gestionUsuario</artifactId>
         <version>0.0.1-SNAPSHOT</version>
       </dependency>
 

@@ -18,7 +18,7 @@ import java.util.List;
 public class Contribuyente {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // NO usar @GeneratedValue - el ID viene de auth-sso (fuente de verdad)
     private Long idContribuyente;
 
     @Column

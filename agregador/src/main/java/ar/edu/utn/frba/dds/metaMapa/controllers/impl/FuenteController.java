@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("api/agregacion/fuentes")
+@RequestMapping("/api/agregacion/fuentes")
 public class FuenteController implements IFuenteController {
     private final IFuenteService fuenteService;
 

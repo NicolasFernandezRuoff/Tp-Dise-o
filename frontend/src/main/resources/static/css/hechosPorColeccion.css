@@ -96,15 +96,15 @@
 }
 
 .btn-eliminacion {
-  background-color: var(--mostaza);
-  color: var(--primary500);
+  background-color: #dc3545;
+  color: white;
   text-align: center;
   align-items: center;
 }
 
 .btn-eliminacion:hover {
-  background-color: var(--beigeOscuro);
-  color: var(--primary500); 
+  background-color: #bb2d3b;
+  color: white; 
 }
 
 .btn-compartir {

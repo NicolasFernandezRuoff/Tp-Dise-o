@@ -16,7 +16,7 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idCategoria;
 
-    @Column
+    @Column(unique = true)
     private String descripcion;
 
     public Categoria(String descripcion) {

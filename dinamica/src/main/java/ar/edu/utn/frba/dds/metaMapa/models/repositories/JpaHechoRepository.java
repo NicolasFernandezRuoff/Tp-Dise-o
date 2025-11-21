@@ -9,4 +9,6 @@ import java.util.List;
 public interface JpaHechoRepository extends JpaRepository<Hecho, Long> {
 
     List<Hecho> findByUpdateAtAfter(LocalDateTime updatedAt);
+    List<Hecho> findByIdContribuyente(Long idContribuyente);
+    List<Hecho> findByIdContribuyenteAndUpdateAtAfter(Long idContribuyente, LocalDateTime updatedAt);
 }

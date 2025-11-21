@@ -11,4 +11,5 @@ import lombok.ToString;
 @ToString
 public class CategoriaDTO {
     private String categoria;
+    private Long id;
 }

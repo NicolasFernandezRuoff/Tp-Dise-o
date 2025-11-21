@@ -19,6 +19,6 @@ public class FiltroProvinciaYCategoria implements IFiltroEstadistica {
     public Specification<EstadisticasHechosProvinciaCategorias> toSpecification() {
         return Specification.<EstadisticasHechosProvinciaCategorias>
                         where((nombresCategorias == null || nombresCategorias.isEmpty()) ? null
-                        : (root, q, cb) -> root.get("nombreCategoria").in(nombresCategorias));
+                        : (root, q, cb) -> root.get("categoria").get("nombre").in(nombresCategorias));
     }
 }

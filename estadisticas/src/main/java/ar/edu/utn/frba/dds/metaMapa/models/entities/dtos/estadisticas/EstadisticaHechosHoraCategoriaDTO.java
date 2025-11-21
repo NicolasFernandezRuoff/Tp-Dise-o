@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Builder
-public class EstadisticaHechosHoraCategoriaDTO {
+public class EstadisticaHechosHoraCategoriaDTO implements IEstadisticaDTO{
     private int hora;
     private String categoria;
     private long cantidadHechos;

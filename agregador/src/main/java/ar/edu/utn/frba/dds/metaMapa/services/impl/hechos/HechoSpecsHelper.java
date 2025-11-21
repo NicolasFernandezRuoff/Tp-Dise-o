@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.data.jpa.domain.Specification;
-
+import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -51,5 +51,23 @@ public class HechoSpecsHelper {
 
     public static Specification<Hecho> hasIdIn(List<Long> ids) {
         return (root, query, criteriaBuilder) -> root.get("id").in(ids);
+    }
+
+    public static Specification<Hecho> hasContribuyente(Contribuyente contribuyente) {
+        return (root, query, criteriaBuilder) -> {
+            if (contribuyente == null) {
+                return criteriaBuilder.isNull(root.get("contribuyente"));
+            }
+            return criteriaBuilder.equal(root.get("contribuyente"), contribuyente);
+        };
+    }
+
+    public static Specification<Hecho> hasContribuyenteId(Long idContribuyente) {
+        return (root, query, criteriaBuilder) -> {
+            if (idContribuyente == null) {
+                return criteriaBuilder.isNull(root.get("contribuyente"));
+            }
+            return criteriaBuilder.equal(root.get("contribuyente").get("contr_id"), idContribuyente);
+        };
     }
 }

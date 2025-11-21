@@ -44,6 +44,10 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
                 .flatMap(s ->
                         this.hechoRepository.setEliminadoTrue(s.getIdHecho())
                                 .then(this.fuenteService.sendDeletedHechoToDinamica(s.getIdHecho())
+                                        .onErrorResume(error -> {
+                                            System.err.println("Error al notificar eliminación a dinámica, pero la solicitud fue aceptada: " + error.getMessage());
+                                            return Mono.empty(); // Ignorar error y continuar
+                                        })
                                         .thenReturn(s)));
     }
 

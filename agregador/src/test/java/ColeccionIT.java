@@ -27,7 +27,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import ar.edu.utn.frba.dds.metaMapa.aplicativo.AgregacionApplication;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.AlgoritmoConsensoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
@@ -125,7 +127,7 @@ public class ColeccionIT {
                 fuente3,
                 FuenteOutputDTO.class);
 
-        FiltrosDTO filtros = FiltrosDTO.builder()
+        CriterioDTO criterio = CriterioDTO.builder()
                 .categoria("INCENDIOO")
                 .build();
 
@@ -133,7 +135,7 @@ public class ColeccionIT {
         coleccionInput = ColeccionInputDTO.builder()
                 .titulo("Coleccion con muchos hechos")
                 .descripcion("Descripción de la coleccion con muchos hechos")
-                .criterioDePertenencia(filtros)
+                .criterioDePertenencia(List.of(criterio))
                 .algoritmoConsenso(AlgoritmoConsenso.MAYORIA_SIMPLE)
                 .fuentes(List.of(fuente2, fuente3, fuente1))
                 .build();
@@ -219,7 +221,7 @@ public class ColeccionIT {
                 "http://localhost:" + port + "/api/agregacion/colecciones" + "/" + 1,
                 ColeccionOutputDTO.class);
 
-        assert coleccionOutPut2.getNombreAlgoritmoConsenso().equals("CONSENSO_ABSOLUTO");
+        assert coleccionOutPut2.getAlgoritmoConsenso().name().equals("CONSENSO_ABSOLUTO");
 
 
         refrescoService.refreshAllHechos().block();
@@ -326,4 +328,3 @@ public class ColeccionIT {
 
 
 }
-

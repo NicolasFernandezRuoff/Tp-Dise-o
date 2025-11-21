@@ -45,15 +45,14 @@ public class SolicitudController implements ISolicitudController {
         return cambioEstadoService.decline(id);
     }
 
-    // TODO: Tengo duda si esto no nos serviría para que un usuario pueda ver su solicitudes en "Pendiente"
-    @PreAuthorize("permitAll()")
+    // Permitir acceso sin autenticación para que el frontend pueda consultar
     @Override
+    @GetMapping(PATH_SOLICITUDES + "/{id}")
     public Mono<SolicitudDeEliminacionOutputDTO> findById(@PathVariable Long id) {
         return solicitudService.findById(id);
     }
 
-    // TODO: Tengo duda si esto no nos serviría para que un usuario pueda ver su solicitudes activas
-    @PreAuthorize("permitAll()")
+    // Permitir acceso sin autenticación para que el frontend pueda consultar
     @Override
     @GetMapping(PATH_SOLICITUDES)
     public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {

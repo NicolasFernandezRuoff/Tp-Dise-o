@@ -3,12 +3,14 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public abstract class FuenteHechosAdapter {
 
     protected WebClient webClient;
+    private static final Duration FUENTE_TIMEOUT = Duration.ofSeconds(10);
 
     protected FuenteHechosAdapter() {
         this.webClient = WebClient.create();
@@ -29,8 +31,9 @@ public abstract class FuenteHechosAdapter {
                             .build())
                     .retrieve()
                     .bodyToFlux(HechoInputDTO.class)
+                    .timeout(FUENTE_TIMEOUT)
                     .collectList()
-                    .block();
+                    .block(FUENTE_TIMEOUT);
         } catch (Exception e) {
             throw new RuntimeException("Error al obtener los hechos de la API", e);
         }
