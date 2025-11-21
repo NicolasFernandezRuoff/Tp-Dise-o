@@ -32,14 +32,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EmailNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleEmailNotFoundException(EmailNotFoundException ex) {
-        logger.warn(ex.getMessage());
         ExceptionDTO dto = new ExceptionDTO("Email not found", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(dto);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<ExceptionDTO> handleEmailAlreadyExistsException(EmailAlreadyExistsException ex) {
-        logger.warn(ex.getMessage());
         ExceptionDTO dto = new ExceptionDTO("Email already exists", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(dto);
     }
