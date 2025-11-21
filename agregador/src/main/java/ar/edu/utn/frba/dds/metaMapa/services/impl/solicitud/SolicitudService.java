@@ -14,6 +14,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoReposit
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -27,26 +29,26 @@ public class SolicitudService implements ISolicitudService {
     private final ISolicitudRepository solicitudRepository;
     private final IHechoRepository hechoRepository;
     private final ISpamDetector spamDetector;
-    private final ICambioEstadoRepository cambioEstadoRepository;
+    private static final Logger logger = LoggerFactory.getLogger(SolicitudService.class);
 
     public SolicitudService(ISolicitudRepository solicitudRepository,
                             IHechoRepository hechoRepository,
-                            ISpamDetector spamDetector,
-                            ICambioEstadoRepository cambioEstadoRepository) {
+                            ISpamDetector spamDetector) {
         this.solicitudRepository = solicitudRepository;
         this.hechoRepository = hechoRepository;
         this.spamDetector = spamDetector;
-        this.cambioEstadoRepository = cambioEstadoRepository;
         SolicitudDeEliminacion.caracteresMinimos = 20; // Solo de chequeo en pruebas
     }
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO) {
+        logger.info("Creando solicitud de eliminación para el Hecho: {}", solicitudDTO.getIdHecho());
             return this.hechoRepository.findById(solicitudDTO.getIdHecho())
                     .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
                     .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
                     .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
-                    .flatMap(this::applyInitialEstadoAndReturnDTO);
+                    .flatMap(this::applyInitialEstadoAndReturnDTO)
+                    .doOnNext(s -> logger.info("Solicitud con ID: {} ha sido guardada", s.getIdSolicitud()));
     }
 
     public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {
@@ -64,8 +66,11 @@ public class SolicitudService implements ISolicitudService {
 
     private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
         return this.solicitudRepository.findByHecho_Id(hecho.getId())
-                .flatMap(s ->
-                        Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId())))
+                .flatMap(s -> {
+                    logger.warn("El Hecho con ID: {} ya ha solicitado de eliminación previamente ",
+                            s.getHecho().getId());
+                    return Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId()));
+                })
                 .switchIfEmpty(Mono.just(hecho));
     }
 
@@ -84,6 +89,7 @@ public class SolicitudService implements ISolicitudService {
 
         // Guardamos la solicitud junto con el cambio persistido (se puede asi gracias al CASCADE)
         return solicitudRepository.save(solicitud)
+                .doOnNext(s -> logger.info("Solicitud de eliminación guardada con ID: {}", s.getId()))
                 .map(s -> SolicitudMapper.toDTO(s, cambio));
     }
 

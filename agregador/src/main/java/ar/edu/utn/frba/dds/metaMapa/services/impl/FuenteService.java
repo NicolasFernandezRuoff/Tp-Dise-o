@@ -67,6 +67,7 @@ public class FuenteService implements IFuenteService {
                         return this.fuenteRepository.save(fuente);
                     }
                 })
+                .doOnNext(fg -> logger.info("Fuente guardada con ID: {}", fg.getId()))
                 .map(FuenteMapper::toDTO);
     }
 

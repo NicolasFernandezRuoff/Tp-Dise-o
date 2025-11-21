@@ -13,7 +13,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "categoria")
+@Table(name = "etiqueta")
 public class Etiqueta {
 
     @Id

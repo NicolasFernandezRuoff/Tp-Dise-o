@@ -6,6 +6,8 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.RollbackException;
 import org.hibernate.tool.schema.spi.CommandAcceptanceException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,10 +16,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(CategoriaNotFound.class)
     public ResponseEntity<ExceptionDTO> CategoriaNotFound(CategoriaNotFound ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -26,6 +29,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AlreadyCancelled.class)
     public ResponseEntity<ExceptionDTO> handleAlreadyCancelled(AlreadyCancelled ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -34,6 +38,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ColeccionNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleColeccionNotFoundException(ColeccionNotFoundException ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -42,6 +47,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HechoNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleHechoNotFoundException(HechoNotFoundException ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -50,6 +56,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(SolicitudNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleSolicitudNotFoundException(SolicitudNotFoundException ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -66,6 +73,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FuenteNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleFuenteNotFoundException(FuenteNotFoundException ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage());
         return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
@@ -73,6 +81,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FuenteConflictError.class)
     public ResponseEntity<ExceptionDTO> handleFuenteConflictError(FuenteConflictError ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage());
         return new ResponseEntity<>(exDTO, HttpStatus.CONFLICT);
@@ -80,6 +89,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HechoAlreadyRequested.class)
     public ResponseEntity<ExceptionDTO> handleHechoAlreadyRequested(HechoAlreadyRequested ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage()
         );
@@ -88,6 +98,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FuentesNotFound.class)
     public ResponseEntity<ExceptionDTO> handleFuentesNotFound(FuentesNotFound ex) {
+        logger.warn(ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage()
         );

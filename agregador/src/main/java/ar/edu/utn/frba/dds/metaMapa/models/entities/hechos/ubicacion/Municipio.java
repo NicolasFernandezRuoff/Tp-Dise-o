@@ -19,7 +19,7 @@ public class Municipio {
     private String nombre;
 
     @ManyToOne
-    @JoinColumn(name="prov_id", referencedColumnName = "id")
+    @JoinColumn(name="provincia_id", referencedColumnName = "id")
     private Provincia provincia;
 
 }

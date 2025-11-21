@@ -51,7 +51,7 @@ public class ColeccionService implements IColeccionService {
                 })
                 .map(ColeccionMapper::toDTO)
                 .doOnSuccess(dto -> logger.info("Colección creada exitosamente: {}", dto.getId()))
-                .doOnError(e -> logger.error("Error al crear colección", e));
+                .doOnError(e -> logger.warn("Error al crear la colección"));
     }
 
     public Boolean tieneFuente(Coleccion coleccion, Fuente fuente) {
@@ -96,7 +96,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<ColeccionOutputDTO> agregarFuente(Long idColeccion, FuenteInputDTO fuenteDTO) {
-    logger.info("Agregando fuente {} a colección: {}", fuenteDTO, idColeccion);
+        logger.info("Agregando fuente {} a colección: {}", fuenteDTO, idColeccion);
 
         return coleccionRepository.findById(idColeccion)
             .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
@@ -111,7 +111,7 @@ public class ColeccionService implements IColeccionService {
             )
             .flatMap(coleccionRepository::save)
             .map(ColeccionMapper::toDTO)
-            .doOnSuccess(dto -> logger.info("Fuente agregada exitosamente a colección: {}", dto.getId()));
+            .doOnSuccess(dto -> logger.info("Fuente {} - {} agregada exitosamente a colección: {}", fuenteDTO.getIdExterno(), fuenteDTO.getTipoFuente(), dto.getId()));
     }
 
     @Override
@@ -150,7 +150,7 @@ public class ColeccionService implements IColeccionService {
 
                     coleccion.setAlgoritmoConsensoType(nuevoAlgoritmo);
                     coleccion.setAlgoritmoConsenso(algoritmoInput.getAlgoritmoConsenso());
-                    logger.info("Algoritmo de consenso seteado en la colección: " + coleccion.getAlgoritmoConsenso().getClass().getSimpleName());
+                    logger.info("Algoritmo de consenso seteado en la colección: {}", coleccion.getAlgoritmoConsenso().getClass().getSimpleName());
 
                     return coleccionRepository.save(coleccion);
                 })
