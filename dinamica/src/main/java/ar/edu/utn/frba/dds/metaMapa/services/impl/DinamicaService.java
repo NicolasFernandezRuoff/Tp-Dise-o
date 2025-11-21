@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.EstadoModificaci
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.SolicitudDeModificacionException;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IContribuyentesRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudesRepository;
@@ -19,6 +20,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.utils.IdHechosGenerador;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.MapperDinamica;
 import ar.edu.utn.frba.dds.metaMapa.service.IDinamicaService;
 import ar.edu.utn.frba.dds.metaMapa.services.port.AgregacionPort;
+import io.sentry.Sentry;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -90,7 +92,7 @@ public class DinamicaService implements IDinamicaService {
 
         return this.hechosRepository.buscarHechoPorId(idHechos)
                 .map(MapperDinamica::hechoToHechoDTO)
-                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el hecho a buscar con el id " + idHechos)));
+                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("hecho", idHechos)));
     }
 
     @Override
@@ -101,11 +103,8 @@ public class DinamicaService implements IDinamicaService {
                                                     solicitudDeModificacionDTO.getSolicitudDehecho().getIdContribuyente()
                                                     ).orElseThrow(() -> new RuntimeException("contribuyente no enconrsado"));
                     if (!contribuyente.getIdContribuyente().equals(hecho.getContribuyente().getIdContribuyente())) {
-                        return Mono.error(new ErrorDeAcceso("no se puede solicitar una modificacion del hecho con id: "
-                                + hecho.getId() + "dado que el contribuyente con id: "
-                                + solicitudDeModificacionDTO.getSolicitudDehecho().getIdContribuyente() + "no es el creador del mismo"));
+                        return Mono.error(new SolicitudDeModificacionException("El hecho con id "+hecho.getId()+" no pertenece al contribuyente con id "+ solicitudDeModificacionDTO.getSolicitudDehecho().getIdContribuyente()));
                     }
-
                     return this.validadModificacion(solicitudDeModificacionDTO)
                             .then(Mono.defer(() -> {
                                 SolicitudDeModificacion solicitud =
@@ -144,7 +143,7 @@ public class DinamicaService implements IDinamicaService {
                         dto.setIdModificacion(idSolicitud);
                         return dto;
                     })
-                    .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " + idSolicitud)));
+                    .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("solicitud", idSolicitud)));
         } else {
             throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
         }
@@ -157,7 +156,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
-            return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
+            return Mono.error(new RecursoNoEnocontrado("Solicitud", idSolicitud));
         }
 
         return this.solicitudesRepository.buscarSolicitudPorId(idSolicitud)
@@ -168,7 +167,7 @@ public class DinamicaService implements IDinamicaService {
                                     this.hechosRepository.actualizarHecho(hechoModificado);
 
                                     if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
-                                        return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
+                                        return Mono.error(new SolicitudDeModificacionException("solicitud ya fue revisada"));
                                     }
                                     // Marcar la solicitud como aceptada
                                     solicitud.setEstado(EstadoModificacion.ACEPTADO);
@@ -190,7 +189,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
-            return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
+            return Mono.error(new RecursoNoEnocontrado("Solicitud", idSolicitud));
         }
 
         return this.solicitudesRepository.buscarSolicitudPorId(idSolicitud)
@@ -216,7 +215,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
-            return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada"));
+            return Mono.error(new RecursoNoEnocontrado("Solicitud", idSolicitud));
         }
 
         Contribuyente contribuyente = contribuyentesRespository.findById(solicitudSugerida.getSolicitudDehecho().getIdContribuyente())
@@ -255,6 +254,7 @@ public class DinamicaService implements IDinamicaService {
         try {
             Files.createDirectories(directorioImagenes); // Asegura que exista
         } catch (IOException e) {
+            Sentry.captureException(e);
             return Mono.error(new RuntimeException("No se pudo crear el directorio de imágenes", e));
         }
 
@@ -287,11 +287,11 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if(!this.hechosRepository.existeUnHechoConId(idHecho)) {
-            return Mono.error(new RecursoNoEnocontrado("El hecho no existe"));
+            return Mono.error(new RecursoNoEnocontrado("hecho", idHecho));
         }
 
         return this.hechosRepository.buscarHechoPorId(idHecho)
-                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No se ha encontrado un hecho con id " + idHecho)))
+                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("hecho", idHecho)))
                 .flatMap(h -> {
                     if(h.getFechaAlta().isBefore(LocalDateTime.now().minusWeeks(1))) {
                         return Mono.error(new ErrorDeAcceso("Un contribuyente no puede solicitar modificar un hecho pasado una semana de su subida"));
@@ -312,7 +312,7 @@ public class DinamicaService implements IDinamicaService {
     public Mono<HechoDTO> eliminarHecho(Long idHecho) {
         return this.hechosRepository.marcarComoEliminado(idHecho)
                 .map(h -> MapperDinamica.hechoToHechoDTO(h))
-                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No se encontró un Hecho con esa id")));
+                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("hecho", idHecho)));
     }
 
     public Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO) {

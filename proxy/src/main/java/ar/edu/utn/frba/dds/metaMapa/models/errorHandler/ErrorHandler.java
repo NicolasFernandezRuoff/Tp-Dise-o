@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.models.errorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ApiClientException;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEncontrado;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDTO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,8 @@ import java.util.Arrays;
 
 @ControllerAdvice
 public class ErrorHandler {
+    private static final Logger log = LoggerFactory.getLogger(ErrorHandler.class.getName());
+
     @Value("${app.enProduccion}")
     private boolean mostrarStacktrace;
 
@@ -26,7 +30,7 @@ public class ErrorHandler {
         if (mostrarStacktrace) {
             error.setStacktrace(Arrays.toString(e.getStackTrace()));
         } else {
-            error.setStacktrace(null); // o ""
+            error.setStacktrace(null);
         }
 
         return error;
@@ -34,6 +38,7 @@ public class ErrorHandler {
 
     @ExceptionHandler(RecursoNoEncontrado.class)
     public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(RecursoNoEncontrado e) {
+        log.warn("Recurso no encontrado: {}", e.getMessage(), e);
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
@@ -41,6 +46,7 @@ public class ErrorHandler {
 
     @ExceptionHandler(ApiClientException.class)
     public ResponseEntity<ErrorDTO> manejarErrorApiCliente(ApiClientException e) {
+        log.warn("Error al comunicarse con API externa: {}", e.getMessage(), e);
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(buildErrorDTO(e, HttpStatus.INTERNAL_SERVER_ERROR));

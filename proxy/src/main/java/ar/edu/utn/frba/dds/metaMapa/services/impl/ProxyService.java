@@ -71,7 +71,6 @@ public class ProxyService implements IProxyService {
     public Mono<Long> agregarFuente(FuenteDTOInput fuenteDTOInput){
         Fuente fuente = new Fuente(fuenteDTOInput.getTipoFuente(), fuenteDTOInput.getUrl(), fuenteDTOInput.getApiKey());
         this.fuenteRepository.agregarFuente(fuente.getId(),fuente);
-//        this.notificarAAgregador(id,fuente); // TODO por ahi se tiene que sacar el pushBase
         return Mono.just(fuente.getId());
     }
 
@@ -151,11 +150,6 @@ public class ProxyService implements IProxyService {
     private Mono<Fuente> obtenerFuentePorId(Long id) {
         return this.fuenteRepository.obtenerFuentePorId(id);
     }
-
-//    private Mono<Void> notificarAAgregador(Long id, Fuente fuente) {
-//        fuente.getPushBaseAdapter().notificarPushBase(id, "api/proxies/fuentes/");
-//        return Mono.empty();
-//    }
 
     private List<Hecho> filtrarPorFecha(List<Hecho> hechos, LocalDateTime updatedAt) {
         if (updatedAt == null)

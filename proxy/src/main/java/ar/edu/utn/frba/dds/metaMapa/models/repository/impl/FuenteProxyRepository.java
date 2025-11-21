@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.Fuente.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IFuenteProxyRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.JpaFuenteRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
@@ -11,6 +13,8 @@ import java.util.Optional;
 
 @Repository
 public class FuenteProxyRepository implements IFuenteProxyRepository {
+    private static final Logger log = LoggerFactory.getLogger(FuenteProxyRepository.class.getName());
+
 
     private final JpaFuenteRepository jpaRepo;
 
@@ -21,6 +25,7 @@ public class FuenteProxyRepository implements IFuenteProxyRepository {
 
     @Override
     public void agregarFuente(Long id, Fuente fuente) {
+        log.info("Agregando fuente con id {}", id);
         jpaRepo.save(fuente);
     }
 

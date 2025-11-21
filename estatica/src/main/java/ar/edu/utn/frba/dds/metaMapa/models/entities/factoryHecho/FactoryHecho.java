@@ -7,12 +7,15 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ObjetoNoNuloException;
 import ar.edu.utn.frba.dds.metaMapa.models.validadores.Validador;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.IdGenerador;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class FactoryHecho {
+    private static final Logger log = LoggerFactory.getLogger(FactoryHecho.class.getName());
     // Consideramos que al crearHecho le va a tener que llegar un vector ordenado por: Titulo, Desc, Cat, Lat, Long, Fecha
     // Si se llega a agregar o quitar una de las columnas mencionadas unicamente eliminamos ese campo en el enum y sacamos el campo acá
     public static Hecho crearHecho(String[] partesHecho, Long idFuente) throws ObjetoNoNuloException {
@@ -43,6 +46,7 @@ public class FactoryHecho {
                     .consensuado(true) // Por defecto Esta consensuado ???????
                     .build();
         } catch (Exception e) {
+            log.warn(e.getMessage());
             e.printStackTrace();
             throw e;
         }

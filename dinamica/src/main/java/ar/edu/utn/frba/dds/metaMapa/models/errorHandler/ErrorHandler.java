@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.errorHandler;
 
 
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ArgumentoInvalido;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
-import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -31,13 +28,23 @@ public class ErrorHandler {
     
     @ExceptionHandler(RecursoNoEnocontrado.class)
     public ResponseEntity<ErrorDTO> manejarErrorDeNoEncontrado(RecursoNoEnocontrado e) {
+        logger.warn("Recurso no encontrado: {}", e.getMessage(), e);
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(buildErrorDTO(e, HttpStatus.NOT_FOUND));
     }
 
+    @ExceptionHandler(SolicitudDeModificacionException.class)
+    public ResponseEntity<ErrorDTO> manejarErrorDeSolicitudDeModificacion(SolicitudDeModificacionException e){
+        logger.warn("Error de solicitud de modificacion: {}", e.getMessage(), e);
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(buildErrorDTO(e, HttpStatus.BAD_REQUEST));
+    }
+
     @ExceptionHandler(ErrorDeAcceso.class)
     public ResponseEntity<ErrorDTO> manejarErrorDeAcceso(ErrorDeAcceso e) {
+        logger.warn("Error de acceso: {}", e.getMessage(), e);
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
                 .body(buildErrorDTO(e, HttpStatus.FORBIDDEN));
@@ -45,6 +52,7 @@ public class ErrorHandler {
 
     @ExceptionHandler(ArgumentoInvalido.class)
     public ResponseEntity<ErrorDTO> manejarErrorDeArgumentoInvalido(ArgumentoInvalido e) {
+        logger.warn("Argumento invalido: {}", e.getMessage(), e);
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(buildErrorDTO(e, HttpStatus.BAD_REQUEST));
