@@ -10,4 +10,7 @@ import java.util.Optional;
 @Repository
 public interface JpaCambioEstadoRepository extends JpaRepository<CambioDeEstado, Long> {
     Optional<CambioDeEstado> findTopBySolicitud_IdOrderByFechaCambioDesc(Long id);
+    
+    @Query("SELECT c FROM CambioDeEstado c WHERE c.idAdmin = :idAdmin")
+    java.util.List<CambioDeEstado> findByIdAdmin(@org.springframework.data.repository.query.Param("idAdmin") Long idAdmin);
 }

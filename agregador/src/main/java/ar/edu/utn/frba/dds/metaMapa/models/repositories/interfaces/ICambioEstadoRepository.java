@@ -8,4 +8,5 @@ public interface ICambioEstadoRepository {
     Mono<CambioDeEstado> findTopBySolicitud_IdOrderByFechaCambioDesc(Long idSolicitud);
     Flux<CambioDeEstado> findAll();
     Mono<CambioDeEstado> save(CambioDeEstado estado);
+    Flux<CambioDeEstado> findByIdAdmin(Long idAdmin);
 }

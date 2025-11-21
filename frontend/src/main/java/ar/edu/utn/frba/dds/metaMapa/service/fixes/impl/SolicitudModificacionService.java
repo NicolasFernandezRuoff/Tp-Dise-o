@@ -78,6 +78,40 @@ public class SolicitudModificacionService implements ISolicitudesService {
     }
 
     @Override
+    public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionPorAdmin(Long idAdmin) {
+        System.out.println("=== [SOLICITUDES SERVICE FIXES] Obtener Solicitudes Eliminación por Admin ===");
+        System.out.println("  - ID Admin: " + idAdmin);
+        
+        String url = agregacionGatewayPath + "/solicitudes/admin/" + idAdmin;
+        System.out.println("  - URL: " + url);
+        
+        List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
+        
+        System.out.println("  - Solicitudes recibidas del agregador: " + (solicitudes != null ? solicitudes.size() : 0));
+        
+        if (solicitudes == null) {
+            return List.of();
+        }
+        
+        return solicitudes.stream()
+                .map(solicitud -> {
+                    Long idContribuyente = solicitud.getIdContribuyente();
+                    if (idContribuyente != null) {
+                        try {
+                            var contribuyente = contribuyenteService.obtenerContribuyente(idContribuyente).block();
+                            if (contribuyente != null) {
+                                solicitud.setContribuyente(contribuyente);
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Error al obtener contribuyente ID=" + idContribuyente + ": " + e.getMessage());
+                        }
+                    }
+                    return solicitud;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/contribuyente/" + idContribuyente;
         List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
@@ -107,7 +141,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
     @Override
     public List<SolicitudDeModificacionDTO> obtenerTodasLasSolicitudes(Long idAdministrador) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
-        System.out.println("=== [obtenerTodasLasSolicitudes] ===");
+        System.out.println("=== [obtenerTodasLasSolicitudes - PARA MIS-SOLICITUDES ADMIN] ===");
         System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
         System.out.println("  - idFuenteDinamica: " + idFuenteDinamica);
         System.out.println("  - idAdministrador: " + idAdministrador);
@@ -122,6 +156,60 @@ public class SolicitudModificacionService implements ISolicitudesService {
             return List.of();
         }
         
+        // Filtrar solo las solicitudes que ya fueron gestionadas (no pendientes)
+        // En "mis-solicitudes" del administrador solo deben aparecer las que ya gestionó
+        List<SolicitudDeModificacionDTO> solicitudesGestionadas = solicitudes.stream()
+                .filter(solicitud -> {
+                    // Solo incluir solicitudes que NO están pendientes
+                    boolean esGestionada = solicitud.getEstado() != null 
+                            && solicitud.getEstado().name() != null
+                            && !solicitud.getEstado().name().equals("PENDIENTE");
+                    if (!esGestionada) {
+                        System.out.println("  - Filtrando solicitud ID=" + solicitud.getIdModificacion() + " porque está PENDIENTE");
+                    }
+                    return esGestionada;
+                })
+                .collect(Collectors.toList());
+        
+        System.out.println("  - Solicitudes gestionadas (no pendientes): " + solicitudesGestionadas.size());
+        
+        return solicitudesGestionadas.stream()
+                .map(solicitud -> {
+                    Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
+                    if (idContrib != null) {
+                        try {
+                            var contribuyente = contribuyenteService.obtenerContribuyente(idContrib).block();
+                            if (contribuyente != null) {
+                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Error al obtener contribuyente: " + e.getMessage());
+                        }
+                    }
+                    return solicitud;
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientesParaGestionar(Long idAdministrador) {
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
+        System.out.println("=== [obtenerSolicitudesPendientesParaGestionar - PARA /PENDIENTES] ===");
+        System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
+        System.out.println("  - idFuenteDinamica: " + idFuenteDinamica);
+        System.out.println("  - idAdministrador: " + idAdministrador);
+        System.out.println("  - URL construida: " + url);
+        
+        List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
+        
+        System.out.println("  - Solicitudes recibidas: " + (solicitudes != null ? solicitudes.size() : "null"));
+        
+        if (solicitudes == null) {
+            return List.of();
+        }
+        
+        // NO filtrar - devolver todas las solicitudes (incluyendo pendientes)
+        // Este método es para la página de gestión donde el admin VE y GESTIONA las pendientes
         return solicitudes.stream()
                 .map(solicitud -> {
                     Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
@@ -233,14 +321,14 @@ public class SolicitudModificacionService implements ISolicitudesService {
     }
 
     @Override
-    public SolicitudDeModificacionDTO aprobarSolicitudEliminacion(Long idSolicitud) {
+    public SolicitudDeModificacionDTO aprobarSolicitudEliminacion(Long idSolicitud, Long idAdmin) {
         String url = agregacionGatewayPath + "/solicitudes/" + idSolicitud + "/aceptacion";
         webApiCallerService.patch(url, null, SolicitudDeEliminacionDTO.class);
         return null;
     }
 
     @Override
-    public SolicitudDeModificacionDTO rechazarSolicitudEliminacion(Long idSolicitud) {
+    public SolicitudDeModificacionDTO rechazarSolicitudEliminacion(Long idSolicitud, Long idAdmin) {
         String url = agregacionGatewayPath + "/solicitudes/" + idSolicitud + "/cancelacion";
         webApiCallerService.patch(url, null, SolicitudDeEliminacionDTO.class);
         return null;

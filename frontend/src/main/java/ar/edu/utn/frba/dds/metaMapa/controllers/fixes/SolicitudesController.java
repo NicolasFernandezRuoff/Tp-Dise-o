@@ -156,18 +156,11 @@ public class SolicitudesController {
                     .obtenerTodasLasSolicitudes(contribuyenteDTO.getIdContribuyente());
             model.addAttribute("solicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
 
-            // Obtener todas las solicitudes de eliminación
-            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacion();
-            System.out.println("=== [ADMIN SOLICITUDES CONTROLLER] Obteniendo solicitudes de eliminación ===");
-            System.out.println("  - Total solicitudes obtenidas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
-            
-            if (solicitudesEliminacion != null && !solicitudesEliminacion.isEmpty()) {
-                solicitudesEliminacion.forEach(s -> {
-                    System.out.println("    Solicitud ID=" + s.getIdSolicitud() + 
-                                     ", idContribuyente=" + s.getIdContribuyente() + 
-                                     ", idHecho=" + s.getIdHecho());
-                });
-            }
+            // Obtener solo las solicitudes gestionadas por este administrador
+            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionPorAdmin(contribuyenteDTO.getIdContribuyente());
+            System.out.println("=== [ADMIN SOLICITUDES CONTROLLER] Obteniendo solicitudes de eliminación por admin ===");
+            System.out.println("  - ID Admin: " + contribuyenteDTO.getIdContribuyente());
+            System.out.println("  - Total solicitudes gestionadas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
             
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
 

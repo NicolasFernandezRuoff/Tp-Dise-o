@@ -91,22 +91,47 @@ public class ColeccionController implements IColeccionController {
 
     @GetMapping("/form-coleccion-nueva")
     public String formCreacion(Model model) {
-        List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
-        ColeccionDTO coleccion = new ColeccionDTO();
-        coleccion.setCriterioDePertenencia(new ArrayList<>());
-        coleccion.setFuentes(new ArrayList<>());
-        List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes();
-        List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
-        List<ColeccionDTO> colecciones = this.coleccionService.buscarTodas(null);
+        try {
+            List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
+            ColeccionDTO coleccion = new ColeccionDTO();
+            coleccion.setCriterioDePertenencia(new ArrayList<>());
+            coleccion.setFuentes(new ArrayList<>());
+            List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes();
+            List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
+            
+            // Manejar posibles errores al obtener colecciones
+            List<ColeccionDTO> colecciones = new ArrayList<>();
+            try {
+                colecciones = this.coleccionService.buscarTodas(null);
+                if (colecciones == null) {
+                    colecciones = new ArrayList<>();
+                }
+            } catch (Exception e) {
+                System.err.println("Error al obtener colecciones: " + e.getMessage());
+                e.printStackTrace();
+                colecciones = new ArrayList<>();
+            }
 
-        basicModelColeccionProvider.poblarModelConFiltros(model);
-        model.addAttribute("coleccion", coleccion);
-        model.addAttribute("algoritmosConsenso", algoritmos);
-        model.addAttribute("categorias", categorias);
-        model.addAttribute("fuentes", fuentes);
-        model.addAttribute("colecciones", colecciones);
+            basicModelColeccionProvider.poblarModelConFiltros(model);
+            model.addAttribute("coleccion", coleccion);
+            model.addAttribute("algoritmosConsenso", algoritmos != null ? algoritmos : new ArrayList<>());
+            model.addAttribute("categorias", categorias != null ? categorias : new ArrayList<>());
+            model.addAttribute("fuentes", fuentes != null ? fuentes : new ArrayList<>());
+            model.addAttribute("colecciones", colecciones);
 
-        return "nuevaColeccion";
+            return "nuevaColeccion";
+        } catch (Exception e) {
+            System.err.println("Error en formCreacion: " + e.getMessage());
+            e.printStackTrace();
+            // Retornar página con valores por defecto en caso de error
+            model.addAttribute("coleccion", new ColeccionDTO());
+            model.addAttribute("algoritmosConsenso", new ArrayList<>());
+            model.addAttribute("categorias", new ArrayList<>());
+            model.addAttribute("fuentes", new ArrayList<>());
+            model.addAttribute("colecciones", new ArrayList<>());
+            model.addAttribute("error", "Error al cargar el formulario. Por favor, intenta nuevamente.");
+            return "nuevaColeccion";
+        }
     }
 
     @GetMapping("/{idColeccion}/hecho/{idHecho}")

@@ -34,4 +34,11 @@ public class AdapterJpaCambioEstadoRepository implements ICambioEstadoRepository
                 .flatMapMany(Flux::fromIterable);
     }
 
+    @Override
+    public Flux<CambioDeEstado> findByIdAdmin(Long idAdmin) {
+        return Mono.fromCallable(() -> jpaCambioEstadoRepository.findByIdAdmin(idAdmin))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+
 }

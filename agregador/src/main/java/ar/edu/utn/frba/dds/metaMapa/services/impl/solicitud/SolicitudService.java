@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoAlreadyRequested;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
@@ -122,6 +120,43 @@ public class SolicitudService implements ISolicitudService {
                                                  ", Contribuyente=" + (s.getContribuyente() != null ? "ID=" + s.getContribuyente().getContr_id() : "null")))
                 .map(s -> SolicitudMapper.toDTO(s, s.estadoReciente()))
                 .switchIfEmpty(Mono.error(new RuntimeException("Solicitud no encontrada: ID=" + id)));
+    }
+
+    @Override
+    public Mono<List<SolicitudDeEliminacionOutputDTO>> findByAdmin(Long idAdmin) {
+        System.out.println("=== [SOLICITUD SERVICE - AGREGADOR] Obtener Solicitudes por Administrador ===");
+        System.out.println("ID Administrador: " + idAdmin);
+        
+        return cambioEstadoRepository.findByIdAdmin(idAdmin)
+                .doOnNext(cambio -> System.out.println("  - CambioDeEstado encontrado: ID=" + cambio.getId() + 
+                        ", idAdmin=" + cambio.getIdAdmin() + 
+                        ", estado=" + cambio.getEstado() + 
+                        ", idSolicitud=" + (cambio.getSolicitud() != null ? cambio.getSolicitud().getId() : "null")))
+                .map(CambioDeEstado::getSolicitud)
+                .collectList()
+                .doOnNext(solicitudes -> System.out.println("Total de cambios encontrados: " + solicitudes.size()))
+                .map(solicitudes -> {
+                    java.util.Set<Long> idsVistos = new java.util.HashSet<>();
+                    java.util.List<SolicitudDeEliminacion> solicitudesUnicas = solicitudes.stream()
+                            .filter(s -> {
+                                if (s.getId() == null) return false;
+                                if (idsVistos.contains(s.getId())) {
+                                    return false;
+                                }
+                                idsVistos.add(s.getId());
+                                return true;
+                            })
+                            .toList();
+                    
+                    System.out.println("Total de solicitudes únicas gestionadas por admin " + idAdmin + ": " + solicitudesUnicas.size());
+                    return solicitudesUnicas.stream()
+                            .map(solicitud -> {
+                                CambioDeEstado estadoReciente = solicitud.estadoReciente();
+                                return SolicitudMapper.toDTO(solicitud, estadoReciente);
+                            })
+                            .toList();
+                })
+                .doOnNext(dtoList -> System.out.println(dtoList.size() + " solicitudes mapeadas a DTO"));
     }
 
     // Método comentado: ahora se permiten múltiples solicitudes de eliminación para el mismo hecho

@@ -43,11 +43,11 @@ public class SolicitudModificacionController {
 
             System.out.println("=== [SOLICITUDES PENDIENTES] Contribuyente encontrado: ID=" + contribuyenteDTO.getIdContribuyente() + " ===");
 
-            // Obtener todas las solicitudes de modificación
+            // Obtener todas las solicitudes pendientes para gestionar (incluyendo las pendientes)
             var solicitudesModificacion = solicitudesService
-                    .obtenerTodasLasSolicitudes(contribuyenteDTO.getIdContribuyente());
+                    .obtenerSolicitudesPendientesParaGestionar(contribuyenteDTO.getIdContribuyente());
             model.addAttribute("SolicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
-            System.out.println("SolicitudesModificacion cargadas: " + (solicitudesModificacion != null ? solicitudesModificacion.size() : 0));
+            System.out.println("SolicitudesModificacion cargadas para gestionar: " + (solicitudesModificacion != null ? solicitudesModificacion.size() : 0));
 
             // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null) {

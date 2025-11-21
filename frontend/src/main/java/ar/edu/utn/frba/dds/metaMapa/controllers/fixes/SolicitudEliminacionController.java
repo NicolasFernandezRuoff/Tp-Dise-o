@@ -121,7 +121,12 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            solicitudesService.aprobarSolicitudEliminacion(idSolicitud);
+            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
+            if (contribuyenteDTO == null) {
+                return "redirect:/error/403";
+            }
+            
+            solicitudesService.aprobarSolicitudEliminacion(idSolicitud, contribuyenteDTO.getIdContribuyente());
             System.out.println(" Solicitud de eliminación aprobada exitosamente");
             return "redirect:/solicitudes/eliminacion?success=aprobada";
         } catch (Exception error) {
@@ -145,7 +150,12 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            solicitudesService.rechazarSolicitudEliminacion(idSolicitud);
+            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
+            if (contribuyenteDTO == null) {
+                return "redirect:/error/403";
+            }
+            
+            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, contribuyenteDTO.getIdContribuyente());
             System.out.println("Solicitud de eliminación rechazada exitosamente");
             return "redirect:/solicitudes/eliminacion?success=rechazada";
         } catch (Exception error) {

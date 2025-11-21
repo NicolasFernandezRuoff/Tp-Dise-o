@@ -7,8 +7,10 @@ import java.util.List;
 
 public interface ISolicitudesService {
     List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacion();
+    List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionPorAdmin(Long idAdmin);
     List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente);
     List<SolicitudDeModificacionDTO> obtenerTodasLasSolicitudes(Long idAdministrador);
+    List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientesParaGestionar(Long idAdministrador);
 
     SolicitudDeModificacionDTO buscarSolicitudPorId(Long idSolicitud, Long idContribuyente);
     SolicitudDeModificacionDTO buscarSolicitudPorIdComoAdmin(Long idSolicitud, Long idAdministrador);
@@ -18,8 +20,8 @@ public interface ISolicitudesService {
     SolicitudDeModificacionDTO rechazarSolicitudPendiente(Long idFuente, Long idSolicitud, Long idAdministrador);
     SolicitudDeModificacionDTO aceptarConSugerencia(Long idFuente, Long idSolicitud, Long idAdministrador, SolicitudDeModificacionDTO solicitudSugerida);
 
-    SolicitudDeModificacionDTO aprobarSolicitudEliminacion(Long idSolicitud);
-    SolicitudDeModificacionDTO rechazarSolicitudEliminacion(Long idSolicitud);
+    SolicitudDeModificacionDTO aprobarSolicitudEliminacion(Long idSolicitud, Long idAdmin);
+    SolicitudDeModificacionDTO rechazarSolicitudEliminacion(Long idSolicitud, Long idAdmin);
 
     SolicitudDeEliminacionDTO crearSolicitudEliminacion(SolicitudDeEliminacionDTO solicitudDeEliminacionDTO);
     void crearSolicitudDeModificacion(SolicitudDeModificacionDTO solicitudDeModificacionDTO);

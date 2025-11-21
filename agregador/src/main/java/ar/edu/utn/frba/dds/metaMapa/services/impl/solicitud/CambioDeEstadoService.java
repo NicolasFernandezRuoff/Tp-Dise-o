@@ -35,8 +35,8 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
         this.cambioEstadoRepository = cambioEstadoRepository;
     }
 
-    public Mono<SolicitudDeEliminacionOutputDTO> accept(Long idSolicitud) {
-        return this.addState(idSolicitud, EstadoSolicitud.ACEPTADO)
+    public Mono<SolicitudDeEliminacionOutputDTO> accept(Long idSolicitud, Long idAdmin) {
+        return this.addState(idSolicitud, EstadoSolicitud.ACEPTADO, idAdmin)
                 .flatMap(s ->
                         this.hechoRepository.setEliminadoTrue(s.getIdHecho())
                                 .then(this.fuenteService.sendDeletedHechoToDinamica(s.getIdHecho())
@@ -47,11 +47,11 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
                                         .thenReturn(s)));
     }
 
-    public Mono<SolicitudDeEliminacionOutputDTO> decline(Long idSolicitud) {
-        return this.addState(idSolicitud, EstadoSolicitud.CANCELADO);
+    public Mono<SolicitudDeEliminacionOutputDTO> decline(Long idSolicitud, Long idAdmin) {
+        return this.addState(idSolicitud, EstadoSolicitud.CANCELADO, idAdmin);
     }
 
-    private Mono<SolicitudDeEliminacionOutputDTO> addState(Long idSolicitud, EstadoSolicitud estado) {
+    private Mono<SolicitudDeEliminacionOutputDTO> addState(Long idSolicitud, EstadoSolicitud estado, Long idAdmin) {
         return this.solicitudRepository.findById(idSolicitud)
                 .switchIfEmpty(Mono.error(new SolicitudNotFoundException(idSolicitud)))
                 .flatMap(s ->
@@ -69,6 +69,7 @@ public class CambioDeEstadoService implements ICambioDeEstadoService {
                                     .estado(estado)
                                     .fechaCambio(LocalDateTime.now())
                                     .solicitud(s)
+                                    .administrador(idAdmin)
                                     .build();
                     s.agregarCambioDeEstado(estadoNuevo);
                     return this.cambioEstadoRepository.save(estadoNuevo)
