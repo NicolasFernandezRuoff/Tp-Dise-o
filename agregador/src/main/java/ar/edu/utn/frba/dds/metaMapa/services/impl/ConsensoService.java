@@ -120,8 +120,7 @@ public class ConsensoService implements IConsensoService {
     private Flux<Hecho> obtenerHechosDeColeccion(Coleccion coleccion) {
         Specification<Hecho> specs = HechoSpecsHelper.isNotEliminado();
         return this.coleccionRepository.findByIdWithCriterios(coleccion.getId())
-                .flatMap(c -> this.hechosProvider.findAllHechos(c, specs))
-                .flatMapMany(Flux::fromIterable);
+                .flatMapMany(c -> this.hechosProvider.findAllHechos(c, specs));
     }
 
 

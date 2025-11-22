@@ -5,13 +5,14 @@ import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.personas.JpaContribuyenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INormalizacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,22 +26,13 @@ import java.util.Optional;
 
 
 @Service
+@RequiredArgsConstructor
 public class HechoService implements IHechoService {
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
     private final INormalizacionService normalizacionService;
     private static final Logger logger = LoggerFactory.getLogger(HechoService.class);
-    private final JpaContribuyenteRepository contribuyenteRepository;
 
-    public HechoService(IHechoRepository hechoRepository,
-                        IFuenteRepository fuenteRepository,
-                        INormalizacionService normalizacionService,
-                        JpaContribuyenteRepository contribuyenteRepository) {
-        this.hechoRepository = hechoRepository;
-        this.normalizacionService = normalizacionService;
-        this.fuenteRepository = fuenteRepository;
-        this.contribuyenteRepository = contribuyenteRepository;
-    }
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
@@ -90,117 +82,22 @@ public class HechoService implements IHechoService {
                 .map(HechoMapper::toDTO);
     }
 
-
     @Override
-    public Mono<List<HechoOutputDTO>> findAll() {
-        return this.hechoRepository.findAll()
-                .map(lista -> lista.stream()
-                                .map(HechoMapper::toDTO)
-                                .toList()
-                        );
+    public Flux<HechoOutputDTO> findAll() {
+         return this.hechoRepository.findAll()
+                .map(HechoMapper::toDTO);
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findByContribuyenteEmail(String email) {
-        System.out.println("========================================");
-        System.out.println("=== [AGREGADOR SERVICE] findByContribuyenteEmail ===");
-        System.out.println("========================================");
-        System.out.println("  - Email recibido: '" + email + "'");
-
-        if (email == null || email.trim().isEmpty()) {
-            System.err.println("  - ERROR: Email es null o vacío");
-            return Mono.just(List.<HechoOutputDTO>of());
-        }
-
-        // Buscar contribuyente por email
-        return Mono.fromCallable(() -> {
-            String emailNormalizado = email.toLowerCase().trim();
-            System.out.println("  - Email normalizado: '" + emailNormalizado + "'");
-            System.out.println("  - Buscando en contribuyenteRepository...");
-
-            Optional<ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente> contribuyenteOpt =
-                contribuyenteRepository.findByEmail(emailNormalizado);
-
-            System.out.println("  - Resultado de búsqueda: " + (contribuyenteOpt.isPresent() ? "ENCONTRADO" : "NO ENCONTRADO"));
-
-            return contribuyenteOpt;
-        })
-        .subscribeOn(Schedulers.boundedElastic())
-        .flatMap(contribuyenteOpt -> {
-            if (contribuyenteOpt.isEmpty()) {
-                System.err.println("========================================");
-                System.err.println("  - WARNING: Contribuyente NO encontrado");
-                System.err.println("  - Email buscado: " + email);
-                System.err.println("  - CAUSA PROBABLE: El usuario existe en auth-sso pero NO en el agregador");
-                System.err.println("  - SOLUCIÓN: Sincronizar usuarios entre auth-sso y agregador");
-                System.err.println("========================================");
-                return Mono.just(List.<HechoOutputDTO>of());
-            }
-
-            ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente contribuyente = contribuyenteOpt.get();
-            System.out.println("  - Contribuyente encontrado:");
-            System.out.println("    * ID: " + contribuyente.getContr_id());
-            System.out.println("    * Email: " + contribuyente.getEmail());
-            System.out.println("    * Nombre: " + contribuyente.getNombre());
-            System.out.println("    * Apellido: " + contribuyente.getApellido());
-
-            // Crear specification para filtrar por contribuyente y no eliminados
-            Specification<ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho> spec =
-                HechoSpecsHelper.hasContribuyente(contribuyente)
-                    .and(HechoSpecsHelper.isNotEliminado());
-
-            System.out.println("  - Buscando hechos en el repositorio...");
-
-            // Buscar hechos con el filtro
-            return this.hechoRepository.findAll(spec)
-                    .map(lista -> {
-                        System.out.println("  - Hechos encontrados: " + lista.size());
-                        if (lista.isEmpty()) {
-                            System.out.println("  - El contribuyente no tiene hechos registrados aún");
-                        } else {
-                            System.out.println("  - Listado de hechos:");
-                            lista.forEach(h -> System.out.println("    * ID: " + h.getId() + ", Título: " + h.getTitulo()));
-                        }
-                        System.out.println("========================================");
-                        return lista.stream()
-                                .map(HechoMapper::toDTO)
-                                .toList();
-                    })
-                    .doOnError(error -> {
-                        System.err.println("========================================");
-                        System.err.println("  - ERROR al buscar hechos en BD");
-                        System.err.println("  - Mensaje: " + error.getMessage());
-                        System.err.println("========================================");
-                        error.printStackTrace();
-                    });
-        })
-        .doOnError(error -> {
-            System.err.println("========================================");
-            System.err.println("  - ERROR GENERAL en findByContribuyenteEmail");
-            System.err.println("  - Mensaje: " + error.getMessage());
-            System.err.println("  - Tipo: " + error.getClass().getName());
-            System.err.println("========================================");
-            error.printStackTrace();
-        });
-    }
-
-    @Override
-    public Mono<List<HechoOutputDTO>> findByContribuyenteId(Long idContribuyente) {
-        System.out.println("=== [AGREGADOR SERVICE] Buscando hechos por ID de contribuyente ===");
-        System.out.println("  - ID del contribuyente: " + idContribuyente);
-
+    public Flux<HechoOutputDTO> findAllByContribuyenteId(Long idContribuyente) {
         // Crear specification para filtrar por ID de contribuyente y no eliminados
-        Specification<ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho> spec =
+        Specification<Hecho> spec =
             HechoSpecsHelper.hasContribuyenteId(idContribuyente)
                 .and(HechoSpecsHelper.isNotEliminado());
 
         // Buscar hechos con el filtro
         return this.hechoRepository.findAll(spec)
-                .map(lista -> {
-                    System.out.println("  - Hechos encontrados: " + lista.size());
-                    return lista.stream()
-                            .map(HechoMapper::toDTO)
-                            .toList();
-                });
+                .doOnComplete(() -> System.out.println("  - Búsqueda de hechos por ID finalizada."))
+                .map(HechoMapper::toDTO);
     }
 }

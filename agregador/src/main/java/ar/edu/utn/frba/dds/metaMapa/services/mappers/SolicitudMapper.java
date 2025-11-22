@@ -23,9 +23,6 @@ public class SolicitudMapper {
         // Obtener idContribuyente: primero del campo persistido, luego del objeto Contribuyente
         Long idContribuyente = solicitud.getIdContribuyente();
         // Si el campo persistido es null, intentar obtenerlo del objeto Contribuyente
-        if (idContribuyente == null && solicitud.getContribuyente() != null) {
-            idContribuyente = solicitud.getContribuyente().getContr_id();
-        }
         
         // Validar que cambioDeEstado no sea null antes de mapear
         CambioDeEstadoOutputDTO estadoRecienteDTO = null;

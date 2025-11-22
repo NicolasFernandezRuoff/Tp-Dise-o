@@ -1,0 +1,39 @@
+package ar.edu.utn.frba.dds.metaMapa.controllers.impl;
+
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Rol;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
+import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
+
+@RestController
+@RequestMapping("/api/agregacion/usuarios")
+@RequiredArgsConstructor
+public class UsuariosController {
+
+    private final IHechoService hechoService;
+    private final ISolicitudService solicitudService;
+
+    @GetMapping("/{idUsuario}/hechos")
+    public Flux<HechoOutputDTO> getHechosPorUsuario(Long idUsuario){
+        return this.hechoService.findAllByContribuyenteId(idUsuario);
+    }
+
+    @GetMapping("/{idUsuario}/solicitudes")
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPorUsuario(@PathVariable Long idUsuario,
+                                                                          Authentication authentication) {
+        JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
+        String rol = (String) token.getTokenAttributes().get("rol");
+        if(rol.equalsIgnoreCase(Rol.ADMIN.toString())) return this.solicitudService.findByAdmin(idUsuario);
+        else return this.solicitudService.findAllByIdContribuyente(idUsuario);
+    }
+
+}

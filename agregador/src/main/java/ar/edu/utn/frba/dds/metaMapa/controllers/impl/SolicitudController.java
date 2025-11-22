@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -80,7 +81,7 @@ public class SolicitudController implements ISolicitudController {
                 });
     }
 
-    /**
+    /** TODO
      * Obtiene el ID del administrador desde auth-sso usando el email del JWT
      */
     private Mono<Long> obtenerIdAdminDesdeJWT(Authentication authentication) {
@@ -126,14 +127,14 @@ public class SolicitudController implements ISolicitudController {
     // Permitir acceso sin autenticación para que el frontend pueda consultar
     @Override
     @GetMapping(PATH_SOLICITUDES)
-    public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {
+    public Flux<SolicitudDeEliminacionOutputDTO> findAll() {
         return solicitudService.findAll();
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @Override
     @GetMapping(PATH_SOLICITUDES + "/admin/{idAdmin}")
-    public Mono<List<SolicitudDeEliminacionOutputDTO>> findByAdmin(@PathVariable Long idAdmin) {
+    public Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(@PathVariable Long idAdmin) {
         return solicitudService.findByAdmin(idAdmin);
     }
 }

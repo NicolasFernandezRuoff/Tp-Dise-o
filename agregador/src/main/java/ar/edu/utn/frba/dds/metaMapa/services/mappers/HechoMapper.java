@@ -41,7 +41,7 @@ public class HechoMapper {
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento())
                 .fechaAlta(hecho.getFechaAlta())
                 .eliminado(hecho.isEliminado())
-                .idContribuyente(hecho.getContribuyente() != null ? hecho.getContribuyente().getContr_id() : null)
+                .idContribuyente(hecho.getIdContribuyente())
                 .updateAt(hecho.getUpdateAt())
                 .build();
     }

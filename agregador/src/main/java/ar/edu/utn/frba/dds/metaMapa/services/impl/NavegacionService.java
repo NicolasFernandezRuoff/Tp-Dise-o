@@ -53,7 +53,6 @@ public class NavegacionService implements INavegacionService {
                                      " con " + c.getFuentes().size() + " fuentes");
                     
                     return this.hechosProvider.findAllHechos(c, specs)
-                            .flatMapMany(Flux::fromIterable)
                             .filter(c::hechoCumpleCriterio)
                             .map(HechoMapper::toDTO)
                             .collectList()

@@ -16,7 +16,7 @@ public class SolicitudEliminacionControllerGraphQL {
 
     @QueryMapping
     public Flux<SolicitudDeEliminacionOutputDTO> findAllSolicitudes() {
-        return this.solicitudService.findAll().flatMapMany(Flux::fromIterable);
+        return this.solicitudService.findAll();
     }
 
     @QueryMapping
@@ -25,7 +25,7 @@ public class SolicitudEliminacionControllerGraphQL {
     }
 
     @QueryMapping
-    public Mono<SolicitudDeEliminacionOutputDTO> findAllSolicitudesFrom(Long idUsuario) {
-        return null; // this.solicitudService.findAll
+    public Flux<SolicitudDeEliminacionOutputDTO> findAllSolicitudesFrom(Long idUsuario) {
+        return this.solicitudService.findAll();
     }
 }

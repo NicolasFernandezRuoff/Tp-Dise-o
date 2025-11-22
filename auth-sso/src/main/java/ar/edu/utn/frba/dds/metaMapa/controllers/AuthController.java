@@ -58,7 +58,7 @@ public class AuthController implements IAuthController {
             String password = credentials.get("password");
 
             Usuario user = loginService.authenticateUser(email, password);
-            String token = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
+            String token = this.generarAccessToken(email, user);
             String refreshToken = jwtUtil.generarRefreshToken(email);
 
             AuthResponseDTO authResponseDTO = AuthResponseDTO.builder()
@@ -91,7 +91,7 @@ public class AuthController implements IAuthController {
             Usuario user = userService.findIfExistUserByEmail(email);
             
             // Generar tokens JWT igual que en el login tradicional
-            String token = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
+            String token = this.generarAccessToken(email, user);;
             String refreshToken = jwtUtil.generarRefreshToken(email);
 
             AuthResponseDTO authResponseDTO = AuthResponseDTO.builder()
@@ -129,7 +129,7 @@ public class AuthController implements IAuthController {
             Usuario user = userService.findIfExistUserByEmail(email);
 
             // Generamos nuevo token
-            String newAccessToken = jwtUtil.generarAccessToken(email, user.getRol().toString(), user.getNombre(), user.getApellido());
+            String newAccessToken = this.generarAccessToken(email, user);
             TokenResponse response = new TokenResponse(newAccessToken, refreshToken.getRefreshToken());
 
             return ResponseEntity.ok(response);
@@ -197,5 +197,8 @@ public class AuthController implements IAuthController {
         }
     }
 
+    private String generarAccessToken(String email, Usuario user) {
+        return jwtUtil.generarAccessToken(email, user);
+    }
 
 }

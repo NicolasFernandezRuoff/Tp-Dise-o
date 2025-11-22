@@ -139,23 +139,13 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente) {
-        System.out.println("========================================");
-        System.out.println("=== [FRONTEND SERVICE FIXES] obtenerHechosPorContribuyente INICIADO ===");
-        System.out.println("========================================");
-        
         // Usar el endpoint del agregador que filtra automáticamente por el contribuyente del token JWT
         // El endpoint /api/agregacion/hechos/mis-hechos obtiene el email del JWT y busca los hechos del contribuyente
         String url = "/api/agregacion/hechos/mis-hechos";
-        System.out.println("=== [FRONTEND SERVICE] Obteniendo hechos del contribuyente ===");
-        System.out.println("  - URL: " + url);
-        System.out.println("  - ID Contribuyente (ignorado): " + idContribuyente);
-        System.out.println("  - Usando endpoint del AGREGADOR, no dinámicas");
-        
+
         try {
-            System.out.println("  - Llamando a webApiCallerService.getList()...");
             List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);
-            System.out.println("  - Respuesta recibida de webApiCallerService");
-            
+
             if (hechos == null) {
                 System.out.println("  - No se encontraron hechos (lista null)");
                 return List.of();

@@ -46,14 +46,16 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findAll(Specification<Hecho> specs) {
+    public Flux<Hecho> findAll(Specification<Hecho> specs) {
         return Mono.fromCallable(() -> jpaHechoRepository.findAll(specs))
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
-    public Mono<List<Hecho>> findAll() {
+    public Flux<Hecho> findAll() {
         return Mono.fromCallable(jpaHechoRepository::findAll)
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     @Override

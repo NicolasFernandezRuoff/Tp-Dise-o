@@ -1,16 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
-import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoAlreadyRequested;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.SolicitudNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.spam.interfaz.ISpamDetector;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.personas.JpaContribuyenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICambioEstadoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
@@ -18,13 +15,14 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.SolicitudMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class SolicitudService implements ISolicitudService {
@@ -34,18 +32,15 @@ public class SolicitudService implements ISolicitudService {
     private final ISpamDetector spamDetector;
     private static final Logger logger = LoggerFactory.getLogger(SolicitudService.class);
     private final ICambioEstadoRepository cambioEstadoRepository;
-    private final JpaContribuyenteRepository contribuyenteRepository;
 
     public SolicitudService(ISolicitudRepository solicitudRepository,
                             IHechoRepository hechoRepository,
                             ISpamDetector spamDetector,
-                            ICambioEstadoRepository cambioEstadoRepository,
-                            JpaContribuyenteRepository contribuyenteRepository) {
+                            ICambioEstadoRepository cambioEstadoRepository) {
         this.solicitudRepository = solicitudRepository;
         this.hechoRepository = hechoRepository;
         this.spamDetector = spamDetector;
         this.cambioEstadoRepository = cambioEstadoRepository;
-        this.contribuyenteRepository = contribuyenteRepository;
         SolicitudDeEliminacion.caracteresMinimos = 20; // Solo de chequeo en pruebas
     }
 
@@ -56,99 +51,39 @@ public class SolicitudService implements ISolicitudService {
                 .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
                 // Permitir múltiples solicitudes de eliminación para el mismo hecho
                 .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
-                .doOnNext(s -> logger.info("Solicitud con ID: {} ha sido guardada por el Contribuyente con ID: {}", s.getId(), s.getContribuyente().getContr_id()))
-                .flatMap(this::loadContribuyenteAndApplyEstado); // cargar contribuyente y aplicar estado
+                .doOnNext(s -> logger.info("Solicitud con ID: {} ha sido guardada por el Contribuyente con ID: {}", s.getId(), s.getIdContribuyente()))
+                .flatMap(this::applyInitialEstadoAndReturnDTO); // aplicar estado
     }
 
-    private Mono<SolicitudDeEliminacionOutputDTO> loadContribuyenteAndApplyEstado(SolicitudDeEliminacion solicitud) {
-        Long idContribuyente = solicitud.getIdContribuyente();
-
-        if (idContribuyente == null) {
-            System.out.println("Solicitud sin contribuyente (anónima)");
-            return applyInitialEstadoAndReturnDTO(solicitud);
-        }
-
-        System.out.println("Buscando contribuyente en BD: ID=" + idContribuyente);
-        Optional<Contribuyente> contribuyenteOpt = contribuyenteRepository.findById(idContribuyente);
-
-        if (contribuyenteOpt.isPresent()) {
-            Contribuyente contribuyente = contribuyenteOpt.get();
-            solicitud.setContribuyente(contribuyente);
-            // Asegurarnos de que el idContribuyente se preserve
-            solicitud.setIdContribuyente(idContribuyente);
-            System.out.println("Contribuyente cargado: ID=" + contribuyente.getContr_id() + ", Email=" + contribuyente.getEmail());
-        } else {
-            System.out.println("Contribuyente no encontrado en BD: ID=" + idContribuyente + " (solicitud con ID pero contribuyente no en BD)");
-            // Asegurarnos de que el idContribuyente se preserve aunque el contribuyente no exista
-            solicitud.setIdContribuyente(idContribuyente);
-        }
-
-        return applyInitialEstadoAndReturnDTO(solicitud);
-    }
-
-    public Mono<List<SolicitudDeEliminacionOutputDTO>> findAll() {
-        System.out.println("=== [SOLICITUD SERVICE - AGREGADOR] Obtener Todas las Solicitudes ===");
+    public Flux<SolicitudDeEliminacionOutputDTO> findAll() {
         return solicitudRepository.findAll()
-                .doOnNext(lista -> System.out.println("Total de solicitudes encontradas: " + lista.size()))
                 .map(lista -> lista.stream()
                         .map(solicitud -> {
-                            System.out.println("  - Procesando solicitud ID=" + solicitud.getId() +
-                                             ", ID Hecho=" + solicitud.getHecho().getId() +
-                                             ", Contribuyente=" + (solicitud.getContribuyente() != null ? "ID=" + solicitud.getContribuyente().getContr_id() : "null"));
                             CambioDeEstado estadoReciente = solicitud.estadoReciente();
-                            if (estadoReciente == null) {
-                                System.err.println("⚠️ Advertencia: Solicitud ID=" + solicitud.getId() +
-                                                " no tiene cambios de estado. Total cambios: " +
-                                                (solicitud.getCambiosDeEstado() != null ? solicitud.getCambiosDeEstado().size() : 0));
-                            } else {
-                                System.out.println("    Estado reciente: " + estadoReciente.getEstado() +
-                                                " (fecha: " + estadoReciente.getFechaCambio() + ")");
-                            }
+                            if (estadoReciente == null) logger.warn("La solicitud con ID: {} no tiene Estado", solicitud.getId());
+
                             return SolicitudMapper.toDTO(solicitud, estadoReciente);
                         })
                         .toList()
-                )
-                .doOnNext(dtoList -> System.out.println( dtoList.size() + " solicitudes mapeadas a DTO"));
+                ).flatMapMany(Flux::fromIterable);
     }
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> findById(Long id){
-        System.out.println("=== [SOLICITUD SERVICE - AGREGADOR] Buscar Solicitud por ID ===");
-        System.out.println("ID Solicitud: " + id);
         return this.solicitudRepository.findById(id)
-                .doOnNext(s -> System.out.println("olicitud encontrada: ID=" + s.getId() +
-                                                 ", ID Hecho=" + s.getHecho().getId() +
-                                                 ", Contribuyente=" + (s.getContribuyente() != null ? "ID=" + s.getContribuyente().getContr_id() : "null")))
                 .map(s -> SolicitudMapper.toDTO(s, s.estadoReciente()))
-                .switchIfEmpty(Mono.error(new RuntimeException("Solicitud no encontrada: ID=" + id)));
-    }
-
-    private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
-        return this.solicitudRepository.findByHecho_Id(hecho.getId())
-                .flatMap(s -> {
-                    logger.warn("El Hecho con ID: {} ya ha solicitado de eliminación previamente ",
-                            s.getHecho().getId());
-                    return Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId()));
-                })
-                .switchIfEmpty(Mono.just(hecho));
+                .switchIfEmpty(Mono.error(new SolicitudNotFoundException(id)));
     }
 
     @Override
-    public Mono<List<SolicitudDeEliminacionOutputDTO>> findByAdmin(Long idAdmin) {
-        System.out.println("=== [SOLICITUD SERVICE - AGREGADOR] Obtener Solicitudes por Administrador ===");
-        System.out.println("ID Administrador: " + idAdmin);
-
+    public Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin) {
+        logger.info("El Admin con ID: {} pidió ver sus solicitudes", idAdmin);
         return cambioEstadoRepository.findByIdAdmin(idAdmin)
-                .doOnNext(cambio -> System.out.println("  - CambioDeEstado encontrado: ID=" + cambio.getId() +
-                        ", idAdmin=" + cambio.getIdAdmin() +
-                        ", estado=" + cambio.getEstado() +
-                        ", idSolicitud=" + (cambio.getSolicitud() != null ? cambio.getSolicitud().getId() : "null")))
                 .map(CambioDeEstado::getSolicitud)
                 .collectList()
-                .doOnNext(solicitudes -> System.out.println("Total de cambios encontrados: " + solicitudes.size()))
                 .map(solicitudes -> {
-                    java.util.Set<Long> idsVistos = new java.util.HashSet<>();
-                    java.util.List<SolicitudDeEliminacion> solicitudesUnicas = solicitudes.stream()
+                    Set<Long> idsVistos = new HashSet<>();
+                    List<SolicitudDeEliminacion> solicitudesUnicas = solicitudes.stream()
                             .filter(s -> {
                                 if (s.getId() == null) return false;
                                 if (idsVistos.contains(s.getId())) {
@@ -167,30 +102,22 @@ public class SolicitudService implements ISolicitudService {
                             })
                             .toList();
                 })
-                .doOnNext(dtoList -> System.out.println(dtoList.size() + " solicitudes mapeadas a DTO"));
+                .flatMapMany(Flux::fromIterable);
     }
 
-    // Método comentado: ahora se permiten múltiples solicitudes de eliminación para el mismo hecho
-    // private Mono<Hecho> checkIfAlreadyRequested(Hecho hecho) {
-    //     System.out.println("Verificando si el hecho ya tiene solicitud...");
-    //     return this.solicitudRepository.findByHecho_Id(hecho.getId())
-    //             .doOnNext(s -> System.out.println(" Hecho ya tiene solicitud: ID Hecho=" + hecho.getId() + ", ID Solicitud=" + s.getId()))
-    //             .flatMap(s ->
-    //                     Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId())))
-    //             .switchIfEmpty(Mono.defer(() -> {
-    //                 System.out.println("Hecho no tiene solicitud previa");
-    //                 return Mono.just(hecho);
-    //             }));
-    // }
+    @Override
+    public Flux<SolicitudDeEliminacionOutputDTO> findAllByIdContribuyente(Long idContribuyente) {
+        return solicitudRepository.findAllByIdContribuyente(idContribuyente)
+                .map(s -> SolicitudMapper.toDTO(s, s.estadoReciente()));
+    }
 
     private Mono<SolicitudDeEliminacionOutputDTO> applyInitialEstadoAndReturnDTO(SolicitudDeEliminacion solicitud) {
-        System.out.println("🔍 Verificando si el motivo es spam...");
         boolean esSpam = spamDetector.esSpam(solicitud.getMotivoDeEliminacion());
         EstadoSolicitud estado = esSpam
                 ? EstadoSolicitud.RECHAZADO_SPAM
                 : EstadoSolicitud.PENDIENTE;
 
-        System.out.println("Estado inicial: " + estado + (esSpam ? " (spam detectado)" : " (no es spam)"));
+        logger.info("Estado inicial: {}{}", estado, esSpam ? " (spam detectado)" : " (no es spam)");
 
         CambioDeEstado cambio = CambioDeEstado.builder()
                 .fechaCambio(LocalDateTime.now())
@@ -199,12 +126,6 @@ public class SolicitudService implements ISolicitudService {
                 .build();
 
         solicitud.agregarCambioDeEstado(cambio);
-
-        System.out.println("Guardando solicitud en BD...");
-        System.out.println("  - ID Hecho: " + solicitud.getHecho().getId());
-        System.out.println("  - Contribuyente: " + (solicitud.getContribuyente() != null ? "ID=" + solicitud.getContribuyente().getContr_id() : "null"));
-        System.out.println("  - Cambios de estado antes de guardar: " + solicitud.getCambiosDeEstado().size());
-        System.out.println("  - Cambio a guardar: estado=" + cambio.getEstado() + ", fecha=" + cambio.getFechaCambio());
 
         // Guardamos la solicitud junto con el cambio persistido (se puede asi gracias al CASCADE)
         return solicitudRepository.save(solicitud)

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -48,7 +49,7 @@ public interface ISolicitudController {
      *
      * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con la lista de todas las solicitudes.
      */
-    Mono<List<SolicitudDeEliminacionOutputDTO>> findAll();
+    Flux<SolicitudDeEliminacionOutputDTO> findAll();
 
     /**
      * Obtiene todas las solicitudes gestionadas por un administrador específico.
@@ -56,5 +57,5 @@ public interface ISolicitudController {
      * @param idAdmin ID del administrador.
      * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con las solicitudes gestionadas por el administrador.
      */
-    Mono<List<SolicitudDeEliminacionOutputDTO>> findByAdmin(Long idAdmin);
+    Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin);
 }

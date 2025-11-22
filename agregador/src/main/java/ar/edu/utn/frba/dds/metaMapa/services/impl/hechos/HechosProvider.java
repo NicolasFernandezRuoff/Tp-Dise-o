@@ -28,32 +28,26 @@ public class HechosProvider {
         this.hechoConsensuadoRepository = hechoConsensuadoRepository;
     }
 
-    public Mono<List<Hecho>> findAllHechos(Coleccion c, Specification<Hecho> specs) {
+    public Flux<Hecho> findAllHechos(Coleccion c, Specification<Hecho> specs) {
         return this.findHechosPerFuente(c.getFuentes(), specs)
-                    .flatMapMany(Flux::fromIterable)
-                    .filter(c::hechoCumpleCriterio)
-                    .collectList();
+                    .filter(c::hechoCumpleCriterio);
     }
 
-    public Mono<List<Hecho>> findHechosPerFuente(List<Fuente> fuentes, Specification<Hecho> specs) {
+    public Flux<Hecho> findHechosPerFuente(List<Fuente> fuentes, Specification<Hecho> specs) {
         if (fuentes == null || fuentes.isEmpty()) {
-            return Mono.just(List.of());
+            return Flux.empty();
         }
 
         List<Long> ids = fuentes.stream()
                 .map(Fuente::getId)
                 .toList();
 
-        System.out.println("[HechosProvider] Buscando hechos con fuentes IDs: " + ids);
-        fuentes.forEach(f -> System.out.println("  - Fuente ID=" + f.getId() + ", tipoFuente=" + f.getTipoFuente() + ", idExterno=" + f.getIdFuenteExterna()));
-
         Specification<Hecho> specFuentes = (root, query, cb) ->
                 root.get("fuente").get("id").in(ids);
 
         Specification<Hecho> specFinal = specs.and(specFuentes);
 
-        return this.hechoRepository.findAll(specFinal)
-                .doOnNext(hechos -> System.out.println("[HechosProvider] Encontrados " + hechos.size() + " hechos en BD para fuentes " + ids));
+        return this.hechoRepository.findAll(specFinal);
     }
 
     public Flux<Hecho> findHechosConsensuados(Long idColeccion, Specification<Hecho> specs) {
@@ -67,8 +61,7 @@ public class HechosProvider {
                             root.get("id").in(ids);
                     Specification<Hecho> specFinal = specs.and(specIds);
 
-                    return hechoRepository.findAll(specFinal)
-                            .flatMapMany(Flux::fromIterable);
+                    return hechoRepository.findAll(specFinal);
                 });
     }
 

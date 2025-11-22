@@ -51,9 +51,9 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findAll(Specification<Hecho> specs) {
+    public Flux<Hecho> findAll(Specification<Hecho> specs) {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
-        return Mono.justOrEmpty(hechosBuscados);
+        return null;
     }
 
     @Override
@@ -62,7 +62,7 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findAll() { return null; }
+    public Flux<Hecho> findAll() { return null; }
 
 
 }

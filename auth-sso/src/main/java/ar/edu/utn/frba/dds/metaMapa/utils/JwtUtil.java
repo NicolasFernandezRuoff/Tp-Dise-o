@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.utils;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.Usuario;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -23,16 +24,17 @@ public class JwtUtil {
         this.key = Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generarAccessToken(String email, String rol, String nombre, String apellido) {
+    public String generarAccessToken(String email, Usuario user) {
         return Jwts.builder()
                 .setSubject(email)
                 .setIssuer("gestion-alumnos-server")
                 .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY))
                 .signWith(key)
                 .claim("email", email)
-                .claim("rol", rol)
-                .claim("nombre", nombre)
-                .claim("apellido", apellido)
+                .claim("rol", user.getRol())
+                .claim("nombre", user.getNombre())
+                .claim("apellido", user.getApellido())
+                .claim("id", user.getId())
                 .compact();
     }
 
