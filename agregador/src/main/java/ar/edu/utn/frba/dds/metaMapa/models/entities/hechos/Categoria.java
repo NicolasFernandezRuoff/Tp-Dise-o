@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,6 +22,9 @@ public class Categoria {
 
     @Column(name = "descripcion", columnDefinition = "TEXT", unique = true)
     private String descripcion;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 
     public Categoria(String descripcion) {
         this.descripcion = descripcion;

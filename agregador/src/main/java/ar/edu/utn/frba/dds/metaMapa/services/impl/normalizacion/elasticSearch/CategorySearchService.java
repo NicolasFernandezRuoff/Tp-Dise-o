@@ -14,12 +14,15 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class CategorySearchService {
     private final ElasticsearchClient esClient;
     private final AdapterJpaCategoriaRepository categoryRepository;
+    private final LocalDateTime lastSync = LocalDateTime.MIN;
     private static final Logger logger = LoggerFactory.getLogger(CategorySearchService.class);
 
     public CategorySearchService(ElasticsearchClient esClient,
@@ -50,8 +53,7 @@ public class CategorySearchService {
     }
 
     public Mono<Void> syncCategories() {
-        return this.categoryRepository.findAll()
-                .flatMapMany(Flux::fromIterable)
+        return this.categoryRepository.findByCreatedAtAfter(lastSync)
                 .map(c -> CategoriaOutputDTO.builder()
                         .categoria(c.getDescripcion())
                         .id(c.getId())

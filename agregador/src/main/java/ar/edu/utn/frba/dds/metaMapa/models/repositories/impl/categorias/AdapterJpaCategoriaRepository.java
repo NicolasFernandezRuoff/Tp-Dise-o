@@ -8,6 +8,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -66,5 +67,11 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
         return Mono.fromRunnable(jpaCategoriaRepository::deleteAll)
                 .subscribeOn(Schedulers.boundedElastic())
                 .then();
+    }
+
+    public Flux<Categoria> findByCreatedAtAfter(LocalDateTime createdAt) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findAllByCreatedAtAfter(createdAt))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 }

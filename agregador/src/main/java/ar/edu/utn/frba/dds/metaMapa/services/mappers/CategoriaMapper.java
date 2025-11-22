@@ -4,10 +4,13 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDT
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 
+import java.time.LocalDateTime;
+
 public class CategoriaMapper {
     public static Categoria toDomain(CategoriaInputDTO categoriaDTO) {
         Categoria categoria = new Categoria();
         categoria.setDescripcion(categoriaDTO.getCategoria());
+        categoria.setCreated_at(LocalDateTime.now());
         return categoria;
     }
 
