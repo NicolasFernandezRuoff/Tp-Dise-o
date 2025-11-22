@@ -4,6 +4,7 @@ package ar.edu.utn.frba.dds.metaMapa.config; // (El paquete de tu Agregador)
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity; // <-- ¡Reactivo!
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity; // <-- ¡Reactivo!
 import org.springframework.security.config.web.server.ServerHttpSecurity; // <-- ¡Reactivo!
@@ -32,6 +33,21 @@ public class SecurityConfig {
         http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
+
+                        // -- Rutas Publicas -- Hay que permitirlas ya que, de lo contrario, se bloquearan al no tener un jwt
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/agregacion/colecciones",
+                                "/api/agregacion/colecciones/{id}",
+                                "/api/agregacion/colecciones/{id}/hechos",
+                                "/api/agregacion/navegacion/colecciones/{idColeccion}/**",
+                                "/api/agregacion/navegacion/hechos/{idHecho}",
+                                "/api/agregacion/categorias/**",
+                                "/api/agregacion/fuentes/{id}/hechos",
+                                "/api/agregacion/fuentes",
+                                "/api/agregacion/tipos-fuente"
+                        ).permitAll()
+
+                        // Zero Trust --> Como MINIMO deben estar autenticadas
                         // 3. Todas las rutas del agregador requieren autenticación
                         .anyExchange().authenticated()
                 )

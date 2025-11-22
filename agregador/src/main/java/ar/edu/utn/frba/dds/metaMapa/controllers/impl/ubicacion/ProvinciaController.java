@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Provincia;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPaisRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.ProvinciasAdapterGeoref;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +31,7 @@ public class ProvinciaController implements IProvinciaController {
         this.paisRepository = paisRepository;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @PostMapping
     public Flux<ProvinciaOutputDTO> uploadProvincias() {
@@ -50,6 +52,7 @@ public class ProvinciaController implements IProvinciaController {
     }
 
     @Override
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Flux<ProvinciaOutputDTO> findAllProvincias() {
         return this.provinciaRepository.findAll()
