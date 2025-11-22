@@ -10,11 +10,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.util.List;
 
 public class ProxyAdapter extends FuenteHechosAdapter implements IProxyAdapter {
     private static final ProxyAdapter instance = new ProxyAdapter();
     private static final Logger logger = LoggerFactory.getLogger(ProxyAdapter.class);
+
+    private static final Duration PROXY_TIMEOUT = Duration.ofSeconds(10);
 
     private ProxyAdapter() {}
 
@@ -26,6 +29,7 @@ public class ProxyAdapter extends FuenteHechosAdapter implements IProxyAdapter {
                 .uri(uri)
                 .retrieve()
                 .bodyToFlux(ColeccionInputDTO.class)
+                .timeout(PROXY_TIMEOUT)
                 .map(ColeccionMapper::toDomain)
                 .onErrorResume(e -> {
                     logger.info("Error al querer consumir Colecciones de Proxy");
@@ -33,7 +37,7 @@ public class ProxyAdapter extends FuenteHechosAdapter implements IProxyAdapter {
                     return Mono.error(e);
                 })
                 .collectList()
-                .block();
+                .block(PROXY_TIMEOUT);
     }
 
     public static ProxyAdapter getInstance() {

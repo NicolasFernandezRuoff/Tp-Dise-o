@@ -54,7 +54,7 @@ public class Coleccion {
     @Enumerated(EnumType.STRING)
     @Column(name="algoritmo_consenso", nullable = false)
     private AlgoritmoConsenso algoritmoConsenso;
-    {}
+
     @Transient
     private IAlgoritmoConsenso algoritmoConsensoType; // Converter
 
@@ -63,6 +63,10 @@ public class Coleccion {
     }
 
     public boolean hechoCumpleCriterio(Hecho hecho) {
+        // Si no hay criterios, todos los hechos cumplen (vacuous truth)
+        if (criterios == null || criterios.isEmpty()) {
+            return true;
+        }
         return criterios.stream().allMatch(criterio -> criterio.cumpleCriterio(hecho));
     }
 

@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos;
 
-import lombok.Builder;
-import lombok.Data;
-import lombok.Getter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class FiltrosDTO {
     private List<String> categorias;
     private List<String> titulos;

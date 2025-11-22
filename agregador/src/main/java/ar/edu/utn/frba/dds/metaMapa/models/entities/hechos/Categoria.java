@@ -20,7 +20,7 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "descripcion", columnDefinition = "TEXT", unique = true)
+    @Column(name = "descripcion", length = 255, unique = true)
     private String descripcion;
 
     @Column(name = "created_at")

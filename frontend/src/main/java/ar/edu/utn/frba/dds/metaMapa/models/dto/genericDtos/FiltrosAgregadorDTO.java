@@ -17,9 +17,15 @@ public class FiltrosAgregadorDTO {
     private List<String> provincias;
     private List<String> municipios;
     private List<String> localidades;
+    private List<Long> fuentes;
 
+    @Builder.Default
     private Optional<String> fechaInicio = Optional.empty();
+    @Builder.Default
     private Optional<String> fechaFin = Optional.empty();
+    
+    @Builder.Default
+    private Boolean modoCurado = false; // true = curado, false = irrestricto
 
     public List<String> getCategorias() {
         return categorias == null ? List.of() : categorias;
@@ -39,5 +45,13 @@ public class FiltrosAgregadorDTO {
 
     public List<String> getLocalidades() {
         return localidades == null ? List.of() : localidades;
+    }
+    
+    public List<Long> getFuentes() {
+        return fuentes == null ? List.of() : fuentes;
+    }
+    
+    public Boolean getModoCurado() {
+        return modoCurado != null ? modoCurado : false;
     }
 }

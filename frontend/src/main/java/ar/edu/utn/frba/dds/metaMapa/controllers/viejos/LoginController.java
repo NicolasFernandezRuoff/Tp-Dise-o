@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
 /*
+import ar.edu.utn.frba.dds.metaMapa.models.dto.ContribuyenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.IUsuariosService;
+package ar.edu.utn.frba.dds.metaMapa.controllers.viejos;
+
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuariosService;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +44,12 @@ public class LoginController {
 
             return "redirect:/";
         } catch (Exception e) {
+            // Verificar si es un error de usuario ya existente
+            if (e.getCause() != null && e.getCause() instanceof ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException) {
+                return "redirect:/login?error=userExists";
+            } else if (e.getMessage() != null && e.getMessage().toLowerCase().contains("ya existe")) {
+                return "redirect:/login?error=userExists";
+            }
             return "redirect:/login?error=true";
         }
     }

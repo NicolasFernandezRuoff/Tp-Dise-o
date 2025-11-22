@@ -1,12 +1,10 @@
 
-package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro;
+package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.FiltroAND;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.FiltroOR;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.filtro.patronCriteria.FiltroNOT;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import jakarta.persistence.*;
-import lombok.Getter;
 
 
 public abstract class Filtro {

@@ -2,14 +2,30 @@ package ar.edu.utn.frba.dds.metaMapa.service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.RefreshTokenDTO;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 /**
  * Servicio genérico para hacer llamadas HTTP con manejo automático de tokens
@@ -43,7 +59,8 @@ public class WebApiCallerService {
             // Primer intento con el token actual
             return apiCall.execute(accessToken);
         } catch (WebClientResponseException e) {
-            if ((e.getStatusCode() == HttpStatus.UNAUTHORIZED || e.getStatusCode() == HttpStatus.FORBIDDEN) && refreshToken != null) {
+            // IMPORTANTE: Solo intentar refresh en 401 (token expirado), NO en 403 (sin permisos)
+            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED && refreshToken != null) {
                 try {
                     // Token expirado, intentar refresh
                     AuthResponseDTO newTokens = refreshToken(refreshToken);
@@ -53,6 +70,10 @@ public class WebApiCallerService {
                 } catch (Exception refreshError) {
                     throw new RuntimeException("Error al refrescar token y reintentar: " + refreshError.getMessage(), refreshError);
                 }
+            }
+            // 403 Forbidden = Usuario autenticado pero sin permisos (no intentar refresh)
+            if(e.getStatusCode() == HttpStatus.FORBIDDEN){
+                throw new RuntimeException("No tienes permisos para acceder a este recurso");
             }
             if(e.getStatusCode() == HttpStatus.NOT_FOUND){
                 throw new RuntimeException("Recurso no encontrado (404): " + e.getMessage());
@@ -79,21 +100,87 @@ public class WebApiCallerService {
     }
 
     /**
+     * Ejecuta una llamada HTTP GET SIN autenticación (para endpoints públicos)
+     */
+    public <T> T getPublic(String url, Class<T> responseType) {
+        System.out.println("[WebApiCallerService.getPublic] URL recibida: " + url);
+        System.out.println("[WebApiCallerService.getPublic] Llamando sin autenticación...");
+        
+        try {
+            return webClientGateway
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(responseType)
+                    .block();
+        } catch (Exception e) {
+            System.err.println("[WebApiCallerService.getPublic] Error sin autenticación: " + e.getMessage());
+            throw new RuntimeException("Error en llamada sin autenticación: " + e.getMessage(), e);
+        }
+    }
+
+
+
+
+    /**
      * Ejecuta una llamada HTTP GET que retorna una lista
      */
     public <T> java.util.List<T> getList(String url, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken -> {
+            System.out.println("[WebApiCallerService.getList] URL recibida: " + url);
+            System.out.println("[WebApiCallerService.getList] Construyendo petición GET...");
+            
+            return webClientGateway
+                    .get()
+                    .uri(url)
+                    .header("Authorization", "Bearer " + accessToken)
+                    .retrieve()
+                    .bodyToFlux(responseType)
+                    .collectList()
+                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getList] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
+                    .doOnError(error -> System.err.println("[WebApiCallerService.getList] Error en petición: " + error.getMessage()))
+                    .block();
+        });
+    }
+
+    /**
+     * Ejecuta una llamada HTTP GET que retorna una lista SIN autenticación (para endpoints públicos)
+     */
+    public <T> java.util.List<T> getListPublic(String url, Class<T> responseType) {
+        System.out.println("[WebApiCallerService.getListPublic] URL recibida: " + url);
+        System.out.println("[WebApiCallerService.getListPublic] Llamando sin autenticación...");
+        
+        try {
+            return webClientGateway
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToFlux(responseType)
+                    .collectList()
+                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getListPublic] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
+                    .doOnError(error -> System.err.println("[WebApiCallerService.getListPublic] Error en petición: " + error.getMessage()))
+                    .block();
+        } catch (Exception e) {
+            System.err.println("[WebApiCallerService.getListPublic] Error sin autenticación: " + e.getMessage());
+            throw new RuntimeException("Error en llamada sin autenticación: " + e.getMessage(), e);
+        }
+    }
+
+    public <T> List<T> getListMono(String url, Class<T> responseType) {
+        ParameterizedTypeReference<List<T>> typeRef = ParameterizedTypeReference.forType(
+                ResolvableType.forClassWithGenerics(List.class, responseType).getType()
+        );
+
         return executeWithTokenRetry(accessToken ->
                 webClientGateway
                         .get()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
                         .retrieve()
-                        .bodyToFlux(responseType)
-                        .collectList()
+                        .bodyToMono(typeRef)
                         .block()
         );
     }
-
     /**
      * Ejecuta una llamada HTTP GET con un token específico (sin usar sesión)
      */
@@ -120,9 +207,54 @@ public class WebApiCallerService {
                         .post()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
-                        .bodyValue(body)
+                        .bodyValue(body != null ? body : "")
                         .retrieve()
                         .bodyToMono(responseType)
+                        .block()
+        );
+    }
+
+    public <T> T postMultiPartReactive(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .post()
+                        .uri(url)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .body(BodyInserters.fromMultipartData(parts))
+                        .retrieve()
+                        .bodyToMono(responseType)
+                        .block()
+        );
+    }
+
+    public <T> T putMultiPart(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .put()
+                        .uri(url)
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .body(BodyInserters.fromMultipartData(parts))
+                        .retrieve()
+                        .bodyToMono(responseType)
+                        .block()
+        );
+    }
+
+    /**
+     * Ejecuta una llamada HTTP POST que retorna una lista
+     */
+    public <T> java.util.List<T> postList(String url, Object body, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .post()
+                        .uri(url)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .bodyValue(body != null ? body : "")
+                        .retrieve()
+                        .bodyToFlux(responseType)
+                        .collectList()
                         .block()
         );
     }
@@ -136,7 +268,23 @@ public class WebApiCallerService {
                         .put()
                         .uri(url)
                         .header("Authorization", "Bearer " + accessToken)
-                        .bodyValue(body)
+                        .bodyValue(body != null ? body : "")
+                        .retrieve()
+                        .bodyToMono(responseType)
+                        .block()
+        );
+    }
+
+    /**
+     * Ejecuta una llamada HTTP PATCH
+     */
+    public <T> T patch(String url, Object body, Class<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .patch()
+                        .uri(url)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .bodyValue(body != null ? body : "")
                         .retrieve()
                         .bodyToMono(responseType)
                         .block()

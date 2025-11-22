@@ -30,4 +30,12 @@ public interface ISolicitudService {
      * @return Mono<SolicitudDeEliminacionOutputDTO> de la solicitud buscada.
      */
     Mono<SolicitudDeEliminacionOutputDTO> findById(Long id);
+
+    /**
+     * Obtiene todas las solicitudes gestionadas por un administrador específico.
+     *
+     * @param idAdmin ID del administrador.
+     * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con las solicitudes gestionadas por el administrador.
+     */
+    Mono<List<SolicitudDeEliminacionOutputDTO>> findByAdmin(Long idAdmin);
 }

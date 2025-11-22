@@ -36,5 +36,6 @@ public class HechoDTO {
     private boolean eliminado;
     private List<String> multimedia;
     private Long idContribuyente;
+    private String emailContribuyente;
     private LocalDateTime updateAt;
 }

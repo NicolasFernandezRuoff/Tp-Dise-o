@@ -25,33 +25,10 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-<!-- Layout principal con sidebar -->
-<div class="Organizacion flex-grow-1">
-    <div class="sidebar">
-        <ul class="list-unstyled">
-            <li><a th:href="@{/}"><i class="bi bi-house-door items-sidebar"></i> Inicio</a></li>
-        </ul>
-
-        <div class="section-title">Hechos</div>
-        <ul class="list-unstyled">
-            <li><a href="#"><i class="bi bi-info-circle"></i> Ver Detalles</a></li>
-            <li><a th:href="@{/hechos/cargaDeHechos}"><i class="bi bi-upload"></i> Cargar Hecho</a></li>
-        </ul>
-
-        <div class="section-title">Explorar</div>
-        <ul class="list-unstyled">
-            <li><a th:href="@{/mapa}"><i class="bi bi-map"></i> Mapa</a></li>
-            <li><a th:href="@{/contactenos}"><i class="bi bi-envelope"></i> Contacto / Soporte</a></li>
-        </ul>
-
-        <div class="section-title">Tus Hechos</div>
-        <ul class="list-unstyled">
-            <li><a th:href="@{/administrador}"><i class="bi bi-gear"></i> Administrar hechos</a></li>
-        </ul>
-    </div>
-
+<!-- Layout principal sin sidebar -->
+<div class="flex-grow-1">
     <!-- Contenido principal -->
-    <div class="main-content container-fluid estructura">
+    <div class="container estructura py-4" style="max-width: 1200px;">
                 <div class="mb-5 p-4 border rounded shadow-sm bg-white">
 
                     <form th:action="@{/hechos/{id}/solicitudes/modificacion(id=${hecho.id})}" method="post" id="formModificacion">
@@ -67,9 +44,9 @@
 
                         <!-- Categoría -->
                         <p class="text-muted mb-3">
-                            <span id="categoriaTexto" th:text="${hecho.categoria.categoria}"></span>
+                            <span id="categoriaTexto" th:text="${hecho.categoria}"></span>
                             <input type="text" id="categoriaInput" class="form-control d-none w-50"
-                                   name="solicitudDehecho.categoria.categoria" th:value="${hecho.categoria.categoria}">
+                                   name="solicitudDehecho.categoria.categoria" th:value="${hecho.categoria}">
                         </p>
 
                         <!-- Descripción -->
@@ -89,9 +66,11 @@
 
                             <!-- Vista de solo texto -->
                             <p id="ubicacionTexto">
-                                <strong th:text="${hecho.ubicacion.calle}"></strong>
-                                <span th:text="${hecho.ubicacion.altura}"></span>,
-                                <span th:text="${hecho.ubicacion.localidad.nombre}"></span>
+                                <strong th:text="${hecho.ubicacion?.calle ?: 'Desconocida'}"></strong>
+                                <span th:text="${hecho.ubicacion?.altura ?: ''}"></span>
+                                <span th:if="${hecho.ubicacion?.localidad != null}">
+                                    , <span th:text="${hecho.ubicacion.localidad.nombre}"></span>
+                                </span>
                             </p>
 
                             <!-- Vista editable -->
@@ -101,35 +80,35 @@
                                         <label class="form-label">Calle</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.calle"
-                                               th:value="${hecho.ubicacion.calle}">
+                                               th:value="${hecho.ubicacion?.calle}">
                                     </div>
 
                                     <div class="col-md-2">
                                         <label class="form-label">Altura</label>
                                         <input type="number" class="form-control"
                                                name="solicitudDehecho.ubicacion.altura"
-                                               th:value="${hecho.ubicacion.altura}">
+                                               th:value="${hecho.ubicacion?.altura}">
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-label">Localidad</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.localidad.nombre"
-                                               th:value="${hecho.ubicacion.localidad.nombre}">
+                                               th:value="${hecho.ubicacion?.localidad?.nombre}">
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-label">Latitud</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.latitud"
-                                               th:value="${hecho.ubicacion.latitud}">
+                                               th:value="${hecho.ubicacion?.latitud}">
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-label">Longitud</label>
                                         <input type="text" class="form-control"
                                                name="solicitudDehecho.ubicacion.longitud"
-                                               th:value="${hecho.ubicacion.longitud}">
+                                               th:value="${hecho.ubicacion?.longitud}">
                                     </div>
                                 </div>
                             </div>
@@ -151,15 +130,8 @@
                         </div>
 
                         <div class="d-flex gap-2 mb-4 botones-hecho">
-                            <button sec:authorize="isAuthenticated()"
-                                    type="button"
-                                    id="btnSolicitarModificacion"
-                                    class="btn btn-modidificaion">
-                                <i class="bi bi-pencil"></i> Solicitar Modificación
-                            </button>
-
-                            <button sec:authorize="isAuthenticated()"
-                                    type="button"
+                            <!-- Botón de eliminación visible para todos los usuarios -->
+                            <button type="button"
                                     id="btnSolicitarEliminacion"
                                     class="btn btn-eliminacion"
                                     data-bs-toggle="modal"
@@ -185,27 +157,49 @@
                         </div>
                     </div>
                     </form>
-                    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
-                        <div class="modal-dialog">
+                    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
-                                <form th:action="@{/solicitudes/eliminacion}" method="post" id="eliminacion">
+                                <form th:action="@{/solicitudes/eliminacion}" method="post">
                                     <input type="hidden" name="idHecho" th:value="${hecho.id}" />
-
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="modalEliminarLabel">Solicitud de Eliminación</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    
+                                    <div class="modal-header bg-danger text-white">
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" 
+                                                data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
-
+                                    
                                     <div class="modal-body">
-                                        <div class="mb-3">
-                                            <label for="motivo" class="col-form-label">Motivo de eliminación:</label>
-                                            <textarea class="form-control" id="motivo" name="motivoDeEliminacion"></textarea>
+                                        <div class="alert alert-warning">
+                                            <i class="bi bi-info-circle"></i> 
+                                            <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
+                                        </div>
+                                        
+                                        <h6 th:text="${hecho.titulo}">Título del hecho</h6>
+                                        
+                                        <div class="mb-3 mt-3">
+                                            <label for="motivo" class="form-label">
+                                                Motivo de eliminación <span class="text-danger">*</span>
+                                            </label>
+                                            <textarea class="form-control" 
+                                                      id="motivo" 
+                                                      name="motivoDeEliminacion"
+                                                      rows="4"
+                                                      placeholder="Explica el motivo por el cual solicitas la eliminación..."
+                                                      required></textarea>
+                                            <small class="text-muted">Mínimo 10 caracteres</small>
                                         </div>
                                     </div>
-
+                                    
                                     <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            <i class="bi bi-x-circle"></i> Cancelar
+                                        </button>
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="bi bi-trash"></i> Enviar Solicitud
+                                        </button>
                                     </div>
                                 </form>
                             </div>

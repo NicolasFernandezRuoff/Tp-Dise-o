@@ -24,6 +24,21 @@ public interface IHechoService {
      */
     Mono<List<HechoOutputDTO>> findAll();
 
+    /**
+     * Obtiene todos los hechos de un contribuyente por su email.
+     *
+     * @param email Email del contribuyente
+     * @return Mono<List<HechoOutputDTO>> con los hechos del contribuyente
+     */
+    Mono<List<HechoOutputDTO>> findByContribuyenteEmail(String email);
+
+    /**
+     * Obtiene todos los hechos de un contribuyente por su ID.
+     *
+     * @param idContribuyente ID del contribuyente
+     * @return Mono<List<HechoOutputDTO>> con los hechos del contribuyente
+     */
+    Mono<List<HechoOutputDTO>> findByContribuyenteId(Long idContribuyente);
 
     Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs);
 }

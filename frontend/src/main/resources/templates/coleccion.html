@@ -91,6 +91,50 @@
                     </select>
                 </div>
 
+                <!-- Fuentes -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-database"></i> Fuentes
+                    </label>
+                    <select class="form-select select2" name="fuentes" multiple data-placeholder="Filtrar por fuente...">
+                        <option th:each="fuente : ${fuentes}"
+                                th:value="${fuente.idExterno}"
+                                th:text="${fuente.tipoFuente + ' - ID: ' + fuente.idExterno}"
+                                th:selected="${param.fuentes != null and param.fuentes.contains(fuente.idExterno)}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Modo de navegación -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-filter-circle"></i> Modo de Navegación
+                    </label>
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="modoCuradoSwitch" 
+                               name="modoCurado" value="true"
+                               th:checked="${param.modoCurado != null and param.modoCurado}">
+                        <label class="form-check-label" for="modoCuradoSwitch">
+                            <span id="modoLabel">
+                                <span th:if="${param.modoCurado != null and param.modoCurado}" class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Modo Curado
+                                </span>
+                                <span th:unless="${param.modoCurado != null and param.modoCurado}" class="badge bg-info">
+                                    <i class="bi bi-globe"></i> Modo Irrestricto
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    <small class="text-muted d-block mt-1">
+                        <span th:if="${param.modoCurado != null and param.modoCurado}">
+                            Solo hechos verificados y aprobados
+                        </span>
+                        <span th:unless="${param.modoCurado != null and param.modoCurado}">
+                            Todos los hechos disponibles
+                        </span>
+                    </small>
+                </div>
+
                 <!-- Fechas -->
                 <div class="col-lg-4 col-md-6">
                     <label class="form-label fw-semibold">Fecha desde</label>
@@ -147,11 +191,23 @@
 
     <!-- Lista de Hechos -->
     <div class="container my-4 buscador-principal">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="tituloColeccion mb-0" th:text="${coleccion.titulo}">Hechos</h3>
+        <div class="d-flex justify-content-center align-items-center mb-3">
+            <h3 class="tituloColeccion mb-0 text-center" th:text="${coleccion.titulo}">Hechos</h3>
         </div>
 
-        <div id="mainRow" class="row g-3">
+        <!-- Mensaje cuando no hay hechos -->
+        <div th:if="${hechos == null or #lists.isEmpty(hechos)}" 
+             class="text-center p-5">
+            <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+            <h4 class="text-secondary">No hay hechos asociados para mostrar</h4>
+            <p class="text-muted fs-5">
+                Esta colección no tiene hechos que cumplan con los criterios de pertenencia, 
+                o no se han aplicado filtros para mostrar resultados.
+            </p>
+        </div>
+
+        <!-- Lista de hechos -->
+        <div id="mainRow" class="row g-3" th:if="${hechos != null and !#lists.isEmpty(hechos)}">
             <div id="hechosColumna" class="col-12">
                 <div class="row g-3">
                     <div class="col-md-6" th:each="hecho : ${hechos}">
@@ -168,6 +224,59 @@
                             </button>
                         </form>
                     </div>
+
+                    <!-- Modal de solicitud de eliminación -->
+                    <div th:each="hecho : ${hechos}" class="modal fade" th:id="'modalSolicitarEliminacionColeccion' + ${hecho.id}" 
+                             tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form th:action="@{/solicitudes/eliminacion}" method="post">
+                                        <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+                                        
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" 
+                                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        
+                                        <div class="modal-body">
+                                            <div class="alert alert-warning">
+                                                <i class="bi bi-info-circle"></i> 
+                                                <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
+                                            </div>
+                                            
+                                            <h6 th:text="${hecho.titulo}">Título del hecho</h6>
+                                            
+                                            <div class="mb-3 mt-3">
+                                                <label for="motivoEliminacion" class="form-label">
+                                                    Motivo de eliminación <span class="text-danger">*</span>
+                                                </label>
+                                                <textarea class="form-control" 
+                                                          th:id="'motivoEliminacion' + ${hecho.id}"
+                                                          name="motivoDeEliminacion" 
+                                                          rows="5" 
+                                                          placeholder="Explica por qué solicitas la eliminación de este hecho..."
+                                                          required></textarea>
+                                                <div class="form-text">
+                                                    Proporciona una razón clara para que el administrador pueda evaluar tu solicitud.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                Cancelar
+                                            </button>
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="bi bi-send"></i> Enviar Solicitud
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                 </div>
             </div>
         </div>
@@ -185,5 +294,26 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <script th:src="@{/js/coleccion.js}" defer></script>
+
+<script>
+    // Script para actualizar dinámicamente el label del modo de navegación
+    document.addEventListener('DOMContentLoaded', function() {
+        const modoCuradoSwitch = document.getElementById('modoCuradoSwitch');
+        const modoLabel = document.getElementById('modoLabel');
+        
+        if (modoCuradoSwitch && modoLabel) {
+            modoCuradoSwitch.addEventListener('change', function() {
+                if (this.checked) {
+                    modoLabel.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle"></i> Modo Curado</span>';
+                    this.nextElementSibling.nextElementSibling.innerHTML = 'Solo hechos verificados y aprobados';
+                } else {
+                    modoLabel.innerHTML = '<span class="badge bg-info"><i class="bi bi-globe"></i> Modo Irrestricto</span>';
+                    this.nextElementSibling.nextElementSibling.innerHTML = 'Todos los hechos disponibles';
+                }
+            });
+        }
+
+    });
+</script>
 </body>
 </html>

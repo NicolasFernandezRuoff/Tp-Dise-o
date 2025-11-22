@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,6 +15,7 @@ public abstract class FuenteHechosAdapter {
     private static final Logger logger = LoggerFactory.getLogger(FuenteHechosAdapter.class);
 
     protected WebClient webClient;
+    private static final Duration FUENTE_TIMEOUT = Duration.ofSeconds(10);
 
     protected FuenteHechosAdapter() {
         this.webClient = WebClient.create();
@@ -34,8 +36,9 @@ public abstract class FuenteHechosAdapter {
                             .build())
                     .retrieve()
                     .bodyToFlux(HechoInputDTO.class)
+                    .timeout(FUENTE_TIMEOUT)
                     .collectList()
-                    .block();
+                    .block(FUENTE_TIMEOUT);
         } catch (Exception e) {
             logger.error("Ocurrió un error al utilizar el Adapter de Fuentes");
             Sentry.captureException(e);

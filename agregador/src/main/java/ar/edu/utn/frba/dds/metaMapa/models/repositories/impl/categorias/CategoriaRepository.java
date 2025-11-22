@@ -10,6 +10,7 @@ import reactor.core.publisher.Mono;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -50,6 +51,11 @@ public class CategoriaRepository implements ICategoriaRepository {
     @Override
     public Mono<Categoria> findByDescripcion(String descripcion) {
         return null; //todo
+    }
+
+    @Override
+    public Optional<Categoria> findByDescripcionOptional(String descripcion) {
+        return Optional.empty();
     }
 
     @Override

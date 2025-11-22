@@ -15,18 +15,21 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.GestorCategorias;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.GestorColecciones;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.GestorHechos;
 import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Component
 @Getter
 public class ProcesadorEstadisticasHechos {
-    private GestorHechos gestorHechos;
-    private GestorCategorias gestorCategorias;
-    private GestorColecciones gestorColecciones;
-    private ElaboradorValueObject elaboradorValueObject;
+    private final GestorHechos gestorHechos;
+    private final GestorCategorias gestorCategorias;
+    private final GestorColecciones gestorColecciones;
+    private final ElaboradorValueObject elaboradorValueObject;
 
     private List<EstadisticasHechosCategorias> estadisticasHechosCategorias;
     private List<EstadisticasHechosProvinciaCategorias> estadisticasHechosProvinciaCategorias;
@@ -36,18 +39,39 @@ public class ProcesadorEstadisticasHechos {
     private List<Coleccion> colecciones;
     private List<Categoria> categorias;
 
-    public ProcesadorEstadisticasHechos() {
-        this.gestorHechos = new GestorHechos();
-        this.gestorCategorias = new GestorCategorias();
-        this.gestorColecciones = new GestorColecciones();
+    @Autowired
+    public ProcesadorEstadisticasHechos(GestorHechos gestorHechos, 
+                                       GestorCategorias gestorCategorias, 
+                                       GestorColecciones gestorColecciones) {
+        this.gestorHechos = gestorHechos;
+        this.gestorCategorias = gestorCategorias;
+        this.gestorColecciones = gestorColecciones;
         this.elaboradorValueObject = new ElaboradorValueObject();
     }
 
     public void obtenerEstadisticas() {
-        List<Hecho> hechos = gestorHechos.solicitar();
-        this.colecciones = gestorColecciones.solicitar();
-        this.categorias = gestorCategorias.solicitar();
-        this.generarEstadisticas(hechos, colecciones, categorias);
+        System.out.println("[ProcesadorEstadisticasHechos] Iniciando obtención de estadísticas...");
+        
+        try {
+            System.out.println(" [ProcesadorEstadisticasHechos] Obteniendo hechos del agregador...");
+            List<Hecho> hechos = gestorHechos.solicitar();
+            System.out.println(" [ProcesadorEstadisticasHechos] Hechos obtenidos: " + (hechos != null ? hechos.size() : 0));
+            
+            System.out.println(" [ProcesadorEstadisticasHechos] Obteniendo colecciones...");
+            this.colecciones = gestorColecciones.solicitar();
+            System.out.println(" [ProcesadorEstadisticasHechos] Colecciones obtenidas: " + (colecciones != null ? colecciones.size() : 0));
+            
+            System.out.println(" [ProcesadorEstadisticasHechos] Obteniendo categorías...");
+            this.categorias = gestorCategorias.solicitar();
+            System.out.println(" [ProcesadorEstadisticasHechos] Categorías obtenidas: " + (categorias != null ? categorias.size() : 0));
+            
+            System.out.println(" [ProcesadorEstadisticasHechos] Generando estadísticas...");
+            this.generarEstadisticas(hechos, colecciones, categorias);
+            System.out.println(" [ProcesadorEstadisticasHechos] Estadísticas generadas exitosamente");
+        } catch (Exception e) {
+            System.out.println(" [ProcesadorEstadisticasHechos] Error al obtener estadísticas: " + e.getMessage());
+            throw new RuntimeException("No se pudieron obtener las estadísticas. Verifique que el servicio del agregador esté disponible en el puerto 8081.", e);
+        }
     }
 
     private void generarEstadisticas(List<Hecho> hechos,

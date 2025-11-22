@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryFiltros;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro.Filtro;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
@@ -40,12 +40,27 @@ public class NavegacionService implements INavegacionService {
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
         return this.coleccionRepository.findByIdWithCriterios(idColeccion)
+                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
                 .flatMap(c -> {
+                    // Validar que la colección tenga fuentes
+                    if (c.getFuentes() == null || c.getFuentes().isEmpty()) {
+                        System.out.println("[NavegacionService] Colección " + idColeccion + " no tiene fuentes asociadas");
+                        // Si no hay fuentes, retornar lista vacía en lugar de error
+                        return Mono.just(List.<HechoOutputDTO>of());
+                    }
+                    
+                    System.out.println("[NavegacionService] Buscando hechos irrestrictos para colección " + idColeccion + 
+                                     " con " + c.getFuentes().size() + " fuentes");
+                    
                     return this.hechosProvider.findAllHechos(c, specs)
                             .flatMapMany(Flux::fromIterable)
                             .filter(c::hechoCumpleCriterio)
                             .map(HechoMapper::toDTO)
-                            .collectList();
+                            .collectList()
+                            .doOnSuccess(hechos -> System.out.println("[NavegacionService] Encontrados " + hechos.size() + 
+                                                                      " hechos irrestrictos para colección " + idColeccion))
+                            .doOnError(error -> System.err.println("[NavegacionService] Error al buscar hechos irrestrictos: " + 
+                                                                  error.getMessage()));
                 });
     }
 

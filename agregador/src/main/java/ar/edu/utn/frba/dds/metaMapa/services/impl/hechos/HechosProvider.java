@@ -44,16 +44,16 @@ public class HechosProvider {
                 .map(Fuente::getId)
                 .toList();
 
+        System.out.println("[HechosProvider] Buscando hechos con fuentes IDs: " + ids);
+        fuentes.forEach(f -> System.out.println("  - Fuente ID=" + f.getId() + ", tipoFuente=" + f.getTipoFuente() + ", idExterno=" + f.getIdFuenteExterna()));
+
         Specification<Hecho> specFuentes = (root, query, cb) ->
                 root.get("fuente").get("id").in(ids);
 
         Specification<Hecho> specFinal = specs.and(specFuentes);
 
-        return Flux.fromIterable(fuentes)
-                .flatMap(f -> this.hechoRepository
-                        .findAll(specFinal)
-                        .flatMapMany(Flux::fromIterable))
-                .collectList();
+        return this.hechoRepository.findAll(specFinal)
+                .doOnNext(hechos -> System.out.println("[HechosProvider] Encontrados " + hechos.size() + " hechos en BD para fuentes " + ids));
     }
 
     public Flux<Hecho> findHechosConsensuados(Long idColeccion, Specification<Hecho> specs) {

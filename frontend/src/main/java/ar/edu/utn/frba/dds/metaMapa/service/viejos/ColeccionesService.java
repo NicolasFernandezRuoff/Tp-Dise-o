@@ -1,5 +1,22 @@
 package ar.edu.utn.frba.dds.metaMapa.service.viejos;
 /*
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+
+import java.util.ArrayList;
+
+@Service
+public class ColeccionesService {
+    // Clase deshabilitada - código comentado
+    // Método stub para que compile
+    public Flux<ColeccionDTO> obtenerColecciones() {
+        return Flux.fromIterable(new ArrayList<>());
+    }
+}
+
+
+
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.IColeccionesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IFuenteService;
@@ -48,7 +65,14 @@ public class ColeccionesService implements IColeccionesService {
                 })
                 .bodyToFlux(ColeccionDTO.class)
                 .flatMap(this::enriquecerColeccion)
+                .map(this::calcularEstadisticas)
                 .doOnError(e -> System.err.println("Error al obtener colecciones: " + e.getMessage()));
+    }
+    
+    @Override
+    public Mono<ColeccionDTO> obtenerColeccionPorId(Long idColeccion) {
+        return obtenerColeccionPorIdConFiltro(idColeccion, new FiltrosAgregadorDTO())
+                .map(this::calcularEstadisticas);
     }
 
     @Override
@@ -68,7 +92,10 @@ public class ColeccionesService implements IColeccionesService {
     }
 
     private Mono<ColeccionDTO> enriquecerColeccion(ColeccionDTO coleccion) {
-        FiltrosAgregadorDTO filtrosDTO = new FiltrosAgregadorDTO();
+        // Crear filtros con modo irrestricto por defecto
+        FiltrosAgregadorDTO filtrosDTO = FiltrosAgregadorDTO.builder()
+                .modoCurado(false) // Modo irrestricto por defecto
+                .build();
         return enriquecerColeccion(coleccion, coleccion.getId(), filtrosDTO);
     }
 
@@ -146,6 +173,43 @@ public class ColeccionesService implements IColeccionesService {
                 .retrieve()
                 .bodyToMono(ColeccionAgregacion.class)
                 .doOnError(e -> System.err.println("Error al crear la fuente: " + e.getMessage()));
+    }
+
+    @Override
+    public Mono<ColeccionDTO> actualizarColeccion(Long id, ColeccionDTO coleccion) {
+        ColeccionAgregacion coleccionActualizada = mapperToAgregacion(coleccion);
+        
+        return webClient.put()
+                .uri("/colecciones/{id}", id)
+                .bodyValue(coleccionActualizada)
+                .retrieve()
+                .bodyToMono(ColeccionDTO.class)
+                .doOnError(e -> System.err.println("Error al actualizar colección: " + e.getMessage()));
+    }
+    
+    @Override
+    public Mono<Void> eliminarColeccion(Long id) {
+        return webClient.delete()
+                .uri("/colecciones/{id}", id)
+                .retrieve()
+                .bodyToMono(Void.class)
+                .doOnError(e -> System.err.println("Error al eliminar colección: " + e.getMessage()));
+    }
+
+    private ColeccionDTO calcularEstadisticas(ColeccionDTO coleccion) {
+        if (coleccion.getHechosPorColeccion() != null) {
+            coleccion.setCantidadHechos(coleccion.getHechosPorColeccion().size());
+        }
+        if (coleccion.getFuentes() != null) {
+            coleccion.setCantidadFuentes(coleccion.getFuentes().size());
+            coleccion.setFuentesIds(coleccion.getFuentes().stream()
+                    .map(FuenteOutputAgregador::getIdExterno)
+                    .toList());
+        }
+        if (coleccion.getCriterioDePertenencia() != null) {
+            coleccion.setCantidadCriterios(coleccion.getCriterioDePertenencia().size());
+        }
+        return coleccion;
     }
 
     private ColeccionAgregacion mapperToAgregacion(ColeccionDTO dto) {

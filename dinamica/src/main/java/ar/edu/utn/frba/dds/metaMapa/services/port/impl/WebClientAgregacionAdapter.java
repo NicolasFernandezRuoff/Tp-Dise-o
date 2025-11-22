@@ -28,21 +28,29 @@ public class WebClientAgregacionAdapter implements AgregacionPort {
 
     @Override
     public void enviarHecho(HechoDTO hecho) { // Cambiar el tipo de retorno a void es más idiomático aquí
-        System.out.println("Enviando hecho ANTES DE AGREGACION: " + hecho);
+        System.out.println("=== [DINAMICA->AGREGADOR] Enviando hecho ===");
+        System.out.println("URL completa: " + urlHechos);
+        System.out.println("Hecho a enviar:");
+        System.out.println("  - Título: " + hecho.getTitulo());
+        System.out.println("  - Categoría: " + hecho.getCategoria());
+        System.out.println("  - idFuente: " + hecho.getIdFuente());
+        System.out.println("  - Origen: " + hecho.getOrigen());
+        System.out.println("  - idHechoExterno: " + hecho.getIdHechoExterno());
+        
         this.webClient.post()
                 .uri(uriBuilder -> uriBuilder.path(urlHechos).build())
                 .bodyValue(hecho)
                 .retrieve()
                 .bodyToMono(Void.class)
-                .doOnError(error -> System.err.println("Falló la llamada al enviar el hecho: " + error.getMessage())) // Opcional: para loguear
+                .doOnError(error -> System.err.println("❌ Falló la llamada al enviar el hecho: " + error.getMessage())) // Opcional: para loguear
                 .subscribe(
                         result -> {
                             // Acción en caso de éxito (el Mono<Void> completó)
-                            System.out.println("Hecho enviado exitosamente.");
+                            System.out.println("✅ Hecho enviado exitosamente al agregador.");
                         },
                         error -> {
                             // Acción en caso de error
-                            System.err.println("Error al enviar el hecho: " + error.getMessage());
+                            System.err.println("❌ Error al enviar el hecho al agregador: " + error.getMessage());
                             // Aquí puedes lanzar una excepción personalizada, reintentar, etc.
                             if (error instanceof WebClientResponseException) {
                                 WebClientResponseException ex = (WebClientResponseException) error;

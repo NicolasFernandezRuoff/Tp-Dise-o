@@ -9,6 +9,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.categorias.CategoriaRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
@@ -23,14 +25,16 @@ import reactor.core.publisher.Mono;
 
 @Service
 public class ColeccionService implements IColeccionService {
-
     private static final Logger logger = LoggerFactory.getLogger(ColeccionService.class);
 
     private final IColeccionRepository coleccionRepository;
+    private final ICategoriaRepository categoriaRepository;
     private final IFuenteRepository fuenteRepository;
 
     public ColeccionService(IColeccionRepository coleccionRepository,
-                            IFuenteRepository fuenteRepository) {
+                            IFuenteRepository fuenteRepository,
+                            ICategoriaRepository categoriaRepository) {
+        this.categoriaRepository = categoriaRepository;
         this.coleccionRepository = coleccionRepository;
         this.fuenteRepository = fuenteRepository;
     }

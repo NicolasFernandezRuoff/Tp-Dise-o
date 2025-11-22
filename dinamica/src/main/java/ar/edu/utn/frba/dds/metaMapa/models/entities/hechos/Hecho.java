@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones.Ubicacion;
 import jakarta.persistence.*;
 import lombok.*;
@@ -29,7 +28,7 @@ public class Hecho {
     @Column
     private String descripcion;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @ManyToOne
     @JoinColumn(name = "id_categoria")
     private Categoria categoria;
 
@@ -48,9 +47,8 @@ public class Hecho {
     private OrigenHecho origen;
 
 
-    @ManyToOne
-    @JoinColumn(name = "id_contribuyente")
-    private Contribuyente contribuyente;
+    @Column(name = "id_contribuyente")
+    private Long idContribuyente; // ID del usuario de auth-sso (no es FK, solo referencia)
 
     @Column
     private boolean eliminado;
@@ -77,7 +75,7 @@ public class Hecho {
         this.origen = builder.origen;
         this.fechaAlta = builder.fechaAlta; // Fecha en la que se creó el hecho
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        this.contribuyente = builder.contribuyente != null ? builder.contribuyente : null;
+        this.idContribuyente = builder.idContribuyente; // ID del usuario de auth-sso
         this.eliminado = builder.eliminado;
         this.updateAt = builder.updateAt; // Ultima modificación del hecho
     }
@@ -98,7 +96,7 @@ public class Hecho {
         private List<String> multimedia;
         private LocalDateTime fechaAlta;
         private LocalDateTime updateAt;
-        private Contribuyente contribuyente;
+        private Long idContribuyente; // ID del usuario de auth-sso
         private boolean eliminado;
 
         public Builder id(Long id) {
@@ -141,8 +139,8 @@ public class Hecho {
             this.updateAt = updateAt;
             return this;
         }
-        public Builder contribuyente(Contribuyente contribuyente) {
-            this.contribuyente = contribuyente;
+        public Builder idContribuyente(Long idContribuyente) {
+            this.idContribuyente = idContribuyente;
             return this;
         }
 

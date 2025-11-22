@@ -36,8 +36,34 @@ public class RefrescoService implements IRefrescoService {
                                     .then(Mono.just(f));
                         })
                 )
+                .flatMap(f -> {
+                    try {
+                        return Flux.fromIterable(f.getHechos())
+                                .collectList()
+                                .flatMap(hechoDTOs -> {
+                                    if (hechoDTOs.isEmpty()) {
+                                        return Mono.just(f);
+                                    }
+                                    return hechoService.saveAll(hechoDTOs)
+                                            .then(Mono.just(f));
+                                })
+                                .onErrorResume(error -> {
+                                    logger.error("Error al refrescar hechos de la fuente ID={}, tipo={}: {}",
+                                            f.getId(), f.getTipoFuente(), error.getMessage());
+                                    return Mono.just(f); // Continuar con otras fuentes
+                                });
+                    } catch (Exception e) {
+                        logger.error("Error al obtener hechos de la fuente ID={}, tipo={}: {}",
+                                f.getId(), f.getTipoFuente(), e.getMessage());
+                        return Mono.just(f); // Continuar con otras fuentes
+                    }
+                })
                 .flatMap(fuenteRepository::save)
                 .doOnNext(f -> logger.info("Actualización último refresco de la fuente: {}", f.getId()))
+                .onErrorResume(error -> {
+                    logger.error("Error al guardar fuente durante el refresco: {}", error.getMessage());
+                    return Mono.empty(); // Continuar con otras fuentes
+                })
                 .then();
     }
 }
