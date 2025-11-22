@@ -27,7 +27,6 @@ public class ColeccionController implements IColeccionController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping()
     public Mono<ColeccionOutputDTO> crearColeccion(@Valid @RequestBody ColeccionInputDTO coleccionInput) {
-        System.out.println(coleccionInput);
         return coleccionService.createColeccion(coleccionInput);
     }
 

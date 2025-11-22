@@ -4,12 +4,14 @@ import ar.edu.utn.frba.dds.metaMapa.controllers.interfaces.ITipoFuenteController
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
 import java.util.Arrays;
 
 @RestController
+@RequestMapping("api/agregador/tipo-fuentes")
 public class TipoFuenteController implements ITipoFuenteController {
 
     @PreAuthorize("permitAll()")

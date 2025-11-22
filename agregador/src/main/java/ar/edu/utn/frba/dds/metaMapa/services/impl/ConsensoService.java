@@ -45,9 +45,7 @@ public class ConsensoService implements IConsensoService {
 
         return this.coleccionRepository.findAll()
                 .flatMap(this::procesarConsensoDe)
-                .then()
-                .doOnSuccess(v -> logger.info("Consenso ejecutado para todas las colecciones"))
-                .doOnError(error -> logger.error("Error ejecutando consenso general: {}", error.getMessage()));
+                .then();
     }
 
     @Override

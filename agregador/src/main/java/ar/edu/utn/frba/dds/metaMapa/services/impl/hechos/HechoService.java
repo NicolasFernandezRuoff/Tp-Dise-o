@@ -11,6 +11,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoReposit
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INormalizacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -23,6 +25,7 @@ public class HechoService implements IHechoService {
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
     private final INormalizacionService normalizacionService;
+    private static final Logger logger = LoggerFactory.getLogger(HechoService.class);
 
     public HechoService(IHechoRepository hechoRepository,
                         IFuenteRepository fuenteRepository,
@@ -34,29 +37,29 @@ public class HechoService implements IHechoService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
-
-
-
+        logger.info("Guardando Hecho: {} - {}", hechoDTO.getIdHechoExterno(), hechoDTO.getOrigen());
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
         return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
-                .doOnNext(c -> System.out.println("✅ Categoría normalizada: " + c))
+                .doOnNext(c -> logger.info("Categoría normalizada: {}", c.getDescripcion()))
                 .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                 .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
-                        .doOnNext(f -> System.out.println("✅ Fuente encontrada: " + f))
+                        .doOnNext(f -> logger.info("Fuente encontrada: {}", f.getId()))
                         .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                         .flatMap(f ->
                                 this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c)
-                                        .doOnNext(h -> System.out.println("✅ Hecho normalizado: " + h))
+                                        .doOnNext(h -> logger.info("Hecho normalizado: {}", h.getTitulo()))
                                         .switchIfEmpty(Mono.error(new HechoNotFoundException(hechoDTO.getIdHechoExterno())))
                                         .flatMap(this.hechoRepository::saveHecho)
                         ))
                 .map(HechoMapper::toDTO)
-                .doOnSuccess(dto -> System.out.println("🎉 Resultado final: " + dto));
+                .doOnSuccess(dto -> logger.info("Hecho guardado: {}", dto.getId()));
     }
 
     @Override
     public Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs) {
+        int cantHechos = hechoDTOs.size();
+        logger.info("Guardando Hechos : {}", cantHechos);
         return Flux.fromIterable(hechoDTOs)
                 .flatMap(hechoDTO -> {
                     OrigenHecho origen = hechoDTO.getOrigen();
@@ -69,7 +72,14 @@ public class HechoService implements IHechoService {
                             );
                 })
                 .collectList()
-                .flatMapMany(this.hechoRepository::saveAll) // saveAll de JPA
+                .flatMapMany(listaNormalizados ->
+                        this.hechoRepository.saveAll(listaNormalizados)
+                                .collectList()
+                                .doOnNext(listaGuardados ->
+                                        logger.info("Hechos guardados exitosamente: {}", listaGuardados.size())
+                                )
+                                .flatMapMany(Flux::fromIterable)
+                )
                 .map(HechoMapper::toDTO);
     }
 

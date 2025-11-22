@@ -4,6 +4,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.JpaHechoRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -15,6 +17,7 @@ import java.util.List;
 
 @Repository
 public class HechosRepository implements IHechosRepository {
+    private final static Logger log = LoggerFactory.getLogger(HechosRepository.class);
 
     private final JpaHechoRepository jpaRepo;
 
@@ -41,12 +44,14 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public Mono<Hecho> guardar(Hecho hecho) {
+        log.info("Guardando hecho con id: {}", hecho.getId());
         return Mono.fromCallable(() -> jpaRepo.save(hecho))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public void actualizarHecho(Hecho hechoActualizado) {
+        log.info("Actualizando hecho con id: {}", hechoActualizado.getId());
         jpaRepo.save(hechoActualizado);
     }
 
@@ -58,6 +63,7 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public Mono<Hecho> marcarComoEliminado(Long idHecho) {
+        log.info("Marcando como eliminado el hecho con id: {}", idHecho);
         return Mono.justOrEmpty(
                 jpaRepo.findById(idHecho).map(hecho -> {
                     hecho.setEliminado(true);

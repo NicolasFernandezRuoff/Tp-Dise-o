@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.config; // (El paquete de tu Agregador)
 
 // --- ¡¡IMPORTS REACTIVOS!! ---
+import jakarta.ws.rs.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity; // <-- ¡Reactivo!
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity; // <-- ¡Reactivo!
 import org.springframework.security.config.web.server.ServerHttpSecurity; // <-- ¡Reactivo!
@@ -46,6 +46,7 @@ public class SecurityConfig {
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente"
                         ).permitAll()
+                        .pathMatchers("/actuator/**").permitAll()
 
                         // Zero Trust --> Como MINIMO deben estar autenticadas
                         // 3. Todas las rutas del agregador requieren autenticación

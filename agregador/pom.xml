@@ -11,6 +11,24 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>2023.0.1</version> <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.sentry</groupId>
+                <artifactId>sentry-bom</artifactId>
+                <version>8.27.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <build>
         <resources>
             <resource>
@@ -21,6 +39,45 @@
                 </includes>
             </resource>
         </resources>
+        <plugins>
+            <plugin>
+                <groupId>io.sentry</groupId>
+                <artifactId>sentry-maven-plugin</artifactId>
+                <version>0.10.0</version>
+                <!-- Required to allow auto-install of Sentry SDK and Integrations -->
+                <extensions>true</extensions>
+                <configuration>
+                    <!-- In case you're self hosting, provide the URL here -->
+                    <!-- <url>http://localhost:8000/</url> -->
+                    <org></org>
+                    <project></project>
+                    <!-- Do not commit your auth token with this file, you should provide it via the SENTRY_AUTH_TOKEN environment variable or similar -->
+                    <!-- <authToken>${env.SENTRY_AUTH_TOKEN}</authToken> -->
+                    <authToken>sntrys_eyJpYXQiOjE3NjM3Mzc0MTguOTY1ODM0LCJ1cmwiOiJodHRwczovL3NlbnRyeS5pbyIsInJlZ2lvbl91cmwiOiJodHRwczovL3VzLnNlbnRyeS5pbyIsIm9yZyI6InV0bi0zbiJ9_4c2U8</authToken>
+                    <!-- Enable debugging to see logs in case something goes wrong when uploading the source bundle -->
+                    <debugSentryCli>true</debugSentryCli>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <!-- Generates a source bundle and uploads it to Sentry -->
+                            <!-- This enables source context, allowing you to see your source code as part of your stack traces in Sentry -->
+                            <!-- Learn more about this feature in its dedicated "Source Context" docs page -->
+                            <goal>uploadSourceBundle</goal>
+                            <!--  Validates Sentry SDK dependency versions. -->
+                            <!--  Mixing SDK dependency versions can result in build or run time errors. -->
+                            <!--  If mixed versions are detected, the build will fail. -->
+                            <goal>validateSdkDependencyVersions</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
     </build>
 
     <artifactId>agregador</artifactId>
@@ -44,6 +101,20 @@
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-starter-jakarta</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-logback</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -179,16 +250,7 @@
 
     </dependencies>
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-dependencies</artifactId>
-                <version>2023.0.1</version> <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
+
 
     <properties>
         <maven.compiler.source>23</maven.compiler.source>
