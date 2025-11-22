@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CategoryESException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.CategoriaOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
@@ -64,6 +65,7 @@ public class CategorySearchService {
                 .doOnSuccess(v -> {
                     lastSync = LocalDateTime.now();
                 })
+                .onErrorMap(e -> new CategoryESException("Categoria Search falló al querer sincronizar ES"))
                 .then();
     }
 

@@ -43,6 +43,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(503).body(exDTO);
     }
 
+    @ExceptionHandler(CategoryESException.class)
+    public ResponseEntity<ExceptionDTO> handleCategoryESException(CategoryESException e) {
+        logger.error("Error al sincronizar ElasticSearch con las categorías");
+        Sentry.captureException(e);
+        ExceptionDTO exDTO = new ExceptionDTO(
+                e.getClass().getSimpleName(),
+                e.getMessage()
+        );
+        return new ResponseEntity<>(exDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
     @ExceptionHandler(CategoriaNotFound.class)
     public ResponseEntity<ExceptionDTO> CategoriaNotFound(CategoriaNotFound ex) {
         logger.warn(ex.getMessage());
