@@ -182,7 +182,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         return this.hechosRepository.buscarHechoPorId(idHecho)
-                .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el hecho con id " + idHecho)))
+                //.switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el hecho con id " + idHecho)))
                 .flatMap(hechoExistente -> {
                     // Usar el idContribuyente del input o mantener el del hecho existente
                     final Long idContribuyente = hechoInputDTO.getIdContribuyente() != null ?

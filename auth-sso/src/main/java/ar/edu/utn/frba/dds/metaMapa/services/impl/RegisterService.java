@@ -66,7 +66,7 @@ public class RegisterService implements IRegisterService {
                 .build();
 
         Usuario usuarioGuardado = userRepository.save(usuarioNuevo);
-        logger.info("Usuario registrado: {}{}, {}", userRegisterInputDTO.getNombre(), userRegisterInputDTO.getApellido(), userRegisterInputDTO.getEmail());
+        logger.info("Usuario registrado: {}{}, {}", usuarioGuardado.getNombre(), usuarioGuardado.getApellido(), usuarioGuardado.getEmail());
         return UserRegisterOutputDTO.builder()
                 .email(usuarioGuardado.getEmail())
                 .id(usuarioGuardado.getId())
