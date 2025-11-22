@@ -1,14 +1,14 @@
 type Coleccion {
-    id: ID
-    titulo: String
-    descripcion: String
-    algoritmoConsenso: String
+    id: ID!
+    titulo: String!
+    descripcion: String!
+    algoritmoConsenso: String!
     fuentes: [Fuente]
     criteriosDePertenencia: CriterioDePertenencia
 }
 
 type Fuente {
-    id: ID
+    id: ID!
 }
 
 type CriterioDePertenencia {

@@ -29,7 +29,6 @@
     </dependencyManagement>
 
     <artifactId>estatica</artifactId>
-    <artifactId>proxy</artifactId>
 
     <dependencies>
 

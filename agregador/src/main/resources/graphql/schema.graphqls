@@ -10,58 +10,13 @@ type Query {
     findAllColecciones: [Coleccion]
     # Obtener Coleccion en particular
     findColeccionById(idColeccion: ID!): Coleccion
+
+    # Obtener todas las Solicitudes
+    findAllSolicitudes: [SolicitudEliminacion]
+    # Obtener una Solicitud
+    findSolicitudById(idSolicitud: ID!): SolicitudEliminacion
+    # Obtener Solicitudes de un Usuario
+    findAllSolicitudesFrom(idUsuario: ID!): [SolicitudEliminacion]
 }
 
-type HechoOutput {
-    id: ID
-    titulo: String
-    descripcion: String
-    categoriaDTO: CategoriaOutput
-    ubicacion: UbicacionOutput
-    fechaAcontecimiento: String
-    fechaAlta: String
-    fuenteDTO: FuenteOutput
-    etiquetas: [Etiqueta]
-    multimedia: [String]
-    idContribuyente: ID
-}
-
-input Filtros {
-    categorias: [String]
-    titulos: [String]
-    provincias: [String]
-    municipios: [String]
-    localidades: [String]
-    fechaInicio: String
-    fechaFin: String
-}
-
-type CategoriaOutput {
-    id: ID
-    categoria: String
-}
-
-type UbicacionOutput{
-    id: ID
-    calleAltura: String
-    latitud: String
-    longitud: String
-    localidad: LocalidadOutput
-}
-type FuenteOutput{
-    id: ID
-    idExterno: ID
-    tipoFuente: String
-    path: String
-}
-
-type Etiqueta{
-    nombre: String
-}
-
-type LocalidadOutput{
-    id: ID
-    nombre: String
-    municipio_id: ID
-}
 

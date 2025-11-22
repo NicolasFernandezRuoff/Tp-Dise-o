@@ -1,0 +1,14 @@
+scalar DateTime
+
+type SolicitudEliminacion {
+    idSolicitud: ID!
+    idContribuyente: ID!
+    idHecho: ID!
+    motivoDeEliminacion: String!
+    estadoReciente: CambioDeEstado
+}
+
+type CambioDeEstado {
+    fechaCambio: DateTime!
+    estado: String!
+}

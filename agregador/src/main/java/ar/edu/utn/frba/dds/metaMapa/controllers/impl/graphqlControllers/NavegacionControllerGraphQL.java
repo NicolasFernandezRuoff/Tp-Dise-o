@@ -14,7 +14,6 @@ import java.util.List;
 @Controller
 @RequiredArgsConstructor
 public class NavegacionControllerGraphQL {
-
     private final NavegacionService navegacionService;
 
     @QueryMapping
