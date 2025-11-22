@@ -10,7 +10,7 @@ public class CategoriaMapper {
     public static Categoria toDomain(CategoriaInputDTO categoriaDTO) {
         Categoria categoria = new Categoria();
         categoria.setDescripcion(categoriaDTO.getCategoria());
-        categoria.setCreated_at(LocalDateTime.now());
+        categoria.setCreatedAt(LocalDateTime.now());
         return categoria;
     }
 

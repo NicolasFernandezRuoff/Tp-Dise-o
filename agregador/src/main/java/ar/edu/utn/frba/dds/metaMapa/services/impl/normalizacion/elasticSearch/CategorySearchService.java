@@ -22,7 +22,7 @@ import java.util.List;
 public class CategorySearchService {
     private final ElasticsearchClient esClient;
     private final AdapterJpaCategoriaRepository categoryRepository;
-    private final LocalDateTime lastSync = LocalDateTime.MIN;
+    private LocalDateTime lastSync = LocalDateTime.of(2000, 1, 1, 0, 0);
     private static final Logger logger = LoggerFactory.getLogger(CategorySearchService.class);
 
     public CategorySearchService(ElasticsearchClient esClient,
@@ -53,6 +53,7 @@ public class CategorySearchService {
     }
 
     public Mono<Void> syncCategories() {
+        System.out.println(lastSync);
         return this.categoryRepository.findByCreatedAtAfter(lastSync)
                 .map(c -> CategoriaOutputDTO.builder()
                         .categoria(c.getDescripcion())
@@ -60,6 +61,9 @@ public class CategorySearchService {
                         .build())
                 .collectList()
                 .flatMap(this::indexAllCategories)
+                .doOnSuccess(v -> {
+                    lastSync = LocalDateTime.now();
+                })
                 .then();
     }
 
