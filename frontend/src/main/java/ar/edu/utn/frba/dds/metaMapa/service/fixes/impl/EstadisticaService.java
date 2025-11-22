@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosHoraCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticasSolicitudesSpamDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CategoriaInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IEstadisticaService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;

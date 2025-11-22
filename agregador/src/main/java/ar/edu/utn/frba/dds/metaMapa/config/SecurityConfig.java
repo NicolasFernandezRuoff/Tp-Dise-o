@@ -52,6 +52,11 @@ public class SecurityConfig {
                         ).permitAll()
                         .pathMatchers("/actuator/**").permitAll()
 
+                        .pathMatchers(
+                                "/api/agregacion/graphiql",
+                                "/api/agregacion/graphiql/**"
+                        ).permitAll()
+
                         // Permitir POST de solicitudes sin autenticación
                         .pathMatchers(HttpMethod.POST,
                                 "/api/agregacion/solicitudes"
