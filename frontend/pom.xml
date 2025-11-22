@@ -14,11 +14,6 @@
 
     <dependencies>
         <!-- Dependencia del módulo estadisticas -->
-        <dependency>
-            <groupId>ar.edu.utn.frba.dds</groupId>
-            <artifactId>estadisticas</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
-        </dependency>
 
         <dependency>
             <groupId>io.projectreactor</groupId>

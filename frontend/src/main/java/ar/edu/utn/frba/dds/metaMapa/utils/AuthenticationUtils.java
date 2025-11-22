@@ -14,7 +14,12 @@ public class AuthenticationUtils {
         
         // Manejar tokens JWT
         if (principal instanceof Jwt jwt) {
+            // Opción A: Si el email está en el claim "email"
             String email = jwt.getClaimAsString("email");
+
+            // Opción B: A veces el email es el "subject" (depende de tu Identity Provider como Auth0/Keycloak)
+            // String email = jwt.getSubject();
+
             if (email != null) {
                 return email;
             }

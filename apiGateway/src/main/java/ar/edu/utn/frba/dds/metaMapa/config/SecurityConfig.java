@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
 
+
                         //  -- RUTAS PÚBLICAS -- //
                         .pathMatchers(HttpMethod.GET,
                                 "/api/agregacion/colecciones",
@@ -52,6 +53,11 @@ public class SecurityConfig {
                                 "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}"
                         ).permitAll()
+
+                                .pathMatchers(
+                                        "/api/agregacion/graphiql",
+                                        "/api/agregacion/graphiql/**")
+                                .permitAll()
 
                         // -- RUTAS DE CONTRIBUYENTE (podes ser admin o user y acceder) -- //
                         .pathMatchers(HttpMethod.POST,

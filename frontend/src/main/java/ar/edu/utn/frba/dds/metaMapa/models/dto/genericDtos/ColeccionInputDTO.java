@@ -1,15 +1,16 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos;
 
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 
 import java.util.List;
 
 @Data
 @Builder
-
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
 public class ColeccionInputDTO {
     private Long id;
-    private List<FuenteDTO> fuentes;
     private String titulo;
+    private List<FuenteOutputAgregador> fuentes;
 }
