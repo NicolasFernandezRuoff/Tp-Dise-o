@@ -1,12 +1,17 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.ConsensoService;
+import io.sentry.Sentry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 public abstract class FuenteHechosAdapter {
+    private static final Logger logger = LoggerFactory.getLogger(FuenteHechosAdapter.class);
 
     protected WebClient webClient;
 
@@ -32,6 +37,8 @@ public abstract class FuenteHechosAdapter {
                     .collectList()
                     .block();
         } catch (Exception e) {
+            logger.error("Ocurrió un error al utilizar el Adapter de Fuentes");
+            Sentry.captureException(e);
             throw new RuntimeException("Error al obtener los hechos de la API", e);
         }
     }

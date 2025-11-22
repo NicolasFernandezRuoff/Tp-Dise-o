@@ -2,10 +2,15 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.FuenteHechosAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IDinamicaAdapter;
+import io.sentry.Sentry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Mono;
 
 public class DinamicaAdapter extends FuenteHechosAdapter implements IDinamicaAdapter {
     private final String deletedPath = "/eliminacion";
     private static final DinamicaAdapter instance = new DinamicaAdapter();
+    private static final Logger logger = LoggerFactory.getLogger(DinamicaAdapter.class);
 
     private DinamicaAdapter() {}
 
@@ -18,7 +23,11 @@ public class DinamicaAdapter extends FuenteHechosAdapter implements IDinamicaAda
                 .uri(uri)
                 .retrieve()
                 .bodyToMono(Void.class)
-                .doOnError(e -> System.err.println("Error al enviar eliminación: " + e.getMessage()))
+                .onErrorResume(e -> {
+                    logger.info("Error al enviar a Dinámica eliminación de Hecho con ID: {}", idHecho);
+                    Sentry.captureException(e);
+                    return Mono.error(e);
+                })
                 .block();
     }
 
