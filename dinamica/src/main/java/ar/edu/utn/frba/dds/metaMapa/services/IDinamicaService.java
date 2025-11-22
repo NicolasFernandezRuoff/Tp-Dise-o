@@ -38,4 +38,3 @@ public interface IDinamicaService {
     Contribuyente obtenerContribuyentePorEmail(String email);
     UserRegisterOutputDTO obtenerUsuarioDesdeAuthSSO(String email);
 }
-

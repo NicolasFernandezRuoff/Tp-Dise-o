@@ -37,8 +37,8 @@ public class Coleccion {
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
 
-    @Column(name="id_admin")
-    private Long idAdmin; // Ya populado? Tabla Admin
+    @Column(name="admin_id")
+    private Long idAdmin; // Etiqueta a la bdd de auth
     
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

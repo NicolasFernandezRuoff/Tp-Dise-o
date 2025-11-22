@@ -1,14 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosHoraCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticasSolicitudesSpamDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CategoriaInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IEstadisticaService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
@@ -48,8 +48,8 @@ public class EstadisticaService implements IEstadisticaService {
     private ColeccionInputDTO crearColeccionInputDTO(Long coleccionId) {
         return ColeccionInputDTO.builder()
                 .id(coleccionId)
-                .titulo("")
                 .fuentes(List.of())
+                .titulo("")
                 .build();
     }
 
@@ -120,7 +120,7 @@ public class EstadisticaService implements IEstadisticaService {
             System.out.println("[EstadisticaService] Filtrando por categoría ID: " + categoriaId);
             categorias = categorias.stream()
                     .filter(categoria -> categoria.getId().equals(categoriaId))
-                    .collect(Collectors.toList());
+                    .toList();
         }
 
         var resultados = categorias.stream()
@@ -152,7 +152,7 @@ public class EstadisticaService implements IEstadisticaService {
         if (categoriaId != null) {
             categorias = categorias.stream()
                     .filter(categoria -> categoria.getId().equals(categoriaId))
-                    .collect(Collectors.toList());
+                    .toList();
         }
 
         return categorias.stream()

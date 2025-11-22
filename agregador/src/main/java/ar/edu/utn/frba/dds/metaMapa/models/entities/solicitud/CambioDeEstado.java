@@ -23,11 +23,11 @@ public class CambioDeEstado {
     @Column(name="fecha_cambio")
     private LocalDateTime fechaCambio;
 
-    @Column(name="id_admin")
-    private Long idAdmin;
+    @Column(name="admin_id")
+    private Long idAdmin; // Etiqueta que referencia a otra bdd
 
     @ManyToOne
-    @JoinColumn(name="id_solicitud", referencedColumnName = "id")
+    @JoinColumn(name="solicitud_id", referencedColumnName = "id")
     private SolicitudDeEliminacion solicitud;
 
     private CambioDeEstado(Builder builder) {

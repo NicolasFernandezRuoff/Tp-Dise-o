@@ -42,15 +42,15 @@ public class WebClientAgregacionAdapter implements AgregacionPort {
                 .bodyValue(hecho)
                 .retrieve()
                 .bodyToMono(Void.class)
-                .doOnError(error -> System.err.println("❌ Falló la llamada al enviar el hecho: " + error.getMessage())) // Opcional: para loguear
+                .doOnError(error -> System.err.println("Falló la llamada al enviar el hecho: " + error.getMessage())) // Opcional: para loguear
                 .subscribe(
                         result -> {
                             // Acción en caso de éxito (el Mono<Void> completó)
-                            System.out.println("✅ Hecho enviado exitosamente al agregador.");
+                            System.out.println("Hecho enviado exitosamente al agregador.");
                         },
                         error -> {
                             // Acción en caso de error
-                            System.err.println("❌ Error al enviar el hecho al agregador: " + error.getMessage());
+                            System.err.println("Error al enviar el hecho al agregador: " + error.getMessage());
                             // Aquí puedes lanzar una excepción personalizada, reintentar, etc.
                             if (error instanceof WebClientResponseException) {
                                 WebClientResponseException ex = (WebClientResponseException) error;

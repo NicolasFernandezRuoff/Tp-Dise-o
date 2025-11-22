@@ -40,13 +40,14 @@ public class MapperDinamica {
                 .build();
     }
 
-    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Long idContribuyente, Categoria categoria) {
+    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Long idContribuyente, String categoria) {
         Ubicacion ubicacion = factoryUbicacion(hechoDTO.getUbicacion());
+        Categoria categoriaObject = new Categoria(categoria);
 
         return Hecho.builder()
                 .titulo(hechoDTO.getTitulo())
                 .descripcion(hechoDTO.getDescripcion())
-                .categoria(categoria)
+                .categoria(categoriaObject)
                 .ubicacion(ubicacion)
                 .fechaAcontecimiento(parseFechaAcontecimiento(hechoDTO.getFechaAcontecimiento()))
                 .fechaAlta(hechoDTO.getFechaAlta())
@@ -81,7 +82,7 @@ public class MapperDinamica {
 
     public static HechoDTO inputToHechoDTO(HechoInputDTO input, Long idContribuyente) {
         System.out.println("=== MAPPER: Creando categoría desde HechoInputDTO ===");
-        
+
         try {
             // Validar que los campos requeridos no sean null ANTES de acceder a sus propiedades
             String titulo = input.getTitulo();
@@ -89,34 +90,34 @@ public class MapperDinamica {
             if (titulo == null || titulo.trim().isEmpty()) {
                 throw new IllegalArgumentException("El título del hecho es obligatorio");
             }
-            
+
             String descripcion = input.getDescripcion();
             System.out.println("[MAPPER] Descripción recibida: '" + (descripcion != null ? descripcion.substring(0, Math.min(50, descripcion.length())) : "null") + "'");
             if (descripcion == null || descripcion.trim().isEmpty()) {
                 throw new IllegalArgumentException("La descripción del hecho es obligatoria");
             }
-            
+
             if (input.getCategoria() == null || input.getCategoria().getCategoria() == null) {
                 throw new IllegalArgumentException("La categoría del hecho es obligatoria");
             }
-            
+
             UbicacionDTO ubicacion = input.getUbicacion();
             System.out.println("[MAPPER] Ubicación recibida: " + (ubicacion != null ? "no null" : "null"));
             if (ubicacion == null) {
                 throw new IllegalArgumentException("La ubicación del hecho es obligatoria");
             }
-            
+
             System.out.println("Categoría recibida del frontend: " + input.getCategoria().getCategoria());
-            
+
             // Usar el constructor que acepta descripción directamente
             Categoria categoria = new Categoria(input.getCategoria().getCategoria());
             System.out.println("Categoría creada con descripción: " + categoria.getDescripcion());
-            
+
             String categoriaDescripcion = categoria.getDescripcion();
             if (categoriaDescripcion == null || categoriaDescripcion.trim().isEmpty()) {
                 throw new IllegalArgumentException("La descripción de la categoría no puede estar vacía");
             }
-            
+
             // Usar la fecha del acontecimiento del input, o la fecha actual si no está presente
             String fechaAcontecimientoStr;
             if (input.getFechaAcontecimiento() != null && !input.getFechaAcontecimiento().trim().isEmpty()) {
@@ -124,16 +125,16 @@ public class MapperDinamica {
             } else {
                 fechaAcontecimientoStr = LocalDateTime.now().toString();
             }
-            
+
             // Asegurar que fechaAcontecimientoStr no sea null
             if (fechaAcontecimientoStr == null) {
                 fechaAcontecimientoStr = LocalDateTime.now().toString();
             }
-            
+
             LocalDateTime fechaAlta = LocalDateTime.now();
             Long idHechoExterno = IdHechosGenerador.generarId();
             Long idFuente = 1L;
-            
+
             System.out.println("[MAPPER] Valores antes de construir HechoDTO:");
             System.out.println("  - Título: '" + titulo + "' (null? " + (titulo == null) + ")");
             System.out.println("  - Descripción: '" + descripcion + "' (null? " + (descripcion == null) + ")");
@@ -144,15 +145,15 @@ public class MapperDinamica {
             System.out.println("  - Origen: " + OrigenHecho.DINAMICA + " (null? " + (OrigenHecho.DINAMICA == null) + ")");
             System.out.println("  - ID Fuente: " + idFuente + " (null? " + (idFuente == null) + ")");
             System.out.println("  - ID Hecho Externo: " + idHechoExterno + " (null? " + (idHechoExterno == null) + ")");
-            
+
             // Validar que todos los valores requeridos no sean null antes de construir
-            if (titulo == null || categoriaDescripcion == null || fechaAcontecimientoStr == null || 
-                fechaAlta == null || idHechoExterno == null || idFuente == null || ubicacion == null) {
-                throw new IllegalArgumentException("Error: Algunos campos requeridos son null. Título: " + titulo + 
-                    ", Categoría: " + categoriaDescripcion + ", Fecha: " + fechaAcontecimientoStr + 
-                    ", Ubicación: " + ubicacion);
+            if (titulo == null || categoriaDescripcion == null || fechaAcontecimientoStr == null ||
+                    fechaAlta == null || idHechoExterno == null || idFuente == null || ubicacion == null) {
+                throw new IllegalArgumentException("Error: Algunos campos requeridos son null. Título: " + titulo +
+                        ", Categoría: " + categoriaDescripcion + ", Fecha: " + fechaAcontecimientoStr +
+                        ", Ubicación: " + ubicacion);
             }
-            
+
             System.out.println("[MAPPER] Construyendo HechoDTO...");
             HechoDTO hechoDTO = HechoDTO.builder()
                     .idFuente(idFuente)
@@ -168,7 +169,7 @@ public class MapperDinamica {
                     .eliminado(false)
                     .idContribuyente(idContribuyente) // ID del usuario de auth-sso
                     .build();
-            
+
             System.out.println("[MAPPER] HechoDTO construido exitosamente");
             return hechoDTO;
         } catch (Exception e) {
@@ -195,17 +196,17 @@ public class MapperDinamica {
                 if (ubicacion.getLocalidad().getNombre() != null && !ubicacion.getLocalidad().getNombre().equals("-")) {
                     nombreLocalidad = ubicacion.getLocalidad().getNombre();
                 }
-                
+
                 if (ubicacion.getLocalidad().getMunicipio() != null) {
                     if (ubicacion.getLocalidad().getMunicipio().getNombre() != null && !ubicacion.getLocalidad().getMunicipio().getNombre().equals("-")) {
                         nombreMunicipio = ubicacion.getLocalidad().getMunicipio().getNombre();
                     }
-                    
+
                     if (ubicacion.getLocalidad().getMunicipio().getProvincia() != null) {
                         if (ubicacion.getLocalidad().getMunicipio().getProvincia().getNombre() != null && !ubicacion.getLocalidad().getMunicipio().getProvincia().getNombre().equals("-")) {
                             nombreProvincia = ubicacion.getLocalidad().getMunicipio().getProvincia().getNombre();
                         }
-                        
+
                         if (ubicacion.getLocalidad().getMunicipio().getProvincia().getPais() != null) {
                             if (ubicacion.getLocalidad().getMunicipio().getProvincia().getPais().getNombre() != null && !ubicacion.getLocalidad().getMunicipio().getProvincia().getPais().getNombre().equals("-")) {
                                 nombrePais = ubicacion.getLocalidad().getMunicipio().getProvincia().getPais().getNombre();
@@ -222,7 +223,7 @@ public class MapperDinamica {
         Provincia provincia = Provincia.builder().nombre(nombreProvincia).pais(pais).build();
         Municipio municipio = Municipio.builder().nombre(nombreMunicipio).provincia(provincia).build();
         Localidad localidad = Localidad.builder().nombre(nombreLocalidad).municipio(municipio).build();
-        
+
         return Ubicacion.builder()
                 .calle(ubicacion.getCalle() != null && !ubicacion.getCalle().isEmpty() ? ubicacion.getCalle() : "Sin especificar")
                 .altura(ubicacion.getAltura() != null ? ubicacion.getAltura() : 0L)
@@ -336,10 +337,10 @@ public class MapperDinamica {
 
     public static HechoPropuesto hechoInputDTOToHechoPropuesto(HechoInputDTO hechoInputDTO){
         Ubicacion ubicacion = MapperDinamica.factoryUbicacion(hechoInputDTO.getUbicacion());
-        
+
         // Parsear la fecha manejando diferentes formatos
         LocalDateTime fechaAcontecimiento = parseFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
-        
+
         return HechoPropuesto.builder()
                 .titulo(hechoInputDTO.getTitulo())
                 .descripcion(hechoInputDTO.getDescripcion())
@@ -428,7 +429,7 @@ public class MapperDinamica {
         if (fechaStr == null || fechaStr.trim().isEmpty()) {
             return LocalDateTime.now();
         }
-        
+
         try {
             // Intentar parsear como LocalDateTime primero
             return LocalDateTime.parse(fechaStr);
@@ -439,12 +440,10 @@ public class MapperDinamica {
                 return fecha.atStartOfDay();
             } catch (DateTimeParseException e2) {
                 // Si tampoco funciona, lanzar excepción con mensaje claro
-                throw new IllegalArgumentException("Formato de fecha inválido: '" + fechaStr + 
-                    "'. Se espera formato YYYY-MM-DD o YYYY-MM-DDTHH:mm:ss", e2);
+                throw new IllegalArgumentException("Formato de fecha inválido: '" + fechaStr +
+                        "'. Se espera formato YYYY-MM-DD o YYYY-MM-DDTHH:mm:ss", e2);
             }
         }
     }
 
 }
-
-

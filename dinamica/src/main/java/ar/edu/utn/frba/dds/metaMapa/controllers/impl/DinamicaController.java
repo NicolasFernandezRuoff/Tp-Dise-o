@@ -27,8 +27,11 @@ import java.util.List;
 @RequestMapping("/api/dinamicas/fuentes")
 public class DinamicaController implements IDinamicaController {
 
-    @Autowired
-    private IDinamicaService dinamicaService;
+    private final IDinamicaService dinamicaService;
+
+    public DinamicaController(IDinamicaService dinamicaService) {
+        this.dinamicaService = dinamicaService;
+    }
 
     @PreAuthorize("permitAll()")
     @Override
@@ -188,10 +191,6 @@ public class DinamicaController implements IDinamicaController {
             @RequestPart("hecho") String hechoJson,
             @RequestPart(value = "file", required = false) Flux<FilePart> imagenes
     ) throws JsonProcessingException {
-        System.out.println("=== [DINÁMICA CONTROLLER] Actualizando hecho ===");
-        System.out.println("ID Fuente: " + idFuente);
-        System.out.println("ID Hecho: " + idHecho);
-        System.out.println("Hecho JSON recibido: " + hechoJson);
         
         HechoInputDTO hecho = new ObjectMapper().readValue(hechoJson, HechoInputDTO.class);
         System.out.println("HechoInputDTO parseado: " + hecho);

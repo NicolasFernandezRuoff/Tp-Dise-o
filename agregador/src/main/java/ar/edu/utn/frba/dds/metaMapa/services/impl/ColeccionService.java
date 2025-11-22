@@ -31,6 +31,7 @@ public class ColeccionService implements IColeccionService {
     private final ICategoriaRepository categoriaRepository;
     private final IFuenteRepository fuenteRepository;
 
+
     public ColeccionService(IColeccionRepository coleccionRepository,
                             IFuenteRepository fuenteRepository,
                             ICategoriaRepository categoriaRepository) {
@@ -43,7 +44,7 @@ public class ColeccionService implements IColeccionService {
     @Transactional
     public Mono<ColeccionOutputDTO> createColeccion(ColeccionInputDTO coleccionInput) {
         logger.info("Creando nueva colección con Título: {}", coleccionInput.getTitulo());
-        Coleccion coleccion = ColeccionMapper.toDomainSinFuentes(coleccionInput);
+        Coleccion coleccion = ColeccionMapper.toDomainSinFuentes(coleccionInput, categoriaRepository);
 
         return Flux.fromIterable(coleccionInput.getFuentes())
                 .flatMap(this::verificarFuente)

@@ -6,4 +6,16 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstad
 public interface IEstadisticaService {
     void actualizarEstadisticas(ProcesadorEstadisticasHechos procesadorEstadisticasHechos,
                                 ProcesadorEstadisticasSolicitudes procesadorEstadisticasSolicitudes);
+
+
+
+
+
+
+
+
+
+
+
+
 }
