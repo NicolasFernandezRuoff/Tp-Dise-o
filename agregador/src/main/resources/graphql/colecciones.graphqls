@@ -1,0 +1,21 @@
+type Coleccion {
+    id: ID
+    titulo: String
+    descripcion: String
+    algoritmoConsenso: String
+    fuentes: [Fuente]
+    criteriosDePertenencia: CriterioDePertenencia
+}
+
+type Fuente {
+    id: ID
+}
+
+type CriterioDePertenencia {
+    categoria: String
+    titulo: String
+    fechaInicio: String
+    fehaFin: String
+    latitud: String
+    longitud: String
+}
