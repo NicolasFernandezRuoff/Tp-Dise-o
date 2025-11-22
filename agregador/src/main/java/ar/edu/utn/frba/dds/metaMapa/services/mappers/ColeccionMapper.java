@@ -3,13 +3,10 @@ package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryCriterio;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioSmoke;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Collectors;
 
 public class ColeccionMapper {
@@ -41,17 +38,13 @@ public class ColeccionMapper {
                 .build();
     }
 
-    public static Coleccion toDomainSinFuentes(ColeccionInputDTO coleccionDTO, ICategoriaRepository categoriaRepository) {
+    public static Coleccion toDomainSinFuentes(ColeccionInputDTO coleccionDTO) {
 
         return Coleccion.builder()
                 .titulo(coleccionDTO.getTitulo())
-                .criterios(
-                        (coleccionDTO.getCriterioDePertenencia() != null && !coleccionDTO.getCriterioDePertenencia().isEmpty())
-                                ? coleccionDTO.getCriterioDePertenencia().stream()
-                                .map(c -> FactoryCriterio.crearCriterio(c, categoriaRepository))
-                                .collect(Collectors.toList())
-                                : List.of(new CriterioSmoke())
-                )
+                //.criterios(coleccionDTO.getCriterioDePertenencia().stream()
+                //        .map(FactoryCriterio::crearCriterio)
+                //        .collect(Collectors.toList()))
                 .algoritmoConsenso(coleccionDTO.getAlgoritmoConsenso())
                 .algoritmoConsensoType(getAlgoritmoConsenso(coleccionDTO.getAlgoritmoConsenso()))
                 .descripcion(coleccionDTO.getDescripcion())

@@ -47,7 +47,8 @@ public class SecurityConfig {
                                 "/api/agregacion/tipos-fuente",
                                 "/api/agregacion/hechos",
                                 "/api/agregacion/solicitudes",
-                                "/api/agregacion/solicitudes/{id}"
+                                "/api/agregacion/solicitudes/{id}",
+                                "/graphql" // ToDo
                         ).permitAll()
                         .pathMatchers("/actuator/**").permitAll()
 

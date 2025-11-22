@@ -1,0 +1,22 @@
+type Query {
+    # Navegación de hechos consensuados
+    findHechosConsensuados(idColeccion: ID!, filtro: Filtros): [HechoOutput]
+    # Navegación de hechos no consensuados
+    findHechosIrrestrictos(idColeccion: ID!, filtro: Filtros): [HechoOutput]
+    # Navegación de un hecho particular
+    findHechoById(idHecho: ID!): [HechoOutput]
+
+    # Obtener todas las Colecciones
+    findAllColecciones: [Coleccion]
+    # Obtener Coleccion en particular
+    findColeccionById(idColeccion: ID!): Coleccion
+
+    # Obtener todas las Solicitudes
+    findAllSolicitudes: [SolicitudEliminacion]
+    # Obtener una Solicitud
+    findSolicitudById(idSolicitud: ID!): SolicitudEliminacion
+    # Obtener Solicitudes de un Usuario
+    findAllSolicitudesFrom(idUsuario: ID!): [SolicitudEliminacion]
+}
+
+

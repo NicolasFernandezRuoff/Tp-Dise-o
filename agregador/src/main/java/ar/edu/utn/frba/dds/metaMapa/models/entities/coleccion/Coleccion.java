@@ -20,7 +20,6 @@ import java.util.List;
 @Entity
 @Table(name="Coleccion")
 public class Coleccion {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,11 +30,9 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name="colecc_id", referencedColumnName = "id")
     private List<CriterioDePertenencia> criterios = new ArrayList<>();
-
 
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual

@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.solicitud;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoAlreadyRequested;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.CambioDeEstado;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
@@ -36,7 +38,6 @@ public class SolicitudService implements ISolicitudService {
 
     public SolicitudService(ISolicitudRepository solicitudRepository,
                             IHechoRepository hechoRepository,
-                            ISpamDetector spamDetector) {
                             ISpamDetector spamDetector,
                             ICambioEstadoRepository cambioEstadoRepository,
                             JpaContribuyenteRepository contribuyenteRepository) {
@@ -50,24 +51,12 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO) {
-        logger.info("Creando solicitud de eliminación para el Hecho: {}", solicitudDTO.getIdHecho());
-            return this.hechoRepository.findById(solicitudDTO.getIdHecho())
-                    .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
-                    .flatMap(this::checkIfAlreadyRequested) // chequeo si ya fue solicitado
-                    .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
-                    .flatMap(this::applyInitialEstadoAndReturnDTO)
-                    .doOnNext(s -> logger.info("Solicitud con ID: {} ha sido guardada", s.getIdSolicitud()));
-        System.out.println("=== [SOLICITUD SERVICE - AGREGADOR] Crear Solicitud Eliminación ===");
-        System.out.println("ID Hecho: " + solicitudDTO.getIdHecho());
-        System.out.println("ID Contribuyente: " + solicitudDTO.getIdContribuyente());
-        System.out.println("Motivo: " + solicitudDTO.getMotivoDeEliminacion());
-
+        logger.info("Creando Solicitud de Eliminacion para el Hecho con ID: {}", solicitudDTO.getIdHecho());
         return this.hechoRepository.findById(solicitudDTO.getIdHecho())
                 .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
-                .doOnNext(hecho -> System.out.println("Hecho encontrado: ID=" + hecho.getId()))
                 // Permitir múltiples solicitudes de eliminación para el mismo hecho
                 .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
-                .doOnNext(solicitud -> System.out.println("Solicitud creada en dominio con ID Contribuyente: " + solicitud.getIdContribuyente()))
+                .doOnNext(s -> logger.info("Solicitud con ID: {} ha sido guardada por el Contribuyente con ID: {}", s.getId(), s.getContribuyente().getContr_id()))
                 .flatMap(this::loadContribuyenteAndApplyEstado); // cargar contribuyente y aplicar estado
     }
 
@@ -142,6 +131,8 @@ public class SolicitudService implements ISolicitudService {
                     return Mono.<Hecho>error(new HechoAlreadyRequested(s.getHecho().getId()));
                 })
                 .switchIfEmpty(Mono.just(hecho));
+    }
+
     @Override
     public Mono<List<SolicitudDeEliminacionOutputDTO>> findByAdmin(Long idAdmin) {
         System.out.println("=== [SOLICITUD SERVICE - AGREGADOR] Obtener Solicitudes por Administrador ===");
@@ -217,12 +208,8 @@ public class SolicitudService implements ISolicitudService {
 
         // Guardamos la solicitud junto con el cambio persistido (se puede asi gracias al CASCADE)
         return solicitudRepository.save(solicitud)
-                .doOnNext(s -> logger.info("Solicitud de eliminación guardada con ID: {}", s.getId()))
-                .map(s -> SolicitudMapper.toDTO(s, cambio));
                 .doOnNext(s -> {
-                    System.out.println("Solicitud guardada exitosamente: ID=" + s.getId());
-                    System.out.println("  - Cambios de estado después de guardar: " +
-                                     (s.getCambiosDeEstado() != null ? s.getCambiosDeEstado().size() : 0));
+                    logger.info("Solicitud de eliminación guardada con ID: {}", s.getId());
                     if (s.getCambiosDeEstado() != null && !s.getCambiosDeEstado().isEmpty()) {
                         System.out.println("  - Primer cambio: " + s.getCambiosDeEstado().get(0).getEstado() +
                                          " (fecha: " + s.getCambiosDeEstado().get(0).getFechaCambio() + ")");
