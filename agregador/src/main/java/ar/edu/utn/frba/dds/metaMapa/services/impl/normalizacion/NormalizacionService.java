@@ -39,6 +39,9 @@ public class NormalizacionService implements INormalizacionService {
                 .fechaAlta(LocalDateTime.now())
                 .categoria(categoria)
                 .fuente(fuente)
+                .updateAt(hechoInput.getUpdateAt())
+                .idContribuyente(hechoInput.getIdContribuyente())
+                .idPorFuente(hechoInput.getIdHechoExterno())
                 .build();
 
         // Normalizamos fecha

@@ -31,16 +31,16 @@
                         <div class="card-header fw-bold custom-navbar">Detalles del Hecho</div>
                         <div class="card-body">
                             <div class="mb-3">
-                                <label for="titulo" class="form-label">Título del Hecho</label>
+                                <label for="titulo" class="form-label">Título del Hecho <span class="primary-hover-color">*</span> </label>
                                 <input type="text" class="form-control" id="titulo" name="titulo" placeholder="Ej: El Origen de los Templarios">
                             </div>
                             <div class="mb-3">
-                                <label for="descripcion" class="form-label">Descripción del Hecho</label>
+                                <label for="descripcion" class="form-label">Descripción del Hecho <span class="primary-hover-color">*</span> </label>
                                 <textarea name="descripcion" class="form-control" id="descripcion" rows="4"
                                           placeholder="Proporciona una descripción detallada. Mínimo 50 caracteres."></textarea>
                             </div>
                             <div class="mb-3">
-                                <label for="categoria" class="form-label">Categoría</label>
+                                <label for="categoria" class="form-label">Categoría <span class="primary-hover-color">*</span></label>
                                 <select name="categoria" class="form-select" id="categoria">
                                     <option selected disabled>Seleccionar categoría</option>
                                     <th:block th:each="categoria : ${categorias}">
@@ -49,7 +49,7 @@
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label for="fecha" class="form-label">Fecha del Hecho (aproximada)</label>
+                                <label for="fecha" class="form-label">Fecha del Hecho (aproximada) <span class="primary-hover-color">*</span></label>
                                 <input name="fechaAcontecimiento"
                                        type="datetime-local"
                                        class="form-control"
@@ -62,49 +62,57 @@
 
                 <div class="col-md-6">
                     <div class="card shadow-sm h-100">
-                        <div class="card-header custom-navbar">Ubicación Geográfica</div>
-                        <div class="card-body">
-                            <div class="mb-2">
-                                <label for="selectProvincia" class="form-label small mb-1">Provincia</label>
-                                <select class="form-select form-select-sm" id="selectProvincia" name="ubicacion.localidad.municipio.provincia.nombre">
-                                    <option selected disabled value="">Seleccionar Provincia</option>
-                                    <th:block th:each="prov : ${provincias}">
-                                        <option th:value="${prov.nombre}" th:text="${prov.nombre}"></option>
-                                    </th:block>
-                                </select>
-                            </div>
+                        <div class="card-header fw-bold custom-navbar">Ubicación Geográfica <span class="primary-hover-color">*</span></div>
+                        <div class="card-body d-flex flex-column"> <div class="mb-3">
+                            <label for="selectProvincia" class="form-label small mb-1">Provincia <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-sm" id="selectProvincia" name="ubicacion.localidad.municipio.provincia.nombre">
+                                <option selected disabled value="">Seleccionar Provincia</option>
+                                <th:block th:each="prov : ${provincias}">
+                                    <option th:value="${prov.nombre}" th:text="${prov.nombre}"></option>
+                                </th:block>
+                            </select>
+                        </div>
 
-                            <div class="row">
-                                <div class="col-6 mb-2">
-                                    <label for="selectMunicipio" class="form-label small mb-1">Municipio</label>
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label for="selectMunicipio" class="form-label small mb-1">Municipio <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="selectMunicipio" name="ubicacion.localidad.municipio.nombre" disabled>
                                         <option selected disabled value="">Seleccionar...</option>
                                     </select>
                                 </div>
-                                <div class="col-6 mb-2">
-                                    <label for="selectLocalidad" class="form-label small mb-1">Localidad</label>
+                                <div class="col-6">
+                                    <label for="selectLocalidad" class="form-label small mb-1">Localidad <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="selectLocalidad" name="ubicacion.localidad.nombre" disabled>
                                         <option selected disabled value="">Seleccionar...</option>
                                     </select>
                                 </div>
                             </div>
 
-                            <div class="row mt-2">
-                                <div class="col-md-6 mb-3">
-                                    <label for="latitud" class="form-label small">Latitud</label>
-                                    <input name="ubicacion.latitud" type="text" class="form-control form-control-sm" id="latitud" placeholder="-34.6037" readonly>
+                            <div class="row mb-3">
+                                <div class="col-8">
+                                    <label for="calle" class="form-label small mb-1">Calle <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="calle" name="ubicacion.calle" placeholder="Ej. Av. Rivadavia">
                                 </div>
-                                <div class="col-md-6 mb-3">
-                                    <label for="longitud" class="form-label small">Longitud</label>
-                                    <input name="ubicacion.longitud" type="text" class="form-control form-control-sm" id="longitud" placeholder="-58.3816" readonly>
+                                <div class="col-4">
+                                    <label for="altura" class="form-label small mb-1">Altura <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control form-control-sm" id="altura" name="ubicacion.altura" placeholder="Ej. 5221">
                                 </div>
                             </div>
 
-                            <div id="map-container" class="rounded border" style="height: 200px; width: 100%;"></div>
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label for="latitud" class="form-label small mb-1">Latitud</label>
+                                    <input name="ubicacion.latitud" type="text" class="form-control form-control-sm bg-light" id="latitud" placeholder="-34.6037" readonly>
+                                </div>
+                                <div class="col-6">
+                                    <label for="longitud" class="form-label small mb-1">Longitud</label>
+                                    <input name="ubicacion.longitud" type="text" class="form-control form-control-sm bg-light" id="longitud" placeholder="-58.3816" readonly>
+                                </div>
+                            </div>
+
+                            <div id="map-container" class="rounded border flex-grow-1" style="min-height: 200px;"></div>
 
                             <div style="display: none;">
-                                <input type="text" name="ubicacion.calle" id="calle" value="Calle desconocida">
-                                <input type="text" name="ubicacion.altura" id="altura" value="0">
                                 <input type="text" name="ubicacion.localidad.municipio.provincia.pais.nombre" id="pais" value="Argentina">
                             </div>
                         </div>
@@ -120,6 +128,7 @@
                                 <p class="mb-0 mt-2">Arrastra y suelta tu imagen aquí</p>
                             </label>
                             <input type="file" id="fileUpload" name="imagenes" multiple style="display:none;">
+                            <div id="previewMessage" class="mt-3 fw-semibold text-success"></div>
                         </div>
                     </div>
                 </div>
@@ -166,8 +175,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex-box text-end mt-3">
-                        <button type="submit" class="btn btn-primary btn-lg px-5">Confirmar Carga</button>
+                    <div class="flex-box">
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button id="toggle-preview" class="btn btn-previsualizar">
+                                Ocultar Previsualización
+                            </button>
+                            <button type="submit" class="btn btn-confirmar">Confirmar Carga</button>
+                        </div>
                     </div>
                 </div>
 

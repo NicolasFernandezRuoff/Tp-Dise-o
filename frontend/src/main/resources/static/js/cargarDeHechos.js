@@ -340,15 +340,33 @@ function eliminarEtiqueta(etq) {
 // VALIDACIÓN FINAL AL SUBMIT
 // ==========================
 document.getElementById("formulario-hechos").addEventListener("submit", (e) => {
-  const titulo = document.getElementById("titulo").value.trim();
-  const descripcion = document.getElementById("descripcion").value.trim();
-  const categoria = document.getElementById("categoria").value;
-  const lat = inputLatitud.value;
-  const prov = selectProvincia.value;
+  const titulo = document.getElementById("titulo");
+  const descripcion = document.getElementById("descripcion");
+  const categoria = document.getElementById("categoria");
+  const prov = selectProvincia;
+  const lat = inputLatitud;
 
-  if (!titulo || !descripcion || !categoria || !lat || !prov || prov === "Seleccionar Provincia") {
+  let valido = true;
+
+  // Función helper para marcar errores
+  const marcar = (input, condicion) => {
+    if (condicion) {
+      input.classList.add("is-invalid");
+      valido = false;
+    } else {
+      input.classList.remove("is-invalid");
+    }
+  };
+
+  marcar(titulo, titulo.value.trim() === "");
+  marcar(descripcion, descripcion.value.trim() === "");
+  marcar(categoria, categoria.value === "");
+  marcar(prov, prov.value === "" || prov.value === "Seleccionar Provincia");
+  marcar(lat, lat.value.trim() === "");
+
+  if (!valido) {
     e.preventDefault();
-    alert("Por favor completa los campos obligatorios: Título, Descripción, Categoría, Provincia y marca la ubicación en el mapa.");
+    alert("Por favor completa todos los campos obligatorios antes de enviar.");
     return false;
   }
 });
@@ -356,4 +374,17 @@ document.getElementById("formulario-hechos").addEventListener("submit", (e) => {
 // Inicializar al cargar
 document.addEventListener('DOMContentLoaded', () => {
   actualizarPreview();
+});
+
+document.getElementById("fileUpload").addEventListener("change", function(event) {
+  const message = document.getElementById("previewMessage");
+  const total = event.target.files.length;
+
+  if (total > 0) {
+    message.textContent = total === 1
+        ? "Imagen cargada ✔️ "
+        : total + " imágenes cargadas ✔️";
+  } else {
+    message.textContent = "";
+  }
 });

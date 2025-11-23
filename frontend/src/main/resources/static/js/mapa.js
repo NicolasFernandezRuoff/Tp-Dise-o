@@ -1,14 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    // 1. Inicializar Select2 con tema Bootstrap
     $('.select2').select2({
         theme: "bootstrap-5",
         width: '100%',
-        placeholder: function() {
-            return $(this).data('placeholder');
-        },
-        closeOnSelect: false,
-        allowClear: true
+        placeholder: function() { return $(this).data('placeholder'); },
+        closeOnSelect: false, // Mantiene el desplegable abierto para elegir varios
+        allowClear: false     // DESACTIVADO: Evita que la X grande borre todo accidentalmente
     });
 
     // Referencias a los selects (JQuery para Select2)
@@ -109,7 +106,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==========================================
     // RESTAURACIÓN DE ESTADO (AL RECARGAR)
     // ==========================================
-    // Verificamos si Thymeleaf nos dejó variables globales (preSelected...)
     if (typeof preSelectedMunicipios !== 'undefined' && preSelectedMunicipios !== null) {
         const provs = $selectProvincia.val();
 

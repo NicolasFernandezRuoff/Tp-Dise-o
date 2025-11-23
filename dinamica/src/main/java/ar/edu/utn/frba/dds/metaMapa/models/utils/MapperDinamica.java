@@ -94,7 +94,7 @@ public class MapperDinamica {
                 throw new IllegalArgumentException("La descripción del hecho es obligatoria");
             }
 
-            if (input.getCategoria() == null || input.getCategoria() == null) {
+            if (input.getCategoria() == null) {
                 throw new IllegalArgumentException("La categoría del hecho es obligatoria");
             }
 

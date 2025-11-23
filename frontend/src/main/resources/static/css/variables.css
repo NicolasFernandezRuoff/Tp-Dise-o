@@ -18,6 +18,25 @@
     --magenta-claro: #f8d7f2;
 }
 
+.text-primary-force {
+    color: var(--primary500) !important;
+}
+
+.btn-primary-force {
+    background-color: var(--primary500) !important;
+    border: 1px solid var(--primary500) !important;
+    color: white !important;;
+}
+
+.btn-primary-force:hover {
+    background-color: rgba(var(--primary500-rgb), 0.85) !important;
+    color: white !important;
+}
+
+.primary-hover-color {
+    color: var(--bordoSuave);
+}
+
 body {
     font-family: 'Inter', sans-serif;
 }
