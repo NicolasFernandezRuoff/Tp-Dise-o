@@ -6,6 +6,8 @@ import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.ILocalida
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Service
@@ -19,8 +21,11 @@ public class LocalidadService implements ILocalidadService {
         this.localidadesUrl = localidadesUrl;
     }
 
-    public List<LocalidadDTO> getLocalidades(String agregacionUrl) {
-        String urlCompleta = agregacionUrl.concat(localidadesUrl);
-        return webApiCallerService.getListPublic(urlCompleta, LocalidadDTO.class);
+    public List<LocalidadDTO> getLocalidades(String agregacionUrl, String municipio) {
+        String url = agregacionUrl + localidadesUrl;
+        if (municipio != null && !municipio.isEmpty()) {
+            url += "?municipio=" + municipio;
+        }
+        return webApiCallerService.getListPublic(url, LocalidadDTO.class);
     }
 }

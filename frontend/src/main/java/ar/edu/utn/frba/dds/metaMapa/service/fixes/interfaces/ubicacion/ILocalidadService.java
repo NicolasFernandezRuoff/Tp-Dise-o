@@ -7,5 +7,5 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 public interface ILocalidadService {
-    List<LocalidadDTO> getLocalidades(String agregacionUrl);
+    List<LocalidadDTO> getLocalidades(String agregacionUrl, String mun);
 }

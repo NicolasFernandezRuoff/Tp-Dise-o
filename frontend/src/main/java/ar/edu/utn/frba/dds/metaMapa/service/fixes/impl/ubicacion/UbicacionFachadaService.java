@@ -42,12 +42,12 @@ public class UbicacionFachadaService implements IUbicacionService {
         return this.provinciaService.getProvincias(agregadorUrl);
     }
 
-    public List<MunicipioDTO> getMunicipios() {
-        return this.municipioService.getMunicipios(agregadorUrl);
+    public List<MunicipioDTO> getMunicipios(String provincia) {
+        return this.municipioService.getMunicipios(agregadorUrl, provincia);
     }
 
-    public List<LocalidadDTO> getLocalidades() {
-        return this.localidadService.getLocalidades(agregadorUrl);
+    public List<LocalidadDTO> getLocalidades(String municipio) {
+        return this.localidadService.getLocalidades(agregadorUrl, municipio);
     }
 
 

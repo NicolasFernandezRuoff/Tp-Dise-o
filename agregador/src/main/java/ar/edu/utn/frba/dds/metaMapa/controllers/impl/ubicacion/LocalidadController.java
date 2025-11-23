@@ -12,10 +12,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
 @RestController
@@ -28,13 +25,26 @@ public class LocalidadController implements ILocalidadController {
     }
 
     @PreAuthorize("permitAll()")
-    @Override
     @GetMapping
-    public Flux<LocalidadOutputDTO> findAllLocalidades() {
-        Specification<Localidad> spec = (root, query, criteriaBuilder) ->
-                criteriaBuilder.notEqual(root.get("nombre"), "DESCONOCIDO");
+    public Flux<LocalidadOutputDTO> findAllLocalidades(
+            @RequestParam(required = false) String municipio // Nombre del municipio padre
+    ) {
+        Specification<Localidad> spec = (root, query, cb) -> {
+            // Siempre excluir DESCONOCIDO
+            var predicado = cb.notEqual(root.get("nombre"), "DESCONOCIDO");
+
+            // Si viene el parametro 'municipio', filtramos por él
+            if (municipio != null && !municipio.isEmpty()) {
+                // Asumiendo que Localidad tiene relación con Municipio y este tiene un campo 'nombre'
+                predicado = cb.and(predicado,
+                        cb.equal(root.get("municipio").get("nombre"), municipio)
+                );
+            }
+            return predicado;
+        };
+
         return this.localidadRepository.findAll(spec)
                 .map(l -> new LocalidadOutputDTO(l.getNombre(), l.getId(), l.getMunicipio().getId()));
     }
-
 }
+

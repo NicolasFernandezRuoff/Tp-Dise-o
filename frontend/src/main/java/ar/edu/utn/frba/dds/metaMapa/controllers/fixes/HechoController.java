@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
@@ -11,6 +14,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -37,6 +41,7 @@ public class HechoController {
     private final ICategoriaService categoriaService;
     private final IContribuyenteService contribuyenteService;
     private final ISolicitudesService solicitudesService;
+    private final IUbicacionService ubicacionService;
 
     @GetMapping("/cargaDeHechos")
     public String mostrarFormularioCarga(Model model) {
@@ -46,18 +51,16 @@ public class HechoController {
             List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
             System.out.println("Categorías obtenidas: " + categorias.size());
             model.addAttribute("categorias", categorias);
-            
-            List<ColeccionDTO> colecciones = coleccionesService.buscarTodas(null);
-            System.out.println("Colecciones obtenidas: " + colecciones.size());
-            colecciones.forEach(c -> System.out.println("  - ID: " + c.getId() + ", Título: " + c.getTitulo()));
-            model.addAttribute("colecciones", colecciones);
-            
-            System.out.println("Formulario cargado con " + categorias.size() + " categorías y " + colecciones.size() + " colecciones");
+
+            List<ProvinciaDTO> provincias = ubicacionService.getProvincias();
+            System.out.println("Provincias obtenidas: " + provincias.size());
+            model.addAttribute("provincias", provincias);
+
         } catch (Exception error) {
             System.err.println(" Error al cargar formulario: " + error.getMessage());
             error.printStackTrace();
             model.addAttribute("categorias", java.util.Collections.emptyList());
-            model.addAttribute("colecciones", java.util.Collections.emptyList());
+            model.addAttribute("provincias", java.util.Collections.emptyList());
         }
         
         return "cargaDeHechos";

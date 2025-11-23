@@ -6,6 +6,8 @@ import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IMunicipi
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Service
@@ -19,8 +21,11 @@ public class MunicipioService implements IMunicipioService {
         this.municipiosUrl = municipiosUrl;
     }
 
-    public List<MunicipioDTO> getMunicipios(String agregacionUrl) {
-        String urlCompleta = agregacionUrl.concat(municipiosUrl);
-        return webApiCallerService.getListPublic(urlCompleta, MunicipioDTO.class);
+    public List<MunicipioDTO> getMunicipios(String agregacionUrl, String provincia) {
+        String url = agregacionUrl + municipiosUrl;
+        if (provincia != null && !provincia.isEmpty()) {
+            url += "?provincia=" + provincia;
+        }
+        return webApiCallerService.getListPublic(url, MunicipioDTO.class);
     }
 }

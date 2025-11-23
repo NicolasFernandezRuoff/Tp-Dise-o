@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 public interface IUbicacionService {
-    List<LocalidadDTO> getLocalidades();
+    List<LocalidadDTO> getLocalidades(String mu);
     List<ProvinciaDTO> getProvincias();
-    List<MunicipioDTO> getMunicipios();
+    List<MunicipioDTO> getMunicipios(String prov);
     String mapearUbicacionesAJson(List<ColeccionDTO> colecciones);
     List<Map<String, Object>> mapearUbicaciones(List<ColeccionDTO> colecciones);
 }

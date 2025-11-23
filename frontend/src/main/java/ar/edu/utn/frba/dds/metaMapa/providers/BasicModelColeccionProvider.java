@@ -19,21 +19,17 @@ import java.util.List;
 public class BasicModelColeccionProvider {
 
     private final ICategoriaService categoriaService;
-    private final IUbicacionService ubicacionService;
+    // private final IUbicacionService ubicacionService;
 
     public void poblarModelConFiltros(Model model) {
 
         // 1. Asumimos que los servicios ahora devuelven Listas (no Flux)
         //    (Ya que ambos llaman al WebApiCallerService bloqueante)
         List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
-        List<LocalidadDTO> localidades = ubicacionService.getLocalidades();
-        List<MunicipioDTO> municipios = ubicacionService.getMunicipios();
-        List<ProvinciaDTO> provincias = ubicacionService.getProvincias();
+        // List<ProvinciaDTO> provincias = ubicacionService.getProvincias();
 
         // 2. No hay Mono.zip. Solo poblamos el modelo.
         model.addAttribute("categorias", categorias);
-        model.addAttribute("localidades", localidades);
-        model.addAttribute("municipios", municipios);
-        model.addAttribute("provincias", provincias);
+        //model.addAttribute("provincias", provincias);
     }
 }
