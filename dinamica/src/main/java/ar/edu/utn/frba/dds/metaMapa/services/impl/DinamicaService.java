@@ -378,7 +378,7 @@ public class DinamicaService implements IDinamicaService {
 
     private Mono<List<String>> mapearImagenAUrl(List<FilePart> imagenes) {
         Path pathProyecto = Paths.get("").toAbsolutePath();
-        Path directorioImagenes = pathProyecto.resolve("gestionUsuario/src/main/resources/static/img");
+        Path directorioImagenes = pathProyecto.resolve("frontend/src/main/resources/static/img");
 
         try {
             Files.createDirectories(directorioImagenes); // Asegura que exista
