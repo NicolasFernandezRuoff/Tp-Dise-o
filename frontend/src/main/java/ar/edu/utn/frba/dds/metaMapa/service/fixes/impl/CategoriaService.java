@@ -27,10 +27,8 @@ public class CategoriaService implements ICategoriaService {
         String finalUrl = agregadorUrl + categoriasUrl;
         List<CategoriaDTO> response = webApiCallerService.getListMono(finalUrl, CategoriaDTO.class);
 
-        List<CategoriaDTO> categorias = response.stream()
+        return response.stream()
                 .map(r -> new CategoriaDTO(r.getCategoria(), r.getId()))
                 .toList();
-
-        return categorias;
     }
 }

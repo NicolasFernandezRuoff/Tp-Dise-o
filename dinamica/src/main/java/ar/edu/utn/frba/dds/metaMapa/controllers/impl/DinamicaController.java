@@ -113,7 +113,7 @@ public class DinamicaController implements IDinamicaController {
         System.out.println("HechoInputDTO parseado: " + hecho);
         System.out.println("  - Título: " + hecho.getTitulo());
         System.out.println("  - Descripción: " + (hecho.getDescripcion() != null ? hecho.getDescripcion().substring(0, Math.min(50, hecho.getDescripcion().length())) + "..." : "null"));
-        System.out.println("  - Categoría: " + (hecho.getCategoria() != null ? hecho.getCategoria().getCategoria() : "null"));
+        System.out.println("  - Categoría: " + (hecho.getCategoria() != null ? hecho.getCategoria() : "null"));
         System.out.println("  - ID Contribuyente recibido: " + hecho.getIdContribuyente());
         System.out.println("  - Fecha Acontecimiento: " + hecho.getFechaAcontecimiento());
         
