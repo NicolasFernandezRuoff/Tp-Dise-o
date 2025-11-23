@@ -8,7 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.FuenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
-import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -159,7 +159,7 @@ public class ColeccionController implements IColeccionController {
             
             if (authentication.getName() != null) {
                 try {
-                    idContribuyenteActual = usuarioService.obtetenerIdUsuario(authentication.getName());
+                    idContribuyenteActual = usuarioService.obtenerIdUsuario(authentication.getName());
                 } catch (Exception e) {
                     System.err.println("Error al obtener contribuyente: " + e.getMessage());
                 }

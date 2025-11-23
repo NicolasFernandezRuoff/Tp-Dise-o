@@ -72,10 +72,10 @@ public class HechoController {
         System.out.println("Cantidad de imágenes: " + (fotos != null ? fotos.size() : 0));
 
         try {
-            String email = AuthenticationUtils.obtenerEmail(authentication);
+            System.out.println("EMAIL!:" +authentication.getName());
             Long idContribuyente = null;
             if (authentication.getName() != null) {
-                idContribuyente = usuarioService.obtetenerIdUsuario(authentication.getName());
+                idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
                 System.out.println("idContribuyente: " + idContribuyente);
             } else {
                 System.out.println("Usuario anónimo - guardando hecho sin contribuyente");
@@ -114,7 +114,7 @@ public class HechoController {
 
         if (authentication.getName() != null) {
             try {
-                Long idcontribuyenteDTO = usuarioService.obtetenerIdUsuario(authentication.getName());
+                Long idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
                 if (idcontribuyenteDTO != null) {
                     solicitudDeModificacionDTO.getSolicitudDehecho()
                             .setIdContribuyente(idcontribuyenteDTO);
@@ -141,7 +141,7 @@ public class HechoController {
             // No necesitamos buscar el contribuyente aquí, el agregador lo hace automáticamente
             System.out.println("=== [FRONTEND CONTROLLER] Obteniendo mis hechos ===");
             
-           Long idContribuyente = usuarioService.obtetenerIdUsuario(authentication.getName());
+           Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
             List<HechoOutputDTO> hechos = hechosService.obtenerHechosPorContribuyente(idContribuyente);
             
             System.out.println("  - Hechos obtenidos: " + (hechos != null ? hechos.size() : 0));
@@ -177,7 +177,7 @@ public class HechoController {
         }
 
         try {
-            Long idcontribuyenteDTO = usuarioService.obtetenerIdUsuario(authentication.getName());
+            Long idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
             if (idcontribuyenteDTO == null) {
                 return "redirect:/error/404";
             }
@@ -243,7 +243,7 @@ public class HechoController {
         }
 
         try {
-            var idcontribuyenteDTO = usuarioService.obtetenerIdUsuario(authentication.getName());
+            var idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
             if (idcontribuyenteDTO == null) {
                 return "redirect:/error/404";
             }
@@ -295,7 +295,7 @@ public class HechoController {
         }
 
         try {
-            var idcontribuyenteDTO = usuarioService.obtetenerIdUsuario(authentication.getName());
+            var idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
             if (idcontribuyenteDTO == null) {
                 return "redirect:/error/404";
             }
@@ -350,7 +350,7 @@ public class HechoController {
         }
 
         try {
-            Long idContribuyente = usuarioService.obtetenerIdUsuario(authentication.getName());
+            Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
             if (idContribuyente == null) {
                 return "redirect:/error/404";
             }

@@ -115,9 +115,8 @@ public class UsuarioService implements IUsuarioService {
     @Override
     public Rol getRolBy(String accessToken) {
         try {
-            return webApiCallerService.getWithAuth(
+            return webApiCallerService.get(
                     authUrl + "/user/rol",
-                    accessToken,
                     Rol.class
             );
         } catch (Exception e) {
@@ -127,12 +126,12 @@ public class UsuarioService implements IUsuarioService {
     }
 
     @Override
-    public Long obtetenerIdUsuario(String email) {
+    public Long obtenerIdUsuario(String email) {
         System.out.println("El email es: " + email);
+        String  url = authUrl + "/users/email?email=" + email;
         try {
-            UserRegisterDTO user = webApiCallerService.getWithAuth(
-                    authUrl + "/users/email",
-                    email,
+            UserRegisterDTO user = webApiCallerService.get(
+                    url,
                     UserRegisterDTO.class
             );
                 return user.getId();

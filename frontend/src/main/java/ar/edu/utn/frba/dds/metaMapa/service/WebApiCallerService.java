@@ -105,7 +105,7 @@ public class WebApiCallerService {
     public <T> T getPublic(String url, Class<T> responseType) {
         System.out.println("[WebApiCallerService.getPublic] URL recibida: " + url);
         System.out.println("[WebApiCallerService.getPublic] Llamando sin autenticación...");
-        
+
         try {
             return webClientGateway
                     .get()
@@ -129,7 +129,7 @@ public class WebApiCallerService {
         return executeWithTokenRetry(accessToken -> {
             System.out.println("[WebApiCallerService.getList] URL recibida: " + url);
             System.out.println("[WebApiCallerService.getList] Construyendo petición GET...");
-            
+
             return webClientGateway
                     .get()
                     .uri(url)
@@ -149,7 +149,7 @@ public class WebApiCallerService {
     public <T> java.util.List<T> getListPublic(String url, Class<T> responseType) {
         System.out.println("[WebApiCallerService.getListPublic] URL recibida: " + url);
         System.out.println("[WebApiCallerService.getListPublic] Llamando sin autenticación...");
-        
+
         try {
             return webClientGateway
                     .get()

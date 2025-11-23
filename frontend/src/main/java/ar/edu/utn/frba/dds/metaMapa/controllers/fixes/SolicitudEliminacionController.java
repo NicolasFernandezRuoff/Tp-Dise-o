@@ -29,7 +29,7 @@ public class SolicitudEliminacionController {
     ) {
         System.out.println("=== [SOLICITUDES ELIMINACIÓN] Accediendo a solicitudes de eliminación ===");
         
-        Long id = usuarioService.obtetenerIdUsuario(authentication.getName());
+        Long id = usuarioService.obtenerIdUsuario(authentication.getName());
 
         try {
             var solicitudesEliminacion = solicitudesService.obtenerTodasLasSolicitudesDeEliminacion();
@@ -70,7 +70,7 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            var idUsuario = usuarioService.obtetenerIdUsuario(email);
+            var idUsuario = usuarioService.obtenerIdUsuario(email);
             if (idUsuario == null) {
                 System.err.println("=== [SOLICITUDES ELIMINACIÓN] No se encontró contribuyente para el email: " + email + " ===");
                 return "redirect:/error/403";
@@ -113,7 +113,7 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            Long idUser = usuarioService.obtetenerIdUsuario(email);
+            Long idUser = usuarioService.obtenerIdUsuario(email);
             if (idUser == null) {
                 return "redirect:/error/403";
             }
@@ -142,12 +142,12 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            var contribuyenteDTO = usuarioService.obtetenerIdUsuario(email);
+            var contribuyenteDTO = usuarioService.obtenerIdUsuario(email);
             if (contribuyenteDTO == null) {
                 return "redirect:/error/403";
             }
             
-            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, usuarioService.obtetenerIdUsuario(email));
+            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, usuarioService.obtenerIdUsuario(email));
             System.out.println("Solicitud de eliminación rechazada exitosamente");
             return "redirect:/solicitudes/eliminacion?success=rechazada";
         } catch (Exception error) {

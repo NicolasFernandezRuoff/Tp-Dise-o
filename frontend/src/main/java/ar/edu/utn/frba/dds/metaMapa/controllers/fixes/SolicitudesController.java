@@ -32,7 +32,7 @@ public class SolicitudesController {
             Authentication auth
     ) {
         try {
-            Long idUsuario = this.usuarioService.obtetenerIdUsuario(auth.getName());
+            Long idUsuario = this.usuarioService.obtenerIdUsuario(auth.getName());
 
             model.addAttribute("solicitudesModificacion", solicitudesService.obtenerSolicitudesPendientes(idUsuario));
             model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerSolicitudesEliminacionDe(idUsuario));
@@ -58,7 +58,7 @@ public class SolicitudesController {
             Authentication authentication
     ) {
         try {
-            Long idUsuario = this.usuarioService.obtetenerIdUsuario(authentication.getName());
+            Long idUsuario = this.usuarioService.obtenerIdUsuario(authentication.getName());
 
             // Obtener todas las solicitudes de modificación
             List<SolicitudDeModificacionDTO> solicitudesModificacion = solicitudesService.obtenerSolicitudesDeModificacionDe(idUsuario);

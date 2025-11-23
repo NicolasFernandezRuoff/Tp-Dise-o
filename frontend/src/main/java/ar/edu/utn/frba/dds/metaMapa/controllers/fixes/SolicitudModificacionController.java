@@ -35,7 +35,7 @@ public class SolicitudModificacionController {
         }
 
         try {
-            Long idUsuario = usuarioService.obtetenerIdUsuario(email);
+            Long idUsuario = usuarioService.obtenerIdUsuario(email);
             if (idUsuario == null) {
                 System.err.println("=== [SOLICITUDES PENDIENTES] No se encontró contribuyente para el email: " + email + " ===");
                 return "redirect:/error/403";
@@ -83,7 +83,7 @@ public class SolicitudModificacionController {
         }
 
         try {
-            Long idUsuario = usuarioService.obtetenerIdUsuario(email);
+            Long idUsuario = usuarioService.obtenerIdUsuario(email);
             if (idUsuario == null) {
                 return "redirect:/error/403";
             }
@@ -117,7 +117,7 @@ public class SolicitudModificacionController {
         }
 
         try {
-            Long idUsuario = usuarioService.obtetenerIdUsuario(email);
+            Long idUsuario = usuarioService.obtenerIdUsuario(email);
             if (idUsuario == null) {
                 return "redirect:/error/403";
             }
