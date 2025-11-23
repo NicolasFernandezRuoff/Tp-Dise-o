@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeElim
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,11 +23,13 @@ public class UsuariosController {
     private final IHechoService hechoService;
     private final ISolicitudService solicitudService;
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @GetMapping("/{idUsuario}/hechos")
-    public Flux<HechoOutputDTO> getHechosPorUsuario(Long idUsuario){
+    public Flux<HechoOutputDTO> getHechosPorUsuario(@PathVariable Long idUsuario){
         return this.hechoService.findAllByContribuyenteId(idUsuario);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/{idUsuario}/solicitudes")
     public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPorUsuario(@PathVariable Long idUsuario,
                                                                           Authentication authentication) {

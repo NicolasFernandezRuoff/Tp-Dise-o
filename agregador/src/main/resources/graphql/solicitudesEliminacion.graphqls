@@ -5,10 +5,10 @@ type SolicitudEliminacion {
     idContribuyente: ID!
     idHecho: ID!
     motivoDeEliminacion: String!
-    estadoReciente: CambioDeEstado
+    estadoReciente: CambioDeEstadoOutput
 }
 
-type CambioDeEstado {
+type CambioDeEstadoOutput {
     fechaCambio: DateTime!
     estado: String!
 }

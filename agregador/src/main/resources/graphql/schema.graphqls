@@ -1,22 +1,25 @@
+# Por convención los nombres son sustantivos!!! :D
 type Query {
     # Navegación de hechos consensuados
-    findHechosConsensuados(idColeccion: ID!, filtro: Filtros): [HechoOutput]
+    hechosConsensuados(idColeccion: ID!, filtro: Filtros): [HechoOutput]
     # Navegación de hechos no consensuados
-    findHechosIrrestrictos(idColeccion: ID!, filtro: Filtros): [HechoOutput]
+    hechosIrrestrictos(idColeccion: ID!, filtro: Filtros): [HechoOutput]
     # Navegación de un hecho particular
-    findHechoById(idHecho: ID!): [HechoOutput]
+    hecho(idHecho: ID!): HechoOutput
+    # Hechos de un usuario
+    hechosDe(idUsuario: ID!): [HechoOutput]
 
     # Obtener todas las Colecciones
-    findAllColecciones: [Coleccion]
+    colecciones: [Coleccion]
     # Obtener Coleccion en particular
-    findColeccionById(idColeccion: ID!): Coleccion
+    coleccion(idColeccion: ID!): Coleccion
 
     # Obtener todas las Solicitudes
-    findAllSolicitudes: [SolicitudEliminacion]
+    solicitudes: [SolicitudEliminacion]
     # Obtener una Solicitud
-    findSolicitudById(idSolicitud: ID!): SolicitudEliminacion
+    solicitud(idSolicitud: ID!): SolicitudEliminacion
     # Obtener Solicitudes de un Usuario
-    findAllSolicitudesFrom(idUsuario: ID!): [SolicitudEliminacion]
+    solicitudesDe(idUsuario: ID!): [SolicitudEliminacion]
 }
 
 
