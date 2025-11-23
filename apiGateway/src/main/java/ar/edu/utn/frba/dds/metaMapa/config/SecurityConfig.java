@@ -74,17 +74,17 @@ public class SecurityConfig {
 
                         .pathMatchers(HttpMethod.POST,
                                 "/api/dinamicas/fuentes/*/hechos"  // Se remplaza el {idFuente} por *
-                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                        ).permitAll()
 
                         // -- RUTAS DE SOLICITUDES DE MODIFICACIÓN (DINAMICAS) -- //
                         .pathMatchers(HttpMethod.GET,
                                 "/api/dinamicas/fuentes/*/solicitudes",      // Listar solicitudes (admin/contribuyente)
                                 "/api/dinamicas/fuentes/*/solicitudes/**"    // Detalle de solicitud y subrutas
-                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                        ).permitAll()
 
                         .pathMatchers(HttpMethod.POST,
                                 "/api/dinamicas/fuentes/*/solicitudes"       // Crear solicitudes de modificación
-                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                        ).permitAll()
 
                         .pathMatchers(HttpMethod.POST,
                                 "/api/estaticas/path"

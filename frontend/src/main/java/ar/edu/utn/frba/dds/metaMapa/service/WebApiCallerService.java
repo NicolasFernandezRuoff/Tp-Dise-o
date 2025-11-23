@@ -215,6 +215,14 @@ public class WebApiCallerService {
     }
 
     public <T> T postMultiPartReactive(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        String token = getAccessTokenFromSession();
+
+        // 1. CAMINO ANÓNIMO: Si no hay token, intentamos envío público directo
+        if (token == null) {
+            return postMultiPartPublic(url, parts, responseType);
+        }
+
+        // 2. CAMINO AUTENTICADO: Si hay token, usamos la lógica de siempre con retry
         return executeWithTokenRetry(accessToken ->
                 webClientGateway
                         .post()
@@ -226,6 +234,28 @@ public class WebApiCallerService {
                         .bodyToMono(responseType)
                         .block()
         );
+    }
+
+    /**
+     * NUEVO: Helper para hacer POST Multipart sin token (Público)
+     */
+    private <T> T postMultiPartPublic(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        System.out.println("[WebApiCallerService] Enviando POST Multipart ANÓNIMO a: " + url);
+        try {
+            return webClientGateway
+                    .post()
+                    .uri(url)
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    // SIN HEADER DE AUTHORIZATION
+                    .body(BodyInserters.fromMultipartData(parts))
+                    .retrieve()
+                    .bodyToMono(responseType)
+                    .block();
+        } catch (Exception e) {
+            System.err.println("[WebApiCallerService] Error en envío anónimo: " + e.getMessage());
+            // Si el Gateway responde 401/403 aquí, es que la ruta no era realmente pública
+            throw new RuntimeException("Error en llamada pública al API: " + e.getMessage(), e);
+        }
     }
 
     public <T> T putMultiPart(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
