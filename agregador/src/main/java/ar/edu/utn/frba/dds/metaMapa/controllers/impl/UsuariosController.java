@@ -23,7 +23,7 @@ public class UsuariosController {
     private final ISolicitudService solicitudService;
 
     @GetMapping("/{idUsuario}/hechos")
-    public Flux<HechoOutputDTO> getHechosPorUsuario(Long idUsuario){
+    public Flux<HechoOutputDTO> getHechosPorUsuario(@PathVariable Long idUsuario){
         return this.hechoService.findAllByContribuyenteId(idUsuario);
     }
 

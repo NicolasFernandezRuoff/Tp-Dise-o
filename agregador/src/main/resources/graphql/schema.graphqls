@@ -4,7 +4,7 @@ type Query {
     # Navegación de hechos no consensuados
     findHechosIrrestrictos(idColeccion: ID!, filtro: Filtros): [HechoOutput]
     # Navegación de un hecho particular
-    findHechoById(idHecho: ID!): [HechoOutput]
+    findHechoById(idHecho: ID!): HechoOutput
 
     # Obtener todas las Colecciones
     findAllColecciones: [Coleccion]
