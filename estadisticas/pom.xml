@@ -41,7 +41,7 @@
         </dependencies>
     </dependencyManagement>
 
-    <artifactId>agregador</artifactId>
+    <artifactId>estadisticas</artifactId>
 
     <dependencies>
         <dependency>
