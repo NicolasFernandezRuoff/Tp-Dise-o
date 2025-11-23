@@ -2,9 +2,9 @@ package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -33,61 +33,31 @@ public class SolicitudModificacionService implements ISolicitudesService {
     @Override
     public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionDe(Long idUsuario) {
         System.out.println("=== [SOLICITUDES SERVICE FIXES] Obtener Solicitudes Eliminación ===");
-        
-        String url = agregacionGatewayPath + "/solicitudes";
+        String url = agregacionGatewayPath + "/usuarios" + idUsuario + "/solicitudes";
         System.out.println("  - URL: " + url);
-        
-        // Usar getListPublic porque el endpoint del agregador está configurado como público
+
         List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getListPublic(url, SolicitudDeEliminacionDTO.class);
-        
         System.out.println("  - Solicitudes recibidas del agregador: " + (solicitudes != null ? solicitudes.size() : 0));
         
         if (solicitudes == null) {
             return List.of();
         }
-        
 
+        return solicitudes;
     }
 
     @Override
-    public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionPorAdmin(Long idAdmin) {
-        System.out.println("=== [SOLICITUDES SERVICE FIXES] Obtener Solicitudes Eliminación por Admin ===");
-        System.out.println("  - ID Admin: " + idAdmin);
-        
-        String url = agregacionGatewayPath + "/solicitudes/admin/" + idAdmin;
-        System.out.println("  - URL: " + url);
-        
-        List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
-        
-        System.out.println("  - Solicitudes recibidas del agregador: " + (solicitudes != null ? solicitudes.size() : 0));
-        
-        if (solicitudes == null) {
-            return List.of();
-        }
-        
-        return solicitudes.stream()
-                .map(solicitud -> {
-                    Long idContribuyente = solicitud.getIdContribuyente();
-                    if (idContribuyente != null) {
-                        try {
-                            var contribuyente = contribuyenteService.obtenerContribuyente(idContribuyente).block();
-                            if (contribuyente != null) {
-                                solicitud.setContribuyente(contribuyente);
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error al obtener contribuyente ID=" + idContribuyente + ": " + e.getMessage());
-                        }
-                    }
-                    return solicitud;
-                })
-                .collect(Collectors.toList());
+    public List<SolicitudDeEliminacionDTO> obtenerTodasLasSolicitudesDeEliminacion() {
+        String url = agregacionGatewayPath + "/solicitudes";
+        return webApiCallerService.getListPublic(url, SolicitudDeEliminacionDTO.class);
     }
+
 
     @Override
     public List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/contribuyente/" + idContribuyente;
         List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
-        
+
         if (solicitudes == null) {
             return List.of();
         }
@@ -95,23 +65,13 @@ public class SolicitudModificacionService implements ISolicitudesService {
         return solicitudes.stream()
                 .map(solicitud -> {
                     Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
-                    if (idContrib != null) {
-                        try {
-                            var contribuyente = contribuyenteService.obtenerContribuyente(idContrib).block();
-                            if (contribuyente != null) {
-                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error al obtener contribuyente: " + e.getMessage());
-                        }
-                    }
                     return solicitud;
                 })
                 .collect(Collectors.toList());
     }
 
     @Override
-    public List<SolicitudDeModificacionDTO> obtenerTodasLasSolicitudes(Long idAdministrador) {
+    public List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idAdministrador) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
         System.out.println("=== [obtenerTodasLasSolicitudes - PARA MIS-SOLICITUDES ADMIN] ===");
         System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
@@ -148,16 +108,6 @@ public class SolicitudModificacionService implements ISolicitudesService {
         return solicitudesGestionadas.stream()
                 .map(solicitud -> {
                     Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
-                    if (idContrib != null) {
-                        try {
-                            var contribuyente = contribuyenteService.obtenerContribuyente(idContrib).block();
-                            if (contribuyente != null) {
-                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error al obtener contribuyente: " + e.getMessage());
-                        }
-                    }
                     return solicitud;
                 })
                 .collect(Collectors.toList());
@@ -185,16 +135,6 @@ public class SolicitudModificacionService implements ISolicitudesService {
         return solicitudes.stream()
                 .map(solicitud -> {
                     Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
-                    if (idContrib != null) {
-                        try {
-                            var contribuyente = contribuyenteService.obtenerContribuyente(idContrib).block();
-                            if (contribuyente != null) {
-                                solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error al obtener contribuyente: " + e.getMessage());
-                        }
-                    }
                     return solicitud;
                 })
                 .collect(Collectors.toList());
@@ -204,21 +144,6 @@ public class SolicitudModificacionService implements ISolicitudesService {
     public SolicitudDeModificacionDTO buscarSolicitudPorId(Long idSolicitud, Long idContribuyente) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" + idSolicitud + "/contribuyente/" + idContribuyente;
         SolicitudDeModificacionDTO solicitud = webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
-        
-        if (solicitud != null) {
-            Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
-            if (idContrib != null) {
-                try {
-                    var contribuyente = contribuyenteService.obtenerContribuyente(idContrib).block();
-                    if (contribuyente != null) {
-                        solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
-                    }
-                } catch (Exception e) {
-                    System.err.println("Error al obtener contribuyente: " + e.getMessage());
-                }
-            }
-        }
-        
         return solicitud;
     }
 
@@ -226,20 +151,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
     public SolicitudDeModificacionDTO buscarSolicitudPorIdComoAdmin(Long idSolicitud, Long idAdministrador) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" + idSolicitud + "?idAdministrador=" + idAdministrador;
         SolicitudDeModificacionDTO solicitud = webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
-        
-        if (solicitud != null) {
-            Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
-            if (idContrib != null) {
-                try {
-                    var contribuyente = contribuyenteService.obtenerContribuyente(idContrib).block();
-                    if (contribuyente != null) {
-                        solicitud.getSolicitudDehecho().setContribuyente(contribuyente);
-                    }
-                } catch (Exception e) {
-                    System.err.println("Error al obtener contribuyente: " + e.getMessage());
-                }
-            }
-        }
+
         
         return solicitud;
     }
@@ -259,16 +171,6 @@ public class SolicitudModificacionService implements ISolicitudesService {
         
         if (solicitud != null) {
             Long idContribuyente = solicitud.getIdContribuyente();
-            if (idContribuyente != null) {
-                try {
-                    var contribuyente = contribuyenteService.obtenerContribuyente(idContribuyente).block();
-                    if (contribuyente != null) {
-                        solicitud.setContribuyente(contribuyente);
-                    }
-                } catch (Exception e) {
-                    System.err.println("Error al obtener contribuyente: " + e.getMessage());
-                }
-            }
         }
         
         return solicitud;

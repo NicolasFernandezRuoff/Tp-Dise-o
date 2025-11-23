@@ -27,16 +27,21 @@ public class HechoService implements IHechoService {
     private final String baseUrlHecho;
     private final String dinamicaBaseUrl;
     private final String navegacionUrl;
+    private final String usuario;
+    private final String agregacionBaseUrl;
 
     public HechoService(
-            @Value("${gateway.service.url}") String gatewayBaseUrl,
+            @Value("${agregador.service.url}") String agregacionBaseUrl,
             @Value("${navegacion.url}") String navegacionUrl,
             @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
+            @Value("${hechos.usuario.url}") String usuario, // /usuarios Despues vuene un {id}
             WebApiCallerService webApiCallerService) {
+        this.agregacionBaseUrl = agregacionBaseUrl;
         this.webApiCallerService = webApiCallerService;
         this.baseUrlHecho = "/hechos";
         this.dinamicaBaseUrl = "/api/dinamicas/fuentes/" + idFuenteDinamica;
         this.navegacionUrl = navegacionUrl;
+        this.usuario = usuario;
     }
 
     @Override
@@ -141,7 +146,8 @@ public class HechoService implements IHechoService {
     public List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente) {
         // Usar el endpoint del agregador que filtra automáticamente por el contribuyente del token JWT
         // El endpoint /api/agregacion/hechos/mis-hechos obtiene el email del JWT y busca los hechos del contribuyente
-        String url = "/api/agregacion/hechos/mis-hechos";
+        //api/agregacion/usuarios/{idUsuario}/
+        String url = agregacionBaseUrl + usuario + idContribuyente;
 
         try {
             List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);

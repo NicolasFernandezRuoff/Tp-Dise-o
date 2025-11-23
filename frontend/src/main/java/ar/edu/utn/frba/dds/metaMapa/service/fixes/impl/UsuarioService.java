@@ -128,6 +128,7 @@ public class UsuarioService implements IUsuarioService {
 
     @Override
     public Long obtetenerIdUsuario(String email) {
+        System.out.println("El email es: " + email);
         try {
             UserRegisterDTO user = webApiCallerService.getWithAuth(
                     authUrl + "/users/email",

@@ -6,7 +6,6 @@ import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.CategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.FuenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;

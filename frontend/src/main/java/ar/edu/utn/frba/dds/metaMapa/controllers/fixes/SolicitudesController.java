@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
@@ -33,11 +34,9 @@ public class SolicitudesController {
         try {
             Long idUsuario = this.usuarioService.obtetenerIdUsuario(auth.getName());
 
-            // 2. Cargar listas (Eliminación filtrada en memoria con una línea)
             model.addAttribute("solicitudesModificacion", solicitudesService.obtenerSolicitudesPendientes(idUsuario));
-            model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerSolicitudesEliminacion(idUsuario));
+            model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerSolicitudesEliminacionDe(idUsuario));
 
-            // 3. Lógica de selección (Ternarios para ahorrar líneas)
             boolean esMod = "modificacion".equals(tipo) && id != null;
             boolean esElim = "eliminacion".equals(tipo) && id != null;
 
@@ -58,28 +57,19 @@ public class SolicitudesController {
             Model model,
             Authentication authentication
     ) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            return "redirect:/error/403";
-        }
-
         try {
-            var idUsuario = usuarioService.obtetenerIdUsuario(email);
-            if (idUsuario == null) {
-                return "redirect:/error/403";
-            }
+            Long idUsuario = this.usuarioService.obtetenerIdUsuario(authentication.getName());
 
             // Obtener todas las solicitudes de modificación
-            var solicitudesModificacion = solicitudesService
-                    .obtenerTodasLasSolicitudes(usuarioService.obtetenerIdUsuario(email));
+            List<SolicitudDeModificacionDTO> solicitudesModificacion = solicitudesService.obtenerSolicitudesDeModificacionDe(idUsuario);
             model.addAttribute("solicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
 
             // Obtener solo las solicitudes gestionadas por este administrador
-            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionPorAdmin(idUsuario);
+            List<SolicitudDeEliminacionDTO> solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionDe(idUsuario);
             System.out.println("=== [ADMIN SOLICITUDES CONTROLLER] Obteniendo solicitudes de eliminación por admin ===");
             System.out.println("  - ID Admin: " + idUsuario);
             System.out.println("  - Total solicitudes gestionadas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
-            
+
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
 
             // Si hay una solicitud seleccionada, cargarla
@@ -109,6 +99,7 @@ public class SolicitudesController {
             model.addAttribute("solicitudSeleccionadaElim", null);
             return "solicitudes/administrador/mis-solicitudes";
         }
-    }
+        }
 }
+
 

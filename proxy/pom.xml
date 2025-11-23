@@ -9,6 +9,7 @@
         <version>0.0.1-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
+    <artifactId>proxy</artifactId>
 
     <dependencyManagement>
         <dependencies>
@@ -28,7 +29,6 @@
         </dependencies>
     </dependencyManagement>
 
-    <artifactId>proxy</artifactId>
 
     <dependencies>
 

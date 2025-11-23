@@ -1,9 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.UsuarioYaExisteException;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,7 +30,7 @@ import java.util.Map;
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     private static final Logger logger = LoggerFactory.getLogger(CustomOAuth2UserService.class);
-    private final IContribuyenteService contribuyenteService;
+    private final IUsuarioService usuarioService;
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
@@ -96,14 +97,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         logger.info("Procesando usuario OAuth2 de {}: {}", provider, email);
 
         // Verificar si el usuario ya existe
-        ContribuyenteDTO usuarioExistente = null;
+        UserRegisterDTO usuarioExistente = null;
         try {
-            usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
+            usuarioExistente = usuarioService.obtenerUsuarioPorEmail(email);
         } catch (Exception e) {
             logger.warn("Error al buscar usuario (se creará uno nuevo): {}", e.getMessage());
         }
 
-        ContribuyenteDTO usuario;
+        UserRegisterDTO usuario;
         
         if (usuarioExistente == null) {
             // Crear nuevo usuario automáticamente
@@ -111,20 +112,20 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             usuario = crearNuevoUsuarioDesdeOAuth2(email, nombre, apellido);
             
             try {
-                ContribuyenteDTO usuarioCreado = contribuyenteService.crearUsuario(usuario).block();
+                UserRegisterDTO usuarioCreado = usuarioService.registrarUsuario(usuario);
                 
                 if (usuarioCreado == null) {
                     throw new RuntimeException("Error: La creación del usuario retornó null");
                 }
                 
-                logger.info("Usuario creado exitosamente: ID={}, Email={}", usuarioCreado.getIdContribuyente(), usuarioCreado.getEmail());
+                logger.info("Usuario creado exitosamente: ID={}, Email={}", usuarioCreado.getId(), usuarioCreado.getEmail());
                 usuario = usuarioCreado;
             } catch (UsuarioYaExisteException e) {
                 // Si el usuario ya existe, intentar obtenerlo nuevamente
                 logger.warn("El usuario ya existía al intentar crearlo desde {}, obteniéndolo: {}", provider, e.getMessage());
-                usuarioExistente = contribuyenteService.obtenerContribuyentePorEmail(email).block();
+                usuarioExistente = usuarioService.obtenerUsuarioPorEmail(email);
                 if (usuarioExistente != null) {
-                    logger.info("Usuario existente recuperado: ID={}, Email={}", usuarioExistente.getIdContribuyente(), usuarioExistente.getEmail());
+                    logger.info("Usuario existente recuperado: ID={}, Email={}", usuarioExistente.getId(), usuarioExistente.getEmail());
                     usuario = usuarioExistente;
                 } else {
                     logger.error("No se pudo recuperar el usuario existente después del error");
@@ -135,7 +136,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 throw new RuntimeException("Error al crear usuario en la base de datos desde " + provider + ": " + e.getMessage(), e);
             }
         } else {
-            logger.info("Usuario existente encontrado: ID={}", usuarioExistente.getIdContribuyente());
+            logger.info("Usuario existente encontrado: ID={}", usuarioExistente.getId());
             usuario = usuarioExistente;
         }
 
@@ -158,38 +159,23 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     /**
      * Crea un nuevo ContribuyenteDTO desde información de OAuth2
      */
-    private ContribuyenteDTO crearNuevoUsuarioDesdeOAuth2(String email, String nombre, String apellido) {
-        ContribuyenteDTO nuevoUsuario = new ContribuyenteDTO();
+    private UserRegisterDTO crearNuevoUsuarioDesdeOAuth2(String email, String nombre, String apellido) {
+        UserRegisterDTO nuevoUsuario = new UserRegisterDTO();
         nuevoUsuario.setEmail(email);
         nuevoUsuario.setNombre(nombre != null ? nombre : "Usuario");
         nuevoUsuario.setApellido(apellido != null ? apellido : "OAuth2");
-        
-        // Por defecto, los usuarios de OAuth2 son CONTRIBUYENTES sin permisos especiales
-        nuevoUsuario.setRol(Rol.CONTRIBUYENTE);
-        nuevoUsuario.setPermisos(List.of()); // Sin permisos especiales
-        
-        // No necesitamos contraseña porque se autentica vía OAuth2
-        nuevoUsuario.setContraseña(null);
-        
+
         return nuevoUsuario;
     }
 
     /**
      * Construye la lista de authorities (roles y permisos) para Spring Security
      */
-    private List<GrantedAuthority> construirAuthorities(ContribuyenteDTO usuario) {
+    private List<GrantedAuthority> construirAuthorities(UserRegisterDTO usuario) {
         List<GrantedAuthority> authorities = new ArrayList<>();
-        
-        // Agregar rol
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name()));
-        
-        // Agregar permisos
-        if (usuario.getPermisos() != null) {
-            usuario.getPermisos().forEach(permiso -> 
-                authorities.add(new SimpleGrantedAuthority(permiso.name()))
-            );
-        }
-        
+
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol()));
+
         return authorities;
     }
 

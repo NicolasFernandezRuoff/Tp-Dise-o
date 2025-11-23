@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
@@ -30,14 +29,10 @@ public class SolicitudEliminacionController {
     ) {
         System.out.println("=== [SOLICITUDES ELIMINACIÓN] Accediendo a solicitudes de eliminación ===");
         
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            System.err.println("=== [SOLICITUDES ELIMINACIÓN] No se pudo obtener email del token JWT ===");
-            return "redirect:/error/403";
-        }
+        Long id = usuarioService.obtetenerIdUsuario(authentication.getName());
 
         try {
-            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacion();
+            var solicitudesEliminacion = solicitudesService.obtenerTodasLasSolicitudesDeEliminacion();
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
             System.out.println("Solicitudes de eliminación cargadas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
 
