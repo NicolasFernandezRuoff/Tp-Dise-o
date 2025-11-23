@@ -139,7 +139,7 @@
                         <div th:if="${colecciones != null and !#lists.isEmpty(colecciones)}" class="row g-3">
                             <div th:each="coleccionExistente : ${colecciones}" class="col-md-6 col-lg-4">
                                 <div class="card h-100 shadow-sm border-0">
-                                    <div class="card-header bg-primary text-white">
+                                    <div class="card-header bg-primary text-white back-primary">
                                         <h5 class="mb-0" th:text="${coleccionExistente.titulo}">Título</h5>
                                     </div>
                                     <div class="card-body">
@@ -168,15 +168,15 @@
                                     <div class="card-footer bg-light">
                                         <div class="d-flex gap-2">
                                             <a th:href="@{'/colecciones/' + ${coleccionExistente.id}}" 
-                                               class="btn btn-primary btn-sm flex-grow-1">
+                                               class="btn btn-primary btn-sm flex-grow-1 btn-primary-force">
                                                 <i class="bi bi-eye"></i> Ver
                                             </a>
                                             <a th:href="@{'/colecciones/' + ${coleccionExistente.id} + '/modificar'}" 
-                                               class="btn btn-warning btn-sm flex-grow-1">
+                                               class="btn btn-warning btn-sm flex-grow-1 btn-mostaza-force">
                                                 <i class="bi bi-pencil-square"></i> Editar
                                             </a>
                                             <button type="button" 
-                                                    class="btn btn-danger btn-sm"
+                                                    class="btn btn-danger btn-sm btn-bordo-force"
                                                     data-bs-toggle="modal" 
                                                     th:attr="data-bs-target='#modalEliminar' + ${coleccionExistente.id}"
                                                     title="Eliminar colección">
@@ -211,7 +211,10 @@
                                                 </button>
                                                 <form th:action="@{'/colecciones/' + ${coleccionExistente.id} + '/eliminar'}" 
                                                       method="post" class="d-inline">
-                                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                                    <input type="hidden"
+                                                           th:if="${_csrf != null}"
+                                                           th:name="${_csrf.parameterName}"
+                                                           th:value="${_csrf.token}" />
                                                     <button type="submit" class="btn btn-danger">
                                                         <i class="bi bi-trash3"></i> Eliminar
                                                     </button>

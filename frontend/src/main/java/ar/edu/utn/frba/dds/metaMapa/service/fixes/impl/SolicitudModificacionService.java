@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 public class SolicitudModificacionService implements ISolicitudesService {
     
     private final WebApiCallerService webApiCallerService;
-    private final IContribuyenteService contribuyenteService;
     private final Long idFuenteDinamica;
     private final String dinamicaGatewayPath;
     private final String agregacionGatewayPath;
@@ -23,10 +22,8 @@ public class SolicitudModificacionService implements ISolicitudesService {
     public SolicitudModificacionService(
             @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
             @Value("${gateway.service.url}") String gatewayBaseUrl,
-            WebApiCallerService webApiCallerService,
-            IContribuyenteService contribuyenteService) {
+            WebApiCallerService webApiCallerService) {
         this.webApiCallerService = webApiCallerService;
-        this.contribuyenteService = contribuyenteService;
         this.idFuenteDinamica = idFuenteDinamica;
         // Las rutas son relativas al gateway base URL
         this.dinamicaGatewayPath = "/api/dinamicas/fuentes";
@@ -34,7 +31,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
     }
 
     @Override
-    public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacion() {
+    public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionDe(Long idUsuario) {
         System.out.println("=== [SOLICITUDES SERVICE FIXES] Obtener Solicitudes Eliminación ===");
         
         String url = agregacionGatewayPath + "/solicitudes";
@@ -49,32 +46,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
             return List.of();
         }
         
-        if (solicitudes != null && !solicitudes.isEmpty()) {
-            System.out.println("  - Detalles de cada solicitud recibida:");
-            solicitudes.forEach(s -> {
-                System.out.println("    Solicitud ID=" + s.getIdSolicitud() + 
-                                 ", idContribuyente=" + s.getIdContribuyente() + 
-                                 ", idHecho=" + s.getIdHecho() +
-                                 ", estado=" + (s.getEstadoReciente() != null ? s.getEstadoReciente().getEstado() : "null"));
-            });
-        }
-        
-        return solicitudes.stream()
-                .map(solicitud -> {
-                    Long idContribuyente = solicitud.getIdContribuyente();
-                    if (idContribuyente != null) {
-                        try {
-                            var contribuyente = contribuyenteService.obtenerContribuyente(idContribuyente).block();
-                            if (contribuyente != null) {
-                                solicitud.setContribuyente(contribuyente);
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error al obtener contribuyente ID=" + idContribuyente + ": " + e.getMessage());
-                        }
-                    }
-                    return solicitud;
-                })
-                .collect(Collectors.toList());
+
     }
 
     @Override

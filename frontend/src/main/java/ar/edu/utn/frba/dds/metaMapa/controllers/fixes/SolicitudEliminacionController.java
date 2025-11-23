@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,8 +18,8 @@ import java.util.List;
 @RequestMapping("/solicitudes")
 @RequiredArgsConstructor
 public class SolicitudEliminacionController {
-    private final IContribuyenteService contribuyenteService;
     private final ISolicitudesService solicitudesService;
+    private final IUsuarioService usuarioService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/eliminacion")
@@ -74,18 +75,14 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            var idUsuario = usuarioService.obtetenerIdUsuario(email);
+            if (idUsuario == null) {
                 System.err.println("=== [SOLICITUDES ELIMINACIÓN] No se encontró contribuyente para el email: " + email + " ===");
                 return "redirect:/error/403";
             }
 
-            System.out.println("=== [SOLICITUDES ELIMINACIÓN] Contribuyente encontrado: ID=" + contribuyenteDTO.getIdContribuyente() + " ===");
-            System.out.println("  - ID Hecho: " + solicitudDTO.getIdHecho());
-            System.out.println("  - Motivo: " + solicitudDTO.getMotivoDeEliminacion());
-
             SolicitudDeEliminacionDTO soliFinal = SolicitudDeEliminacionDTO.builder()
-                    .idContribuyente(contribuyenteDTO.getIdContribuyente())
+                    .idContribuyente(idUsuario)
                     .idHecho(solicitudDTO.getIdHecho())
                     .motivoDeEliminacion(solicitudDTO.getMotivoDeEliminacion())
                     .build();
@@ -121,12 +118,12 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            Long idUser = usuarioService.obtetenerIdUsuario(email);
+            if (idUser == null) {
                 return "redirect:/error/403";
             }
             
-            solicitudesService.aprobarSolicitudEliminacion(idSolicitud, contribuyenteDTO.getIdContribuyente());
+            solicitudesService.aprobarSolicitudEliminacion(idSolicitud, idUser);
             System.out.println(" Solicitud de eliminación aprobada exitosamente");
             return "redirect:/solicitudes/eliminacion?success=aprobada";
         } catch (Exception error) {
@@ -150,12 +147,12 @@ public class SolicitudEliminacionController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
+            var contribuyenteDTO = usuarioService.obtetenerIdUsuario(email);
             if (contribuyenteDTO == null) {
                 return "redirect:/error/403";
             }
             
-            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, contribuyenteDTO.getIdContribuyente());
+            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, usuarioService.obtetenerIdUsuario(email));
             System.out.println("Solicitud de eliminación rechazada exitosamente");
             return "redirect:/solicitudes/eliminacion?success=rechazada";
         } catch (Exception error) {

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,7 +17,7 @@ import java.util.List;
 @RequestMapping("/solicitudes")
 @RequiredArgsConstructor
 public class SolicitudModificacionController {
-    private final IContribuyenteService contribuyenteService;
+    private final IUsuarioService usuarioService;
     private final ISolicitudesService solicitudesService;
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -35,24 +36,24 @@ public class SolicitudModificacionController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            Long idUsuario = usuarioService.obtetenerIdUsuario(email);
+            if (idUsuario == null) {
                 System.err.println("=== [SOLICITUDES PENDIENTES] No se encontró contribuyente para el email: " + email + " ===");
                 return "redirect:/error/403";
             }
 
-            System.out.println("=== [SOLICITUDES PENDIENTES] Contribuyente encontrado: ID=" + contribuyenteDTO.getIdContribuyente() + " ===");
+            System.out.println("=== [SOLICITUDES PENDIENTES] Contribuyente encontrado: ID=" + idUsuario + " ===");
 
             // Obtener todas las solicitudes pendientes para gestionar (incluyendo las pendientes)
             var solicitudesModificacion = solicitudesService
-                    .obtenerSolicitudesPendientesParaGestionar(contribuyenteDTO.getIdContribuyente());
+                    .obtenerSolicitudesPendientesParaGestionar(idUsuario);
             model.addAttribute("SolicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
             System.out.println("SolicitudesModificacion cargadas para gestionar: " + (solicitudesModificacion != null ? solicitudesModificacion.size() : 0));
 
             // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null) {
                 var solicitud = solicitudesService
-                        .buscarSolicitudPorIdComoAdmin(idSeleccionado, contribuyenteDTO.getIdContribuyente());
+                        .buscarSolicitudPorIdComoAdmin(idSeleccionado, idUsuario);
                 model.addAttribute("solicitudSeleccionada", solicitud);
                 System.out.println("Solicitud seleccionada cargada: ID=" + idSeleccionado);
             } else {
@@ -83,15 +84,15 @@ public class SolicitudModificacionController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            Long idUsuario = usuarioService.obtetenerIdUsuario(email);
+            if (idUsuario == null) {
                 return "redirect:/error/403";
             }
 
             solicitudesService.aprobarSolicitudPendiente(
                     1L,
                     idSolicitud,
-                    contribuyenteDTO.getIdContribuyente()
+                    idUsuario
             );
             
             System.out.println(" Solicitud aprobada exitosamente");
@@ -117,15 +118,15 @@ public class SolicitudModificacionController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            Long idUsuario = usuarioService.obtetenerIdUsuario(email);
+            if (idUsuario == null) {
                 return "redirect:/error/403";
             }
 
             solicitudesService.rechazarSolicitudPendiente(
                     1L,
                     idSolicitud,
-                    contribuyenteDTO.getIdContribuyente()
+                    idUsuario
             );
             
             System.out.println(" Solicitud rechazada exitosamente");

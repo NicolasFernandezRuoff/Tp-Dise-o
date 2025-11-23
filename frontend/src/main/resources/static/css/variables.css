@@ -10,8 +10,10 @@
     --beige: #f5f5dc;
     --beigeOscuro: #E3D9B3FF;
     --mostaza: #d4a017;
+    --mostaza-rgb: 212, 160, 23;
     --verdeAgua: #20c997;
     --bordoSuave: #b23a48;
+    --bordoSuave-rgb: 178, 58, 72;
     --borderColor: #e0e0e0;
     --grisClaro: #f1f1f1;
     --magenta: #d63384;
@@ -21,6 +23,33 @@
 .text-primary-force {
     color: var(--primary500) !important;
 }
+
+.back-primary{
+    background: var(--primary500);
+}
+
+.btn-bordo-force:hover  {
+    background: var(--bordoSuave) !important;
+    color: white;
+}
+
+.btn-bordo-force {
+    background-color: rgba(var(--bordoSuave-rgb), 0.85) !important;
+    color: white !important;
+}
+
+
+.btn-mostaza-force {
+    background-color: var(--mostaza) !important;
+    border: 1px solid var(--mostaza) !important;
+    color: white !important;;
+}
+
+.btn-mostaza-force:hover {
+    background-color: rgba(var(--mostaza-rgb), 0.85) !important;
+    color: white !important;
+}
+
 
 .btn-primary-force {
     background-color: var(--primary500) !important;

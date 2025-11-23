@@ -71,7 +71,8 @@ public class SecurityConfig {
                                 "/hechos/cargaDeHechos", // Permite ver el formulario
                                 "/hechos",               // Permite enviar el POST del formulario
                                 "/hechos/**",
-                                "/api/internal/ubicacion/**"
+                                "/api/internal/ubicacion/**",
+                                "/"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

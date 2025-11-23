@@ -9,11 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.EstadoModificacion;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.*;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
@@ -35,13 +31,13 @@ import java.util.List;
 @RequestMapping("/hechos")
 @RequiredArgsConstructor
 public class HechoController {
-
+/api/agregacion/usuarios/{idUsuario}/he
     private final IColeccionService coleccionesService;
     private final IHechoService hechosService;
     private final ICategoriaService categoriaService;
-    private final IContribuyenteService contribuyenteService;
     private final ISolicitudesService solicitudesService;
     private final IUbicacionService ubicacionService;
+    private final IUsuarioService usuarioService;
 
     @GetMapping("/cargaDeHechos")
     public String mostrarFormularioCarga(Model model) {
@@ -79,18 +75,10 @@ public class HechoController {
         System.out.println("Cantidad de imágenes: " + (fotos != null ? fotos.size() : 0));
         
         try {
-            String email = AuthenticationUtils.obtenerEmail(authentication);
-            System.out.println("Email del usuario autenticado: " + email);
             
             Long idContribuyente = null;
-            if (email != null) {
-                var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-                if (contribuyenteDTO != null) {
-                    System.out.println("Contribuyente encontrado: ID=" + contribuyenteDTO.getIdContribuyente() + ", Email=" + contribuyenteDTO.getEmail());
-                    idContribuyente = contribuyenteDTO.getIdContribuyente();
-                } else {
-                    System.out.println("No se encontró contribuyente para el email: " + email);
-                }
+            if (authentication.getName() != null) {
+                var contribuyenteDTO = usuarioService.obtetenerIdUsuario(authentication.getName());
             } else {
                 System.out.println("Usuario anónimo - guardando hecho sin contribuyente");
             }

@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.FuenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -28,20 +29,20 @@ public class ColeccionController implements IColeccionController {
     private final FuenteService fuenteService;
     private final CategoriaService categoriaService;
     private final IHechoService hechoService;
-    private final IContribuyenteService contribuyenteService;
+    private final IUsuarioService usuarioService;
 
     public ColeccionController(IColeccionService coleccionService,
                                BasicModelColeccionProvider basicModelColeccionProvider, 
                                FuenteService fuenteService, 
                                CategoriaService categoriaService,
                                IHechoService hechoService,
-                               IContribuyenteService contribuyenteService) {
+                               IUsuarioService usuarioService) {
         this.coleccionService = coleccionService;
         this.basicModelColeccionProvider = basicModelColeccionProvider;
         this.fuenteService = fuenteService;
         this.categoriaService = categoriaService;
         this.hechoService = hechoService;
-        this.contribuyenteService = contribuyenteService;
+        this.usuarioService = usuarioService;
     }
 
     @GetMapping("/{id}")
@@ -72,9 +73,9 @@ public class ColeccionController implements IColeccionController {
             System.out.println("IDs de fuentes seleccionadas: " + nuevaColeccion);
             this.coleccionService.crearColeccion(nuevaColeccion);
 
-            redirectAttributes.addAttribute("alertaTipo", "success");
-            redirectAttributes.addAttribute("alertaMensaje", "Colección creada correctamente.");
-            return "redirect:/administrador?success=coleccionCreada";
+            redirectAttributes.addFlashAttribute("alertaTipo", "success");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Colección creada correctamente.");
+            return "redirect:/administrador";
         } catch (Exception e) {
             System.err.println("Error al crear coleccion: " + e.getMessage());
 
@@ -156,14 +157,10 @@ public class ColeccionController implements IColeccionController {
             // Obtener el ID del contribuyente actual solo si está autenticado
             // (para mostrar/ocultar botones de edición en la vista)
             Long idContribuyenteActual = null;
-            String email = AuthenticationUtils.obtenerEmail(authentication);
             
-            if (email != null) {
+            if (authentication.getName() != null) {
                 try {
-                    var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-                    if (contribuyenteDTO != null) {
-                        idContribuyenteActual = contribuyenteDTO.getIdContribuyente();
-                    }
+                    idContribuyenteActual = usuarioService.obtetenerIdUsuario(authentication.getName());
                 } catch (Exception e) {
                     System.err.println("Error al obtener contribuyente: " + e.getMessage());
                 }
