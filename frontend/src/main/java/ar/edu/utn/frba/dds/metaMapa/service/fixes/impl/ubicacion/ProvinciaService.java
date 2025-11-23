@@ -21,6 +21,6 @@ public class ProvinciaService implements IProvinciaService {
 
     public List<ProvinciaDTO> getProvincias(String agregacionUrl) {
         String urlCompleta = agregacionUrl.concat(provinciasUrl);
-        return webApiCallerService.getList(urlCompleta, ProvinciaDTO.class);
+        return webApiCallerService.getListPublic(urlCompleta, ProvinciaDTO.class);
     }
 }

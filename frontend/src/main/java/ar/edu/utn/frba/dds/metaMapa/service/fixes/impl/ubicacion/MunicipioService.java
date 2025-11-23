@@ -21,6 +21,6 @@ public class MunicipioService implements IMunicipioService {
 
     public List<MunicipioDTO> getMunicipios(String agregacionUrl) {
         String urlCompleta = agregacionUrl.concat(municipiosUrl);
-        return webApiCallerService.getList(urlCompleta, MunicipioDTO.class);
+        return webApiCallerService.getListPublic(urlCompleta, MunicipioDTO.class);
     }
 }

@@ -45,49 +45,53 @@ public class SecurityConfig {
                                 "/api/agregacion/navegacion/colecciones/{idColeccion}/**",
                                 "/api/agregacion/navegacion/hechos/{idHecho}",
                                 "/api/agregacion/categorias/**",
+                                "/api/agregacion/categorias",
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
                                 "/api/agregacion/hechos", // Permitir GET para comunicación entre servicios
                                 "/api/estadisticas/**",
                                 "/api/agregacion/solicitudes",
-                                "/api/agregacion/solicitudes/{id}"
+                                "/api/agregacion/solicitudes/{id}",
+                                "/api/agregacion/localidades",
+                                "/api/agregacion/municipios",
+                                "/api/agregacion/provincias"
                         ).permitAll()
 
-                                .pathMatchers(
-                                        "/api/agregacion/graphiql",
-                                        "/api/agregacion/graphiql/**")
-                                .permitAll()
+                        .pathMatchers(
+                                "/api/agregacion/graphiql",
+                                "/api/agregacion/graphiql/**")
+                        .permitAll()
 
-                        // -- RUTAS DE CONTRIBUYENTE (podes ser admin o user y acceder) -- //
+                        // Permitir POST de solicitudes sin autenticación
                         .pathMatchers(HttpMethod.POST,
-                                "/api/agregacion/solicitudes" // Crear solicitud
+                                "/api/agregacion/solicitudes"
+                        ).permitAll()
+
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/agregacion/hechos")
+                        .permitAll()
+
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/dinamicas/fuentes/*/hechos"  // Se remplaza el {idFuente} por *
+                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+
+                        // -- RUTAS DE SOLICITUDES DE MODIFICACIÓN (DINAMICAS) -- //
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/dinamicas/fuentes/*/solicitudes",      // Listar solicitudes (admin/contribuyente)
+                                "/api/dinamicas/fuentes/*/solicitudes/**"    // Detalle de solicitud y subrutas
                         ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
                         .pathMatchers(HttpMethod.POST,
-                                "/api/agregacion/hechos" // Agregar un hecho
+                                "/api/dinamicas/fuentes/*/solicitudes"       // Crear solicitudes de modificación
                         ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
 
-                                .pathMatchers(HttpMethod.POST,
-                                        "/api/dinamicas/fuentes/*/hechos"  // Se remplaza el {idFuente} por *
-                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
-
-                                // -- RUTAS DE SOLICITUDES DE MODIFICACIÓN (DINAMICAS) -- //
-                                .pathMatchers(HttpMethod.GET,
-                                        "/api/dinamicas/fuentes/*/solicitudes",      // Listar solicitudes (admin/contribuyente)
-                                        "/api/dinamicas/fuentes/*/solicitudes/**"    // Detalle de solicitud y subrutas
-                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
-
-                                .pathMatchers(HttpMethod.POST,
-                                        "/api/dinamicas/fuentes/*/solicitudes"       // Crear solicitudes de modificación
-                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
-
-                                .pathMatchers(HttpMethod.POST,
-                                        "/api/estaticas/path"
-                                ).hasAnyRole(ROL_ADMIN)
-                                .pathMatchers(HttpMethod.POST,
-                                        "/api/estaticas"
-                                ).hasAnyRole(ROL_ADMIN)
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/estaticas/path"
+                        ).hasAnyRole(ROL_ADMIN)
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/estaticas"
+                        ).hasAnyRole(ROL_ADMIN)
 
 
                                 // -- RUTAS DE ADMINISTRADOR -- //

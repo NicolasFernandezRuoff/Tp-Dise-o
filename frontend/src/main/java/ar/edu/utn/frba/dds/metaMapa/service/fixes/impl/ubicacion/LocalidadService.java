@@ -21,6 +21,6 @@ public class LocalidadService implements ILocalidadService {
 
     public List<LocalidadDTO> getLocalidades(String agregacionUrl) {
         String urlCompleta = agregacionUrl.concat(localidadesUrl);
-        return webApiCallerService.getList(urlCompleta, LocalidadDTO.class);
+        return webApiCallerService.getListPublic(urlCompleta, LocalidadDTO.class);
     }
 }

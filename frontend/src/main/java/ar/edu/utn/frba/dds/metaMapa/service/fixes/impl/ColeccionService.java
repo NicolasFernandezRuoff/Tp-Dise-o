@@ -36,7 +36,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     public List<ColeccionDTO> buscarTodas(FiltroColeccionDTO filtros) {
         String finalUrl = agregadorUrl + coleccionUrl;
-        return this.webApiCallerService.getList(finalUrl, ColeccionDTO.class);
+        return this.webApiCallerService.getListPublic(finalUrl, ColeccionDTO.class);
     }
 
     @Override
@@ -47,7 +47,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public ColeccionDTO obtenerColeccionPorId(Long id) {
-        return this.webApiCallerService.get(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
+        return this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
     }
 
     @Override
