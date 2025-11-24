@@ -5,6 +5,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.Comparator;
+import java.util.List;
+
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
@@ -27,7 +30,20 @@ public class SolicitudDeModificacion {
     @JoinColumn(name = "id_hecho_a_modificar")
     private HechoPropuesto hechoAModificar;
 
-    @ManyToOne
-    @JoinColumn(name = "estado_id", referencedColumnName = "id")
-    private CambioEstadoSolicitud estadoReciente;
+    @OneToMany(mappedBy = "solicitud", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CambioEstadoSolicitud> cambiosDeEstado;
+
+    public void agregarCambioDeEstado(CambioEstadoSolicitud cambio) {
+        cambiosDeEstado.add(cambio);
+    }
+
+    public CambioEstadoSolicitud estadoReciente() {
+        if (cambiosDeEstado.isEmpty()) {
+            return null;
+        }
+
+        return cambiosDeEstado.stream()
+                .max(Comparator.comparing(CambioEstadoSolicitud::getFecha))
+                .orElse(null);
+    }
 }

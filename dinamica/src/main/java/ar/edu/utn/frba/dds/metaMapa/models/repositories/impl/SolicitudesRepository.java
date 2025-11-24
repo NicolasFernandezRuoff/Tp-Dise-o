@@ -25,7 +25,7 @@ public class SolicitudesRepository implements ISolicitudesRepository {
 
     @Override
     public Mono<SolicitudDeModificacion> generarSolicitud(SolicitudDeModificacion solicitudHecho) {
-        log.info("Guardando solicitud de modificacion con id: {} y estado: {}", solicitudHecho.getId(), solicitudHecho.getEstadoReciente().getEstado());
+        log.info("Guardando solicitud de modificacion con id: {} y estado: {}", solicitudHecho.getId(), solicitudHecho.estadoReciente());
         return Mono.justOrEmpty(jpaRepo.save(solicitudHecho));
     }
 
@@ -48,9 +48,5 @@ public class SolicitudesRepository implements ISolicitudesRepository {
     public Boolean esValidaLaSolicitud(Long idSolicitud) {
         return jpaRepo.existsById(idSolicitud);
     }
-    
-    @Override
-    public Boolean existeSolicitudPendienteParaHecho(Long idHecho) {
-        return jpaRepo.existsSolicitudPendienteParaHecho(idHecho, EstadoModificacion.PENDIENTE);
-    }
+
 }

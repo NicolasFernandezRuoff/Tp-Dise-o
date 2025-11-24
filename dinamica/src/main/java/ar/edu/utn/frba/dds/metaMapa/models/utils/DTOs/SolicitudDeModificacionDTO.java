@@ -14,5 +14,8 @@ public class SolicitudDeModificacionDTO {
     private Long idHecho;
     private Long idSolicitador;
     private HechoInputDTO solicitudDehecho;
-    private CambioEstadoSolicitud estadoSolicitud;
+
+    // Solo para output
+    private CambioEstadoDTO cambioEstado;
+    private Long id;
 }

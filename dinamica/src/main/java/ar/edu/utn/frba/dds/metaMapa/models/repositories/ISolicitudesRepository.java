@@ -10,6 +10,5 @@ public interface ISolicitudesRepository {
     Flux<SolicitudDeModificacion> obtenerSolicitudes();
     Flux<SolicitudDeModificacion> obtenerSolicitudesPorContribuyente(Long idContribuyente);
     Boolean esValidaLaSolicitud(Long idSolicitud);
-    Boolean existeSolicitudPendienteParaHecho(Long idHecho);
 
 }
