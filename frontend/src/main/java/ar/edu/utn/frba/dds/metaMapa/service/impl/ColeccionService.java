@@ -39,7 +39,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros) {
-        String finalUrl = agregadorUrl + coleccionUrl;
+        String finalUrl = agregadorUrl + navegacionUrl;
         List<ColeccionDTO> colecciones = this.webApiCallerService.getListPublic(finalUrl, ColeccionDTO.class);
         return this.calcularCampos(colecciones);
     }

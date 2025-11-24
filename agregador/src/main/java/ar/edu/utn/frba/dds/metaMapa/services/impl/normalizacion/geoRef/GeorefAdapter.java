@@ -54,21 +54,17 @@ public class GeorefAdapter {
                 .retrieve()
                 .bodyToMono(GeorefUbicacionResponse.class)
                 .timeout(GEOREF_TIMEOUT)
-                .flatMap(response -> {
-                    return createProvincia(response)
-                            .flatMap(provincia -> createMunicipio(response, provincia)
-                                    .flatMap(municipio -> createLocalidad(response, municipio)
-                                            .map(localidad -> {
-                                                return Ubicacion.builder()
-                                                        .calleAltura(ubicacion.getCalleYAltura() != null ? ubicacion.getCalleYAltura() : DEFAULT)
-                                                        .latitud(latitud)
-                                                        .longitud(longitud)
-                                                        .localidad(localidad)
-                                                        .build();
-                                            })
-                                    )
-                            );
-                })
+                .flatMap(response -> createProvincia(response)
+                        .flatMap(provincia -> createMunicipio(response, provincia)
+                                .flatMap(municipio -> createLocalidad(response, municipio)
+                                        .map(localidad -> Ubicacion.builder()
+                                                .calleAltura(ubicacion.getCalleYAltura() != null ? ubicacion.getCalleYAltura() : DEFAULT)
+                                                .latitud(latitud)
+                                                .longitud(longitud)
+                                                .localidad(localidad)
+                                                .build())
+                                )
+                        ))
                 .onErrorResume(e -> {
                     System.err.println("[GeorefAdapter] Error al llamar a GeoRef o procesar respuesta: " + e.getMessage());
                     System.err.println("[GeorefAdapter] Creando ubicación con valores por defecto");
@@ -76,88 +72,87 @@ public class GeorefAdapter {
                 });
     }
 
+    // --- Métodos de Creación Segura (PERSISTEN EN BD) ---
+
+    private Mono<Pais> obtenerOCrearPaisDefault() {
+        return paisRepository.findById(1L)
+                .switchIfEmpty(paisRepository.findByNombre(DEFAULT)
+                        .switchIfEmpty(paisRepository.save(Pais.builder().nombre(DEFAULT).build())));
+    }
+
     private Mono<Provincia> createProvincia(GeorefUbicacionResponse response) {
-        return this.paisRepository.findById(1L)
+        return obtenerOCrearPaisDefault()
                 .flatMap(pais -> {
-                    String nombreProvincia = response.ubicacion().provincia() != null ? 
+                    String nombreProvincia = response.ubicacion().provincia() != null ?
                             response.ubicacion().provincia().nombre() : null;
-                    
+
                     if (nombreProvincia == null || nombreProvincia.isBlank()) {
-                        return this.provinciaRepository.findByNombre(DEFAULT)
-                                .switchIfEmpty(crearProvinciaConDefault(pais));
+                        return crearProvinciaConDefault(pais);
                     }
-                    
+
                     return this.provinciaRepository.findByNombre(nombreProvincia)
-                            .switchIfEmpty(this.provinciaRepository.findByNombre(DEFAULT)
-                                    .switchIfEmpty(crearProvinciaConDefault(pais)));
-                })
-                .switchIfEmpty(Mono.defer(() -> {
-                    // Si no existe el país con ID 1, crear uno por defecto
-                    Pais paisDefault = Pais.builder().nombre(DEFAULT).build();
-                    return crearProvinciaConDefault(paisDefault);
-                }));
+                            .switchIfEmpty(this.provinciaRepository.save(
+                                    Provincia.builder().nombre(nombreProvincia).pais(pais).build()
+                            ));
+                });
     }
 
     private Mono<Provincia> crearProvinciaConDefault(Pais pais) {
-        return Mono.just(Provincia.builder()
-                .nombre(DEFAULT)
-                .pais(pais)
-                .build());
+        return this.provinciaRepository.findByNombre(DEFAULT)
+                .switchIfEmpty(this.provinciaRepository.save(
+                        Provincia.builder().nombre(DEFAULT).pais(pais).build()
+                ));
     }
 
     private Mono<Municipio> createMunicipio(GeorefUbicacionResponse response, Provincia provincia) {
-        String nombreMunicipio = response.ubicacion().municipio() != null ? 
+        String nombreMunicipio = response.ubicacion().municipio() != null ?
                 response.ubicacion().municipio().nombre() : null;
-        
+
         if (nombreMunicipio == null || nombreMunicipio.isBlank()) {
             return crearMunicipioConDefault(provincia);
         }
-        
+
         return this.municipioRepository.findByNombreAndProvincia(nombreMunicipio, provincia)
-                .switchIfEmpty(crearMunicipioConDefault(provincia));
+                .switchIfEmpty(this.municipioRepository.save(
+                        Municipio.builder().nombre(nombreMunicipio).provincia(provincia).build()
+                ));
     }
 
     private Mono<Municipio> crearMunicipioConDefault(Provincia provincia) {
-        return Mono.just(Municipio.builder()
-                .nombre(DEFAULT)
-                .provincia(provincia)
-                .build());
+        return this.municipioRepository.findByNombreAndProvincia(DEFAULT, provincia)
+                .switchIfEmpty(this.municipioRepository.save(
+                        Municipio.builder().nombre(DEFAULT).provincia(provincia).build()
+                ));
     }
 
     private Mono<Localidad> createLocalidad(GeorefUbicacionResponse response, Municipio municipio) {
-        return Mono.just(Localidad.builder()
-                .nombre(DEFAULT)
-                .municipio(municipio)
-                .build());
+        // La API de Ubicación de GeoRef a veces no devuelve localidad exacta en el endpoint de coordenadas,
+        // por lo que a menudo se usa DEFAULT o se extrae si está disponible.
+        // Aquí simplificamos usando DEFAULT como estaba antes, pero PERSISTIDO.
+        return crearLocalidadConDefault(municipio);
+    }
+
+    private Mono<Localidad> crearLocalidadConDefault(Municipio municipio) {
+        return this.localidadRepository.findByNombreAndMunicipio(DEFAULT, municipio)
+                .switchIfEmpty(this.localidadRepository.save(
+                        Localidad.builder().nombre(DEFAULT).municipio(municipio).build()
+                ));
     }
 
     private Mono<Ubicacion> crearUbicacionConValoresPorDefecto(UbicacionInputDTO ubicacion) {
-        Pais pais = Pais.builder()
-                .nombre(DEFAULT)
-                .build();
-        
-        Provincia provincia = Provincia.builder()
-                .nombre(DEFAULT)
-                .pais(pais)
-                .build();
-        
-        Municipio municipio = Municipio.builder()
-                .nombre(DEFAULT)
-                .provincia(provincia)
-                .build();
-        
-        Localidad localidad = Localidad.builder()
-                .nombre(DEFAULT)
-                .municipio(municipio)
-                .build();
-        
-        return Mono.just(Ubicacion.builder()
-                .calleAltura(ubicacion.getCalleYAltura() != null ? ubicacion.getCalleYAltura() : DEFAULT)
-                .latitud(ubicacion.getLat())
-                .longitud(ubicacion.getLon())
-                .localidad(localidad)
-                .build());
+        return obtenerOCrearPaisDefault()
+                .flatMap(this::crearProvinciaConDefault)
+                .flatMap(this::crearMunicipioConDefault)
+                .flatMap(this::crearLocalidadConDefault)
+                .map(localidad -> Ubicacion.builder()
+                        .calleAltura(ubicacion.getCalleYAltura() != null ? ubicacion.getCalleYAltura() : DEFAULT)
+                        .latitud(ubicacion.getLat())
+                        .longitud(ubicacion.getLon())
+                        .localidad(localidad)
+                        .build());
     }
+
+    // --- Métodos de búsqueda de centroides (Sin cambios en lógica, solo estructura) ---
 
     public Mono<Centroide> centroideMunicipio(String nombre) {
         return webClient.get()
