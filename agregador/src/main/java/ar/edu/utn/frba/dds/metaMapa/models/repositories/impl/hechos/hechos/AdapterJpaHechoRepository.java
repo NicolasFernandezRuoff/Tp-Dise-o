@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
@@ -66,4 +67,9 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
+    @Override
+    public Mono<Hecho> findByFuenteAndIdPorFuente(Fuente fuente, Long idPorFuente) {
+        return Mono.fromCallable(() -> jpaHechoRepository.findByFuenteAndIdPorFuente(fuente, idPorFuente).orElse(null))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
 }

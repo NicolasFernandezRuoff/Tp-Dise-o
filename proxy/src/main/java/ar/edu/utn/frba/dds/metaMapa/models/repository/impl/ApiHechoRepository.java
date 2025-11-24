@@ -32,7 +32,7 @@ public class ApiHechoRepository implements IApiHechoRepository {
 
     @Override
     public Mono<Void> guardarHechos(Long idFuente, List<Hecho> nuevosHechos) {
-        log.info("Guardando hechos con la fuente {}", idFuente);
+        log.info("[Proxy.ApiHechoRepository] Guardando {} Hechos de la Fuente con ID: {}", nuevosHechos.size(), idFuente);
         diccionarioDeFuentes.merge(idFuente, nuevosHechos, (hechosViejos, hechosNuevos) -> {
             List<Hecho> combinados = new ArrayList<>(hechosViejos);
             combinados.addAll(hechosNuevos);
@@ -82,7 +82,7 @@ public class ApiHechoRepository implements IApiHechoRepository {
 
     @Override
     public Mono<Hecho> eliminarPor(Long idFuente, Long idHecho) {
-        log.info("eliminar hecho con la fuente {} y el id {}", idFuente, idHecho);
+        log.info("[Proxy.ApiHechoRepository] Eliminando hecho con la Fuente {} y el ID {}", idFuente, idHecho);
         return this.obtenerHechoPor(idFuente, idHecho); // Busco el hecho por una id;
     }
 

@@ -41,7 +41,7 @@ public class Fuente {
     private FuenteHechosAdapter adapter;
 
     @Column(name="ultima_actualizacion")
-    private LocalDateTime lastUpdate; // Column
+    private LocalDateTime lastUpdate = LocalDateTime.of(2020, 1, 1, 0, 0); // Column
 
     public Fuente(String url, OrigenHecho tipoFuente) {
         this.url = url;

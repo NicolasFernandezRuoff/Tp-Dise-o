@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import org.springframework.data.jpa.domain.Specification;
 import reactor.core.publisher.Flux;
@@ -16,4 +17,5 @@ public interface IHechoRepository {
     Mono<Hecho> findById(Long id);
     Flux<Hecho> saveAll(List<Hecho> hechos);
     Flux<Hecho> findAll();
+    Mono<Hecho> findByFuenteAndIdPorFuente(Fuente fuente, Long idPorFuente);
 }

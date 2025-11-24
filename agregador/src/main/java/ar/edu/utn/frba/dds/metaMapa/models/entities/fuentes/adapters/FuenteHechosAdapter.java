@@ -27,7 +27,7 @@ public abstract class FuenteHechosAdapter {
                     .baseUrl(baseUrl)
                     .build();
 
-            System.out.println(baseUrl + resourcePath );
+            System.out.println(baseUrl + resourcePath + "/hechos?lastUpdate=" + lastUpdate );
 
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder

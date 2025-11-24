@@ -80,9 +80,7 @@ public class DinamicaController implements IDinamicaController {
             }
         }
         
-        // Si no hay autenticación, retornar lista vacía (para "Mis Hechos" requiere autenticación)
-        System.out.println("=== [DINÁMICA CONTROLLER] No hay autenticación. Retornando lista vacía.");
-        return Flux.empty();
+        return dinamicaService.obtenerHechos(fechaActualizacion);
     }
 
     @PreAuthorize("permitAll()")

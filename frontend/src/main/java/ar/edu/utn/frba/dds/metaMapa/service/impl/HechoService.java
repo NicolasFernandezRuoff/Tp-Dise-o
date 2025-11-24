@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.*;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
@@ -241,9 +242,7 @@ public class HechoService implements IHechoService {
                 .multimedia( hechoActualizado.getMultimedia() == null
                         ? hechoBase.getMultimedia()
                         : hechoActualizado.getMultimedia() )
-                .ubicacion( mergeUbicacion(
-                        hechoActualizado.getUbicacion(),
-                        hechoBase.getUbicacion()
+                .ubicacion(mergeUbicacion(hechoActualizado.getUbicacion(), hechoBase.getUbicacion()
                 ))
                 .build();
     }

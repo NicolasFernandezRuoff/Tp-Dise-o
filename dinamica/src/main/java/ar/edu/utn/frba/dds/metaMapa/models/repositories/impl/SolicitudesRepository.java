@@ -25,7 +25,7 @@ public class SolicitudesRepository implements ISolicitudesRepository {
 
     @Override
     public Mono<SolicitudDeModificacion> generarSolicitud(SolicitudDeModificacion solicitudHecho) {
-        //log.info("Guardando solicitud de modificacion con id: {} y estado: {}", solicitudHecho.getId(), solicitudHecho.estadoReciente());
+        log.info("[Dinamica.SolicitudRepository] Guardando Solicitud de Modificación con ID: {}", solicitudHecho.getId());
         return Mono.justOrEmpty(jpaRepo.save(solicitudHecho));
     }
 

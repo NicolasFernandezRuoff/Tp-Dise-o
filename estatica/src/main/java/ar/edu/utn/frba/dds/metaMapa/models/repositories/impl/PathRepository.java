@@ -28,7 +28,7 @@ public class PathRepository implements IPathRepository {
 
     @Override
     public void guardarDiccionarioPath(FuenteEstatica fuente) {
-        log.info("Guardar el path de la fuente: {}", fuente);
+        log.info("[Estática.PathRepository] Guardando el path de la Fuente con ID: {}", fuente.getId());
         jpaRepo.save(fuente);
     }
 
