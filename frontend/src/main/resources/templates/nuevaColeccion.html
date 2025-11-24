@@ -96,10 +96,10 @@
                         <div class="list-group fuentes-lista">
                             <div th:each="fuente : ${fuentes}" class="list-group-item fuente-item">
                                 <input class="form-check-input me-2" type="checkbox"
-                                       th:id="'fuente-' + ${fuente.idExterno}"
+                                       th:id="'fuente-' + ${fuente.id}"
                                        name="fuentesSeleccionadas"
-                                       th:value="${fuente.idExterno}">
-                                <label th:for="'fuente-' + ${fuente.idExterno}" class="form-check-label w-100">
+                                       th:value="${fuente.id}">
+                                <label th:for="'fuente-' + ${fuente.id}" class="form-check-label w-100">
                                     <strong th:text="${fuente.tipoFuente}"></strong>
                                     <small class="text-muted d-block" th:text="${fuente.path}"></small>
                                 </label>

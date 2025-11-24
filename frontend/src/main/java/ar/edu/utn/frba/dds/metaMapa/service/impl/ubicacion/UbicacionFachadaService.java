@@ -62,11 +62,19 @@ public class UbicacionFachadaService implements IUbicacionService {
         System.out.println("mapearUbicaciones");
         colecciones.forEach(c -> System.out.println("Colección: " + c));
         System.out.println("Cantidad de Colecciones: " + colecciones.size());
-        System.out.println("Cantidad de hechos: " + colecciones.stream().mapToLong(c -> c.getHechosPorColeccion().size()).sum());
+
+        // FIX: evitar NPE con hechosPorColeccion
+        System.out.println("Cantidad de hechos: " +
+                colecciones.stream()
+                        .mapToLong(c -> c.getHechosPorColeccion() == null ? 0 : c.getHechosPorColeccion().size())
+                        .sum()
+        );
+
+        System.out.println("ANTES DEL FLATMAP");
 
         return colecciones.stream()
                 .flatMap(c -> {
-                    System.out.println("Iterando coleccione id: " + c.getId());
+                    System.out.println("Iterando coleccion id: " + c.getId());
 
                     return this.hechoService.solicitarHechosPorIdColeccion(c.getId(), filtros)
                             .stream()

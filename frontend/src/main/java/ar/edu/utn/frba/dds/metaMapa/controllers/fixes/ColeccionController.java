@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Controller
-@RequestMapping("/colecciones")
+@RequestMapping()
 public class ColeccionController implements IColeccionController {
 
     private final IColeccionService coleccionService;
@@ -44,7 +44,7 @@ public class ColeccionController implements IColeccionController {
         this.usuarioService = usuarioService;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("colecciones/{id}")
     public String verUnaColeccion(@PathVariable Long id,
                                   FiltroColeccionDTO filtros,
                                   Model model) {
@@ -58,7 +58,7 @@ public class ColeccionController implements IColeccionController {
         return "coleccion";
     }
 
-    @PostMapping("/crear")
+    @PostMapping("colecciones/crear")
     @PreAuthorize("hasRole('ADMIN')")
     public String crear(ColeccionDTO nuevaColeccion, // El RedirectAttributes es para manejar errores
                         @RequestParam(value = "fuentesSeleccionadas", required = false) List<Long> fuentesSeleccionadas,
@@ -67,6 +67,9 @@ public class ColeccionController implements IColeccionController {
             System.out.println("IDs de fuentes seleccionadas: " + fuentesSeleccionadas);
 
             List<FuenteOutputAgregador> fuentesSeleccionadasDTO = fuenteService.obtenerFuentesSeleccionadas(fuentesSeleccionadas);
+            System.out.println("IDs de fuentes seleccionadas: " + fuentesSeleccionadasDTO);
+
+
             nuevaColeccion.setFuentes(fuentesSeleccionadasDTO);
 
             System.out.println("IDs de fuentes seleccionadas: " + nuevaColeccion);
@@ -89,7 +92,7 @@ public class ColeccionController implements IColeccionController {
     }
 
 
-    @GetMapping("/form-coleccion-nueva")
+    @GetMapping("colecciones/form-coleccion-nueva")
     public String formCreacion(Model model) {
         try {
             List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
@@ -98,9 +101,8 @@ public class ColeccionController implements IColeccionController {
             coleccion.setFuentes(new ArrayList<>());
             List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes();
             List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
-            
-            // Manejar posibles errores al obtener colecciones
-            List<ColeccionDTO> colecciones = new ArrayList<>();
+
+            List<ColeccionDTO> colecciones;
             try {
                 colecciones = this.coleccionService.buscarTodas(null);
                 if (colecciones == null) {
@@ -134,15 +136,13 @@ public class ColeccionController implements IColeccionController {
         }
     }
 
-    @GetMapping("/{idColeccion}/hecho/{idHecho}")
+    @GetMapping("/hechos/{idHecho}")
     public String verHecho(
-            @PathVariable Long idColeccion,
             @PathVariable Long idHecho,
             Model model,
             Authentication authentication
     ) {
         System.out.println("=== [COLECCION CONTROLLER] Ver Hecho en Colección ===");
-        System.out.println("ID Colección: " + idColeccion);
         System.out.println("ID Hecho: " + idHecho);
 
         try {

@@ -27,9 +27,6 @@
                 </h2>
                 <p class="text-muted">Gestiona los hechos que has creado</p>
             </div>
-            <a th:href="@{/hechos/cargaDeHechos}" class="btn btn-primary btn-lg btn-primary-force">
-                <i class="bi bi-plus-circle"></i> Cargar Nuevo Hecho
-            </a>
         </div>
 
         <!-- Mensajes de alerta -->
@@ -61,8 +58,8 @@
         </div>
 
         <!-- Lista de hechos -->
-        <div th:if="${hechos != null and !#lists.isEmpty(hechos)}" class="row g-4">
-            <div th:each="hecho : ${hechos}" class="col-md-6 col-lg-4">
+        <div th:if="${hechos != null and !#lists.isEmpty(hechos)}" class="row g1">
+            <div th:each="hecho : ${hechos}" class="col-md-12 col-lg-12">
                 <div class="card h-100 shadow-sm border-0 hover-card">
                     
                     <!-- Imagen del hecho -->

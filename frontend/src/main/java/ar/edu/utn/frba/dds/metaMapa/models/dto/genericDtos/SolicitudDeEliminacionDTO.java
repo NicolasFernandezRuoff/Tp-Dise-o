@@ -13,6 +13,7 @@ public class SolicitudDeEliminacionDTO {
     private Long idSolicitud;
     private Long idContribuyente;
     private ContribuyenteDTO contribuyente;
+    private Long idColeccion;
     private Long idHecho;
     private String motivoDeEliminacion;
     private CambioDeEstadoDTO estadoReciente;

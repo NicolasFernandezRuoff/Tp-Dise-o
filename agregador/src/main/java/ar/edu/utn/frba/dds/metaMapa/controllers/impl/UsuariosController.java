@@ -35,6 +35,7 @@ public class UsuariosController {
                                                                           Authentication authentication) {
         JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
         String rol = (String) token.getTokenAttributes().get("rol");
+        System.out.println("ROL: " + rol);
         if(rol.equalsIgnoreCase(Rol.ADMIN.toString())) return this.solicitudService.findByAdmin(idUsuario);
         else return this.solicitudService.findAllByIdContribuyente(idUsuario);
     }

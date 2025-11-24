@@ -86,7 +86,7 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
+    public List<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
         System.out.println("Id de coleccione" + idColeccion);
 
         String modoPath = filtrosDTO.getModoCurado() ? "curados" : "irrestrictos";
@@ -94,8 +94,10 @@ public class HechoService implements IHechoService {
                 .append(agregacionBaseUrl)
                 .append(navegacionUrl)
                 .append(colocacionBaseUrl)
+                .append("/")
                 .append(idColeccion)
                 .append(hechoBaseUrl)
+                .append("/")
                 .append(modoPath);
 
 
@@ -144,7 +146,7 @@ public class HechoService implements IHechoService {
             urlBuilder.append(firstParam ? "?" : "&").append("fechaFin=").append(filtrosDTO.getFechaFin().get());
         }
 
-        return webApiCallerService.getList(urlBuilder.toString(), HechoOutputDTO.class);
+        return webApiCallerService.getList(urlBuilder.toString(), HechoInputDTO.class);
     }
 
     @Override
@@ -181,7 +183,7 @@ public class HechoService implements IHechoService {
 
     @Override
     public HechoOutputDTO obtenerHechoPorId(Long idHecho) {
-        String url = dinamicaBaseUrl + baseUrlHecho + "/" + idHecho;
+        String url = agregacionBaseUrl + navegacionUrl + baseUrlHecho + "/" + idHecho;
         return webApiCallerService.get(url, HechoOutputDTO.class);
     }
 

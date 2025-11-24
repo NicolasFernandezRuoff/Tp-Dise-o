@@ -171,10 +171,13 @@ public class FuenteService implements IFuenteService {
 
     @Override
     public List<FuenteOutputAgregador> obtenerFuentesSeleccionadas(List<Long> fuentesSeleccionadas){
+        System.out.println("Service" + fuentesSeleccionadas);
         List<FuenteOutputAgregador> todasLasFuentes =  this.obtenerTodasLasFuentes();
-        todasLasFuentes.stream().filter(f -> fuentesSeleccionadas.contains(f.getIdExterno())).collect(Collectors.toList());
-        return todasLasFuentes.stream()
-                .peek(fuente -> fuente.setId(fuente.getIdExterno()))
+        List<FuenteOutputAgregador> seleccionadas = todasLasFuentes.stream()
+                .filter(f -> fuentesSeleccionadas.contains(f.getId()))
                 .collect(Collectors.toList());
+
+        seleccionadas.forEach(f -> f.setId(f.getIdExterno()));
+        return seleccionadas;
     }
 }
