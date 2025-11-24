@@ -21,7 +21,6 @@ public class HechoController implements IHechoController {
     }
 
     // No necesita autenticación
-    @PreAuthorize("permitAll()")
     @PostMapping
     public Mono<HechoOutputDTO> saveHecho(@Valid @RequestBody HechoInputDTO hechoDTO) {
         System.out.println("Hecho recibido: " + hechoDTO);
@@ -29,7 +28,6 @@ public class HechoController implements IHechoController {
     }
 
     // No necesita autenticación
-    @PreAuthorize("permitAll()")
     @GetMapping
     public Flux<HechoOutputDTO> findAll() {
         return hechoService.findAll();

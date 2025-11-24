@@ -3,11 +3,11 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.CategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.FuenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.CategoriaService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.FuenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;

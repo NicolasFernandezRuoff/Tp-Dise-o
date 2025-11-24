@@ -42,14 +42,12 @@ public class FuenteController implements IFuenteController {
         return null;
     }
 
-    @PreAuthorize("permitAll()")
     @GetMapping("/{id}")
     @Override
     public Mono<List<HechoInputDTO>> findHechosByFuente(@PathVariable Long id) {
         return this.fuenteService.findHechosByFuente(id);
     }
 
-    @PreAuthorize("permitAll()")
     @GetMapping
     public Mono<List<FuenteOutputDTO>> findAllFuentes(){
         return this.fuenteService.findAllFuentes();

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IFuenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IFuenteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;

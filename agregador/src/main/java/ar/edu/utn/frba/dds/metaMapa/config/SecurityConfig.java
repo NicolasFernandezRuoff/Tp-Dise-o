@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.config; // (El paquete de tu Agregador)
+package ar.edu.utn.frba.dds.metaMapa.config;
 
 // --- ¡¡IMPORTS REACTIVOS!! ---
-import jakarta.ws.rs.HttpMethod;
+import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;

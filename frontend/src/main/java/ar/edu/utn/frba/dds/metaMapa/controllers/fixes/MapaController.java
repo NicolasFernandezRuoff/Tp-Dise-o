@@ -1,15 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

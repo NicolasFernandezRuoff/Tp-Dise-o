@@ -29,7 +29,6 @@ public class NavegacionController implements INavegacionController {
     }
 
     // No necesita autenticación
-    @PreAuthorize("permitAll()")
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/consensuados")
     @Override
     public Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
@@ -38,7 +37,6 @@ public class NavegacionController implements INavegacionController {
     }
 
     // No necesita autenticación
-    @PreAuthorize("permitAll()")
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/irrestrictos")
     @Override
     public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
@@ -47,7 +45,6 @@ public class NavegacionController implements INavegacionController {
     }
 
     // No necesita autenticación
-    @PreAuthorize("permitAll()")
     @GetMapping("/hechos/{idHecho}")
     @Override
     public Mono<HechoOutputDTO> findHechoById(@PathVariable Long idHecho) {

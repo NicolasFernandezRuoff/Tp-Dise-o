@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

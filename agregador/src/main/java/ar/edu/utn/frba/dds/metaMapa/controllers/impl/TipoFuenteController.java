@@ -15,7 +15,6 @@ import java.util.List;
 @RequestMapping("api/agregador/tipo-fuentes")
 public class TipoFuenteController implements ITipoFuenteController {
 
-    @PreAuthorize("permitAll()")
     @Override
     @GetMapping
     public Flux<String> findAll() {

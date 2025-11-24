@@ -52,6 +52,7 @@ public class WebApiCallerService {
         String refreshToken = getRefreshTokenFromSession();
 
         if (accessToken == null) {
+            System.out.println("[WebApiCallerService] Advertencia: No hay token en sesión. Se intentará llamada anónima si el método lo permite.");
             throw new RuntimeException("No hay token de acceso disponible");
         }
 

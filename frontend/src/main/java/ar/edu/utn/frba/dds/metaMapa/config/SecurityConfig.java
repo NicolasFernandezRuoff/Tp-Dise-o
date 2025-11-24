@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.config;
 
 import ar.edu.utn.frba.dds.metaMapa.providers.CustomAuthProvider;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.CustomOidcUserService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.OAuth2UserService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.CustomOidcUserService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.OAuth2UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
