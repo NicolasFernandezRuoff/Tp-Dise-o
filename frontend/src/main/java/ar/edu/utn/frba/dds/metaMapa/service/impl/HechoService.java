@@ -223,7 +223,7 @@ public class HechoService implements IHechoService {
 
         return HechoInputDTO.builder()
                 .id(hechoBase.getId())
-                .titulo(  isNullOrEmpty(hechoActualizado.getTitulo())
+                .titulo( isNullOrEmpty(hechoActualizado.getTitulo())
                         ? hechoBase.getTitulo()
                         : hechoActualizado.getTitulo() )
                 .descripcion( isNullOrEmpty(hechoActualizado.getDescripcion())
@@ -241,13 +241,69 @@ public class HechoService implements IHechoService {
                 .multimedia( hechoActualizado.getMultimedia() == null
                         ? hechoBase.getMultimedia()
                         : hechoActualizado.getMultimedia() )
-                .ubicacion( hechoActualizado.getUbicacion() == null
-                        ? hechoBase.getUbicacion()
-                        : hechoActualizado.getUbicacion() )
+                .ubicacion( mergeUbicacion(
+                        hechoActualizado.getUbicacion(),
+                        hechoBase.getUbicacion()
+                ))
                 .build();
     }
 
     private boolean isNullOrEmpty(String s) {
         return s == null || s.trim().isEmpty();
     }
+
+    private UbicacionDTO mergeUbicacion(UbicacionDTO updated, UbicacionDTO base) {
+        if (base == null) return updated;
+        if (updated == null) return base;
+
+        UbicacionDTO res = new UbicacionDTO();
+        res.setCalle( isNullOrEmpty(updated.getCalle()) ? base.getCalle() : updated.getCalle() );
+        res.setAltura( updated.getAltura() == null ? base.getAltura() : updated.getAltura() );
+        res.setLatitud( isNullOrEmpty(updated.getLatitud()) ? base.getLatitud() : updated.getLatitud() );
+        res.setLongitud( isNullOrEmpty(updated.getLongitud()) ? base.getLongitud() : updated.getLongitud() );
+        res.setLocalidad( mergeLocalidad(updated.getLocalidad(), base.getLocalidad()) );
+        return res;
+    }
+
+    private LocalidadDTO mergeLocalidad(LocalidadDTO updated, LocalidadDTO base) {
+        if (base == null) return updated;
+        if (updated == null) return base;
+
+        LocalidadDTO res = new LocalidadDTO();
+        res.setNombre( isNullOrEmpty(updated.getNombre()) ? base.getNombre() : updated.getNombre() );
+        res.setMunicipio( mergeMunicipio(updated.getMunicipio(), base.getMunicipio()) );
+        return res;
+    }
+
+    private MunicipioDTO mergeMunicipio(MunicipioDTO updated, MunicipioDTO base) {
+        if (base == null) return updated;
+        if (updated == null) return base;
+
+        MunicipioDTO res = new MunicipioDTO();
+        res.setNombre( isNullOrEmpty(updated.getNombre()) ? base.getNombre() : updated.getNombre() );
+        res.setProvincia( mergeProvincia(updated.getProvincia(), base.getProvincia()) );
+        return res;
+    }
+
+    private ProvinciaDTO mergeProvincia(ProvinciaDTO updated, ProvinciaDTO base) {
+        if (base == null) return updated;
+        if (updated == null) return base;
+
+        ProvinciaDTO res = new ProvinciaDTO();
+        res.setNombre( isNullOrEmpty(updated.getNombre()) ? base.getNombre() : updated.getNombre() );
+        res.setPais( mergePais(updated.getPais(), base.getPais()) );
+        return res;
+    }
+
+    private PaisDTO mergePais(PaisDTO updated, PaisDTO base) {
+        if (base == null) return updated;
+        if (updated == null) return base;
+
+        PaisDTO res = new PaisDTO();
+        res.setNombre( isNullOrEmpty(updated.getNombre()) ? base.getNombre() : updated.getNombre() );
+        return res;
+    }
+
+
+
 }
