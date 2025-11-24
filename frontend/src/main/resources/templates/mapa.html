@@ -42,6 +42,7 @@
                     <div class="mb-3">
                         <label for="idColeccion" class="form-label fw-semibold">Colección</label>
                         <select id="idColeccion" name="idColeccion" class="form-select select2" data-placeholder="Seleccionar colección..." >
+                            <option value="" th:selected="${param.idColeccion == null}"></option>
                             <option th:each="col : ${colecciones}"
                                     th:value="${col.id}"
                                     th:text="${col.titulo}"
@@ -104,7 +105,7 @@
                     </div>
 
                     <div class="d-grid gap-2 mt-4">
-                        <button class="btn btn-primary" type="submit">
+                        <button class="btn btn-primary" type="submit" id="btnAplicarFiltros" disabled>
                             <i class="bi bi-funnel"></i> Aplicar filtros
                         </button>
                         <a th:href="@{/mapa}" class="btn btn-outline-secondary">

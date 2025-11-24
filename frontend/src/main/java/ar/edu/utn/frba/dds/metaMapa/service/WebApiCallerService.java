@@ -379,6 +379,16 @@ public class WebApiCallerService {
         return (String) request.getSession().getAttribute("accessToken");
     }
 
+    // NUEVO: Exponer verificación pública de token sin revelar implementación interna
+    public boolean hasAccessToken() {
+        try {
+            return getAccessTokenFromSession() != null;
+        } catch (IllegalStateException e) {
+            // Si no hay contexto de request (llamada fuera del ciclo HTTP) considerar que no hay token
+            return false;
+        }
+    }
+
     /**
      * Obtiene el refresh token de la sesión
      */

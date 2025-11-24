@@ -17,4 +17,5 @@ public interface IColeccionService {
     List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo);
     List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();
     ColeccionDTO obtenerColeccionPorId(Long id);
+    List<HechoOutputDTO> buscarTodasFiltrado(FiltrosAgregadorDTO filtros);
 }

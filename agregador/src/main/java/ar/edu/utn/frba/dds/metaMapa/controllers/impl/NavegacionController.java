@@ -5,13 +5,11 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/agregacion/navegacion")
@@ -32,7 +30,7 @@ public class NavegacionController implements INavegacionController {
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/consensuados")
     @Override
     public Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
-                                                             FiltrosDTO filtrosDTO) {
+                                                             @ModelAttribute FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
     }
 
@@ -40,7 +38,24 @@ public class NavegacionController implements INavegacionController {
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/irrestrictos")
     @Override
     public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
-                                                             FiltrosDTO filtrosDTO) {
+                                                             @RequestParam(required = false) List<String> categorias,
+                                                             @RequestParam(required = false) List<String> titulos,
+                                                             @RequestParam(required = false) List<String> provincias,
+                                                             @RequestParam(required = false) List<String> municipios,
+                                                             @RequestParam(required = false) List<String> localidades,
+                                                             @RequestParam(required = false) String fechaInicio,
+                                                             @RequestParam(required = false) String fechaFin
+    ) {
+
+        FiltrosDTO filtrosDTO = FiltrosDTO.builder()
+                .categorias(categorias)
+                .titulos(titulos)
+                .provincias(provincias)
+                .municipios(municipios)
+                .localidades(localidades)
+                .fechaInicio(Optional.ofNullable(fechaInicio))
+                .fechaFin(Optional.ofNullable(fechaFin))
+                .build();
         return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
     }
 

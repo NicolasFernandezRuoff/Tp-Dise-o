@@ -41,6 +41,7 @@ public class SecurityConfig {
                                 "/api/agregacion/colecciones/{id}/hechos",
                                 "/api/agregacion/navegacion/colecciones/*/**",
                                 "/api/agregacion/navegacion/hechos/{idHecho}",
+                                "/api/agregacion/navegacion/**",
                                 "/api/agregacion/categorias/**",
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",

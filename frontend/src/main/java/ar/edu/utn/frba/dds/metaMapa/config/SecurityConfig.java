@@ -67,6 +67,7 @@ public class SecurityConfig {
                                 "/images/**",
                                 "/error/**",
                                 "/mapa/**",
+                                "/mapa",
                                 "/colecciones",
                                 "/hechos/cargaDeHechos", // Permite ver el formulario
                                 "/hechos",               // Permite enviar el POST del formulario

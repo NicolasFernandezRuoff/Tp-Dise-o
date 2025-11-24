@@ -9,6 +9,7 @@ import java.util.Optional;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class FiltrosDTO {
     private List<String> categorias;
     private List<String> titulos;

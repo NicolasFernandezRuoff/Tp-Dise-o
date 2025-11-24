@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (instanciasMapas[mapId]) instanciasMapas[mapId].remove();
 
-      const map = L.map(mapId, { zoomControl: false });
+      const map = L.map(mapId);
 
       L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <p class="popup-descripcion">${descripcion}</p>
             <a class="popup-boton leter-btn-mapa" 
-               href="/colecciones/${idColeccion}/hecho/${idHecho}" 
+               href="/hechos/${idHecho}" 
                target="_blank">
                Ver detalle
             </a>
@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
         map.setView([0, 0], 2);
       }
 
-      map.scrollWheelZoom.disable();
+
       instanciasMapas[mapId] = map;
       document.dispatchEvent(new CustomEvent("mapaInicializado", { detail: { id: mapId, map } }));
       console.log(`Mapa ${mapId} inicializado correctamente.`);
