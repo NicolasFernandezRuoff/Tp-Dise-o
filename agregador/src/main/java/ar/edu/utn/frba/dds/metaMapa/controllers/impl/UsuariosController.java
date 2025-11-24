@@ -29,7 +29,7 @@ public class UsuariosController {
         return this.hechoService.findAllByContribuyenteId(idUsuario);
     }
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @GetMapping("/{idUsuario}/solicitudes")
     public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPorUsuario(@PathVariable Long idUsuario,
                                                                           Authentication authentication) {

@@ -27,6 +27,6 @@ public class AlgoritmoConsensoService implements IAlgoritmoConsensoService {
     @Override
     public List<AlgoritmoConsensoDTO> getAlgoritmosConsenso() {
         String finalUrl = agregadorUrl + algoritmoConsensoUrl;
-        return webApiCallerService.getList(finalUrl, AlgoritmoConsensoDTO.class);
+        return webApiCallerService.getListPublic(finalUrl, AlgoritmoConsensoDTO.class);
     }
 }

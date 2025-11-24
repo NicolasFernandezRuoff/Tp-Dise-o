@@ -29,19 +29,25 @@ public class HechoService implements IHechoService {
     private final String navegacionUrl;
     private final String usuario;
     private final String agregacionBaseUrl;
+    private final String hechoBaseUrl;
+    private final String colocacionBaseUrl;
 
     public HechoService(
             @Value("${agregador.service.url}") String agregacionBaseUrl,
             @Value("${navegacion.url}") String navegacionUrl,
+            @Value("${coleccion.url}") String coleccionesUrl,
             @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
             @Value("${hechos.usuario.url}") String usuario, // /usuarios Despues vuene un {id}
+            @Value("${hechos.url}") String hecosUrl,
             WebApiCallerService webApiCallerService) {
+        this.colocacionBaseUrl = coleccionesUrl;
         this.agregacionBaseUrl = agregacionBaseUrl;
         this.webApiCallerService = webApiCallerService;
         this.baseUrlHecho = "/hechos";
         this.dinamicaBaseUrl = "/api/dinamicas/fuentes/" + idFuenteDinamica;
         this.navegacionUrl = navegacionUrl;
         this.usuario = usuario;
+        this.hechoBaseUrl = hecosUrl;
     }
 
     @Override
@@ -81,12 +87,17 @@ public class HechoService implements IHechoService {
 
     @Override
     public List<HechoOutputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO) {
+        System.out.println("Id de coleccione" + idColeccion);
+
         String modoPath = filtrosDTO.getModoCurado() ? "curados" : "irrestrictos";
-        StringBuilder urlBuilder = new StringBuilder(navegacionUrl)
-                .append("/colecciones/")
+        StringBuilder urlBuilder = new StringBuilder()
+                .append(agregacionBaseUrl)
+                .append(navegacionUrl)
+                .append(colocacionBaseUrl)
                 .append(idColeccion)
-                .append("/hechos/")
+                .append(hechoBaseUrl)
                 .append(modoPath);
+
 
         boolean firstParam = true;
         if (filtrosDTO.getCategorias() != null && !filtrosDTO.getCategorias().isEmpty()) {
@@ -133,7 +144,7 @@ public class HechoService implements IHechoService {
             urlBuilder.append(firstParam ? "?" : "&").append("fechaFin=").append(filtrosDTO.getFechaFin().get());
         }
 
-        return webApiCallerService.getListPublic(urlBuilder.toString(), HechoOutputDTO.class);
+        return webApiCallerService.getList(urlBuilder.toString(), HechoOutputDTO.class);
     }
 
     @Override
@@ -147,7 +158,7 @@ public class HechoService implements IHechoService {
         // Usar el endpoint del agregador que filtra automáticamente por el contribuyente del token JWT
         // El endpoint /api/agregacion/hechos/mis-hechos obtiene el email del JWT y busca los hechos del contribuyente
         //api/agregacion/usuarios/{idUsuario}/
-        String url = agregacionBaseUrl + usuario + idContribuyente;
+        String url = agregacionBaseUrl + usuario + "/" + idContribuyente + hechoBaseUrl;
 
         try {
             List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);
@@ -173,6 +184,7 @@ public class HechoService implements IHechoService {
         String url = dinamicaBaseUrl + baseUrlHecho + "/" + idHecho;
         return webApiCallerService.get(url, HechoOutputDTO.class);
     }
+
 
     @Override
     public void actualizarHecho(Long idHecho, HechoInputDTO hechoActualizado, List<MultipartFile> fotos) {

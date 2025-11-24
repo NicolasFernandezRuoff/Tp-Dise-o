@@ -119,9 +119,6 @@ public class WebApiCallerService {
         }
     }
 
-
-
-
     /**
      * Ejecuta una llamada HTTP GET que retorna una lista
      */
@@ -157,8 +154,8 @@ public class WebApiCallerService {
                     .retrieve()
                     .bodyToFlux(responseType)
                     .collectList()
-                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getListPublic] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
-                    .doOnError(error -> System.err.println("[WebApiCallerService.getListPublic] Error en petición: " + error.getMessage()))
+                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getList] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
+                    .doOnError(error -> System.err.println("[WebApiCallerService.getList] Error en petición: " + error.getMessage()))
                     .block();
         } catch (Exception e) {
             System.err.println("[WebApiCallerService.getListPublic] Error sin autenticación: " + e.getMessage());

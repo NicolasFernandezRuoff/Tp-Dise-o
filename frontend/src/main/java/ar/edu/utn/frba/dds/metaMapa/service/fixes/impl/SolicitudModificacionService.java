@@ -18,6 +18,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
     private final Long idFuenteDinamica;
     private final String dinamicaGatewayPath;
     private final String agregacionGatewayPath;
+    private final String gatewayBaseUrl;
 
     public SolicitudModificacionService(
             @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
@@ -25,6 +26,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
             WebApiCallerService webApiCallerService) {
         this.webApiCallerService = webApiCallerService;
         this.idFuenteDinamica = idFuenteDinamica;
+        this.gatewayBaseUrl = gatewayBaseUrl;
         // Las rutas son relativas al gateway base URL
         this.dinamicaGatewayPath = "/api/dinamicas/fuentes";
         this.agregacionGatewayPath = "/api/agregacion";
@@ -33,10 +35,10 @@ public class SolicitudModificacionService implements ISolicitudesService {
     @Override
     public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionDe(Long idUsuario) {
         System.out.println("=== [SOLICITUDES SERVICE FIXES] Obtener Solicitudes Eliminación ===");
-        String url = agregacionGatewayPath + "/usuarios" + idUsuario + "/solicitudes";
+        String url = agregacionGatewayPath + "/usuarios/" + idUsuario + "/solicitudes";
         System.out.println("  - URL: " + url);
 
-        List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getListPublic(url, SolicitudDeEliminacionDTO.class);
+        List<SolicitudDeEliminacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
         System.out.println("  - Solicitudes recibidas del agregador: " + (solicitudes != null ? solicitudes.size() : 0));
         
         if (solicitudes == null) {
@@ -49,7 +51,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
     @Override
     public List<SolicitudDeEliminacionDTO> obtenerTodasLasSolicitudesDeEliminacion() {
         String url = agregacionGatewayPath + "/solicitudes";
-        return webApiCallerService.getListPublic(url, SolicitudDeEliminacionDTO.class);
+        return webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
     }
 
 

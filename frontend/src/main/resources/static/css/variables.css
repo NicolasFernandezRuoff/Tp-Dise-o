@@ -24,8 +24,8 @@
     color: var(--primary500) !important;
 }
 
-.back-primary{
-    background: var(--primary500);
+.back-primary-force{
+    background: var(--primary500) !important;
 }
 
 .btn-bordo-force:hover  {

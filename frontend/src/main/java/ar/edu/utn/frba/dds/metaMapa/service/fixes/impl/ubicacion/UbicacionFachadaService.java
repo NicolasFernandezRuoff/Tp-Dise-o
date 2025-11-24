@@ -4,6 +4,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.ILocalidadService;
 import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IMunicipioService;
@@ -23,17 +25,20 @@ public class UbicacionFachadaService implements IUbicacionService {
     private final IProvinciaService provinciaService;
     private final ILocalidadService localidadService;
     private final IMunicipioService municipioService;
+    private final IHechoService hechoService;
     private final String agregadorUrl;
     private final ObjectMapper mapper;
 
     public UbicacionFachadaService(IProvinciaService provinciaService,
                                    ILocalidadService localidadService,
                                    IMunicipioService municipioService,
+                                   IHechoService hechoService,
                                    @Value("${agregador.service.url}") String agregadorUrl,
                                    ObjectMapper mapper) {
         this.provinciaService = provinciaService;
         this.localidadService = localidadService;
         this.municipioService = municipioService;
+        this.hechoService = hechoService;
         this.agregadorUrl = agregadorUrl;
         this.mapper = mapper;
     }
@@ -46,6 +51,7 @@ public class UbicacionFachadaService implements IUbicacionService {
         return this.municipioService.getMunicipios(agregadorUrl, provincia);
     }
 
+
     public List<LocalidadDTO> getLocalidades(String municipio) {
         return this.localidadService.getLocalidades(agregadorUrl, municipio);
     }
@@ -53,34 +59,42 @@ public class UbicacionFachadaService implements IUbicacionService {
 
     // Para no repetir y no ensuciar tanto el controlelr
     @Override
-    public List<Map<String, Object>> mapearUbicaciones(List<ColeccionDTO> colecciones) {
+    public List<Map<String, Object>> mapearUbicaciones(List<ColeccionDTO> colecciones, FiltrosAgregadorDTO filtros) {
+
+        System.out.println("mapearUbicaciones");
+        colecciones.forEach(c -> System.out.println("Colección: " + c));
+        System.out.println("Cantidad de Colecciones: " + colecciones.size());
+        System.out.println("Cantidad de hechos: " + colecciones.stream().mapToLong(c -> c.getHechosPorColeccion().size()).sum());
 
         return colecciones.stream()
-                .filter(c -> c.getHechosPorColeccion() != null)
-                .flatMap(c ->
-                        c.getHechosPorColeccion().stream()
-                                .filter(h -> h.getUbicacion() != null)
-                                .map(h -> {
-                                    Map<String, Object> mapa = new HashMap<>();
-                                    mapa.put("idColeccion", c.getId());
-                                    mapa.put("idHecho", h.getId());
-                                    mapa.put("latitud", h.getUbicacion().getLatitud());
-                                    mapa.put("longitud", h.getUbicacion().getLongitud());
-                                    mapa.put("titulo", h.getTitulo());
-                                    mapa.put("descripcion", h.getDescripcion());
-                                    mapa.put("imagen", (h.getMultimedia() != null && !h.getMultimedia().isEmpty())
-                                            ? h.getMultimedia().get(0)
-                                            : null);
-                                    return mapa;
-                                })
-                )
+                .flatMap(c -> {
+                    System.out.println("Iterando coleccione id: " + c.getId());
+
+                    return this.hechoService.solicitarHechosPorIdColeccion(c.getId(), filtros)
+                            .stream()
+                            .map(h -> {
+                                System.out.println("Hechos: " + h);
+
+                                Map<String, Object> mapa = new HashMap<>();
+                                mapa.put("idColeccion", c.getId());
+                                mapa.put("idHecho", h.getId());
+                                mapa.put("latitud", h.getUbicacion().getLatitud());
+                                mapa.put("longitud", h.getUbicacion().getLongitud());
+                                mapa.put("titulo", h.getTitulo());
+                                mapa.put("descripcion", h.getDescripcion());
+                                mapa.put("imagen", (h.getMultimedia() != null && !h.getMultimedia().isEmpty())
+                                        ? h.getMultimedia().get(0)
+                                        : null);
+                                return mapa;
+                            });
+                })
                 .toList();
     }
 
     @Override
-    public String mapearUbicacionesAJson(List<ColeccionDTO> colecciones) {
+    public String mapearUbicacionesAJson(List<ColeccionDTO> colecciones, FiltrosAgregadorDTO filtros) {
         try {
-            return mapper.writeValueAsString(mapearUbicaciones(colecciones));
+            return mapper.writeValueAsString(mapearUbicaciones(colecciones, filtros));
         } catch (Exception e) {
             return "[]";
         }

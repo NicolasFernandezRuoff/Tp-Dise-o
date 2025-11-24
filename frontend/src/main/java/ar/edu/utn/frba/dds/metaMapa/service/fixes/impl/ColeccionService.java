@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.service.fixes.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.ModoNavegacion;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
@@ -34,7 +35,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<ColeccionDTO> buscarTodas(FiltroColeccionDTO filtros) {
+    public List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros) {
         String finalUrl = agregadorUrl + coleccionUrl;
         return this.webApiCallerService.getListPublic(finalUrl, ColeccionDTO.class);
     }
@@ -47,7 +48,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public ColeccionDTO obtenerColeccionPorId(Long id) {
-        return this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
+        return this.webApiCallerService.get(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
     }
 
     @Override

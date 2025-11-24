@@ -60,7 +60,7 @@ public class Hecho {
     @Column(name="fechaAlta")
     private LocalDateTime fechaAlta; // Column
 
-    @Column(name="idContribuyente")
+    @Column(name="contribuyente_id")
     private Long idContribuyente; // Column
 
     @Column(name="eliminado")

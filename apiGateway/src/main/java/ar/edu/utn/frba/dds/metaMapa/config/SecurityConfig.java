@@ -49,13 +49,16 @@ public class SecurityConfig {
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
+                                "/api/agregacion/algoritmos-consenso",
                                 "/api/agregacion/hechos", // Permitir GET para comunicación entre servicios
                                 "/api/estadisticas/**",
                                 "/api/agregacion/solicitudes",
                                 "/api/agregacion/solicitudes/{id}",
                                 "/api/agregacion/localidades",
                                 "/api/agregacion/municipios",
-                                "/api/agregacion/provincias"
+                                "/api/agregacion/provincias",
+                                "/api/agregacion/usuarios/*/solicitudes",
+                                "/api/agregacion/usuarios/*/hechos"
                         ).permitAll()
 
                         .pathMatchers(
@@ -96,7 +99,6 @@ public class SecurityConfig {
 
                                 // -- RUTAS DE ADMINISTRADOR -- //
                         .pathMatchers(
-                                "/api/agregacion/categorias/**",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/fuentes/{id}",
                                 "/api/agregacion/solicitudes/{id}/aceptacion",

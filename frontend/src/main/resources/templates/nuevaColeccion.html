@@ -139,7 +139,7 @@
                         <div th:if="${colecciones != null and !#lists.isEmpty(colecciones)}" class="row g-3">
                             <div th:each="coleccionExistente : ${colecciones}" class="col-md-6 col-lg-4">
                                 <div class="card h-100 shadow-sm border-0">
-                                    <div class="card-header bg-primary text-white back-primary">
+                                    <div class="card-header bg-primary text-white back-primary back-primary-force">
                                         <h5 class="mb-0" th:text="${coleccionExistente.titulo}">Título</h5>
                                     </div>
                                     <div class="card-body">
