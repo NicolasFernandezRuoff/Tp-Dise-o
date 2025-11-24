@@ -58,7 +58,7 @@ public class EstadisticaService implements IEstadisticaService {
         CategoriaInputDTO categoriaInput = convertirACategoriaInputDTO(categoria);
 
         try {
-            return webApiCallerService.postList(baseUrl + "/categoria", categoriaInput, EstadisticaHechosCategoriaDTO.class);
+            return webApiCallerService.postListPublic(baseUrl + "/categoria", categoriaInput, EstadisticaHechosCategoriaDTO.class);
         } catch (Exception e) {
             System.err.println("[EstadisticaService] Error en endpoint /categoria: " + e.getMessage());
             return new ArrayList<>();
@@ -70,7 +70,7 @@ public class EstadisticaService implements IEstadisticaService {
         CategoriaInputDTO categoriaInput = convertirACategoriaInputDTO(categoria);
 
         try {
-            return webApiCallerService.postList(baseUrl + "/hora-categoria", categoriaInput, EstadisticaHechosHoraCategoriaDTO.class);
+            return webApiCallerService.postListPublic(baseUrl + "/hora-categoria", categoriaInput, EstadisticaHechosHoraCategoriaDTO.class);
         } catch (Exception e) {
             System.err.println("[EstadisticaService] Error en endpoint /hora-categoria: " + e.getMessage());
             return new ArrayList<>();
@@ -82,12 +82,12 @@ public class EstadisticaService implements IEstadisticaService {
                 .map(this::convertirACategoriaInputDTO)
                 .collect(Collectors.toList());
         
-        return webApiCallerService.postList(baseUrl + "/prov-categoria", categoriasInput, EstadisticaHechosProvinciaCategoriaDTO.class);
+        return webApiCallerService.postListPublic(baseUrl + "/prov-categoria", categoriasInput, EstadisticaHechosProvinciaCategoriaDTO.class);
     }
 
     private List<EstadisticaHechosProvinciaColeccionDTO> getPorProvinciaYColeccion(Long coleccionId) {
         ColeccionInputDTO coleccionInput = crearColeccionInputDTO(coleccionId);
-        return webApiCallerService.postList(baseUrl + "/prov-colec", coleccionInput, EstadisticaHechosProvinciaColeccionDTO.class);
+        return webApiCallerService.postListPublic(baseUrl + "/prov-colec", coleccionInput, EstadisticaHechosProvinciaColeccionDTO.class);
     }
 
     @Override

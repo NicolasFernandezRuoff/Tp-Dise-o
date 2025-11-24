@@ -286,6 +286,17 @@ public class WebApiCallerService {
         );
     }
 
+    public <T> java.util.List<T> postListPublic(String url, Object body, Class<T> responseType) {
+        return webClientGateway
+                        .post()
+                        .uri(url)
+                        .bodyValue(body != null ? body : "")
+                        .retrieve()
+                        .bodyToFlux(responseType)
+                        .collectList()
+                        .block();
+    }
+
     /**
      * Ejecuta una llamada HTTP PUT
      */

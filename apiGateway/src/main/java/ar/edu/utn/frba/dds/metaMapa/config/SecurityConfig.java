@@ -68,7 +68,8 @@ public class SecurityConfig {
 
                                 // Permitir POST de solicitudes sin autenticación
                                 .pathMatchers(HttpMethod.POST,
-                                        "/api/agregacion/solicitudes"
+                                        "/api/agregacion/solicitudes",
+                                        "/api/estadisticas/**"
                                 ).permitAll()
 
                                 .pathMatchers(HttpMethod.POST,

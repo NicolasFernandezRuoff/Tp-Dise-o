@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -70,30 +72,34 @@ public class EstadisticaController implements IEstadisticaController {
 
     @PreAuthorize("permitAll()")
     @PostMapping("/hora-categoria")
-    public List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
-        return estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
+    public Flux<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
+        List<IEstadisticaDTO> lista = estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
+        return Flux.fromIterable(lista);
     }
 
     @PreAuthorize("permitAll()")
     @PostMapping("/categoria")
-    public List<IEstadisticaDTO> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
-        return this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
+    public Flux<IEstadisticaDTO> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
+        List<IEstadisticaDTO> lista = this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
+        return Flux.fromIterable(lista);
     }
 
     @PreAuthorize("permitAll()")
     @PostMapping("/prov-categoria")
-    public List<IEstadisticaDTO> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
-        return this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
+    public Flux<IEstadisticaDTO> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
+        List<IEstadisticaDTO> lista =this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
+        return Flux.fromIterable(lista);
     }
 
     @PreAuthorize("permitAll()")
     @PostMapping("/prov-colec")
-    public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
-        return this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(coleccion);
+    public Flux<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
+        List<IEstadisticaDTO> lista = this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(coleccion);
+        return Flux.fromIterable(lista);
     }
 
     @GetMapping("/actualizar")
-    public String actualizarEstadisticas() {
+    public Mono<String> actualizarEstadisticas() {
         try {
             ProcesadorEstadisticasSolicitudes procesadorSolicitudes = new ProcesadorEstadisticasSolicitudes();
             
@@ -102,35 +108,35 @@ public class EstadisticaController implements IEstadisticaController {
             
             estadisticaService.actualizarEstadisticas(procesadorEstadisticasHechos, procesadorSolicitudes);
             
-            return "Estadísticas actualizadas exitosamente";
+            return Mono.just("Estadísticas actualizadas exitosamente");
         } catch (Exception e) {
-            return "Error al actualizar estadísticas: " + e.getMessage();
+            return Mono.just("Error al actualizar estadísticas: " + e.getMessage());
         }
     }
 
     @GetMapping("/health")
-    public String healthCheck() {
-        return "Servicio de estadísticas funcionando correctamente en puerto 8086";
+    public Mono<String> healthCheck() {
+        return Mono.just("Servicio de estadísticas funcionando correctamente en puerto 8086");
     }
 
     @GetMapping("/test-conexion-agregador")
-    public String testConexionAgregador() {
+    public Mono<String> testConexionAgregador() {
         try {
             // Intentar obtener hechos del agregador
             var hechos = httpAgregadorHechosAdapter.getHechos();
-            return "Conexión exitosa con agregador. Hechos encontrados: " + hechos.size();
+            return Mono.just("Conexión exitosa con agregador. Hechos encontrados: " + hechos.size());
         } catch (Exception e) {
-            return "Error conectando con agregador: " + e.getMessage();
+            return Mono.just("Error conectando con agregador: " + e.getMessage());
         }
     }
 
     @GetMapping("/spam")
-    public List<IEstadisticaDTO> getEstadisticasSpam() {
-        return estadisticaService.getEstadisticasSpam();
+    public Flux<IEstadisticaDTO> getEstadisticasSpam() {
+        return Flux.fromIterable(estadisticaService.getEstadisticasSpam());
     }
 
     @GetMapping("/debug")
-    public String debugInfo() {
+    public Mono<String> debugInfo() {
         try {
             StringBuilder info = new StringBuilder();
             info.append("=== DEBUG INFO ===\n");
@@ -151,14 +157,14 @@ public class EstadisticaController implements IEstadisticaController {
                 info.append(" Categorías: Error - ").append(e.getMessage()).append("\n");
             }
             
-            return info.toString();
+            return Mono.just(info.toString());
         } catch (Exception e) {
-            return "Error en debug: " + e.getMessage();
+            return Mono.just("Error en debug: " + e.getMessage());
         }
     }
 
     @GetMapping("/debug-db")
-    public String debugDatabase() {
+    public Mono<String> debugDatabase() {
         try {
             StringBuilder info = new StringBuilder();
             info.append("=== DATABASE DEBUG INFO ===\n");
@@ -184,14 +190,14 @@ public class EstadisticaController implements IEstadisticaController {
                 info.append(" Error contando estadísticas por categoría: ").append(e.getMessage()).append("\n");
             }
             
-            return info.toString();
+            return Mono.just(info.toString());
         } catch (Exception e) {
-            return "Error en debug de BD: " + e.getMessage();
+            return Mono.just("Error en debug de BD: " + e.getMessage());
         }
     }
 
     @GetMapping("/limpiar-db")
-    public String limpiarBaseDatos() {
+    public Mono<String> limpiarBaseDatos() {
         try {
             System.out.println("[EstadisticaController] Limpiando base de datos de estadísticas...");
             
@@ -202,10 +208,10 @@ public class EstadisticaController implements IEstadisticaController {
             estadisticasSolicitudesSpamService.deleteAll();
             
             System.out.println("[EstadisticaController] Base de datos limpiada exitosamente");
-            return "Base de datos de estadísticas limpiada exitosamente";
+            return Mono.just("Base de datos de estadísticas limpiada exitosamente");
         } catch (Exception e) {
             System.err.println("[EstadisticaController] Error limpiando BD: " + e.getMessage());
-            return "Error limpiando base de datos: " + e.getMessage();
+            return Mono.just("Error limpiando base de datos: " + e.getMessage());
         }
     }
 

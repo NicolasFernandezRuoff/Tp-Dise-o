@@ -32,6 +32,10 @@ public class SecurityConfig {
                                 "/api/estadisticas/**"
                         ).permitAll()
 
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/estadisticas/**"
+                        ).permitAll()
+
                         // Zero Trust --> Como MINIMO deben estar autenticadas
                         // 3. Todas las rutas del agregador requieren autenticación
                         .anyExchange().authenticated()
