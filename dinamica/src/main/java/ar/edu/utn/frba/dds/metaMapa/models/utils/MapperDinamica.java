@@ -315,7 +315,7 @@ public class MapperDinamica {
         return SolicitudDeModificacion.builder()
                 .idHecho(hecho)
                 .hechoAModificar(hechoAModificar)
-                .estado(solicitudDeModificacionDTO.getEstado())
+                .estadoReciente(solicitudDeModificacionDTO.getEstadoSolicitud())
                 .build();
     }
 
@@ -325,9 +325,9 @@ public class MapperDinamica {
 
         return SolicitudDeModificacionDTO.builder()
                 .idHecho(solicitudDeModificacion.getIdHecho().getId())
-                .idModificacion(solicitudDeModificacion.getIdSolicitud())
+                .idSolicitador(solicitudDeModificacion.getId())
                 .solicitudDehecho(hechoAModificar)
-                .estado(solicitudDeModificacion.getEstado())
+                .estadoSolicitud(solicitudDeModificacion.getEstadoReciente())
                 .build();
     }
 

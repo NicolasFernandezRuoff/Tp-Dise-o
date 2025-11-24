@@ -17,7 +17,7 @@ public class SolicitudDeModificacion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idSolicitud;
+    private Long id;
 
     @OneToOne
     @JoinColumn(name = "id_hecho")
@@ -27,7 +27,7 @@ public class SolicitudDeModificacion {
     @JoinColumn(name = "id_hecho_a_modificar")
     private HechoPropuesto hechoAModificar;
 
-    @Enumerated (EnumType.STRING)
-    @Column(name="estado_de_modificacion",nullable = false)
-    private EstadoModificacion estado;
+    @ManyToOne
+    @JoinColumn(name = "estado_id", referencedColumnName = "id")
+    private CambioEstadoSolicitud estadoReciente;
 }

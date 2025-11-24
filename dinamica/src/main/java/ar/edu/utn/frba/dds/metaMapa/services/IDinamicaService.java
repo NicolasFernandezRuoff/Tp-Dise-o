@@ -31,7 +31,7 @@ public interface IDinamicaService {
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idAdministrador, Long idSolicitud);
     Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idAdministrador, Long idSolicitud);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idAdministrador, Long idSolicitud, SolicitudDeModificacionDTO solicitudSugerida);
-    Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitud);
+    Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitud, Long idAdmin);
 
     Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO);
     Contribuyente obtenerContribuyentePorId(Long idContribuyente);

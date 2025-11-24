@@ -26,42 +26,34 @@ public class SolicitudesController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/mis-solicitudes")
-    public String misSolicitudesContribuyente(
-            @RequestParam(required = false) Long id,
+    public String misSolicitudes(
+            @RequestParam(required = false) Long id, // IdSolicitud
             @RequestParam(required = false) String tipo,
             Model model,
             Authentication auth
     ) {
         try {
-            UserRegisterDTO user = this.usuarioService.obtenerUsuarioPorEmail(auth.getName());
-            if(user.getRol().equalsIgnoreCase(String.valueOf(Rol.ADMIN))) {
-
-            } else if (user.getRol().equalsIgnoreCase(String.valueOf(Rol.CONTRIBUYENTE))) {
-
-            } else {
-                return "redirect:/login?error=tokenInvalido";
-            }
-
-            model.addAttribute("solicitudesModificacion", solicitudesService.obtenerTodaSolicitudModificacionPendiente(idUsuario));
-            model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerTodaSolicitudEliminacionPendiente());
+            UserRegisterDTO usuario = this.usuarioService.obtenerUsuarioPorEmail(auth.getName());
+            model.addAttribute("solicitudesModificacion", solicitudesService.obtenerSolicitudesDeModificacionDe(usuario.getId()));
+            model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerSolicitudesEliminacionDe(usuario.getId()));
 
             boolean esMod = "modificacion".equals(tipo) && id != null;
             boolean esElim = "eliminacion".equals(tipo) && id != null;
 
-            model.addAttribute("solicitudSeleccionada", esMod ? solicitudesService.buscarSolicitudPorId(id, idUsuario) : null);
+            model.addAttribute("solicitudSeleccionada", esMod ? solicitudesService.buscarSolicitudPorId(id, usuario.getId()) : null);
             model.addAttribute("solicitudSeleccionadaElim", esElim ? solicitudesService.buscarSolicitudPorIdEliminacion(id) : null);
 
             return "solicitudes/mis-solicitudes";
 
         } catch (Exception e) {
-            return "redirect:/login?error=tokenInvalido"; // O a tu vista de error
+            return "redirect:/login?error=tokenInvalido";
         }
     }
 
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/administrador/mis-solicitudes")
-    public String misSolicitudesAdmin(
+    @GetMapping("/administrador/solicitudes-gestionadas")
+    public String misSolicitudesGestionadas(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
             @RequestParam(name = "tipo", required = false) String tipo,
             Model model,
@@ -71,7 +63,8 @@ public class SolicitudesController {
             Long idUsuario = this.usuarioService.obtenerIdUsuario(authentication.getName());
 
             // Obtener todas las solicitudes de modificación
-            List<SolicitudDeModificacionDTO> solicitudesModificacion = solicitudesService.obtenerSolicitudesDeModificacionDe(idUsuario);
+            //List<SolicitudDeModificacionDTO> solicitudesModificacion = solicitudesService.obtenerMisSolicitudesGestionadas(); // Me das las solicitudes que yo participe
+            List<SolicitudDeModificacionDTO> solicitudesModificacion = null;
             model.addAttribute("solicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
 
             // Obtener solo las solicitudes gestionadas por este administrador
@@ -107,7 +100,7 @@ public class SolicitudesController {
             model.addAttribute("solicitudesEliminacion", List.of());
             model.addAttribute("solicitudSeleccionada", null);
             model.addAttribute("solicitudSeleccionadaElim", null);
-            return "solicitudes/administrador/mis-solicitudes";
+            return "solicitudes/administrador/solicitudes-gestionadas";
         }
         }
 }

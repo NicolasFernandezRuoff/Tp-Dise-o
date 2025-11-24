@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs;
 
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.CambioEstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.EstadoModificacion;
 import lombok.Builder;
 import lombok.Data;
@@ -11,7 +12,7 @@ import lombok.ToString;
 @ToString
 public class SolicitudDeModificacionDTO {
     private Long idHecho;
-    private Long idModificacion;
+    private Long idSolicitador;
     private HechoInputDTO solicitudDehecho;
-    private EstadoModificacion estado;
+    private CambioEstadoSolicitud estadoSolicitud;
 }
