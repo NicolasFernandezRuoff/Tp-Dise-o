@@ -12,5 +12,5 @@ public class SolicitudDeModificacionDTO {
     private Long idHecho;
     private Long idModificacion;
     private HechoInputDTO solicitudDehecho = new HechoInputDTO();
-    private EstadoModificacion estado;
+    private CambioEstadoDinamica cambioEstado;
 }

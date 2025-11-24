@@ -5,10 +5,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -31,7 +31,8 @@ public class SolicitudDeModificacion {
     private HechoPropuesto hechoAModificar;
 
     @OneToMany(mappedBy = "solicitud", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<CambioEstadoSolicitud> cambiosDeEstado;
+    @Builder.Default
+    private List<CambioEstadoSolicitud> cambiosDeEstado = new ArrayList<>();
 
     public void agregarCambioDeEstado(CambioEstadoSolicitud cambio) {
         cambiosDeEstado.add(cambio);

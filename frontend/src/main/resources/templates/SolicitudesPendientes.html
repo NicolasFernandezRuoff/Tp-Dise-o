@@ -25,18 +25,18 @@
             <h5 class="mb-3">Notificaciones</h5>
             <div class="list-group" id="listaNotificacionesPendientes">
                 <a th:each="solicitud : ${SolicitudesModificacion}"
-                   th:href="@{/solicitudes/pendientes(id=${solicitud.idModificacion})}"
+                   th:href="@{/solicitudes/modificacion/pendientes(id=${solicitud.idModificacion})}"
                    class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
                    th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
 
                     <div class="d-flex align-items-center">
                         <!-- Iconos según estado -->
                         <i class="bi bi-envelope me-2 text-primary"
-                           th:if="${solicitud.estado != null and solicitud.estado.name() == 'PENDIENTE'}"></i>
+                           th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'PENDIENTE'}"></i>
                         <i class="bi bi-envelope-x me-2 text-danger"
-                           th:if="${solicitud.estado != null and solicitud.estado.name() == 'RECHAZADO'}"></i>
+                           th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'RECHAZADO'}"></i>
                         <i class="bi bi-envelope-open me-2 text-success"
-                           th:if="${solicitud.estado != null and (solicitud.estado.name() == 'ACEPTADO' or solicitud.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"></i>
+                           th:if="${solicitud.cambioEstado.estado != null and (solicitud.cambioEstado.estado.name() == 'ACEPTADO' or solicitud.cambioEstado.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"></i>
 
                         <strong th:text="${solicitud.idModificacion}">ID</strong> -
                         <span class="ms-2" th:text="${solicitud.solicitudDehecho != null ? solicitud.solicitudDehecho.titulo : '—'}">Título del hecho</span>
@@ -44,14 +44,14 @@
 
                     <div class="d-flex align-items-center gap-2">
                         <!-- Badge de estado (colores por estado) -->
-                        <span th:if="${solicitud.estado != null and solicitud.estado.name() == 'PENDIENTE'}"
-                              class="badge bg-secondary" th:text="${solicitud.estado}">PENDIENTE</span>
+                        <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'PENDIENTE'}"
+                              class="badge bg-secondary" th:text="${solicitud.cambioEstado.estado}">PENDIENTE</span>
 
-                        <span th:if="${solicitud.estado != null and solicitud.estado.name() == 'RECHAZADO'}"
-                              class="badge bg-danger" th:text="${solicitud.estado}">RECHAZADO</span>
+                        <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'RECHAZADO'}"
+                              class="badge bg-danger" th:text="${solicitud.cambioEstado.estado}">RECHAZADO</span>
 
-                        <span th:if="${solicitud.estado != null and (solicitud.estado.name() == 'ACEPTADO' or solicitud.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"
-                              class="badge bg-success" th:text="${solicitud.estado}">ACEPTADO</span>
+                        <span th:if="${solicitud.cambioEstado.estado != null and (solicitud.cambioEstado.estado.name() == 'ACEPTADO' or solicitud.cambioEstado.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"
+                              class="badge bg-success" th:text="${solicitud.cambioEstado.estado}">ACEPTADO</span>
 
                         <i class="bi bi-chevron-right text-muted"></i>
                     </div>
@@ -76,30 +76,30 @@
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <div class="d-flex align-items-center">
                             <i class="bi bi-envelope display-6 me-3 text-primary"
-                               th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() == 'PENDIENTE'}"></i>
+                               th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE'}"></i>
                             <i class="bi bi-envelope-x display-6 me-3 text-danger"
-                               th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() == 'RECHAZADO'}"></i>
+                               th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() == 'RECHAZADO'}"></i>
                             <i class="bi bi-envelope-open display-6 me-3 text-success"
-                               th:if="${solicitudSeleccionada.estado != null and (solicitudSeleccionada.estado.name() == 'ACEPTADO' or solicitudSeleccionada.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"></i>
+                               th:if="${solicitudSeleccionada.cambioEstado.estado != null and (solicitudSeleccionada.cambioEstado.estado.name() == 'ACEPTADO' or solicitudSeleccionada.cambioEstado.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"></i>
 
                             <h3 class="card-title mb-0 text-primary"
                                 th:text="'Solicitud N°' + ${solicitudSeleccionada.idModificacion}">Solicitud N°1</h3>
                         </div>
 
                         <div>
-                    <span th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() == 'PENDIENTE'}"
-                          class="badge bg-secondary fs-6" th:text="${solicitudSeleccionada.estado}">PENDIENTE</span>
+                    <span th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE'}"
+                          class="badge bg-secondary fs-6" th:text="${solicitudSeleccionada.cambioEstado.estado}">PENDIENTE</span>
 
-                            <span th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() == 'RECHAZADO'}"
-                                  class="badge bg-danger fs-6" th:text="${solicitudSeleccionada.estado}">RECHAZADO</span>
+                            <span th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() == 'RECHAZADO'}"
+                                  class="badge bg-danger fs-6" th:text="${solicitudSeleccionada.cambioEstado.estado}">RECHAZADO</span>
 
-                            <span th:if="${solicitudSeleccionada.estado != null and (solicitudSeleccionada.estado.name() == 'ACEPTADO' or solicitudSeleccionada.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"
-                                  class="badge bg-success fs-6" th:text="${solicitudSeleccionada.estado}">ACEPTADO</span>
+                            <span th:if="${solicitudSeleccionada.cambioEstado.estado != null and (solicitudSeleccionada.cambioEstado.estado.name() == 'ACEPTADO' or solicitudSeleccionada.cambioEstado.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"
+                                  class="badge bg-success fs-6" th:text="${solicitudSeleccionada.cambioEstado.estado}">ACEPTADO</span>
                         </div>
                     </div>
 
                     <!-- Resumen rápido -->
-                    <p><strong>Hecho:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho != null ? solicitudSeleccionada.solicitudDehecho.titulo : '—'}">Título del hecho</span></p>
+                    <p><strong>Hecho:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho != null ? solicitudSeleccionada.solicitudDehecho.getTitulo() : '—'}">Título del hecho</span></p>
 
                     <!-- Detalles del hecho: descripción, categoría, ubicación, fecha, ids -->
                     <div class="card mt-3 shadow-sm border-0 bg-light">
@@ -117,28 +117,39 @@
                             -->
                             <dl class="row mb-0">
                                 <dt class="col-sm-3">Descripción</dt>
-                                <dd class="col-sm-9" th:text="${solicitudSeleccionada.solicitudDehecho != null ? solicitudSeleccionada.solicitudDehecho.descripcion : '—'}">Descripción</dd>
+                                <dd class="col-sm-9"
+                                    th:text="${solicitudSeleccionada?.solicitudDehecho?.descripcion ?: '—'}">
+                                </dd>
 
                                 <dt class="col-sm-3">Categoría</dt>
                                 <dd class="col-sm-9"
-                                    th:text="${solicitudSeleccionada.solicitudDehecho != null and solicitudSeleccionada.solicitudDehecho.categoria != null ? (solicitudSeleccionada.solicitudDehecho.categoria.categoria != null ? solicitudSeleccionada.solicitudDehecho.categoria.categoria : solicitudSeleccionada.solicitudDehecho.categoria.categoria) : '—'}">
-                                    Categoría
+                                    th:text="${solicitudSeleccionada?.solicitudDehecho?.categoria ?: '—'}">
                                 </dd>
 
                                 <dt class="col-sm-3">Ubicación</dt>
                                 <dd class="col-sm-9"
-                                    th:text="${solicitudSeleccionada.solicitudDehecho != null and solicitudSeleccionada.solicitudDehecho.ubicacion != null ? 'Lat: ' + solicitudSeleccionada.solicitudDehecho.ubicacion.latitud + ', Lon: ' + solicitudSeleccionada.solicitudDehecho.ubicacion.longitud + (solicitudSeleccionada.solicitudDehecho.ubicacion.altura != null ? ', Alt: ' + solicitudSeleccionada.solicitudDehecho.ubicacion.altura : '') : '—'}">
-                                    Ubicación
+                                    th:text="${
+                                    solicitudSeleccionada?.solicitudDehecho?.ubicacion != null
+                                    ? 'Lat: '
+                                        + (solicitudSeleccionada.solicitudDehecho.ubicacion.latitud ?: '—')
+                                        + ', Lon: '
+                                        + (solicitudSeleccionada.solicitudDehecho.ubicacion.longitud ?: '—')
+                                        + (solicitudSeleccionada.solicitudDehecho.ubicacion.altura != null
+                                            ? ', Alt: ' + solicitudSeleccionada.solicitudDehecho.ubicacion.altura
+                                            : '')
+                                    : '—'
+                                }">
                                 </dd>
 
                                 <dt class="col-sm-3">Fecha del acontecimiento</dt>
-                                <dd class="col-sm-9" th:text="${solicitudSeleccionada.solicitudDehecho != null and solicitudSeleccionada.solicitudDehecho.fechaAcontecimiento != null ? solicitudSeleccionada.solicitudDehecho.fechaAcontecimiento : '—'}">
-                                    Fecha
+                                <dd class="col-sm-9"
+                                    th:text="${solicitudSeleccionada?.solicitudDehecho?.fechaAcontecimiento ?: '—'}">
                                 </dd>
 
                                 <dt class="col-sm-3">Hecho (ID)</dt>
-                                <dd class="col-sm-9" th:text="${solicitudSeleccionada.idHecho != null ? solicitudSeleccionada.idHecho : '—'}">ID Hecho</dd>
-
+                                <dd class="col-sm-9"
+                                    th:text="${solicitudSeleccionada?.idHecho ?: '—'}">
+                                </dd>
                             </dl>
                         </div>
                     </div>
@@ -159,7 +170,7 @@
 
                     <!-- Acciones: sólo si está PENDIENTE -->
                     <div class="d-flex gap-3 justify-content-end mt-4">
-                        <div th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() == 'PENDIENTE'}">
+                        <div th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE'}">
                             <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
                                 <button class="btn btn-aprobar btn-lg" type="submit">
                                     <i class="bi bi-check-circle"></i> Aprobar
@@ -178,7 +189,7 @@
                             </form>
                         </div>
 
-                        <div th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() != 'PENDIENTE'}">
+                        <div th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() != 'PENDIENTE'}">
                             <!-- Mostrar acciones deshabilitadas u otras opciones -->
                             <button class="btn btn-secondary btn-lg" type="button" disabled>
                                 <i class="bi bi-lock-fill"></i> Acción no disponible

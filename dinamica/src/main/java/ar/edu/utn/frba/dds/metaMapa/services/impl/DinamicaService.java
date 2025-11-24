@@ -248,7 +248,6 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idSolicitud){
-        if (this.esAdministrador(idAdministrador)) {
             Mono<SolicitudDeModificacion> solicitud =  this.solicitudesRepository.buscarSolicitudPorId(idSolicitud);
             return solicitud
                     .map(solitud -> {
@@ -257,9 +256,6 @@ public class DinamicaService implements IDinamicaService {
                         return dto;
                     })
                     .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " , idSolicitud)));
-        } else {
-            throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
-        }
     }
 
     @Override
@@ -283,9 +279,6 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idAdministrador, Long idSolicitud) {
-        if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
-            return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
-        }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada", idSolicitud));
@@ -327,9 +320,6 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idAdministrador, Long idSolicitud){
-        if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
-            return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
-        }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada", idSolicitud));
@@ -361,9 +351,6 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idAdministrador, Long idSolicitud, SolicitudDeModificacionDTO solicitudSugerida){
-        if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
-            return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
-        }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada", idSolicitud));

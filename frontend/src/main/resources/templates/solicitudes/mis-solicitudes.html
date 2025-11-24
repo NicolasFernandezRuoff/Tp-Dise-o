@@ -48,7 +48,7 @@
                 <a th:each="solicitud : ${solicitudesModificacion}"
                    th:href="@{/solicitudes/mis-solicitudes(id=${solicitud.idModificacion}, tipo='modificacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
-                   th:attr="data-tipo='modificacion', data-estado=${solicitud.estado}"
+                   th:attr="data-tipo='modificacion', data-estado=${solicitud.cambioEstado.estado}"
                    th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
 
                     <div class="d-flex align-items-center">
@@ -63,12 +63,12 @@
                     </div>
 
                     <div class="mt-2">
-                        <span th:if="${solicitud.estado != null and solicitud.estado.name() == 'PENDIENTE'}"
-                              class="badge bg-secondary" th:text="${solicitud.estado}">PENDIENTE</span>
-                        <span th:if="${solicitud.estado != null and solicitud.estado.name() == 'RECHAZADO'}"
-                              class="badge bg-danger" th:text="${solicitud.estado}">RECHAZADO</span>
-                        <span th:if="${solicitud.estado != null and (solicitud.estado.name() == 'ACEPTADO' or solicitud.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"
-                              class="badge bg-success" th:text="${solicitud.estado}">ACEPTADO</span>
+                        <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'PENDIENTE'}"
+                              class="badge bg-secondary" th:text="${solicitud.cambioEstado.estado}">PENDIENTE</span>
+                        <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'RECHAZADO'}"
+                              class="badge bg-danger" th:text="${solicitud.cambioEstado.estado}">RECHAZADO</span>
+                        <span th:if="${solicitud.cambioEstado.estado != null and (solicitud.cambioEstado.estado.name() == 'ACEPTADO' or solicitud.cambioEstado.estado.name() == 'ACEPTADO_CON_SUGERENCIA')}"
+                              class="badge bg-success" th:text="${solicitud.cambioEstado.estado}">ACEPTADO</span>
                     </div>
                 </a>
 

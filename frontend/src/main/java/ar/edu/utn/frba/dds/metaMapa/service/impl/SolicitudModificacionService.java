@@ -76,9 +76,9 @@ public class SolicitudModificacionService implements ISolicitudesService {
         List<SolicitudDeModificacionDTO> solicitudesGestionadas = solicitudes.stream()
                 .filter(solicitud -> {
                     // Solo incluir solicitudes que NO están pendientes
-                    boolean esGestionada = solicitud.getEstado() != null 
-                            && solicitud.getEstado().name() != null
-                            && !solicitud.getEstado().name().equals("PENDIENTE");
+                    boolean esGestionada = solicitud.getCambioEstado().getEstado() != null
+                            && solicitud.getCambioEstado().getEstado().name() != null
+                            && !solicitud.getCambioEstado().getEstado().name().equals("PENDIENTE");
                     if (!esGestionada) {
                         System.out.println("  - Filtrando solicitud ID=" + solicitud.getIdModificacion() + " porque está PENDIENTE");
                     }

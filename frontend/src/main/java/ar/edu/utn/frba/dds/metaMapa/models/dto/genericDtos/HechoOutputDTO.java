@@ -22,6 +22,7 @@ public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
+    private Long idHechoExterno;
     private UbicacionDTO ubicacion;
     private String fechaAcontecimiento;
     private LocalDateTime fechaAlta;

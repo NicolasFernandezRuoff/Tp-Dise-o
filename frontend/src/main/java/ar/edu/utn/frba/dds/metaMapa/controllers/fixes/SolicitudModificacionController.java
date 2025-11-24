@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ContribuyenteDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
@@ -44,15 +47,33 @@ public class SolicitudModificacionController {
             System.out.println("=== [SOLICITUDES PENDIENTES] Contribuyente encontrado: ID=" + idUsuario + " ===");
 
             // Obtener todas las solicitudes pendientes para gestionar (incluyendo las pendientes)
-            var solicitudesModificacion = solicitudesService
-                    .obtenerSolicitudesPendientesParaGestionar(idUsuario);
+            var solicitudesModificacion = solicitudesService.obtenerTodaSolicitudModificacionPendiente();
             model.addAttribute("SolicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
             System.out.println("SolicitudesModificacion cargadas para gestionar: " + (solicitudesModificacion != null ? solicitudesModificacion.size() : 0));
 
             // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null) {
-                var solicitud = solicitudesService
+                SolicitudDeModificacionDTO solicitud = solicitudesService
                         .buscarSolicitudPorIdComoAdmin(idSeleccionado, idUsuario);
+
+                UserRegisterDTO usuario =  usuarioService.obtenerUsuarioPorEmail(authentication.getName());
+                ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                        .idContribuyente(usuario.getId())
+                        .apellido(usuario.getApellido())
+                        .nombre(usuario.getNombre())
+                        .email(usuario.getEmail())
+                        .build();
+
+                solicitud.getSolicitudDehecho().setContribuyente(contribuyenteDTO);
+
+                System.out.println("--------------------------------------------");
+                System.out.println("Solicitud seleccionada: " + solicitud);
+                System.out.println("--------------------------------------------");
+                System.out.println("Hecho de la solicitud seleccionada: " + solicitud.getSolicitudDehecho());
+                System.out.println("--------------------------------------------");
+                System.out.println("Contribuyente" + solicitud.getSolicitudDehecho().getContribuyente());
+                System.out.println("--------------------------------------------");
+
                 model.addAttribute("solicitudSeleccionada", solicitud);
                 System.out.println("Solicitud seleccionada cargada: ID=" + idSeleccionado);
             } else {

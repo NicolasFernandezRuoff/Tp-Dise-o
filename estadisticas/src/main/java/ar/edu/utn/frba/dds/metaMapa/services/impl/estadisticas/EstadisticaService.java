@@ -28,7 +28,7 @@ public class EstadisticaService implements IEstadisticaService {
     private EstadisticaHechosPorProvinciaYColeccionRepository estadisticaHechosPorProvinciaYColeccionRepository;
 
     @Autowired
-    private EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService;
+    private EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamRepository;
 
     public void actualizarEstadisticas(ProcesadorEstadisticasHechos procesadorEstadisticasHechos,
                                        ProcesadorEstadisticasSolicitudes procesadorEstadisticasSolicitudes) {
@@ -41,7 +41,7 @@ public class EstadisticaService implements IEstadisticaService {
             estadisticaHechosPorHoraYCategoriaRepository.deleteAll();
             estadisticaHechosPorProvinciaYCategoriaRepository.deleteAll();
             estadisticaHechosPorProvinciaYColeccionRepository.deleteAll();
-            estadisticasSolicitudesSpamService.deleteAll();
+            estadisticasSolicitudesSpamRepository.deleteAll();
             System.out.println(" [EstadisticaService] Estadísticas existentes eliminadas");
 
             var estadisticasCategorias = procesadorEstadisticasHechos.getEstadisticasHechosCategorias();
@@ -62,7 +62,7 @@ public class EstadisticaService implements IEstadisticaService {
             estadisticaHechosPorHoraYCategoriaRepository.saveAll(estadisticasHoraCategoria);
 
             System.out.println("[EstadisticaService] Guardando estadística de spam...");
-            estadisticasSolicitudesSpamService.save(procesadorEstadisticasSolicitudes.getEstadisticaSpam());
+            estadisticasSolicitudesSpamRepository.save(procesadorEstadisticasSolicitudes.getEstadisticaSpam());
 
             var estadisticasProvinciaCategoria = procesadorEstadisticasHechos.getEstadisticasHechosProvinciaCategorias();
             System.out.println(" [EstadisticaService] Guardando estadísticas por provincia y categoría: " + (estadisticasProvinciaCategoria != null ? estadisticasProvinciaCategoria.size() : 0));
@@ -111,7 +111,7 @@ public class EstadisticaService implements IEstadisticaService {
     public List<IEstadisticaDTO> getEstadisticasSpam() {
         try {
             System.out.println("[EstadisticaService] Obteniendo estadísticas de spam...");
-            var estadisticas = estadisticasSolicitudesSpamService.findAll();
+            var estadisticas = estadisticasSolicitudesSpamRepository.findAll();
             System.out.println("[EstadisticaService] Estadísticas de spam encontradas: " + estadisticas.size());
 
             return estadisticas.stream()

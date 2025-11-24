@@ -47,7 +47,6 @@ public class HechosRepository implements IHechosRepository {
         return Flux.fromIterable(hechos);
     }
 
-
     @Override
     public Mono<Hecho> buscarHechoPorId(Long idHecho) {
         return Mono.justOrEmpty(jpaRepo.findById(idHecho));
