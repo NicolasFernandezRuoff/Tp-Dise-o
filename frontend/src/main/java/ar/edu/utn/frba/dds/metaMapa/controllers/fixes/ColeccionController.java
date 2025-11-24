@@ -48,6 +48,8 @@ public class ColeccionController implements IColeccionController {
     public String verUnaColeccion(@PathVariable Long id,
                                   FiltroColeccionDTO filtros,
                                   Model model) {
+        System.out.println("Filstros de colecciones " + filtros);
+
         ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
         List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
         basicModelColeccionProvider.poblarModelConFiltros(model);

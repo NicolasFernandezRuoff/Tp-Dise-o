@@ -147,7 +147,6 @@ public class WebApiCallerService {
     public <T> java.util.List<T> getListPublic(String url, Class<T> responseType) {
         System.out.println("[WebApiCallerService.getListPublic] URL recibida: " + url);
         System.out.println("[WebApiCallerService.getListPublic] Llamando sin autenticación...");
-
         try {
             return webClientGateway
                     .get()

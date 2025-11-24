@@ -21,6 +21,13 @@
 <div th:replace="~{layout/navbar :: navbar}"></div>
 
 <main class="flex-grow-1">
+    <div th:if="${alertaMensaje}" class="alert alert-dismissible fade show"
+         th:classappend="' alert-' + ${alertaTipo}" role="alert">
+        <span th:text="${alertaMensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+
     <div class="container-xxl card-principal py-4">
         <h2 class="mb-4 custom-navbar text-primary-force fw-bold ">Cargar Nuevo Hecho</h2>
         <form th:action="@{/hechos}" method="post" enctype="multipart/form-data" id="formulario-hechos">

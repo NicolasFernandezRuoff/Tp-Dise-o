@@ -77,7 +77,7 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin) {
-        logger.info("El Admin con ID: {} pidió ver sus solicitudes", idAdmin);
+        logger.info("El Admin con ID: {} pidió ver sus solicitudes gestionadas", idAdmin);
         return cambioEstadoRepository.findByIdAdmin(idAdmin)
                 .map(CambioDeEstado::getSolicitud)
                 .collectList()
@@ -94,7 +94,7 @@ public class SolicitudService implements ISolicitudService {
                             })
                             .toList();
 
-                    System.out.println("Total de solicitudes únicas gestionadas por admin " + idAdmin + ": " + solicitudesUnicas.size());
+                    logger.info("Total de solicitudes únicas gestionadas por admin {}: {}", idAdmin, solicitudesUnicas.size());
                     return solicitudesUnicas.stream()
                             .map(solicitud -> {
                                 CambioDeEstado estadoReciente = solicitud.estadoReciente();
@@ -151,6 +151,12 @@ public class SolicitudService implements ISolicitudService {
                                      ", Estado=" + (estadoReciente != null ? estadoReciente.getEstado() : "null"));
                     return dto;
                 });
+    }
+
+    @Override
+    public Flux<SolicitudDeEliminacionOutputDTO> findAllSolicitudesPendientes() {
+        return this.solicitudRepository.findByEstadoActual(EstadoSolicitud.PENDIENTE)
+                .map(s -> SolicitudMapper.toDTO(s, s.estadoReciente()));
     }
 
 }

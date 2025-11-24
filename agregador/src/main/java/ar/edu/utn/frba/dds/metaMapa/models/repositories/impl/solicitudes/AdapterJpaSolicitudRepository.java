@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import org.springframework.context.annotation.Profile;
@@ -43,4 +44,12 @@ public class AdapterJpaSolicitudRepository implements ISolicitudRepository {
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
     }
+
+    @Override
+    public Flux<SolicitudDeEliminacion> findByEstadoActual(EstadoSolicitud estado) {
+        return Mono.fromCallable(() -> this.jpaSolicitudRepository.findByEstadoActual(estado))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+
 }

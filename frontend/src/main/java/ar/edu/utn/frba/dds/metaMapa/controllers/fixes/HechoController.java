@@ -16,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -61,7 +62,9 @@ public class HechoController {
     public String registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
             @RequestParam("imagenes") List<MultipartFile> fotos,
-            Authentication authentication
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         System.out.println("=== [GESTIÓN USUARIO] Registrar Nuevo Hecho ===");
         System.out.println("HechoInputDTO recibido: " + hechoInputDTO);
@@ -83,9 +86,13 @@ public class HechoController {
             return "redirect:/?hechoCreado=true";
 
         } catch (Exception ex) {
-            System.err.println(" [GESTIÓN USUARIO] Error al registrar hecho: " + ex.getMessage());
             ex.printStackTrace();
-            return "redirect:/error/500";
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje",
+                    "Debes estar logeado para poder cargar hechos.");
+
+            return "redirect:/cargaDeHechos";
         }
     }
 

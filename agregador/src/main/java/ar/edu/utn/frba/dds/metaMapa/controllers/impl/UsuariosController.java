@@ -40,4 +40,10 @@ public class UsuariosController {
         else return this.solicitudService.findAllByIdContribuyente(idUsuario);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @GetMapping("/solicitudes-pendientes")
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPendientes() {
+        return this.solicitudService.findAllSolicitudesPendientes();
+    }
+
 }

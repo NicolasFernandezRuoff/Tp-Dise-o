@@ -70,6 +70,8 @@ public class MapaController {
                 .fechaFin(Optional.ofNullable(fechaFin))
                 .build();
 
+        System.out.println("Filtros Seleccionados en el mapa" + filtros);
+
         // 2. Datos para repoblar filtros
         List<CategoriaDTO> categoriasDTO = categoriaService.getAllCategorias();
         List<ProvinciaDTO> provinciasDTO = ubicacionService.getProvincias();

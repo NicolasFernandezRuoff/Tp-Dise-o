@@ -33,7 +33,7 @@ public class SolicitudEliminacionController {
         Long id = usuarioService.obtenerIdUsuario(authentication.getName());
 
         try {
-            var solicitudesEliminacion = solicitudesService.obtenerTodasLasSolicitudesDeEliminacion();
+            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionDe(id);
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
             System.out.println("Solicitudes de eliminación cargadas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
 

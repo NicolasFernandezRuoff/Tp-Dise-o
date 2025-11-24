@@ -6,10 +6,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificaci
 import java.util.List;
 
 public interface ISolicitudesService {
-    List<SolicitudDeEliminacionDTO> obtenerTodasLasSolicitudesDeEliminacion();
-
+    List<SolicitudDeEliminacionDTO> obtenerTodaSolicitudEliminacionPendiente();
     List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionDe(Long idUsuario);
-    List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente);
+
+    List<SolicitudDeModificacionDTO> obtenerTodaSolicitudModificacionPendiente(Long idContribuyente);
     List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idAdministrador);
     List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientesParaGestionar(Long idAdministrador);
 

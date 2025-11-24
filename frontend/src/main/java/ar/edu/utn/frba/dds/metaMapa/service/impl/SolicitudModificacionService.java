@@ -48,14 +48,14 @@ public class SolicitudModificacionService implements ISolicitudesService {
     }
 
     @Override
-    public List<SolicitudDeEliminacionDTO> obtenerTodasLasSolicitudesDeEliminacion() {
-        String url = agregacionGatewayPath + "/solicitudes";
+    public List<SolicitudDeEliminacionDTO> obtenerTodaSolicitudEliminacionPendiente() {
+        String url = agregacionGatewayPath + "/usuarios" + "/solicitudes-pendientes";
         return webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
     }
 
 
     @Override
-    public List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientes(Long idContribuyente) {
+    public List<SolicitudDeModificacionDTO> obtenerTodaSolicitudModificacionPendiente(Long idContribuyente) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/contribuyente/" + idContribuyente;
         List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
 

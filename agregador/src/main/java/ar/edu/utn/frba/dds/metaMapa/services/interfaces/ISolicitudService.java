@@ -41,4 +41,6 @@ public interface ISolicitudService {
     Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin);
 
     Flux<SolicitudDeEliminacionOutputDTO> findAllByIdContribuyente(Long idContribuyente);
+
+    Flux<SolicitudDeEliminacionOutputDTO> findAllSolicitudesPendientes();
 }

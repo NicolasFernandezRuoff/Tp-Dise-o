@@ -33,8 +33,8 @@ public class SolicitudesController {
         try {
             Long idUsuario = this.usuarioService.obtenerIdUsuario(auth.getName());
 
-            model.addAttribute("solicitudesModificacion", solicitudesService.obtenerSolicitudesPendientes(idUsuario));
-            model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerSolicitudesEliminacionDe(idUsuario));
+            model.addAttribute("solicitudesModificacion", solicitudesService.obtenerTodaSolicitudModificacionPendiente(idUsuario));
+            model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerTodaSolicitudEliminacionPendiente());
 
             boolean esMod = "modificacion".equals(tipo) && id != null;
             boolean esElim = "eliminacion".equals(tipo) && id != null;
