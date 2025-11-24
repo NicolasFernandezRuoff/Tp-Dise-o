@@ -4,7 +4,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.estadisticas.IEstadisti
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasHechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasSolicitudes;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.*;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.CsvExportService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IEstadisticaService;
+import io.sentry.Sentry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import java.util.List;
 
 @Service
 public class EstadisticaService implements IEstadisticaService {
+    private static final Logger logger = LoggerFactory.getLogger(EstadisticaService.class);
     @Autowired
     private EstadisticaHechosPorCategoriaRepository estadisticaHechosPorCategoriaRepository;
 
@@ -32,20 +35,11 @@ public class EstadisticaService implements IEstadisticaService {
 
     public void actualizarEstadisticas(ProcesadorEstadisticasHechos procesadorEstadisticasHechos,
                                        ProcesadorEstadisticasSolicitudes procesadorEstadisticasSolicitudes) {
-        System.out.println(" [EstadisticaService] Iniciando actualización de estadísticas en base de datos...");
+        logger.info("[Estadisticas.EstadisticaService] Iniciando actualización de estadísticas en base de datos...");
 
         try {
-            // Limpiar estadísticas existentes antes de guardar nuevas
-            System.out.println(" [EstadisticaService] Limpiando estadísticas existentes...");
-            estadisticaHechosPorCategoriaRepository.deleteAll();
-            estadisticaHechosPorHoraYCategoriaRepository.deleteAll();
-            estadisticaHechosPorProvinciaYCategoriaRepository.deleteAll();
-            estadisticaHechosPorProvinciaYColeccionRepository.deleteAll();
-            estadisticasSolicitudesSpamRepository.deleteAll();
-            System.out.println(" [EstadisticaService] Estadísticas existentes eliminadas");
-
             var estadisticasCategorias = procesadorEstadisticasHechos.getEstadisticasHechosCategorias();
-            System.out.println(" [EstadisticaService] Guardando estadísticas por categoría: " + (estadisticasCategorias != null ? estadisticasCategorias.size() : 0));
+            logger.info("[Estadisticas.EstadisticaService] Guardando estadísticas por categoría: {}", estadisticasCategorias != null ? estadisticasCategorias.size() : 0);
 
             // DEBUG: Mostrar detalles de cada estadística por categoría
             if (estadisticasCategorias != null) {
@@ -58,14 +52,14 @@ public class EstadisticaService implements IEstadisticaService {
             estadisticaHechosPorCategoriaRepository.saveAll(estadisticasCategorias);
 
             var estadisticasHoraCategoria = procesadorEstadisticasHechos.getEstadisticasHechosHoraCategorias();
-            System.out.println(" [EstadisticaService] Guardando estadísticas por hora y categoría: " + (estadisticasHoraCategoria != null ? estadisticasHoraCategoria.size() : 0));
+            logger.info("[Estadisticas.EstadisticaService] Guardando estadísticas por hora y categoría: {}", estadisticasHoraCategoria != null ? estadisticasHoraCategoria.size() : 0);
             estadisticaHechosPorHoraYCategoriaRepository.saveAll(estadisticasHoraCategoria);
 
-            System.out.println("[EstadisticaService] Guardando estadística de spam...");
+            logger.info("[Estadisticas.EstadisticaService] Guardando estadística de spam...");
             estadisticasSolicitudesSpamRepository.save(procesadorEstadisticasSolicitudes.getEstadisticaSpam());
 
             var estadisticasProvinciaCategoria = procesadorEstadisticasHechos.getEstadisticasHechosProvinciaCategorias();
-            System.out.println(" [EstadisticaService] Guardando estadísticas por provincia y categoría: " + (estadisticasProvinciaCategoria != null ? estadisticasProvinciaCategoria.size() : 0));
+            logger.info("[Estadisticas.EstadisticaService] Guardando estadísticas por provincia y categoría: {}", estadisticasProvinciaCategoria != null ? estadisticasProvinciaCategoria.size() : 0);
 
             // DEBUG: Mostrar detalles de cada estadística por provincia y categoría
             if (estadisticasProvinciaCategoria != null && !estadisticasProvinciaCategoria.isEmpty()) {
@@ -81,8 +75,8 @@ public class EstadisticaService implements IEstadisticaService {
                                 est.getNombreProvincia() + ", Cantidad: " + est.getCantidadHechos());
                     }
                 }
-                System.out.println(" [EstadisticaService] Total de estadísticas con hechos > 0: " + contadorConHechos + " de " + estadisticasProvinciaCategoria.size());
-                System.out.println(" [EstadisticaService] Total de hechos contados: " + totalHechos);
+                logger.info("[Estadisticas.EstadisticaService] Total de estadísticas con hechos > 0: {} de {}", contadorConHechos, estadisticasProvinciaCategoria.size());
+                logger.info("[Estadisticas.EstadisticaService] Total de hechos contados: {}", totalHechos);
 
                 // Mostrar algunas estadísticas con cantidad 0 para debug
                 int muestrasCero = 0;
@@ -98,12 +92,13 @@ public class EstadisticaService implements IEstadisticaService {
             estadisticaHechosPorProvinciaYCategoriaRepository.saveAll(estadisticasProvinciaCategoria);
 
             var estadisticasProvinciaColeccion = procesadorEstadisticasHechos.getEstadisticasHechosProvinciasColecciones();
-            System.out.println(" [EstadisticaService] Guardando estadísticas por provincia y colección: " + (estadisticasProvinciaColeccion != null ? estadisticasProvinciaColeccion.size() : 0));
+            logger.info("[Estadisticas.EstadisticaService] Guardando estadísticas por provincia y colección: {}", estadisticasProvinciaColeccion != null ? estadisticasProvinciaColeccion.size() : 0);
             estadisticaHechosPorProvinciaYColeccionRepository.saveAll(estadisticasProvinciaColeccion);
 
-            System.out.println(" [EstadisticaService] Estadísticas actualizadas exitosamente en base de datos");
+            logger.info("[Estadisticas.EstadisticaService] Estadísticas actualizadas exitosamente en base de datos");
         } catch (Exception e) {
-            System.out.println(" [EstadisticaService] Error al actualizar estadísticas: " + e.getMessage());
+            logger.info("[Estadisticas.EstadisticaService] Error al actualizar estadísticas: {}", e.getMessage());
+            Sentry.captureException(e);
             throw e;
         }
     }
@@ -127,7 +122,8 @@ public class EstadisticaService implements IEstadisticaService {
                     .filter(dto -> dto != null)
                     .collect(java.util.stream.Collectors.toList());
         } catch (Exception e) {
-            System.err.println("[EstadisticaService] Error obteniendo estadísticas de spam: " + e.getMessage());
+            logger.error("[Estadisticas.EstadisticaService] Error obteniendo estadísticas de spam: " + e.getMessage());
+            Sentry.captureException(e);
             e.printStackTrace();
             return java.util.List.of();
         }

@@ -317,12 +317,14 @@ public class HechoController {
             }
 
             hechoActualizado.setIdContribuyente(idcontribuyenteDTO);
+            HechoInputDTO hechoActualizadoMergeado =  this.hechosService.actualizarHechosConCamposNuevos(hechoActualizado, hecho);
+
             CambioEstadoDinamica cambioEstadoDinamica = new CambioEstadoDinamica(EstadoModificacion.PENDIENTE, LocalDateTime.now());
 
             
             SolicitudDeModificacionDTO solicitudDTO = SolicitudDeModificacionDTO.builder()
                     .idHecho(hecho.getIdHechoExterno())
-                    .solicitudDehecho(hechoActualizado)
+                    .solicitudDehecho(hechoActualizadoMergeado)
                     .cambioEstado(cambioEstadoDinamica)
                     .build();
 
@@ -380,11 +382,11 @@ public class HechoController {
                     .cambioEstado(cambioEstadoDinamica).build();
             
             solicitudesService.aceptarConSugerencia(1L, solicitudId, idContribuyente, solicitudConSugerencia);
-            return "redirect:/solicitudes/pendientes?success=aceptadoConSugerencia";
+            return "redirect:/solicitudes/modificacion/pendientes?success=aceptadoConSugerencia";
         } catch (Exception error) {
             System.err.println("Error al aceptar con sugerencia: " + error.getMessage());
             error.printStackTrace();
-            return "redirect:/solicitudes/pendientes?error=aceptarConSugerencia";
+            return "redirect:/solicitudes/modificacion/pendientes?error=aceptarConSugerencia";
         }
     }
 }

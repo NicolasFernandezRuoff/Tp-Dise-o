@@ -142,11 +142,11 @@ public class SolicitudModificacionController {
             );
             
             System.out.println(" Solicitud rechazada exitosamente");
-            return "redirect:/solicitudes/pendientes";
+            return "redirect:/solicitudes/modificacion/pendientes";
         } catch (Exception e) {
             System.err.println(" Error al rechazar solicitud: " + e.getMessage());
             e.printStackTrace();
-            return "redirect:/solicitudes/pendientes?error=rechazar";
+            return "redirect:/solicitudes/modificacion/pendientes?error=rechazar";
         }
     }
 }

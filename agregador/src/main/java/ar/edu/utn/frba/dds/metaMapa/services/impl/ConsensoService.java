@@ -41,7 +41,7 @@ public class ConsensoService implements IConsensoService {
 
     @Override
     public Mono<Void> ejecutarConsensoParaTodasLasColecciones() {
-        logger.info("Ejecutando consenso para todas las colecciones");
+        logger.info("[Agregacion.ConsensoService] Ejecutando consenso para todas las colecciones");
 
         return this.coleccionRepository.findAll()
                 .doOnNext(c -> System.out.println(c.getAlgoritmoConsenso()))
@@ -52,13 +52,13 @@ public class ConsensoService implements IConsensoService {
     @Override
     @Transactional
     public Mono<Void> procesarConsensoDe(Coleccion coleccion) {
-        logger.info("Ejecutando consenso para colección: {}", coleccion.getId());
+        logger.info("[Agregacion.ConsensoService] Ejecutando consenso para colección: {}", coleccion.getId());
 
         AlgoritmoConsenso algoritmoEnum = coleccion.getAlgoritmoConsenso();
         IAlgoritmoConsenso algoritmo = AlgoritmoConsensoFactory.getAlgoritmoFromEnum(algoritmoEnum);
 
         if (algoritmo == null) {
-            logger.warn("No se encontró algoritmo de consenso para colección: {}", coleccion.getId());
+            logger.warn("[Agregacion.ConsensoService] No se encontró algoritmo de consenso para colección: {}", coleccion.getId());
             return Mono.empty();
         }
 
@@ -66,8 +66,8 @@ public class ConsensoService implements IConsensoService {
                 .then(Mono.defer(() -> this.obtenerHechosDeColeccion(coleccion)
                         .collectList()
                         .flatMap(hechos -> procesarGruposDeHechos(hechos, coleccion, algoritmo))))
-                .doOnSuccess(v -> logger.info("Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
-                .doOnError(error -> logger.error("Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
+                .doOnSuccess(v -> logger.info("[Agregacion.ConsensoService] Consenso ejecutado exitosamente para colección: {}", coleccion.getId()))
+                .doOnError(error -> logger.error("[Agregacion.ConsensoService] Error ejecutando consenso para colección {}: {}", coleccion.getId(), error.getMessage()));
     }
 
     private Mono<Void> procesarGruposDeHechos(List<Hecho> hechos,
@@ -81,11 +81,11 @@ public class ConsensoService implements IConsensoService {
                 .collectList()
                 .flatMap(hechosConsensuados -> {
                     if (hechosConsensuados.isEmpty()) {
-                        logger.info("No hay hechos consensuados para guardar en colección: {}", coleccion.getId());
+                        logger.info("[Agregacion.ConsensoService] No hay hechos consensuados para guardar en colección: {}", coleccion.getId());
                         return Mono.empty();
                     }
                     return hechoConsensuadoRepository.saveAll(hechosConsensuados)
-                            .doOnSuccess(v -> logger.info("Guardados {} hechos consensuados en batch para colección: {}",
+                            .doOnSuccess(v -> logger.info("[Agregacion.ConsensoService] Guardados {} hechos consensuados en batch para colección: {}",
                                     hechosConsensuados.size(), coleccion.getId()));
                 }).then();
     }
@@ -98,13 +98,13 @@ public class ConsensoService implements IConsensoService {
                 .filter(hecho -> {
                     boolean consensuado = algoritmo.estaConsensuado(hecho, hechosSimilares, coleccion);
                     if (!consensuado) {
-                        logger.warn("Hecho '{}' NO alcanzó consenso en colección: {}", titulo, coleccion.getId());
+                        logger.warn("[Agregacion.ConsensoService] Hecho '{}' NO alcanzó consenso en colección: {}", titulo, coleccion.getId());
                         return false;
                     }
                     return true;
                 })
                 .map(hecho -> {
-                    logger.debug("Hecho '{}' fue CONSENSUADO en colección: {}", titulo, coleccion.getId());
+                    logger.debug("[Agregacion.ConsensoService] Hecho '{}' fue CONSENSUADO en colección: {}", titulo, coleccion.getId());
                     return crearHechoConsensuado(hecho, coleccion);
                 })
                 .distinct(HechoConsensuado::getHecho);

@@ -36,29 +36,29 @@ public class HechoService implements IHechoService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
-        logger.info("Guardando Hecho: {} - {}", hechoDTO.getIdHechoExterno(), hechoDTO.getOrigen());
+        logger.info("[Agregacion.HechoService] Guardando Hecho: {} - {}", hechoDTO.getIdHechoExterno(), hechoDTO.getOrigen());
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
         return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
-                .doOnNext(c -> logger.info("Categoría normalizada: {}", c.getDescripcion()))
+                .doOnNext(c -> logger.info("[Agregacion.HechoService] Categoría normalizada: {}", c.getDescripcion()))
                 .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                 .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
-                        .doOnNext(f -> logger.info("Fuente encontrada: {}", f.getId()))
+                        .doOnNext(f -> logger.info("[Agregacion.HechoService] Fuente encontrada: {}", f.getId()))
                         .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                         .flatMap(f ->
                                 this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c)
-                                        .doOnNext(h -> logger.info("Hecho normalizado: {}", h.getTitulo()))
+                                        .doOnNext(h -> logger.info("[Agregacion.HechoService] Hecho normalizado: {}", h.getTitulo()))
                                         .switchIfEmpty(Mono.error(new HechoNotFoundException(hechoDTO.getIdHechoExterno())))
                                         .flatMap(this.hechoRepository::saveHecho)
                         ))
                 .map(HechoMapper::toDTO)
-                .doOnSuccess(dto -> logger.info("Hecho guardado: {}", dto.getId()));
+                .doOnSuccess(dto -> logger.info("[Agregacion.HechoService] Hecho guardado: {}", dto.getId()));
     }
 
     @Override
     public Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs) {
         int cantHechos = hechoDTOs.size();
-        logger.info("Guardando Hechos : {}", cantHechos);
+        logger.info("[Agregacion.HechoService] Guardando Hechos : {}", cantHechos);
         return Flux.fromIterable(hechoDTOs)
                 .flatMap(hechoDTO -> {
                     OrigenHecho origen = hechoDTO.getOrigen();
@@ -75,7 +75,7 @@ public class HechoService implements IHechoService {
                         this.hechoRepository.saveAll(listaNormalizados)
                                 .collectList()
                                 .doOnNext(listaGuardados ->
-                                        logger.info("Hechos guardados exitosamente: {}", listaGuardados.size())
+                                        logger.info("[Agregacion.HechoService] Hechos guardados exitosamente: {}", listaGuardados.size())
                                 )
                                 .flatMapMany(Flux::fromIterable)
                 )

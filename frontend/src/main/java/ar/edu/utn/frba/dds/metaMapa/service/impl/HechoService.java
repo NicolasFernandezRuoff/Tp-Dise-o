@@ -218,4 +218,36 @@ public class HechoService implements IHechoService {
             throw new RuntimeException("Error al procesar el hecho o archivos: " + e.getMessage(), e);
         }
     }
+
+    public HechoInputDTO actualizarHechosConCamposNuevos(HechoInputDTO hechoActualizado, HechoOutputDTO hechoBase) {
+
+        return HechoInputDTO.builder()
+                .id(hechoBase.getId())
+                .titulo(  isNullOrEmpty(hechoActualizado.getTitulo())
+                        ? hechoBase.getTitulo()
+                        : hechoActualizado.getTitulo() )
+                .descripcion( isNullOrEmpty(hechoActualizado.getDescripcion())
+                        ? hechoBase.getDescripcion()
+                        : hechoActualizado.getDescripcion() )
+                .categoria( isNullOrEmpty(hechoActualizado.getCategoria())
+                        ? hechoBase.getCategoria()
+                        : hechoActualizado.getCategoria() )
+                .fechaAcontecimiento( isNullOrEmpty(hechoActualizado.getFechaAcontecimiento())
+                        ? hechoBase.getFechaAcontecimiento()
+                        : hechoActualizado.getFechaAcontecimiento() )
+                .idContribuyente( hechoActualizado.getIdContribuyente() == null
+                        ? hechoBase.getIdContribuyente()
+                        : hechoActualizado.getIdContribuyente() )
+                .multimedia( hechoActualizado.getMultimedia() == null
+                        ? hechoBase.getMultimedia()
+                        : hechoActualizado.getMultimedia() )
+                .ubicacion( hechoActualizado.getUbicacion() == null
+                        ? hechoBase.getUbicacion()
+                        : hechoActualizado.getUbicacion() )
+                .build();
+    }
+
+    private boolean isNullOrEmpty(String s) {
+        return s == null || s.trim().isEmpty();
+    }
 }
