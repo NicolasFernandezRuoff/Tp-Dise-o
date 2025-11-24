@@ -36,10 +36,13 @@ public class EstadisticaMapper {
         }
 
         else if (estadistica instanceof EstadisticasHechosProvinciasColecciones estaHechoProvColec){
+            long coleccionId = estaHechoProvColec.getColeccion() != null ? estaHechoProvColec.getColeccion().getId() : 0L;
+            String nombreColeccion = estaHechoProvColec.getColeccion() != null ? estaHechoProvColec.getColeccion().getTitulo() : "Sin colección";
             return EstadisticaHechosProvinciaColeccionDTO.builder()
                     .nombreProvincia(estaHechoProvColec.getNombreProvincia())
                     .cantidadHechos(estaHechoProvColec.getCantidadHechos())
-                    .coleccion(estaHechoProvColec.getColeccion() != null ? estaHechoProvColec.getColeccion().getId() : null)
+                    .coleccion(coleccionId)
+                    .nombreColeccion(nombreColeccion)
                     .build();
         }
 
