@@ -125,20 +125,17 @@
     </dependencyManagement>
 
     <properties>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
     </properties>
 
     <build>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
+                <artifactId>maven-resources-plugin</artifactId>
                 <configuration>
-                    <excludes>
-                        <!-- Excluir código viejo de la compilación -->
-                        <exclude>**/viejos/**/*.java</exclude>
-                    </excludes>
+                    <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
         </plugins>

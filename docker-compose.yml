@@ -1,0 +1,380 @@
+
+services:
+  # --- INFRAESTRUCTURA DE DATOS ---
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_PASSWORD}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    networks:
+      - mi-red
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "${REDIS_PORT}:${REDIS_PORT}"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 1s
+      timeout: 3s
+      retries: 5
+    networks:
+      - mi-red
+
+  # --- INFRAESTRUCTURA DE MiCROSERVICIOS ---
+
+  # SERVICE REGISTRY #
+  service-registry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: serviceRegistry
+    container_name: service-registry
+    restart: always
+    ports:
+      - "8761:8761"
+    environment:
+      SERVER_PORT: 8761
+      EUREKA_CLIENT_REGISTER_WITH_EUREKA: "false"
+      EUREKA_CLIENT_FETCH_REGISTRY: "false"
+    networks:
+      - mi-red
+
+  # SERVICE API-GATEWAY #
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: apiGateway
+    container_name: api-gateway
+    restart: always
+    ports:
+      - "8013:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: ${REDIS_PORT}
+
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+
+      JWT_KEY: ${JWT_KEY}
+
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CLOUD_GATEWAY: DEBUG
+
+    depends_on: # <--- REEMPLAZA ESTA SECCIÓN
+      redis:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    networks:
+      - mi-red
+
+  # SERVICE AGREGADOR #
+  servicio-agregador:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: agregador
+        SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+        SENTRY_ORG: ${SENTRY_ORG}
+        SENTRY_PROJECT: ${SENTRY_PROJECT}
+    container_name: servicio-agregador
+    ports:
+      - "8081:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+      # Conexión a la DB
+      MYSQL_HOST: mysql-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: agregador
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      # Configuracion para opcional para el script de las provincias
+      SPRING_SQL_INIT_DATA_LOCATIONS: file:/app/script_final.sql
+      SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: "true"
+      SPRING_SQL_INIT_MODE: always
+
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST}
+      SPRING_DATA_REDIS_PORT: ${REDIS_PORT}
+
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      # Conexión con otros servicios
+      AGREGACION_PROXY-URL: http://servicio-proxy:8080
+      AGREGACION_DINAMICA-URL: http://servicio-dinamica:8080
+      AGREGACION_ESTATICA-URL: http://servicio-estatica:8080
+      APIAUTHSSO_API_BASE-URL: http://auth-sso:8080
+
+      # Variables generales
+      JWT_KEY: ${JWT_KEY}
+      ELASTICSEARCH_API_URL: ${ELASTIC_URL}
+      ELASTICSEARCH_API_KEY: ${ELASTIC_KEY}
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+
+    volumes:
+      - ./script_final.sql:/app/script_final.sql
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    networks:
+      - mi-red
+
+  servicio-dinamica:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: dinamica
+    container_name: servicio-dinamica
+    ports:
+      - "8082:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+      # Conexión a la DB
+      MYSQL_HOST: mysql-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: dinamica
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      # Variables generales
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      JWT_KEY: ${JWT_KEY}
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+
+        # Conexión con otros servicios
+      APIAGREGACION_API_BASE-URL: http://agregador:8080
+      APIAUTHSSO_API_BASE-URL: http://auth-sso:8080
+
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    networks:
+      - mi-red
+
+
+  servicio-estatica:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: estatica
+    container_name: servicio-estatica
+    ports:
+      - "8084:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+      # Conexión a la DB
+      MYSQL_HOST: mysql-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: estatica
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      # Variables generales
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      JWT_KEY: ${JWT_KEY}
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+
+      # Conexión con otros servicios
+      APIAGREGACION_API_BASE-URL: http://agregador:8080
+
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    networks:
+      - mi-red
+
+  servicio-estadisticas:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: estadisticas
+    container_name: servicio-estadisticas
+    ports:
+      - "8086:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+      # Conexión a la DB
+      MYSQL_HOST: mysql-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: estadisticas
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      # Variables generales
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      JWT_KEY: ${JWT_KEY}
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+
+      # Conexión con otros servicios
+      APIAGREGACION_API_BASE-URL: http://agregador:8080
+
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    networks:
+        - mi-red
+
+  servicio-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: proxy
+    container_name: servicio-proxy
+    ports:
+      - "8083:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+      # Conexión a la DB
+      MYSQL_HOST: mysql-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: proxy
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      # Variables generales
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      JWT_KEY: ${JWT_KEY}
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+
+      # Conexión con otros servicios
+      APIAGREGACION_API_BASE-URL: http://agregador:8080
+      APICATEDRA_API_KEY: rY3j0CD1b4hpJBNWwZvJkva2NhsGEukeS2pFQkjE2yMBmk6sdlGQ5ATQkpYo
+
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    networks:
+      - mi-red
+
+  gestion-usuario:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: frontend
+    container_name: gestion-usuario
+    restart: always
+    ports:
+      - "8089:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+
+      # BASE DE DATOS
+      MYSQL_HOST: mysql-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: gestionUsuario
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+
+      # Auth y Gateway
+      AUTH_SERVICE_URL: http://auth-sso:8080/api/auth
+      GATEWAY_SERVICE_URL: http://api-gateway:8080
+
+      # Agregador
+      AGREGADOR_SERVICE_URL: http://agregador:8080/api/agregacion
+      APIAGREGACION_API_BASE-URL: http://agregador:8080/api/agregacion
+
+      # Dinámica
+      APIDINAMICA_API_BASE-URL: http://servicio-dinamica:8080/api/dinamicas/fuentes
+
+      # Estática
+      ESTATICA_SERVICE_URL: http://servicio-estatica:8080/api/estaticas
+      APIESTATICA_API_BASE-URL: http://servicio-estatica:8080/api/estaticas
+
+      # Proxy
+      PROXY_SERVICE_URL: http://proxy:8080/api/proxies/fuentes
+      APIPROXY_API_BASE-URL: http://proxy:8080/api/proxies/fuentes
+
+      # Estadísticas
+      APIESTADISTICA_API_BASE-URL: http://servicio-estadistica:8080/api/estadisticas
+
+      # EUREKA Y SEGURIDAD
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      JWT_KEY: ${JWT_KEY}
+
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+      api-gateway:
+        condition: service_started
+    networks:
+      - mi-red
+
+  servicio-auth:
+    build:
+      context:  .
+      dockerfile: Dockerfile
+      args:
+        MODULE_NAME: auth-sso
+    container_name: servicio-auth
+    ports:
+      - "8012:${SERVER_PORT}"
+    environment:
+      SERVER_PORT: 8080
+      # Conexión a la DB
+      MYSQL_HOST: mysql-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: usuarios
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+      # Variables generales
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      JWT_KEY: ${JWT_KEY}
+      SENTRY_DSN: ${SENTRY_DSN}
+      SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+      api-gateway:
+        condition: service_started
+    networks:
+      - mi-red
+
+
+networks:
+  mi-red:
+    driver: bridge
