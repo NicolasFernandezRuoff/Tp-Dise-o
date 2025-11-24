@@ -108,7 +108,7 @@ public class SolicitudModificacionController {
             );
             
             System.out.println(" Solicitud aprobada exitosamente");
-            return "redirect:/solicitudes/modificacion/pendientes";
+            return "redirect:/solicitudes/modificacion/pendientes?exito=aprobar";
         } catch (Exception e) {
             System.err.println(" Error al aprobar solicitud: " + e.getMessage());
             e.printStackTrace();

@@ -79,11 +79,11 @@ public class SolicitudEliminacionController {
             }
 
             // CASO ÉXITO
-            return "redirect:/?solicitudEliminacionCreada=true";
+            return "redirect:/solicitudes/eliminacion/pendientes?success=aprobada";
 
         } catch (Exception error) {
             error.printStackTrace();
-            return "redirect:/?error=solicitudEliminacionFallida";
+            return "redirect:/solicitudes/eliminacion/pendientes?error=aprobar";
         }
     }
 
@@ -108,11 +108,11 @@ public class SolicitudEliminacionController {
             
             solicitudesService.aprobarSolicitudEliminacion(idSolicitud, idUser);
             System.out.println(" Solicitud de eliminación aprobada exitosamente");
-            return "redirect:/solicitudes/eliminacion?success=aprobada";
+            return "redirect:/solicitudes/eliminacion/pendientes?success=rechazada";
+
         } catch (Exception error) {
-            System.err.println(" Error al aprobar solicitud: " + error.getMessage());
             error.printStackTrace();
-            return "redirect:/solicitudes/eliminacion?error=aprobar";
+            return "redirect:/solicitudes/eliminacion/pendientes?error=rechazar";
         }
     }
 

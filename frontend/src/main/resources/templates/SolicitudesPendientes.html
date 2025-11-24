@@ -30,7 +30,6 @@
                    th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
 
                     <div class="d-flex align-items-center">
-                        <!-- Iconos según estado -->
                         <i class="bi bi-envelope me-2 text-primary"
                            th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'PENDIENTE'}"></i>
                         <i class="bi bi-envelope-x me-2 text-danger"
@@ -43,7 +42,6 @@
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
-                        <!-- Badge de estado (colores por estado) -->
                         <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.name() == 'PENDIENTE'}"
                               class="badge bg-secondary" th:text="${solicitud.cambioEstado.estado}">PENDIENTE</span>
 
@@ -61,6 +59,27 @@
 
         <main class="col p-4" id="contenidoPrincipal">
 
+            <div th:if="${param.exito != null and param.exito[0] == 'aprobar'}"
+                 class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                <strong>¡Solicitud Aprobada!</strong> Los cambios se han aplicado correctamente al hecho.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${param.exito != null and param.exito[0] == 'rechazar'}"
+                 class="alert alert-secondary alert-dismissible fade show shadow-sm mb-4" role="alert">
+                <i class="bi bi-trash3-fill me-2 fs-5"></i>
+                <strong>Solicitud Rechazada.</strong> La solicitud ha sido descartada.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${param.error != null}"
+                 class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <strong>Ocurrió un error.</strong> No se pudo procesar la solicitud. Intenta nuevamente.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
             <div class="placeholder-detalle text-center p-5" id="menu-trasero" th:if="${solicitudSeleccionada == null}">
                 <i class="bi bi-inbox display-1 text-muted mb-3"></i>
                 <h4 class="text-secondary">Seleccione una solicitud</h4>
@@ -72,7 +91,6 @@
             <div th:if="${solicitudSeleccionada != null}" class="card shadow-sm">
                 <div class="card-body fs-5">
 
-                    <!-- Cabecera: icono grande + título + badge estado -->
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <div class="d-flex align-items-center">
                             <i class="bi bi-envelope display-6 me-3 text-primary"
@@ -98,23 +116,12 @@
                         </div>
                     </div>
 
-                    <!-- Resumen rápido -->
                     <p><strong>Hecho:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho != null ? solicitudSeleccionada.solicitudDehecho.getTitulo() : '—'}">Título del hecho</span></p>
 
-                    <!-- Detalles del hecho: descripción, categoría, ubicación, fecha, ids -->
                     <div class="card mt-3 shadow-sm border-0 bg-light">
                         <div class="card-body">
                             <h5 class="mb-3 text-primary"><i class="bi bi-file-earmark-text me-2"></i>Detalles del hecho</h5>
-                            <!--
-                            Buena practica :>
-                               Lista de definiciones (dl, dt, dd):
-                              Se usa para mostrar pares "campo : valor" de forma ordenada y semántica.
-                              - <dl> = lista completa
-                              - <dt> = nombre del campo (Definition Term)
-                              - <dd> = valor o descripción del campo (Definition Description)
-                              En este caso se usa con clases de Bootstrap (row, col-sm-3, col-sm-9)
-                              para que los nombres queden en una columna y los valores en otra.
-                            -->
+
                             <dl class="row mb-0">
                                 <dt class="col-sm-3">Descripción</dt>
                                 <dd class="col-sm-9"
@@ -154,7 +161,6 @@
                         </div>
                     </div>
 
-                    <!-- Contribuyente -->
                     <div class="card mt-3 shadow-sm border-0">
                         <div class="card-body">
                             <h5 class="mb-3 text-primary"><i class="bi bi-person-circle me-2"></i>Contribuyente</h5>
@@ -168,7 +174,6 @@
                         </div>
                     </div>
 
-                    <!-- Acciones: sólo si está PENDIENTE -->
                     <div class="d-flex gap-3 justify-content-end mt-4">
                         <div th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE'}">
 
@@ -191,7 +196,6 @@
                         </form>
 
                         <div th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() != 'PENDIENTE'}">
-                            <!-- Mostrar acciones deshabilitadas u otras opciones -->
                             <button class="btn btn-secondary btn-lg" type="button" disabled>
                                 <i class="bi bi-lock-fill"></i> Acción no disponible
                             </button>
