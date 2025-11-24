@@ -58,7 +58,7 @@
         <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>
             <span th:if="${param.success[0] == 'actualizado'}">¡Hecho actualizado exitosamente!</span>
-            <span th:if="${param.success[0] == 'solicitudCreada'}">¡Solicitud enviada! Un admin la revisará. 📝</span>
+            <span th:if="${param.success[0] == 'solicitudCreada'}">¡Solicitud enviada! Un admin la revisará.</span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 

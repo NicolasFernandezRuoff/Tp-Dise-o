@@ -66,14 +66,6 @@ public class SolicitudModificacionController {
 
                 solicitud.getSolicitudDehecho().setContribuyente(contribuyenteDTO);
 
-                System.out.println("--------------------------------------------");
-                System.out.println("Solicitud seleccionada: " + solicitud);
-                System.out.println("--------------------------------------------");
-                System.out.println("Hecho de la solicitud seleccionada: " + solicitud.getSolicitudDehecho());
-                System.out.println("--------------------------------------------");
-                System.out.println("Contribuyente" + solicitud.getSolicitudDehecho().getContribuyente());
-                System.out.println("--------------------------------------------");
-
                 model.addAttribute("solicitudSeleccionada", solicitud);
                 System.out.println("Solicitud seleccionada cargada: ID=" + idSeleccionado);
             } else {
@@ -116,11 +108,11 @@ public class SolicitudModificacionController {
             );
             
             System.out.println(" Solicitud aprobada exitosamente");
-            return "redirect:/solicitudes/pendientes";
+            return "redirect:/solicitudes/modificacion/pendientes";
         } catch (Exception e) {
             System.err.println(" Error al aprobar solicitud: " + e.getMessage());
             e.printStackTrace();
-            return "redirect:/solicitudes/pendientes?error=aprobar";
+            return "redirect:/solicitudes/modificacion/pendientes?error=aprobar";
         }
     }
 

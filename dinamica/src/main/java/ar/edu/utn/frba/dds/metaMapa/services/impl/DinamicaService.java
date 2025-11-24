@@ -291,7 +291,7 @@ public class DinamicaService implements IDinamicaService {
                                     // Buscar la categoría existente antes de sobreescribir
                                     String categoria = solicitud.getHechoAModificar().getCategoria();
 
-                                    if (!solicitud.estadoReciente().equals(EstadoModificacion.PENDIENTE)) {
+                                    if (!solicitud.estadoReciente().getEstado().equals(EstadoModificacion.PENDIENTE)) {
                                         return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
                                     }
 

@@ -171,23 +171,24 @@
                     <!-- Acciones: sólo si está PENDIENTE -->
                     <div class="d-flex gap-3 justify-content-end mt-4">
                         <div th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE'}">
-                            <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
-                                <button class="btn btn-aprobar btn-lg" type="submit">
-                                    <i class="bi bi-check-circle"></i> Aprobar
-                                </button>
-                            </form>
-
-                            <a th:href="@{/hechos/solicitudes/{solicitudId}/aceptar-con-modificaciones(solicitudId=${solicitudSeleccionada.idModificacion})}" 
-                               class="btn btn-warning btn-lg" style="background-color: #ffc107; border-color: #ffc107;">
-                                <i class="bi bi-pencil-square"></i> Aceptar con Modificaciones
-                            </a>
 
                             <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/rechazar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
-                                <button class="btn btn-eliminar btn-lg" type="submit">
+                                <button class="btn btn-eliminar btn-lg btn-bordo-force" type="submit">
                                     <i class="bi bi-x-circle"></i> Eliminar
                                 </button>
                             </form>
                         </div>
+
+                        <a th:href="@{/hechos/solicitudes/{solicitudId}/aceptar-con-modificaciones(solicitudId=${solicitudSeleccionada.idModificacion})}"
+                           class="btn btn-warning btn-lg btn-mostaza-force " style="background-color: #ffc107; border-color: #ffc107;">
+                            <i class="bi bi-pencil-square"></i> Aceptar con Modificaciones
+                        </a>
+
+                        <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
+                            <button class="btn btn-aprobar btn-lg" type="submit">
+                                <i class="bi bi-check-circle"></i> Aprobar
+                            </button>
+                        </form>
 
                         <div th:if="${solicitudSeleccionada.cambioEstado.estado != null and solicitudSeleccionada.cambioEstado.estado.name() != 'PENDIENTE'}">
                             <!-- Mostrar acciones deshabilitadas u otras opciones -->
