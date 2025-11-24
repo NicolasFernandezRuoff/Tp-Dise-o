@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +33,14 @@ public class SolicitudesController {
             Authentication auth
     ) {
         try {
-            Long idUsuario = this.usuarioService.obtenerIdUsuario(auth.getName());
+            UserRegisterDTO user = this.usuarioService.obtenerUsuarioPorEmail(auth.getName());
+            if(user.getRol().equalsIgnoreCase(String.valueOf(Rol.ADMIN))) {
+
+            } else if (user.getRol().equalsIgnoreCase(String.valueOf(Rol.CONTRIBUYENTE))) {
+
+            } else {
+                return "redirect:/login?error=tokenInvalido";
+            }
 
             model.addAttribute("solicitudesModificacion", solicitudesService.obtenerTodaSolicitudModificacionPendiente(idUsuario));
             model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerTodaSolicitudEliminacionPendiente());
@@ -48,6 +57,8 @@ public class SolicitudesController {
             return "redirect:/login?error=tokenInvalido"; // O a tu vista de error
         }
     }
+
+
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/administrador/mis-solicitudes")
     public String misSolicitudesAdmin(

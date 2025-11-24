@@ -64,7 +64,7 @@ public class SecurityConfig {
                                 "/registration",
                                 "/css/**",
                                 "/js/**",
-                                "/images/**",
+                                "/img/**",
                                 "/error/**",
                                 "/mapa/**",
                                 "/colecciones",

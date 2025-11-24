@@ -146,7 +146,7 @@ public class HechoService implements IHechoService {
             urlBuilder.append(firstParam ? "?" : "&").append("fechaFin=").append(filtrosDTO.getFechaFin().get());
         }
 
-        return webApiCallerService.getList(urlBuilder.toString(), HechoInputDTO.class);
+        return webApiCallerService.getListPublic(urlBuilder.toString(), HechoInputDTO.class);
     }
 
     @Override

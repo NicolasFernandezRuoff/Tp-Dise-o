@@ -218,12 +218,8 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador) {
-        if (this.esAdministrador(idAdministrador)) {
             Flux<SolicitudDeModificacion> solicitud = this.solicitudesRepository.obtenerSolicitudes();
             return solicitud.map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
-        } else {
-            throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
-        }
     }
 
     @Override

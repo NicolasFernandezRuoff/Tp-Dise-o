@@ -20,7 +20,7 @@ public class SolicitudModificacionController {
     private final ISolicitudesService solicitudesService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/pendientes")
+    @GetMapping("/modificacion/pendientes")
     public String mostrarPaginaDeSolicitudes(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
             Model model,

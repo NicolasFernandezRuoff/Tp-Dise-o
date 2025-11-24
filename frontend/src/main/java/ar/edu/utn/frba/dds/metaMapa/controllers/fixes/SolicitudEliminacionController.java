@@ -22,8 +22,8 @@ public class SolicitudEliminacionController {
     private final IUsuarioService usuarioService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/eliminacion")
-    public String solicitudesEliminacion(
+    @GetMapping("/eliminacion/pendientes")
+    public String obtenerSolicitudesEliminacionPendientes(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
             Model model,
             Authentication authentication

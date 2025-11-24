@@ -236,10 +236,9 @@ public class DinamicaController implements IDinamicaController {
     @Override
     @GetMapping("{idFuente}/solicitudes")
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(
-            @PathVariable Long idFuente,
-            @RequestParam Long idAdministrador
+            @PathVariable Long idFuente
     ){
-        return this.dinamicaService.obtenerSolicitudes(idAdministrador);
+        return this.dinamicaService.obtenerSolicitudes();
     }
 
     @Override

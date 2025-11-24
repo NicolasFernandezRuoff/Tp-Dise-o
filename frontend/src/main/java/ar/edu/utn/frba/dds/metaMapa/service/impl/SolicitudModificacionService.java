@@ -53,24 +53,6 @@ public class SolicitudModificacionService implements ISolicitudesService {
         return webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
     }
 
-
-    @Override
-    public List<SolicitudDeModificacionDTO> obtenerTodaSolicitudModificacionPendiente(Long idContribuyente) {
-        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/contribuyente/" + idContribuyente;
-        List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
-
-        if (solicitudes == null) {
-            return List.of();
-        }
-        
-        return solicitudes.stream()
-                .map(solicitud -> {
-                    Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
-                    return solicitud;
-                })
-                .collect(Collectors.toList());
-    }
-
     @Override
     public List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idAdministrador) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
@@ -115,7 +97,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
     }
 
     @Override
-    public List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientesParaGestionar(Long idAdministrador) {
+    public List<SolicitudDeModificacionDTO> obtenerTodaSolicitudModificacionPendiente() {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
         System.out.println("=== [obtenerSolicitudesPendientesParaGestionar - PARA /PENDIENTES] ===");
         System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
@@ -144,17 +126,13 @@ public class SolicitudModificacionService implements ISolicitudesService {
     @Override
     public SolicitudDeModificacionDTO buscarSolicitudPorId(Long idSolicitud, Long idContribuyente) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" + idSolicitud + "/contribuyente/" + idContribuyente;
-        SolicitudDeModificacionDTO solicitud = webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
-        return solicitud;
+        return webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
     }
 
     @Override
     public SolicitudDeModificacionDTO buscarSolicitudPorIdComoAdmin(Long idSolicitud, Long idAdministrador) {
         String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" + idSolicitud + "?idAdministrador=" + idAdministrador;
-        SolicitudDeModificacionDTO solicitud = webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
-
-        
-        return solicitud;
+        return webApiCallerService.get(url, SolicitudDeModificacionDTO.class);
     }
 
     @Override
