@@ -25,33 +25,24 @@ public class SolicitudEliminacionController {
     @GetMapping("/eliminacion/pendientes")
     public String obtenerSolicitudesEliminacionPendientes(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
-            Model model,
-            Authentication authentication
+            Model model
     ) {
         System.out.println("=== [SOLICITUDES ELIMINACIÓN] Accediendo a solicitudes de eliminación ===");
-        
-        Long id = usuarioService.obtenerIdUsuario(authentication.getName());
 
         try {
-            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionDe(id);
+            var solicitudesEliminacion = solicitudesService.obtenerTodaSolicitudEliminacionPendiente();
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
-            System.out.println("Solicitudes de eliminación cargadas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
 
-            // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null) {
                 var solicitud = solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado);
-                System.out.println("Solicitud seleccionada: " + solicitud);
                 model.addAttribute("solicitudSeleccionadaEliminacion", solicitud);
             } else {
                 model.addAttribute("solicitudSeleccionadaEliminacion", null);
             }
-
             return "SolicitudesEliminadas";
         } catch (Exception e) {
-            System.err.println("Error al obtener solicitudes de eliminación: " + e.getMessage());
             e.printStackTrace();
             model.addAttribute("solicitudesEliminacion", List.of());
-            model.addAttribute("solicitudSeleccionadaEliminacion", null);
             return "SolicitudesEliminadas";
         }
     }
@@ -94,25 +85,22 @@ public class SolicitudEliminacionController {
             Authentication authentication
     ) {
         System.out.println("=== [SOLICITUDES ELIMINACIÓN] Aprobando solicitud ID: " + idSolicitud + " ===");
-        
+
         String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            return "redirect:/error/403";
-        }
+        if (email == null) return "redirect:/error/403";
 
         try {
             Long idUser = usuarioService.obtenerIdUsuario(email);
-            if (idUser == null) {
-                return "redirect:/error/403";
-            }
-            
             solicitudesService.aprobarSolicitudEliminacion(idSolicitud, idUser);
+
             System.out.println(" Solicitud de eliminación aprobada exitosamente");
-            return "redirect:/solicitudes/eliminacion/pendientes?success=rechazada";
+
+            // CORREGIDO: Redirige a /pendientes y el mensaje es 'aprobada'
+            return "redirect:/solicitudes/eliminacion/pendientes?success=aprobada";
 
         } catch (Exception error) {
             error.printStackTrace();
-            return "redirect:/solicitudes/eliminacion/pendientes?error=rechazar";
+            return "redirect:/solicitudes/eliminacion/pendientes?error=aprobar";
         }
     }
 
@@ -123,25 +111,23 @@ public class SolicitudEliminacionController {
             Authentication authentication
     ) {
         System.out.println("=== [SOLICITUDES ELIMINACIÓN] Rechazando solicitud ID: " + idSolicitud + " ===");
-        
+
         String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            return "redirect:/error/403";
-        }
+        if (email == null) return "redirect:/error/403";
 
         try {
-            var contribuyenteDTO = usuarioService.obtenerIdUsuario(email);
-            if (contribuyenteDTO == null) {
-                return "redirect:/error/403";
-            }
-            
-            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, usuarioService.obtenerIdUsuario(email));
+            Long idUser = usuarioService.obtenerIdUsuario(email);
+
+            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, idUser);
+
             System.out.println("Solicitud de eliminación rechazada exitosamente");
-            return "redirect:/solicitudes/eliminacion?success=rechazada";
+
+            return "redirect:/solicitudes/eliminacion/pendientes?success=rechazada";
+
         } catch (Exception error) {
-            System.err.println("Error al rechazar solicitud: " + error.getMessage());
+            System.err.println("Error al rechazar: " + error.getMessage());
             error.printStackTrace();
-            return "redirect:/solicitudes/eliminacion?error=rechazar";
+            return "redirect:/solicitudes/eliminacion/pendientes?error=rechazar";
         }
     }
 }
