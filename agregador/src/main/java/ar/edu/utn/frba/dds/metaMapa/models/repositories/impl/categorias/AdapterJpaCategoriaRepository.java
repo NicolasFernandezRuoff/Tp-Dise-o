@@ -36,13 +36,13 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
 
     @Override
     public Mono<Categoria> findByDescripcion(String descripcion) {
-        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findByDescripcion(descripcion).orElse(null))
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findFirstByDescripcion(descripcion).orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public Optional<Categoria> findByDescripcionOptional(String descripcion){
-        return this.jpaCategoriaRepository.findByDescripcion(descripcion);
+        return this.jpaCategoriaRepository.findFirstByDescripcion(descripcion);
     }
 
     @Override

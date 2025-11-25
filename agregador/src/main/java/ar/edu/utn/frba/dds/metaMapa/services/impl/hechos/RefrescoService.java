@@ -25,7 +25,7 @@ public class RefrescoService implements IRefrescoService {
 
     @Override
     public Mono<Void> refreshAllHechos() {
-        logger.info("[RefrescoService] Inicio de refresco");
+        logger.info("[Agregación.RefrescoService] Inicio de refresco");
 
         return fuenteRepository.findAll()
                 // procesar fuentes en paralelo pero evitando inundar
@@ -39,13 +39,13 @@ public class RefrescoService implements IRefrescoService {
                                             // saveAll debe aceptar un batch (Flux/Iterable)
                                             return hechoService.saveAll(batch)
                                                     .collectList() // guardado por batch
-                                                    .doOnNext(saved -> logger.info("[Refresco] Guardados {} hechos para fuente {}", saved.size(), fuente.getId()));
+                                                    .doOnNext(saved -> logger.info("[Agregación.RefrescoService] Guardados {} hechos para fuente {}", saved.size(), fuente.getId()));
                                         }, CONCURRENCY)
                         , CONCURRENCY
                 )
-                .doOnError(e -> logger.error("[RefrescoService] Error refrescando: {}", e.getMessage()))
+                .doOnError(e -> logger.error("[Agregación.RefrescoService] Error refrescando: {}", e.getMessage()))
                 .then()
-                .doOnSuccess(v -> logger.info("[RefrescoService] Refresco terminado"));
+                .doOnSuccess(v -> logger.info("[Agregación.RefrescoService] Refresco terminado"));
     }
 }
 

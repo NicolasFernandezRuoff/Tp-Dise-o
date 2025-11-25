@@ -12,5 +12,5 @@ import java.util.Optional;
 
 @Repository
 public interface JpaLocalidadRepository extends JpaRepository<Localidad, Long>, JpaSpecificationExecutor<Localidad> {
-    Optional<Localidad> findByNombreAndMunicipio(String nombre, Municipio municipio);
+    Optional<Localidad> findFirstByNombreAndMunicipio(String nombre, Municipio municipio);
 }

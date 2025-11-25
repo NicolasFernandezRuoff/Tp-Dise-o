@@ -30,7 +30,7 @@ public class AdapterJpaLocalidadRepository implements ILocalidadRepository {
     }
 
     public Mono<Localidad> findByNombreAndMunicipio(String nombre, Municipio municipio) {
-        return Mono.fromCallable(() -> this.jpaLocalidadRepository.findByNombreAndMunicipio(nombre, municipio).orElse(null))
+        return Mono.fromCallable(() -> this.jpaLocalidadRepository.findFirstByNombreAndMunicipio(nombre, municipio).orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 

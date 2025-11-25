@@ -13,4 +13,5 @@ public interface ILocalidadRepository {
     Flux<Localidad> findAll(Specification<Localidad> localidadSpecs);
     Mono<Localidad> findByNombreAndMunicipio(String nombre, Municipio municipio);
     Mono<Localidad> save(Localidad localidad);
+
 }

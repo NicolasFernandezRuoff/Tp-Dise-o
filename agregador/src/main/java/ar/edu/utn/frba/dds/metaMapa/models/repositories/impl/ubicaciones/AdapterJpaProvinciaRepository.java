@@ -33,10 +33,15 @@ public class AdapterJpaProvinciaRepository implements IProvinciaRepository {
                 .flatMapMany(Flux::fromIterable);
     }
 
+    @Override
     public Mono<Provincia> findByNombre(String nombre) {
-        return Mono.fromCallable(() -> this.provinciaRepository.findByNombre(nombre))
+        return Mono.fromCallable(() ->
+                        // AQUÍ ESTABA EL ERROR: Debes llamar a findFirstByNombre
+                        this.provinciaRepository.findFirstByNombre(nombre).orElse(null)
+                )
                 .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(Mono::justOrEmpty);
+                // Protección contra nulos
+                .flatMap(p -> p != null ? Mono.just(p) : Mono.empty());
     }
 
     @Override
