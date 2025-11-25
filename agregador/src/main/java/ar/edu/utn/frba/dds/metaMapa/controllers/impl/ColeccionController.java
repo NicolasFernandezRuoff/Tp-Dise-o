@@ -43,6 +43,8 @@ public class ColeccionController implements IColeccionController {
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping()
     public Mono<ColeccionOutputDTO> modificarColeccion(@Valid @RequestBody ColeccionInputDTO coleccionInput) {
+        System.out.println("Coleccion que me llego" + coleccionInput);
+
         return coleccionService.updateColeccion(coleccionInput);
     }
 

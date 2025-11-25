@@ -12,7 +12,6 @@ public class FuenteOutputAgregador {
 
     @JsonProperty("idFuente")
     private Long id;
-
     @JsonProperty("origen")
     private String tipoFuente;
 

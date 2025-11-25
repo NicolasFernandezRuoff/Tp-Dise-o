@@ -271,17 +271,22 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public ColeccionDTO modificarColeccion(ColeccionDTO updated, ColeccionDTO base) {
-        ColeccionDTO coleccionNormalizada = this.normalizarColeccion(updated, base);
-        return this.webApiCallerService.patch(agregadorUrl + coleccionUrl + "/" + coleccionNormalizada.getId(), coleccionNormalizada, ColeccionDTO.class);
+    public ColeccionSOLOPARAVIEWDTO modificarColeccion(ColeccionDTO updated, ColeccionSOLOPARAVIEWDTO base) {
+
+
+        ColeccionSOLOPARAVIEWDTO coleccionNormalizada = this.normalizarColeccion(updated, base);
+
+        System.out.println("Id" + coleccionNormalizada.getId());
+        System.out.println("---------------------");
+        System.out.println("ANTES DEL MANDAR A AGREGACION: ColeccionBase:" + coleccionNormalizada);
+        return this.webApiCallerService.patch(agregadorUrl + coleccionUrl, coleccionNormalizada, ColeccionSOLOPARAVIEWDTO.class);
     }
 
-    private ColeccionDTO normalizarColeccion(ColeccionDTO updated, ColeccionDTO base) {
+    private ColeccionSOLOPARAVIEWDTO normalizarColeccion(ColeccionDTO updated, ColeccionSOLOPARAVIEWDTO base) {
 
-        if (base == null) return updated;
         if (updated == null) return base;
 
-        ColeccionDTO res = new ColeccionDTO();
+        ColeccionSOLOPARAVIEWDTO res = new ColeccionSOLOPARAVIEWDTO();
 
         res.setId(base.getId());
 
@@ -375,14 +380,33 @@ public class ColeccionService implements IColeccionService {
 
     }
 
-    private List<FuenteOutputAgregador> mergeFuentes(List<FuenteOutputAgregador> updated, List<FuenteOutputAgregador> base) {
-        if (base == null && updated == null) return null;
-        if (base == null) return updated;
-        if (updated == null) return base;
+    private List<FuenteDTO> mergeFuentes(List<FuenteOutputAgregador> updated, List<FuenteDTO> base) {
+        System.out.println("mergeFuentes" + base);
+        if (base != null && !base.isEmpty()) {
+            base.forEach(f -> {
+                f.setIdFuente(f.getIdExterno());
+                f.setOrigen(f.getTipoFuente());
+            });
+        }
 
-        List<FuenteOutputAgregador> result = new ArrayList<>();
+        System.out.println("Despues del forecha" + base);
+
+
+
+        if (updated == null && base == null) return null;
+        if (updated == null) {
+            return base;
+        }
+        if (base == null) return mapToFuenteDTOList(updated);
+
+        System.out.println("antes del result" + base);
+
+        List<FuenteDTO> result = new ArrayList<>();
         result.addAll(base);
-        result.addAll(updated); // CONCATENAR
+        result.addAll(mapToFuenteDTOList(updated));
+
+        System.out.println("antes del result" + result);
+
         return result;
     }
 
@@ -390,4 +414,33 @@ public class ColeccionService implements IColeccionService {
     private boolean isNullOrEmpty(String s) {
         return s == null || s.trim().isEmpty();
     }
+
+    private List<FuenteDTO> mapToFuenteDTOList(List<FuenteOutputAgregador> fuentes) {
+        if (fuentes == null) return null;
+
+        return fuentes.stream()
+                .map(this::mapToFuenteDTO)
+                .collect(Collectors.toList());
+    }
+
+    private FuenteDTO mapToFuenteDTO(FuenteOutputAgregador fuente) {
+        if (fuente == null) return null;
+
+         FuenteDTO fuentenueva = FuenteDTO.builder()
+                            .id(fuente.getId())
+                            .idExterno(fuente.getIdExterno())
+                            .tipoFuente(fuente.getTipoFuente())
+                            .path(fuente.getPath())
+                            .apiKey(null)   // si después querés cargarla, lo agregamos
+                            .build();
+
+         System.out.println("FunteNueva" + fuentenueva);
+        System.out.println("FunteAnterior" + fuente);
+
+        fuentenueva.setIdFuente(fuentenueva.getId());
+        fuentenueva.setOrigen(fuentenueva.getTipoFuente());
+
+        return fuentenueva;
+    }
+
 }

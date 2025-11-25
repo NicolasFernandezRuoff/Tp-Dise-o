@@ -240,16 +240,28 @@ public class ColeccionController implements IColeccionController {
 
             coleccionNueva.setId(id);
             List<FuenteOutputAgregador> fuentesSeleccionadasDTO = new ArrayList<>();
-            if(fuentesSeleccionadas.isEmpty()) {
+            System.out.println("Antes del if de fuenetesSeleccionadas is empty");
+            if (fuentesSeleccionadas != null && !fuentesSeleccionadas.isEmpty()) {
+                System.out.println("Antes de la solicitud de fuentes");
                 fuentesSeleccionadasDTO = fuenteService.obtenerFuentesSeleccionadas(fuentesSeleccionadas);
+                System.out.println("Despues de la solicitud de fuentes");
+                coleccionNueva.setFuentes(fuentesSeleccionadasDTO);
+                System.out.println("fuentesSeleccionadas" + fuentesSeleccionadasDTO);
+            } else {
+                System.out.println("No se seleccionaron fuentes");
+                coleccionNueva.setFuentes(new ArrayList<>());
             }
-            coleccionNueva.setFuentes(fuentesSeleccionadasDTO);
-            System.out.println("fuentesSeleccionadas" + fuentesSeleccionadasDTO);
 
-            ColeccionDTO coleccionBase = this.coleccionService.obtenerColeccionPorId(id);
+            System.out.println("Despues del if de fuenetesSeleccionadas is empty");
+
+            System.out.println("Antes del obtenerCOleccion por id");
+            ColeccionSOLOPARAVIEWDTO coleccionBase = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
             System.out.println("ColeccionBase" + coleccionBase);
 
-            this.coleccionService.modificarColeccion(coleccionNueva, coleccionBase);
+
+            System.out.println("Antes del modificar coleccion");
+            ColeccionSOLOPARAVIEWDTO coleccionAcatualizada = this.coleccionService.modificarColeccion(coleccionNueva, coleccionBase);
+            System.out.println("Antes del modificar coleccionAcatualizada" + coleccionAcatualizada);
 
             redirectAttributes.addFlashAttribute("alertaTipo", "success");
             redirectAttributes.addFlashAttribute("alertaMensaje", "Colección modificada correctamente.");
