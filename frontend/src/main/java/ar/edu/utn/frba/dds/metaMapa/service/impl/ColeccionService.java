@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.ModoNavegacion;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAlgoritmoConsensoService;
@@ -105,6 +102,11 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    public ColeccionSOLOPARAVIEWDTO obtenerColeccionSOLOPARAVIEWPorId(Long id){
+        return this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionSOLOPARAVIEWDTO.class);
+    }
+
+    @Override
     public List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo, FiltroColeccionDTO filtros) {
         String modoUrl = switch (modo) {
             case CONSENSUADOS -> "consensuados";
@@ -114,8 +116,8 @@ public class ColeccionService implements IColeccionService {
         String queryParams = this.filtrosFactory(filtros);
         String finalUrl = agregadorUrl + navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/" + modoUrl + queryParams;
 
-        return this.webApiCallerService.getListPublic(finalUrl, HechoOutputDTO.class);
-    }
+        List<HechoOutputDTO> hechos = this.webApiCallerService.getListPublic(finalUrl, HechoOutputDTO.class);
+        return (filtros.getIdFuentes() != null)? hechos.stream().filter(h -> filtros.getIdFuentes().contains(h.getFuenteDTO().getId())).toList() : hechos;    }
 
     @Override
     public List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso() {

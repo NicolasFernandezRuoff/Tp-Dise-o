@@ -52,18 +52,18 @@
                     <label class="form-label fw-semibold">
                         <i class="bi bi-database"></i> Fuentes
                     </label>
-                    <select class="form-select select2" name="fuentes" multiple data-placeholder="Filtrar por fuente...">
+                    <select class="form-select select2" name="idFuentes" multiple data-placeholder="Filtrar por fuente...">
                         <option th:each="fuente : ${fuentes}"
-                                th:value="${fuente.idExterno}"
-                                th:text="${fuente.tipoFuente + ' - ID: ' + fuente.idExterno}"
-                                th:selected="${param.fuentes != null and param.fuentes.contains(fuente.idExterno)}">
+                                th:value="${fuente.id}"
+                                th:text="${fuente.tipoFuente + ' - ID: ' + fuente.id}"
+                                th:selected="${param.idFuentes != null and param.idFuentes.contains(fuente.id)}">
                         </option>
                     </select>
                 </div>
 
                 <div class="col-lg-4 col-md-6">
                     <label class="form-label fw-semibold">Provincia</label>
-                    <select class="form-select select2" name="provincias" multiple data-placeholder="Buscar provincia...">
+                    <select class="form-select select2" name="provincias" multiple data-placeholder="Buscar provincia..." id="filtroProvincia">
                         <option th:each="prov : ${provincias}"
                                 th:value="${prov.nombre}"
                                 th:text="${prov.nombre}"
@@ -74,7 +74,8 @@
 
                 <div class="col-lg-4 col-md-6">
                     <label class="form-label fw-semibold">Municipio</label>
-                    <select class="form-select select2" name="municipios" multiple data-placeholder="Buscar municipio...">
+                    <select class="form-select select2" name="municipios" multiple data-placeholder="Primero selecciona provincia..." id="filtroMunicipio"
+                            th:disabled="${#lists.isEmpty(param.provincias)}">
                         <option th:each="mun : ${municipios}"
                                 th:value="${mun.nombre}"
                                 th:text="${mun.nombre}"
@@ -85,7 +86,8 @@
 
                 <div class="col-lg-4 col-md-6">
                     <label class="form-label fw-semibold">Localidad</label>
-                    <select class="form-select select2" name="localidades" multiple data-placeholder="Buscar localidad...">
+                    <select class="form-select select2" name="localidades" multiple data-placeholder="Primero selecciona municipio..." id="filtroLocalidad"
+                            th:disabled="${#lists.isEmpty(param.municipios)}">
                         <option th:each="loc : ${localidades}"
                                 th:value="${loc.nombre}"
                                 th:text="${loc.nombre}"
@@ -276,7 +278,13 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <script th:src="@{/js/coleccion.js}" defer></script>
-
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Recuperamos las selecciones previas del usuario (Municipios y Localidades solo vienen si fueron seleccionadas)
+    const preSelectedMunicipios = /*[[${param.municipios}]]*/ [];
+    const preSelectedLocalidades = /*[[${param.localidades}]]*/ [];
+    /*]]>*/
+</script>
 <script>
     // Script para actualizar dinámicamente el label del modo de navegación
     document.addEventListener('DOMContentLoaded', function() {

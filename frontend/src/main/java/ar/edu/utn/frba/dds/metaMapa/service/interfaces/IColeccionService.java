@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.service.interfaces;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.AlgoritmoConsensoDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.ModoNavegacion;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -17,5 +14,6 @@ public interface IColeccionService {
     List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo, FiltroColeccionDTO filtros);
     List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();
     ColeccionDTO obtenerColeccionPorId(Long id);
+    ColeccionSOLOPARAVIEWDTO obtenerColeccionSOLOPARAVIEWPorId(Long id);
     List<HechoOutputDTO> buscarTodasFiltrado(FiltrosAgregadorDTO filtros);
 }

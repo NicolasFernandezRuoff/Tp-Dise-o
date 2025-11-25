@@ -30,6 +30,7 @@ public class HechoOutputDTO {
     private boolean eliminado;
     private LocalDateTime updateAt;
     private boolean tieneSolicitudEliminacionPendiente;
+    private FuenteDTO fuenteDTO;
     
     /**
      * Verifica si el hecho puede ser editado (menos de 7 días desde su creación)

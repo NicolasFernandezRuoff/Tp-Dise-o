@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteOutputAgregador;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteProxy;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.TipoFuente;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IFuenteService;
@@ -183,8 +180,10 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public List<FuenteOutputAgregador> obtenerFuentesPorColeccion(ColeccionDTO coleccion){
+    public List<FuenteOutputAgregador> obtenerFuentesPorColeccion(ColeccionSOLOPARAVIEWDTO coleccion){
+        System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAA" + coleccion);
+        System.out.println(this.obtenerTodasLasFuentes());
         return this.obtenerTodasLasFuentes().stream().filter(f -> coleccion.getFuentes()
-                .stream().map(FuenteOutputAgregador::getId).toList().contains(f.getId())).toList();
+                .stream().map(FuenteDTO::getId).toList().contains(f.getId())).toList();
     }
 }

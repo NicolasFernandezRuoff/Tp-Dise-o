@@ -56,12 +56,15 @@ public class ColeccionController implements IColeccionController {
                                   Model model) {
         System.out.println("Filstros de colecciones " + filtros);
 
-        ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
+        ColeccionSOLOPARAVIEWDTO coleccion = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
         List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo(), filtros);
         basicModelColeccionProvider.poblarModelConFiltros(model);
         model.addAttribute("fuentes", fuenteService.obtenerFuentesPorColeccion(coleccion));
         model.addAttribute("categorias", categoriaService.getAllCategorias());
         model.addAttribute("provincias", ubicacionService.getProvincias());
+        model.addAttribute("municipios", new ArrayList<MunicipioDTO>());
+        model.addAttribute("localidades", new ArrayList<LocalidadDTO>());
+
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("hechos", hechos);
         model.addAttribute("param", filtros);
