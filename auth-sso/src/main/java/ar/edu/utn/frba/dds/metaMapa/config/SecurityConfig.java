@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.filters.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -31,10 +32,10 @@ public class SecurityConfig {
                             "/api/auth/login",
                             "/api/auth/sso/login", "/api/auth/register",
                             "/api/auth/sso/register",
-                            "/api/auth/refresh",
-                            "/api/auth/users/email",
-                            "/api/auth/users/**"
+                            "/api/auth/refresh"
                     ).permitAll();
+//                    auth.requestMatchers(HttpMethod.GET, "/api/auth/users/email").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/auth/users/**").permitAll();
                     auth.anyRequest().authenticated();
                 })
                 // 5. USAR EL FILTRO INYECTADO (no 'new()')

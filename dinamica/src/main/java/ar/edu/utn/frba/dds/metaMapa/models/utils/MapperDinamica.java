@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.models.utils;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones.*;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.CambioEstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.HechoPropuesto;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.*;
@@ -21,7 +21,25 @@ public class MapperDinamica {
     }
 
     public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Long idContribuyente) {
-        Categoria categoria = new Categoria(hechoDTO.getCategoria());
+        Ubicacion ubicacion = factoryUbicacion(hechoDTO.getUbicacion());
+
+        return Hecho.builder()
+                .titulo(hechoDTO.getTitulo())
+                .descripcion(hechoDTO.getDescripcion())
+                .categoria(hechoDTO.getCategoria())
+                .ubicacion(ubicacion)
+                .fechaAcontecimiento(parseFechaAcontecimiento(hechoDTO.getFechaAcontecimiento()))
+                .fechaAlta(hechoDTO.getFechaAlta())
+                .origen(hechoDTO.getOrigen())
+                .idFuente(hechoDTO.getIdFuente())
+                .eliminado(hechoDTO.isEliminado())
+                .multimedia(hechoDTO.getMultimedia())
+                .idContribuyente(idContribuyente) // ID del usuario de auth-sso
+                .updateAt(LocalDateTime.now()) // Se modifica cuando se acepta
+                .build();
+    }
+
+    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Long idContribuyente, String categoria) {
         Ubicacion ubicacion = factoryUbicacion(hechoDTO.getUbicacion());
 
         return Hecho.builder()
@@ -40,32 +58,12 @@ public class MapperDinamica {
                 .build();
     }
 
-    public static Hecho hechoDTOToHecho(HechoDTO hechoDTO, Long idContribuyente, String categoria) {
-        Ubicacion ubicacion = factoryUbicacion(hechoDTO.getUbicacion());
-        Categoria categoriaObject = new Categoria(categoria);
-
-        return Hecho.builder()
-                .titulo(hechoDTO.getTitulo())
-                .descripcion(hechoDTO.getDescripcion())
-                .categoria(categoriaObject)
-                .ubicacion(ubicacion)
-                .fechaAcontecimiento(parseFechaAcontecimiento(hechoDTO.getFechaAcontecimiento()))
-                .fechaAlta(hechoDTO.getFechaAlta())
-                .origen(hechoDTO.getOrigen())
-                .idFuente(hechoDTO.getIdFuente())
-                .eliminado(hechoDTO.isEliminado())
-                .multimedia(hechoDTO.getMultimedia())
-                .idContribuyente(idContribuyente) // ID del usuario de auth-sso
-                .updateAt(LocalDateTime.now()) // Se modifica cuando se acepta
-                .build();
-    }
-
     public static HechoDTO hechoToHechoDTO(Hecho hecho) {
         UbicacionDTO ubicacion = factoryUbicacionDTO(hecho.getUbicacion());
         return HechoDTO.builder()
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
-                .categoria(hecho.getCategoria().getDescripcion())
+                .categoria(hecho.getCategoria())
                 .ubicacion(ubicacion)
                 .fechaAcontecimiento(String.valueOf(hecho.getFechaAcontecimiento()))
                 .fechaAlta(hecho.getFechaAlta())
@@ -97,7 +95,7 @@ public class MapperDinamica {
                 throw new IllegalArgumentException("La descripción del hecho es obligatoria");
             }
 
-            if (input.getCategoria() == null || input.getCategoria().getCategoria() == null) {
+            if (input.getCategoria() == null) {
                 throw new IllegalArgumentException("La categoría del hecho es obligatoria");
             }
 
@@ -107,13 +105,13 @@ public class MapperDinamica {
                 throw new IllegalArgumentException("La ubicación del hecho es obligatoria");
             }
 
-            System.out.println("Categoría recibida del frontend: " + input.getCategoria().getCategoria());
+            System.out.println("Categoría recibida del frontend: " + input.getCategoria());
 
             // Usar el constructor que acepta descripción directamente
-            Categoria categoria = new Categoria(input.getCategoria().getCategoria());
-            System.out.println("Categoría creada con descripción: " + categoria.getDescripcion());
+            String categoria = input.getCategoria();
+            System.out.println("Categoría creada con descripción: " + categoria);
 
-            String categoriaDescripcion = categoria.getDescripcion();
+            String categoriaDescripcion = categoria;
             if (categoriaDescripcion == null || categoriaDescripcion.trim().isEmpty()) {
                 throw new IllegalArgumentException("La descripción de la categoría no puede estar vacía");
             }
@@ -291,17 +289,16 @@ public class MapperDinamica {
     }
 
     public static HechoInputDTO hechoToHechoinputDTO(Hecho hecho) {
-        CategoriaDTO categoriaDTO = new CategoriaDTO(hecho.getCategoria().getDescripcion());
 
         return HechoInputDTO.builder()
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
-                .categoria(categoriaDTO)
+                .categoria(hecho.getCategoria())
                 .build();
     }
 
     public static Hecho hechoAModificarDTOToHecho(HechoInputDTO input, Long idContribuyente) {
-        Categoria categoria = new Categoria(input.getCategoria().getCategoria());
+        String categoria = input.getCategoria();
         Ubicacion ubicacion = MapperDinamica.factoryUbicacion(input.getUbicacion());
 
         return Hecho.builder()
@@ -318,8 +315,8 @@ public class MapperDinamica {
 
         return SolicitudDeModificacion.builder()
                 .idHecho(hecho)
+                .idContribuyente(solicitudDeModificacionDTO.getIdContribuyente())
                 .hechoAModificar(hechoAModificar)
-                .estado(solicitudDeModificacionDTO.getEstado())
                 .build();
     }
 
@@ -328,10 +325,14 @@ public class MapperDinamica {
         HechoInputDTO hechoAModificar = MapperDinamica.hechoPropuestotoHechoInput(solicitudDeModificacion.getHechoAModificar());
 
         return SolicitudDeModificacionDTO.builder()
+                .id(solicitudDeModificacion.getId())
                 .idHecho(solicitudDeModificacion.getIdHecho().getId())
-                .idModificacion(solicitudDeModificacion.getIdSolicitud())
+                .idContribuyente(solicitudDeModificacion.getIdContribuyente())
                 .solicitudDehecho(hechoAModificar)
-                .estado(solicitudDeModificacion.getEstado())
+                .cambioEstado(CambioEstadoDTO.builder()
+                        .estado(solicitudDeModificacion.estadoReciente().getEstado())
+                        .fechaCambio(solicitudDeModificacion.estadoReciente().getFecha())
+                        .build())
                 .build();
     }
 
@@ -344,7 +345,7 @@ public class MapperDinamica {
         return HechoPropuesto.builder()
                 .titulo(hechoInputDTO.getTitulo())
                 .descripcion(hechoInputDTO.getDescripcion())
-                .categoria(hechoInputDTO.getCategoria().getCategoria())
+                .categoria(hechoInputDTO.getCategoria())
                 .ubicacion(ubicacion)
                 .fechaAcontecimiento(fechaAcontecimiento)
                 .idContribuyente(hechoInputDTO.getIdContribuyente())
@@ -356,7 +357,7 @@ public class MapperDinamica {
         return HechoInputDTO.builder()
                 .titulo(hechoPropuesto.getTitulo())
                 .descripcion(hechoPropuesto.getDescripcion())
-                .categoria(new CategoriaDTO(hechoPropuesto.getCategoria()))
+                .categoria(hechoPropuesto.getCategoria())
                 .ubicacion(ubicacionDTO)
                 .idContribuyente(hechoPropuesto.getIdContribuyente())
                 .fechaAcontecimiento(hechoPropuesto.getFechaAcontecimiento().toString())
@@ -364,14 +365,13 @@ public class MapperDinamica {
     }
 
     public static Hecho sobreescribirHecho(Hecho original, HechoPropuesto modificado, Long idContribuyente) {
-        Categoria categoria = new Categoria(modificado.getCategoria());
 
         return Hecho.builder()
                 .id(original.getId())
                 .idFuente(original.getIdFuente())
                 .titulo(modificado.getTitulo())
                 .descripcion(modificado.getDescripcion())
-                .categoria(categoria)
+                .categoria(modificado.getCategoria())
                 .ubicacion(modificado.getUbicacion())
                 .fechaAlta(original.getFechaAlta())
                 .origen(original.getOrigen())
@@ -383,7 +383,7 @@ public class MapperDinamica {
                 .build();
     }
 
-    public static Hecho sobreescribirHechoConCategoria(Hecho original, HechoPropuesto modificado, Long idContribuyente, Categoria categoria) {
+    public static Hecho sobreescribirHechoConCategoria(Hecho original, HechoPropuesto modificado, Long idContribuyente, String categoria) {
         return Hecho.builder()
                 .id(original.getId())
                 .idFuente(original.getIdFuente())

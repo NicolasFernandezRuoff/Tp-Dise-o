@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.metaMapa.config; // (El paquete de tu Agregador)
+package ar.edu.utn.frba.dds.metaMapa.config;
 
 // --- ¡¡IMPORTS REACTIVOS!! ---
-import jakarta.ws.rs.HttpMethod;
+import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,16 +39,25 @@ public class SecurityConfig {
                                 "/api/agregacion/colecciones",
                                 "/api/agregacion/colecciones/{id}",
                                 "/api/agregacion/colecciones/{id}/hechos",
-                                "/api/agregacion/navegacion/colecciones/{idColeccion}/**",
+                                "/api/agregacion/navegacion/colecciones/*/**",
                                 "/api/agregacion/navegacion/hechos/{idHecho}",
+                                "/api/agregacion/navegacion/**",
                                 "/api/agregacion/categorias/**",
                                 "/api/agregacion/fuentes/{id}/hechos",
                                 "/api/agregacion/fuentes",
                                 "/api/agregacion/tipos-fuente",
                                 "/api/agregacion/hechos",
                                 "/api/agregacion/solicitudes",
-                                "/api/agregacion/solicitudes/{id}"
+                                "/api/agregacion/solicitudes/{id}",
+                                "/api/agregacion/categorias",
+                                "/api/agregacion/localidades",
+                                "/api/agregacion/municipios",
+                                "/api/agregacion/provincias",
+                                "/api/agregacion/algoritmos-consenso",
+                                "/api/agregacion/usuarios/*/solicitudes",
+                                "/api/agregacion/usuarios/*/hechos"
                         ).permitAll()
+
                         .pathMatchers("/graphiql", "/graphql/**").permitAll()
                         .pathMatchers("/actuator/**").permitAll()
 

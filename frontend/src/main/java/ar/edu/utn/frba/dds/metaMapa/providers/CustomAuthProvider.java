@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.providers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IUsuarioService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

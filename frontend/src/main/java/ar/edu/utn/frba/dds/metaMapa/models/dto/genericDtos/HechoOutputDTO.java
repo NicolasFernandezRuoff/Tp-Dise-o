@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.OrigenHecho;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +23,7 @@ public class HechoOutputDTO {
     private String titulo;
     private String descripcion;
     private String categoria;
+    private Long idHechoExterno;
     private UbicacionDTO ubicacion;
     private String fechaAcontecimiento;
     private LocalDateTime fechaAlta;
@@ -30,6 +32,7 @@ public class HechoOutputDTO {
     private boolean eliminado;
     private LocalDateTime updateAt;
     private boolean tieneSolicitudEliminacionPendiente;
+    private FuenteDTO fuenteDTO;
     
     /**
      * Verifica si el hecho puede ser editado (menos de 7 días desde su creación)

@@ -37,50 +37,59 @@ public class SecurityConfig {
                 .authorizeExchange(exchanges -> exchanges
 
 
-                        //  -- RUTAS PÚBLICAS -- //
-                        .pathMatchers(HttpMethod.GET,
-                                "/api/agregacion/colecciones",
-                                "/api/agregacion/colecciones/{id}",
-                                "/api/agregacion/colecciones/{id}/hechos",
-                                "/api/agregacion/navegacion/colecciones/{idColeccion}/**",
-                                "/api/agregacion/navegacion/hechos/{idHecho}",
-                                "/api/agregacion/categorias/**",
-                                "/api/agregacion/fuentes/{id}/hechos",
-                                "/api/agregacion/fuentes",
-                                "/api/agregacion/tipos-fuente",
-                                "/api/agregacion/hechos", // Permitir GET para comunicación entre servicios
-                                "/api/estadisticas/**",
-                                "/api/agregacion/solicitudes",
-                                "/api/agregacion/solicitudes/{id}"
-                        ).permitAll()
+                                //  -- RUTAS PÚBLICAS -- //
+                                .pathMatchers(HttpMethod.GET,
+                                        "/api/agregacion/colecciones",
+                                        "/api/agregacion/colecciones/{id}",
+                                        "/api/agregacion/colecciones/{id}/hechos",
+                                        "/api/agregacion/navegacion/colecciones/*/**",
+                                        "/api/agregacion/navegacion/hechos/{idHecho}",
+                                        "/api/agregacion/navegacion",
+                                        "/api/agregacion/categorias/**",
+                                        "/api/agregacion/categorias",
+                                        "/api/agregacion/fuentes/{id}/hechos",
+                                        "/api/agregacion/fuentes",
+                                        "/api/agregacion/tipos-fuente",
+                                        "/api/agregacion/algoritmos-consenso",
+                                        "/api/agregacion/hechos", // Permitir GET para comunicación entre servicios
+                                        "/api/estadisticas/**",
+                                        "/api/agregacion/solicitudes",
+                                        "/api/agregacion/solicitudes/{id}",
+                                        "/api/agregacion/localidades",
+                                        "/api/agregacion/municipios",
+                                        "/api/agregacion/provincias",
+                                        "/api/agregacion/usuarios/*/solicitudes",
+                                        "/api/agregacion/usuarios/*/hechos"
+                                ).permitAll()
 
                                 .pathMatchers(
                                         "/api/agregacion/graphiql",
                                         "/api/agregacion/graphiql/**")
                                 .permitAll()
 
-                        // -- RUTAS DE CONTRIBUYENTE (podes ser admin o user y acceder) -- //
-                        .pathMatchers(HttpMethod.POST,
-                                "/api/agregacion/solicitudes" // Crear solicitud
-                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                                // Permitir POST de solicitudes sin autenticación
+                                .pathMatchers(HttpMethod.POST,
+                                        "/api/agregacion/solicitudes",
+                                        "/api/estadisticas/**"
+                                ).permitAll()
 
-                        .pathMatchers(HttpMethod.POST,
-                                "/api/agregacion/hechos" // Agregar un hecho
-                        ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                                .pathMatchers(HttpMethod.POST,
+                                        "/api/agregacion/hechos")
+                                .permitAll()
 
                                 .pathMatchers(HttpMethod.POST,
                                         "/api/dinamicas/fuentes/*/hechos"  // Se remplaza el {idFuente} por *
-                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                                ).permitAll()
 
                                 // -- RUTAS DE SOLICITUDES DE MODIFICACIÓN (DINAMICAS) -- //
                                 .pathMatchers(HttpMethod.GET,
                                         "/api/dinamicas/fuentes/*/solicitudes",      // Listar solicitudes (admin/contribuyente)
                                         "/api/dinamicas/fuentes/*/solicitudes/**"    // Detalle de solicitud y subrutas
-                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                                ).permitAll()
 
                                 .pathMatchers(HttpMethod.POST,
                                         "/api/dinamicas/fuentes/*/solicitudes"       // Crear solicitudes de modificación
-                                ).hasAnyRole(ROL_ADMIN, ROL_CONTRIBUYENTE)
+                                ).permitAll()
 
                                 .pathMatchers(HttpMethod.POST,
                                         "/api/estaticas/path"
@@ -91,13 +100,12 @@ public class SecurityConfig {
 
 
                                 // -- RUTAS DE ADMINISTRADOR -- //
-                        .pathMatchers(
-                                "/api/agregacion/categorias/**",
-                                "/api/agregacion/fuentes",
-                                "/api/agregacion/fuentes/{id}",
-                                "/api/agregacion/solicitudes/{id}/aceptacion",
-                                "/api/agregacion/solicitudes/{id}/cancelacion"
-                        ).hasRole(ROL_ADMIN)
+                                .pathMatchers(
+                                        "/api/agregacion/fuentes",
+                                        "/api/agregacion/fuentes/{id}",
+                                        "/api/agregacion/solicitudes/{id}/aceptacion",
+                                        "/api/agregacion/solicitudes/{id}/cancelacion"
+                                ).hasRole(ROL_ADMIN)
 
 
 /*
@@ -106,7 +114,7 @@ public class SecurityConfig {
                                 "/api/agregacion/hechos"
                         ).hasAuthority(ROL_SERVICIO)
 */
-                        .anyExchange().authenticated()
+                                .anyExchange().authenticated()
                 )
                 // Esto se ejecuta SIEMPRE antes que lo de arriba, por cuestiones internas de Spring Filters,
                 // es lo mismo que el JwtAuthenticationFilter de Auth pero particular del gateway de cloud

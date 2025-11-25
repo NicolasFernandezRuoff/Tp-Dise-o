@@ -38,15 +38,6 @@ public interface IColeccionController {
     Flux<ColeccionOutputDTO> listarColecciones();
 
     /**
-     * Modifica una colección existente.
-     *
-     * @param id             identificador de la colección a modificar.
-     * @param coleccionInput DTO con los nuevos datos de la colección.
-     * @return Mono que emite el DTO de salida con la colección actualizada.
-     */
-    Mono<ColeccionOutputDTO> modificarColeccion(Long id, ColeccionInputDTO coleccionInput);
-
-    /**
      * Elimina una colección por su identificador.
      *
      * @param id identificador de la colección a eliminar.

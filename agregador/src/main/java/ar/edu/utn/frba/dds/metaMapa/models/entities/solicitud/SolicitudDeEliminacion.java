@@ -38,7 +38,7 @@ public class SolicitudDeEliminacion {
     @Column(name = "id_contribuyente")
     private Long idContribuyente; // Guardamos el ID aunque el contribuyente no exista en BD del agregador
 
-    public SolicitudDeEliminacion(Hecho hecho, // ← Cambiado de Long a Hecho
+    public SolicitudDeEliminacion(Hecho hecho,
                                   String motivoDeEliminacion,
                                   Long idContribuyente) throws CampoObligatorioException {
         // Sin validación de caracteres mínimos en producción

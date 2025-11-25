@@ -105,3 +105,19 @@
 .leter-btn-mapa{
     color: white !important;
 }
+/* Arreglo para inputs de fecha muy claros */
+input[type="date"] {
+    color: #212529 !important; /* Negro casi puro (estándar Bootstrap) */
+    opacity: 1 !important;     /* Asegurar que no sea transparente */
+}
+
+/* Específico para Chrome/Edge/Opera para forzar el color de la máscara */
+input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+    color: #212529 !important;
+}
+
+/* Opcional: Si el icono del calendario tampoco se ve bien */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.3); /* Lo oscurece un poco */
+}

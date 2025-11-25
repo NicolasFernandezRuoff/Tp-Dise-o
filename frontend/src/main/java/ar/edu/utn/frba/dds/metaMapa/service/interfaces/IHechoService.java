@@ -4,16 +4,16 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import org.springframework.web.multipart.MultipartFile;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 public interface IHechoService {
-    Mono<Void> guardarHecho(HechoInputDTO hecho, List<MultipartFile> fotos, Long idUsuario);
-    Flux<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO);
-    Mono<HechoOutputDTO> conseguirHechoPorColeccion(Long idHcho);
-    Flux<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente);
-    Mono<HechoOutputDTO> obtenerHechoPorId(Long idHecho);
-    Mono<Void> actualizarHecho(Long idHecho, HechoInputDTO hechoActualizado, List<MultipartFile> fotos);
+    void guardarHecho(HechoInputDTO hecho, List<MultipartFile> fotos, Long idUsuario);
+    List<HechoInputDTO> solicitarHechosPorIdColeccion(Long idColeccion, FiltrosAgregadorDTO filtrosDTO);
+    HechoOutputDTO conseguirHechoPorColeccion(Long idHcho);
+    List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente);
+    HechoOutputDTO obtenerHechoPorId(Long idHecho);
+    void actualizarHecho(Long idHecho, HechoInputDTO hechoActualizado, List<MultipartFile> fotos);
+    HechoInputDTO actualizarHechosConCamposNuevos(HechoInputDTO hechoActualizado, HechoOutputDTO hechoBase);
 }
+

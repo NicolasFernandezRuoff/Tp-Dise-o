@@ -2,28 +2,19 @@ package ar.edu.utn.frba.dds.metaMapa.service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.RefreshTokenDTO;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -52,6 +43,7 @@ public class WebApiCallerService {
         String refreshToken = getRefreshTokenFromSession();
 
         if (accessToken == null) {
+            System.out.println("[WebApiCallerService] Advertencia: No hay token en sesión. Se intentará llamada anónima si el método lo permite.");
             throw new RuntimeException("No hay token de acceso disponible");
         }
 
@@ -105,7 +97,7 @@ public class WebApiCallerService {
     public <T> T getPublic(String url, Class<T> responseType) {
         System.out.println("[WebApiCallerService.getPublic] URL recibida: " + url);
         System.out.println("[WebApiCallerService.getPublic] Llamando sin autenticación...");
-        
+
         try {
             return webClientGateway
                     .get()
@@ -119,9 +111,6 @@ public class WebApiCallerService {
         }
     }
 
-
-
-
     /**
      * Ejecuta una llamada HTTP GET que retorna una lista
      */
@@ -129,7 +118,7 @@ public class WebApiCallerService {
         return executeWithTokenRetry(accessToken -> {
             System.out.println("[WebApiCallerService.getList] URL recibida: " + url);
             System.out.println("[WebApiCallerService.getList] Construyendo petición GET...");
-            
+
             return webClientGateway
                     .get()
                     .uri(url)
@@ -149,7 +138,6 @@ public class WebApiCallerService {
     public <T> java.util.List<T> getListPublic(String url, Class<T> responseType) {
         System.out.println("[WebApiCallerService.getListPublic] URL recibida: " + url);
         System.out.println("[WebApiCallerService.getListPublic] Llamando sin autenticación...");
-        
         try {
             return webClientGateway
                     .get()
@@ -157,8 +145,8 @@ public class WebApiCallerService {
                     .retrieve()
                     .bodyToFlux(responseType)
                     .collectList()
-                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getListPublic] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
-                    .doOnError(error -> System.err.println("[WebApiCallerService.getListPublic] Error en petición: " + error.getMessage()))
+                    .doOnSuccess(result -> System.out.println("[WebApiCallerService.getList] Respuesta exitosa, elementos: " + (result != null ? result.size() : 0)))
+                    .doOnError(error -> System.err.println("[WebApiCallerService.getList] Error en petición: " + error.getMessage()))
                     .block();
         } catch (Exception e) {
             System.err.println("[WebApiCallerService.getListPublic] Error sin autenticación: " + e.getMessage());
@@ -215,6 +203,14 @@ public class WebApiCallerService {
     }
 
     public <T> T postMultiPartReactive(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        String token = getAccessTokenFromSession();
+
+        // 1. CAMINO ANÓNIMO: Si no hay token, intentamos envío público directo
+        if (token == null) {
+            return postMultiPartPublic(url, parts, responseType);
+        }
+
+        // 2. CAMINO AUTENTICADO: Si hay token, usamos la lógica de siempre con retry
         return executeWithTokenRetry(accessToken ->
                 webClientGateway
                         .post()
@@ -226,6 +222,28 @@ public class WebApiCallerService {
                         .bodyToMono(responseType)
                         .block()
         );
+    }
+
+    /**
+     * NUEVO: Helper para hacer POST Multipart sin token (Público)
+     */
+    private <T> T postMultiPartPublic(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
+        System.out.println("[WebApiCallerService] Enviando POST Multipart ANÓNIMO a: " + url);
+        try {
+            return webClientGateway
+                    .post()
+                    .uri(url)
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    // SIN HEADER DE AUTHORIZATION
+                    .body(BodyInserters.fromMultipartData(parts))
+                    .retrieve()
+                    .bodyToMono(responseType)
+                    .block();
+        } catch (Exception e) {
+            System.err.println("[WebApiCallerService] Error en envío anónimo: " + e.getMessage());
+            // Si el Gateway responde 401/403 aquí, es que la ruta no era realmente pública
+            throw new RuntimeException("Error en llamada pública al API: " + e.getMessage(), e);
+        }
     }
 
     public <T> T putMultiPart(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
@@ -257,6 +275,17 @@ public class WebApiCallerService {
                         .collectList()
                         .block()
         );
+    }
+
+    public <T> java.util.List<T> postListPublic(String url, Object body, Class<T> responseType) {
+        return webClientGateway
+                        .post()
+                        .uri(url)
+                        .bodyValue(body != null ? body : "")
+                        .retrieve()
+                        .bodyToFlux(responseType)
+                        .collectList()
+                        .block();
     }
 
     /**
@@ -293,18 +322,20 @@ public class WebApiCallerService {
 
     /**
      * Ejecuta una llamada HTTP DELETE
+     *
+     * @return
      */
-    public void delete(String url) {
-        executeWithTokenRetry(accessToken -> {
-            webClientGateway
+    public Void delete(String url) {
+        return executeWithTokenRetry(accessToken -> {
+            return webClientGateway
                     .delete()
                     .uri(url)
                     .header("Authorization", "Bearer " + accessToken)
                     .retrieve()
                     .bodyToMono(Void.class)
                     .block();
-            return null;
         });
+
     }
 
     /**
@@ -339,6 +370,16 @@ public class WebApiCallerService {
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
         HttpServletRequest request = attributes.getRequest();
         return (String) request.getSession().getAttribute("accessToken");
+    }
+
+    // NUEVO: Exponer verificación pública de token sin revelar implementación interna
+    public boolean hasAccessToken() {
+        try {
+            return getAccessTokenFromSession() != null;
+        } catch (IllegalStateException e) {
+            // Si no hay contexto de request (llamada fuera del ciclo HTTP) considerar que no hay token
+            return false;
+        }
     }
 
     /**

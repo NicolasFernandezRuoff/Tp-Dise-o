@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.domain.Specification;
@@ -32,5 +33,7 @@ public interface JpaHechoRepository extends JpaRepository<Hecho, Long>, JpaSpeci
 """)
     @Transactional
     void setEliminadoTrue(@PathVariable Long id);
+
+    Optional<Hecho> findByFuenteAndIdPorFuente(Fuente fuente, Long idPorFuente);
 
 }

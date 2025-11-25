@@ -1,8 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
-import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -13,174 +16,166 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/solicitudes")
 @RequiredArgsConstructor
 public class SolicitudesController {
-    private final IContribuyenteService contribuyenteService;
+    private final IUsuarioService usuarioService;
     private final ISolicitudesService solicitudesService;
+    private final IHechoService hechoService;
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/mis-solicitudes")
-    public String misSolicitudesContribuyente(
-            @RequestParam(name = "id", required = false) Long idSeleccionado,
-            @RequestParam(name = "tipo", required = false) String tipo,
+    public String misSolicitudes(
+            @RequestParam(required = false) Long id, // IdSolicitud
+            @RequestParam(required = false) String tipo,
             Model model,
-            Authentication authentication
+            Authentication auth
     ) {
-        System.out.println("=== [SOLICITUDES CONTROLLER] Accediendo a /mis-solicitudes ===");
-        System.out.println("  - Authentication presente: " + (authentication != null));
-        System.out.println("  - Authentication isAuthenticated: " + (authentication != null && authentication.isAuthenticated()));
-        
-        if (authentication == null || !authentication.isAuthenticated()) {
-            System.err.println("=== [SOLICITUDES CONTROLLER] Usuario no autenticado ===");
-            System.err.println("  - Authentication es null o no está autenticado");
-            return "redirect:/login?unauthorized";
-        }
-        
-        System.out.println("  - Principal type: " + (authentication.getPrincipal() != null ? authentication.getPrincipal().getClass().getName() : "null"));
-        System.out.println("  - Principal name: " + authentication.getName());
-        
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            System.err.println("=== [SOLICITUDES CONTROLLER] No se pudo obtener email del token JWT ===");
-            System.err.println("  - Principal type: " + (authentication.getPrincipal() != null ? authentication.getPrincipal().getClass().getName() : "null"));
-            System.err.println("  - Principal name: " + authentication.getName());
-            
-            // Intentar usar el nombre del principal como email si es String
-            if (authentication.getName() != null && authentication.getName().contains("@")) {
-                email = authentication.getName();
-                System.out.println("  - Usando authentication.getName() como email: " + email);
-            } else {
-                return "redirect:/login?error=noEmail";
-            }
-        }
-        
-        System.out.println("=== [SOLICITUDES CONTROLLER] Usuario autenticado. Email: " + email + " ===");
-
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
-                System.err.println("=== [SOLICITUDES CONTROLLER] No se encontró contribuyente para email: " + email + " ===");
-                System.err.println("  - El usuario está autenticado pero no existe en la base de datos");
-                System.err.println("  - Esto puede pasar si el usuario se logueó con OAuth2 pero no se sincronizó con dinámicas");
-                // En lugar de redirigir a login, mostrar página vacía con mensaje
-                model.addAttribute("solicitudesModificacion", List.of());
-                model.addAttribute("solicitudesEliminacion", List.of());
-                model.addAttribute("solicitudSeleccionada", null);
-                model.addAttribute("solicitudSeleccionadaElim", null);
-                model.addAttribute("error", "No se pudo obtener tu información de usuario. Por favor, intenta cerrar sesión y volver a iniciar sesión.");
-                return "solicitudes/mis-solicitudes";
+            UserRegisterDTO usuario = this.usuarioService.obtenerUsuarioPorEmail(auth.getName());
+            model.addAttribute("solicitudesModificacion", solicitudesService.obtenerSolicitudesDeModificacionDe(usuario.getId()));
+            model.addAttribute("solicitudesEliminacion", solicitudesService.obtenerSolicitudesEliminacionDe(usuario.getId()));
+
+            boolean esMod = "modificacion".equals(tipo) && id != null;
+            boolean esElim = "eliminacion".equals(tipo) && id != null;
+            System.out.println("Que pasa? " + esMod + " - User: " + usuario.getId() + " - Soli: " + id);
+            model.addAttribute("solicitudSeleccionada", esMod ? solicitudesService.buscarSolicitudPorId(id, usuario.getId()) : null);
+            model.addAttribute("solicitudSeleccionadaElim", esElim ? solicitudesService.buscarSolicitudPorIdEliminacion(id) : null);
+
+            if (esMod) {
+                var sol = solicitudesService.buscarSolicitudPorId(id, usuario.getId());
+                System.out.println("Buscando ID: " + id + " para Usuario: " + usuario.getId());
+                System.out.println("Resultado encontrado: " + (sol != null ? "SI" : "NO (Es NULL)"));
+                model.addAttribute("solicitudSeleccionada", sol);
             }
 
-            // Obtener solicitudes de modificación
-            var solicitudesModificacion = solicitudesService
-                    .obtenerSolicitudesPendientes(contribuyenteDTO.getIdContribuyente());
-            model.addAttribute("solicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
+            if (esElim) {
+                SolicitudDeEliminacionDTO solElim = solicitudesService.buscarSolicitudPorIdEliminacion(id);
+                model.addAttribute("solicitudSeleccionadaElim", solElim);
 
-            // Obtener solicitudes de eliminación y filtrar por contribuyente
-            var todasSolicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacion();
-            System.out.println("=== [SOLICITUDES CONTROLLER] Filtrando solicitudes de eliminación ===");
-            System.out.println("  - Total solicitudes obtenidas: " + (todasSolicitudesEliminacion != null ? todasSolicitudesEliminacion.size() : 0));
-            System.out.println("  - ID Contribuyente del usuario: " + contribuyenteDTO.getIdContribuyente());
-            
-            if (todasSolicitudesEliminacion != null) {
-                todasSolicitudesEliminacion.forEach(s -> {
-                    System.out.println("    Solicitud ID=" + s.getIdSolicitud() + 
-                                     ", idContribuyente=" + s.getIdContribuyente() + 
-                                     ", idHecho=" + s.getIdHecho());
-                });
-            }
-            
-            var solicitudesEliminacion = todasSolicitudesEliminacion != null 
-                    ? todasSolicitudesEliminacion.stream()
-                            .filter(solicitud -> solicitud.getIdContribuyente() != null 
-                                    && solicitud.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente()))
-                            .toList()
-                    : List.of();
-            
-            System.out.println("  - Solicitudes después del filtro: " + solicitudesEliminacion.size());
-            model.addAttribute("solicitudesEliminacion", solicitudesEliminacion);
-
-            // Si hay una solicitud seleccionada, cargarla
-            if (idSeleccionado != null && tipo != null) {
-                if ("modificacion".equals(tipo)) {
-                    var solicitud = solicitudesService
-                            .buscarSolicitudPorId(idSeleccionado, contribuyenteDTO.getIdContribuyente());
-                    model.addAttribute("solicitudSeleccionada", solicitud);
-                    model.addAttribute("solicitudSeleccionadaElim", null);
-                } else if ("eliminacion".equals(tipo)) {
-                    var solicitud = solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado);
-                    model.addAttribute("solicitudSeleccionadaElim", solicitud);
-                    model.addAttribute("solicitudSeleccionada", null);
+                // BUSCAR LOS DATOS DEL HECHO PARA MOSTRARLOS
+                if (solElim != null && solElim.getIdHecho() != null) {
+                    HechoOutputDTO hechoDetalle = hechoService.obtenerHechoPorId(solElim.getIdHecho());
+                    model.addAttribute("hechoDetalleEliminacion", hechoDetalle);
                 }
-            } else {
-                model.addAttribute("solicitudSeleccionada", null);
-                model.addAttribute("solicitudSeleccionadaElim", null);
             }
 
             return "solicitudes/mis-solicitudes";
+
         } catch (Exception e) {
-            System.err.println("Error al cargar mis solicitudes: " + e.getMessage());
-            e.printStackTrace();
-            model.addAttribute("solicitudesModificacion", List.of());
-            model.addAttribute("solicitudesEliminacion", List.of());
-            model.addAttribute("solicitudSeleccionada", null);
-            model.addAttribute("solicitudSeleccionadaElim", null);
-            return "solicitudes/mis-solicitudes";
+            return "redirect:/login?error=tokenInvalido";
         }
     }
 
+
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/administrador/mis-solicitudes")
-    public String misSolicitudesAdmin(
+    @GetMapping("/administrador/solicitudes-gestionadas")
+    public String misSolicitudesGestionadas(
+            @RequestParam(name = "tipo", defaultValue = "todas") String tipo,
             @RequestParam(name = "id", required = false) Long idSeleccionado,
-            @RequestParam(name = "tipo", required = false) String tipo,
             Model model,
             Authentication authentication
     ) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            return "redirect:/error/403";
-        }
-
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
-                return "redirect:/error/403";
+            Long idAdmin = this.usuarioService.obtenerIdUsuario(authentication.getName());
+
+            //System.out.println("TIPO SELECCIONADO" + tipo);
+        // Obtener solicitudes de modificación gestionadas por este admin
+            List<SolicitudDeModificacionDTO> solicitudesModificacion = solicitudesService.obtenerSolicitudesModificacionGestionadasPor(idAdmin);
+            if (solicitudesModificacion != null && !solicitudesModificacion.isEmpty()) {
+                solicitudesModificacion.forEach(s -> {
+                    try {
+                        UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(s.getIdContribuyente());
+                        ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                                .idContribuyente(usuario.getId())
+                                .apellido(usuario.getApellido())
+                                .nombre(usuario.getNombre())
+                                .email(usuario.getEmail())
+                                .build();
+
+                        s.setContribuyente(contribuyenteDTO);
+                    } catch (Exception e) {
+                        System.out.println("Error cargando contribuyente en solicitudModificacion id=" + s.getId() + ": " + e.getMessage());
+                    }
+                });
             }
 
-            // Obtener todas las solicitudes de modificación
-            var solicitudesModificacion = solicitudesService
-                    .obtenerTodasLasSolicitudes(contribuyenteDTO.getIdContribuyente());
-            model.addAttribute("solicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
 
-            // Obtener solo las solicitudes gestionadas por este administrador
-            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionPorAdmin(contribuyenteDTO.getIdContribuyente());
-            System.out.println("=== [ADMIN SOLICITUDES CONTROLLER] Obteniendo solicitudes de eliminación por admin ===");
-            System.out.println("  - ID Admin: " + contribuyenteDTO.getIdContribuyente());
+// Obtener solicitudes de eliminación gestionadas por este admin
+            List<SolicitudDeEliminacionDTO> solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionGestionadasPor(idAdmin);
+            if (solicitudesEliminacion != null && !solicitudesEliminacion.isEmpty()) {
+                solicitudesEliminacion.forEach(s -> {
+                    try {
+                        UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(s.getIdContribuyente());
+                        ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                                .idContribuyente(usuario.getId())
+                                .apellido(usuario.getApellido())
+                                .nombre(usuario.getNombre())
+                                .email(usuario.getEmail())
+                                .build();
+
+                        s.setContribuyente(contribuyenteDTO);
+                    } catch (Exception e) {
+                        System.out.println("Error cargando contribuyente en solicitudEliminacion id=" + s.getIdSolicitud() + ": " + e.getMessage());
+                    }
+                });
+            }
+
             System.out.println("  - Total solicitudes gestionadas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
-            
-            model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
+
+
+            if (Objects.equals(tipo, "todas")) {
+                model.addAttribute("solicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
+                model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
+            } else if (Objects.equals(tipo, "modificacion")) {
+                model.addAttribute("solicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
+            } else if (Objects.equals(tipo, "eliminacion")) {
+                model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
+            }
 
             // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null && tipo != null) {
                 if ("modificacion".equals(tipo)) {
-                    var solicitud = solicitudesService
-                            .buscarSolicitudPorIdComoAdmin(idSeleccionado, contribuyenteDTO.getIdContribuyente());
+                    SolicitudDeModificacionDTO solicitud = solicitudesService
+                            .buscarSolicitudPorIdComoAdmin(idSeleccionado, idAdmin);
+                    UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());
+                    ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                            .idContribuyente(usuario.getId())
+                            .apellido(usuario.getApellido())
+                            .nombre(usuario.getNombre())
+                            .email(usuario.getEmail())
+                            .build();
+
+                    solicitud.setContribuyente(contribuyenteDTO);
+                    System.out.println("Solicitud Modificacion " + solicitud);
                     model.addAttribute("solicitudSeleccionada", solicitud);
                     model.addAttribute("solicitudSeleccionadaElim", null);
+
                 } else if ("eliminacion".equals(tipo)) {
-                    var solicitud = solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado);
+                    SolicitudDeEliminacionDTO solicitud = solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado);
+                    UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());
+                    ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                            .idContribuyente(usuario.getId())
+                            .apellido(usuario.getApellido())
+                            .nombre(usuario.getNombre())
+                            .email(usuario.getEmail())
+                            .build();
+
+                    solicitud.setContribuyente(contribuyenteDTO);
+                    System.out.println("SolicitudEliminacion: " + solicitud);
                     model.addAttribute("solicitudSeleccionadaElim", solicitud);
                     model.addAttribute("solicitudSeleccionada", null);
                 }
+
             } else {
                 model.addAttribute("solicitudSeleccionada", null);
                 model.addAttribute("solicitudSeleccionadaElim", null);
             }
 
+            model.addAttribute("filtroTipo", tipo);
             return "solicitudes/administrador/mis-solicitudes";
         } catch (Exception e) {
             System.err.println("Error al cargar solicitudes de administrador: " + e.getMessage());
@@ -189,8 +184,8 @@ public class SolicitudesController {
             model.addAttribute("solicitudesEliminacion", List.of());
             model.addAttribute("solicitudSeleccionada", null);
             model.addAttribute("solicitudSeleccionadaElim", null);
+            model.addAttribute("filtroTipo", tipo);
             return "solicitudes/administrador/mis-solicitudes";
         }
     }
 }
-

@@ -8,7 +8,10 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.Provin
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.responseApiGeoRef.Centroide;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.*;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILocalidadRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPaisRepository;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefAdapter;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.normalizadoresUbicacion.LocalidadNormalizer;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.normalizadoresUbicacion.MunicipioNormalizer;
@@ -23,7 +26,12 @@ public class UbicacionNormalizer {
     private final MunicipioNormalizer municipioNormalizer;
     private final ProvinciaNormalizer provinciaNormalizer;
     private final LocalidadNormalizer localidadNormalizer;
+
     private final IPaisRepository paisRepository;
+    private final IProvinciaRepository provinciaRepository;
+    private final IMunicipioRepository municipioRepository;
+    private final ILocalidadRepository localidadRepository;
+
     private final GeorefAdapter georefAdapter;
     private final String DEFAULT = "DESCONOCIDO";
 
@@ -31,11 +39,17 @@ public class UbicacionNormalizer {
                                ProvinciaNormalizer provinciaNormalizer,
                                LocalidadNormalizer localidadNormalizer,
                                IPaisRepository paisRepository,
+                               IProvinciaRepository provinciaRepository,
+                               IMunicipioRepository municipioRepository,
+                               ILocalidadRepository localidadRepository,
                                GeorefAdapter georefAdapter) {
         this.municipioNormalizer = municipioNormalizer;
         this.provinciaNormalizer = provinciaNormalizer;
         this.localidadNormalizer = localidadNormalizer;
         this.paisRepository = paisRepository;
+        this.provinciaRepository = provinciaRepository;
+        this.municipioRepository = municipioRepository;
+        this.localidadRepository = localidadRepository;
         this.georefAdapter = georefAdapter;
     }
 
@@ -47,15 +61,15 @@ public class UbicacionNormalizer {
             if (tieneLocalidad(ubiInputDTO))
                 return this.armarUbicacionPorLocalidad(ubiInputDTO);
 
-            // Intentar con GeoRef, pero si falla usar valores por defecto
+            // GeorefAdapter ahora garantiza persistencia
             return georefAdapter.locationNormalizer(ubiInputDTO)
                     .onErrorResume(error -> {
                         System.err.println("[UbicacionNormalizer] Error en GeoRef API, usando valores por defecto: " + error.getMessage());
                         return crearUbicacionConValoresPorDefecto(ubiInputDTO);
                     });
         }
-        
-        // Casos sin coordenadas: intentar con GeoRef y si falla usar valores por defecto
+
+        // Casos sin coordenadas
         if (this.tieneLocalidad(ubiInputDTO))
             return this.crearUbicacionConLocalidad(ubiInputDTO.getLocalidad())
                     .onErrorResume(error -> {
@@ -80,6 +94,7 @@ public class UbicacionNormalizer {
                             " de origen: " + hechoInputDTO.getOrigen() + " no existe. Se descarta"));
     }
 
+    // --- Flujo 1: Armado manual por datos parciales ---
     private Mono<Ubicacion> armarUbicacionPorLocalidad(UbicacionInputDTO ubiInputDTO) {
         String nombreLocalidad = ubiInputDTO.getLocalidad().getNombre();
         String nombreMunicipio = tieneMunicipio(ubiInputDTO) ?
@@ -87,44 +102,147 @@ public class UbicacionNormalizer {
         String nombreProvincia = tieneProvincia(ubiInputDTO) ?
                 ubiInputDTO.getLocalidad().getMunicipio().getProvincia().getNombre() : null;
 
-        // Flujo en cadena: Provincia → Municipio → Localidad
-        return this.paisRepository.findById(1L)
-                .flatMap(pais ->
-                        provinciaNormalizer.obtenerProvincia(nombreProvincia, pais)
-                                .flatMap(provincia ->
-                                        municipioNormalizer.obtenerMunicipio(nombreMunicipio, provincia)
-                                                .flatMap(municipio ->
-                                                        localidadNormalizer.obtenerLocalidad(nombreLocalidad, municipio)
-                                                                .map(localidad -> Ubicacion.builder()
-                                                                        .calleAltura(Optional.ofNullable(
-                                                                                ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
-                                                                        .latitud(ubiInputDTO.getLat())
-                                                                        .longitud(ubiInputDTO.getLon())
-                                                                        .localidad(localidad)
-                                                                        .build()
-                                                                )
-                                                )
-                                ))
-                    .onErrorResume(error -> {
-                        System.err.println("[UbicacionNormalizer] Error normalizando por localidad, usando valores parciales: " + error.getMessage());
-                        // Preservar los valores encontrados y usar DEFAULT solo para los que faltan
-                        return crearUbicacionConValoresParciales(ubiInputDTO, nombreProvincia, nombreMunicipio, nombreLocalidad);
-                    })
-                    .switchIfEmpty(Mono.defer(() -> {
-                        System.err.println("No se pudo normalizar la ubicación completa, creando ubicación con valores parciales");
-                        // Preservar los valores encontrados y usar DEFAULT solo para los que faltan
-                        return crearUbicacionConValoresParciales(ubiInputDTO, nombreProvincia, nombreMunicipio, nombreLocalidad);
-                    }))
-                .switchIfEmpty(Mono.defer(() -> {
-                    System.err.println("[UbicacionNormalizer] País con ID 1 no encontrado en armarUbicacionPorLocalidad, usando valores parciales");
+        return this.obtenerOCrearPaisDefault()
+                .flatMap(pais -> persistirProvincia(nombreProvincia, pais))
+                .flatMap(provincia -> persistirMunicipio(nombreMunicipio, provincia))
+                .flatMap(municipio -> persistirLocalidad(nombreLocalidad, municipio))
+                .map(localidad -> Ubicacion.builder()
+                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                        .latitud(ubiInputDTO.getLat())
+                        .longitud(ubiInputDTO.getLon())
+                        .localidad(localidad)
+                        .build()
+                )
+                .onErrorResume(error -> {
+                    System.err.println("[UbicacionNormalizer] Error normalizando por localidad, usando valores parciales: " + error.getMessage());
                     return crearUbicacionConValoresParciales(ubiInputDTO, nombreProvincia, nombreMunicipio, nombreLocalidad);
-                }))
-                ;
+                })
+                .switchIfEmpty(Mono.defer(() -> crearUbicacionConValoresParciales(ubiInputDTO, nombreProvincia, nombreMunicipio, nombreLocalidad)));
     }
 
+    // --- Flujo 2: Armado desde GeoRef ---
+    private Mono<Ubicacion> crearUbicacionSegun(String nombreLocalidad,
+                                                String nombreMunicipio,
+                                                String nombreProvincia,
+                                                Centroide centroide) {
+        // Aseguramos que se devuelva un Mono con entidades PERSISTIDAS
+        return obtainingFullChainPersisted(nombreLocalidad, nombreMunicipio, nombreProvincia)
+                .map(localidad -> Ubicacion.builder()
+                        .localidad(localidad)
+                        .latitud(String.valueOf(centroide.lat()))
+                        .longitud(String.valueOf(centroide.lon()))
+                        .build());
+    }
+
+    private Mono<Localidad> obtainingFullChainPersisted(String nombreLocalidad, String nombreMunicipio, String nombreProvincia) {
+        // Lógica para encadenar y persistir si es necesario
+        return obtenerOCrearPaisDefault()
+                .flatMap(pais -> persistirProvincia(nombreProvincia, pais))
+                .flatMap(provincia -> persistirMunicipio(nombreMunicipio, provincia))
+                .flatMap(municipio -> persistirLocalidad(nombreLocalidad, municipio));
+    }
+
+    // --- Wrappers de persistencia segura (Llaman a normalizadores y GUARDAN si es necesario) ---
+
+    private Mono<Provincia> persistirProvincia(String nombre, Pais pais) {
+        return provinciaNormalizer.obtenerProvincia(nombre, pais)
+                .flatMap(p -> p.getId() == null ? provinciaRepository.save(p) : Mono.just(p));
+    }
+
+    private Mono<Municipio> persistirMunicipio(String nombre, Provincia provincia) {
+        return municipioNormalizer.obtenerMunicipio(nombre, provincia)
+                .flatMap(m -> m.getId() == null ? municipioRepository.save(m) : Mono.just(m));
+    }
+
+    private Mono<Localidad> persistirLocalidad(String nombre, Municipio municipio) {
+        return localidadNormalizer.obtenerLocalidad(nombre, municipio)
+                .flatMap(l -> l.getId() == null ? localidadRepository.save(l) : Mono.just(l));
+    }
+
+    // --- Resto de helpers de entrada ---
+
+    private Mono<Ubicacion> crearUbicacionConLocalidad(LocalidadInputDTO localidadInputDTO) {
+        String localidad = localidadInputDTO.getNombre();
+        return this.georefAdapter.centroideLocalidad(localidad).flatMap(
+                c -> crearUbicacionSegun(localidad, DEFAULT, DEFAULT, c));
+    }
+
+    private Mono<Ubicacion> crearUbicacionConMunicipio(MunicipioInputDTO municipioInputDTO) {
+        String municipio = municipioInputDTO.getNombre();
+        return this.georefAdapter.centroideMunicipio(municipio).flatMap(
+                c -> crearUbicacionSegun(DEFAULT, municipio, DEFAULT, c));
+    }
+
+    private Mono<Ubicacion> crearUbicacionConProvincia(ProvinciaInputDTO provinciaInputDTO) {
+        String provincia = provinciaInputDTO.getNombre();
+        return this.georefAdapter.centroideProvincia(provincia).flatMap(
+                c -> crearUbicacionSegun(DEFAULT, DEFAULT, provincia, c));
+    }
+
+    // --- Flujo 3: Fallback Parcial ---
+    private Mono<Ubicacion> crearUbicacionConValoresParciales(UbicacionInputDTO ubiInputDTO,
+                                                              String nombreProvincia,
+                                                              String nombreMunicipio,
+                                                              String nombreLocalidad) {
+        String provinciaFinal = (nombreProvincia != null && !nombreProvincia.trim().isEmpty() && !nombreProvincia.equals("-"))
+                ? nombreProvincia : DEFAULT;
+        String municipioFinal = (nombreMunicipio != null && !nombreMunicipio.trim().isEmpty() && !nombreMunicipio.equals("-"))
+                ? nombreMunicipio : DEFAULT;
+        String localidadFinal = (nombreLocalidad != null && !nombreLocalidad.trim().isEmpty() && !nombreLocalidad.equals("-"))
+                ? nombreLocalidad : DEFAULT;
+
+        return obtainingFullChainPersisted(localidadFinal, municipioFinal, provinciaFinal)
+                .map(localidad -> Ubicacion.builder()
+                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                        .latitud(ubiInputDTO.getLat())
+                        .longitud(ubiInputDTO.getLon())
+                        .localidad(localidad)
+                        .build()
+                )
+                .onErrorResume(error -> crearUbicacionConValoresPorDefecto(ubiInputDTO))
+                .switchIfEmpty(crearUbicacionConValoresPorDefecto(ubiInputDTO));
+    }
+
+    // --- Flujo 4: Fallback Total (Todo Desconocido) ---
+    private Mono<Ubicacion> crearUbicacionConValoresPorDefecto(UbicacionInputDTO ubiInputDTO) {
+        return obtenerOCrearPaisDefault()
+                .flatMap(this::obtenerOCrearProvinciaDefault)
+                .flatMap(this::obtenerOCrearMunicipioDefault)
+                .flatMap(this::obtenerOCrearLocalidadDefault)
+                .map(localidad -> Ubicacion.builder()
+                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                        .latitud(ubiInputDTO.getLat())
+                        .longitud(ubiInputDTO.getLon())
+                        .localidad(localidad)
+                        .build());
+    }
+
+    // --- Helpers de Persistencia Explícita para Defaults ---
+
+    private Mono<Pais> obtenerOCrearPaisDefault() {
+        return paisRepository.findById(1L)
+                .switchIfEmpty(paisRepository.findByNombre(DEFAULT))
+                .switchIfEmpty(paisRepository.save(Pais.builder().nombre(DEFAULT).build()));
+    }
+
+    private Mono<Provincia> obtenerOCrearProvinciaDefault(Pais pais) {
+        return provinciaRepository.findByNombre(DEFAULT)
+                .switchIfEmpty(provinciaRepository.save(Provincia.builder().nombre(DEFAULT).pais(pais).build()));
+    }
+
+    private Mono<Municipio> obtenerOCrearMunicipioDefault(Provincia provincia) {
+        return municipioRepository.findByNombreAndProvincia(DEFAULT, provincia)
+                .switchIfEmpty(municipioRepository.save(Municipio.builder().nombre(DEFAULT).provincia(provincia).build()));
+    }
+
+    private Mono<Localidad> obtenerOCrearLocalidadDefault(Municipio municipio) {
+        return localidadRepository.findByNombreAndMunicipio(DEFAULT, municipio)
+                .switchIfEmpty(localidadRepository.save(Localidad.builder().nombre(DEFAULT).municipio(municipio).build()));
+    }
+
+    // --- Checkers simples ---
     private boolean tieneLocalidad(UbicacionInputDTO ubiInputDTO) {
-        return ubiInputDTO.getLocalidad() != null &&
-                ubiInputDTO.getLocalidad().getNombre() != null;
+        return ubiInputDTO.getLocalidad() != null && ubiInputDTO.getLocalidad().getNombre() != null;
     }
 
     private boolean tieneMunicipio(UbicacionInputDTO ubiInputDTO) {
@@ -143,151 +261,4 @@ public class UbicacionNormalizer {
     private boolean tieneLatLon(UbicacionInputDTO ubiInputDTO) {
         return ubiInputDTO.getLat() != null && ubiInputDTO.getLon() != null;
     }
-
-    // ToDo: delegar y arreglar que se busque a la bdd
-    private Ubicacion crearUbicacionSegun(String nombreLocalidad,
-                                          String nombreMunicipio,
-                                          String nombreProvincia,
-                                          Centroide centroide) {
-        Pais pais = Pais.builder()
-                .nombre(DEFAULT)
-                .build();
-        
-        Provincia provincia = Provincia.builder()
-                .nombre(nombreProvincia)
-                .pais(pais)
-                .build();
-
-        Municipio municipio = Municipio.builder()
-                .nombre(nombreMunicipio)
-                .provincia(provincia)
-                .build();
-
-        Localidad localidad = Localidad.builder()
-                .nombre(nombreLocalidad)
-                .municipio(municipio)
-                .build();
-
-        return Ubicacion.builder()
-                .latitud(String.valueOf(centroide.lat()))
-                .longitud(String.valueOf(centroide.lon()))
-                .localidad(localidad)
-                .build();
-    }
-
-    private Mono<Ubicacion> crearUbicacionConLocalidad(LocalidadInputDTO localidadInputDTO) {
-        String localidad = localidadInputDTO.getNombre();
-        return this.georefAdapter.centroideLocalidad(localidad).map(
-                c -> crearUbicacionSegun(localidad, DEFAULT, DEFAULT, c));
-    }
-
-    private Mono<Ubicacion> crearUbicacionConMunicipio(MunicipioInputDTO municipioInputDTO) {
-        String municipio = municipioInputDTO.getNombre();
-        return this.georefAdapter.centroideMunicipio(municipio).map(
-                c -> crearUbicacionSegun(DEFAULT, municipio, DEFAULT, c));
-    }
-
-    private Mono<Ubicacion> crearUbicacionConProvincia(ProvinciaInputDTO provinciaInputDTO) {
-        String provincia = provinciaInputDTO.getNombre();
-        return this.georefAdapter.centroideProvincia(provincia).map(
-                c -> crearUbicacionSegun(DEFAULT, DEFAULT, provincia, c));
-    }
-
-    /**
-     * Crea una ubicación preservando los valores encontrados y usando DEFAULT solo para los que faltan.
-     */
-    private Mono<Ubicacion> crearUbicacionConValoresParciales(UbicacionInputDTO ubiInputDTO, 
-                                                               String nombreProvincia, 
-                                                               String nombreMunicipio, 
-                                                               String nombreLocalidad) {
-        // Usar DEFAULT solo para los valores que son null o vacíos
-        String provinciaFinal = (nombreProvincia != null && !nombreProvincia.trim().isEmpty() && !nombreProvincia.equals("-")) 
-                ? nombreProvincia : null;
-        String municipioFinal = (nombreMunicipio != null && !nombreMunicipio.trim().isEmpty() && !nombreMunicipio.equals("-")) 
-                ? nombreMunicipio : null;
-        String localidadFinal = (nombreLocalidad != null && !nombreLocalidad.trim().isEmpty() && !nombreLocalidad.equals("-")) 
-                ? nombreLocalidad : DEFAULT;
-
-        return this.paisRepository.findById(1L)
-                .flatMap(pais ->
-                        provinciaNormalizer.obtenerProvincia(provinciaFinal, pais)
-                                .flatMap(provincia ->
-                                        municipioNormalizer.obtenerMunicipio(municipioFinal != null ? municipioFinal : DEFAULT, provincia)
-                                                .flatMap(municipio ->
-                                                        localidadNormalizer.obtenerLocalidad(localidadFinal, municipio)
-                                                                .map(localidad -> Ubicacion.builder()
-                                                                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
-                                                                        .latitud(ubiInputDTO.getLat())
-                                                                        .longitud(ubiInputDTO.getLon())
-                                                                        .localidad(localidad)
-                                                                        .build()
-                                                                )
-                                                )
-                                ))
-                .onErrorResume(error -> {
-                    System.err.println("[UbicacionNormalizer] Error creando ubicación con valores parciales: " + error.getMessage());
-                    return crearUbicacionConValoresPorDefecto(ubiInputDTO);
-                })
-                .switchIfEmpty(Mono.defer(() -> {
-                    System.err.println("[UbicacionNormalizer] No se pudo crear ubicación con valores parciales, usando valores por defecto");
-                    return crearUbicacionConValoresPorDefecto(ubiInputDTO);
-                }))
-                .switchIfEmpty(Mono.defer(() -> {
-                    System.err.println("[UbicacionNormalizer] País con ID 1 no encontrado en crearUbicacionConValoresParciales, usando valores por defecto");
-                    return crearUbicacionConValoresPorDefecto(ubiInputDTO);
-                }));
-    }
-
-    /**
-     * Crea una ubicación completamente con valores por defecto (DESCONOCIDO) cuando no se encontró nada.
-     * Solo se usa cuando realmente no hay información disponible.
-     */
-    private Mono<Ubicacion> crearUbicacionConValoresPorDefecto(UbicacionInputDTO ubiInputDTO) {
-        // Usar los normalizadores para obtener o crear las entidades "DESCONOCIDO" de manera persistida
-        return this.paisRepository.findById(1L)
-                .flatMap(pais ->
-                        provinciaNormalizer.obtenerProvincia(null, pais) // null para usar DEFAULT
-                                .flatMap(provincia ->
-                                        municipioNormalizer.obtenerMunicipio(DEFAULT, provincia)
-                                                .flatMap(municipio ->
-                                                        localidadNormalizer.obtenerLocalidad(DEFAULT, municipio)
-                                                                .map(localidad -> Ubicacion.builder()
-                                                                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
-                                                                        .latitud(ubiInputDTO.getLat())
-                                                                        .longitud(ubiInputDTO.getLon())
-                                                                        .localidad(localidad)
-                                                                        .build()
-                                                                )
-                                                )
-                                ))
-                .onErrorResume(error -> {
-                    System.err.println("[UbicacionNormalizer] Error creando ubicación con valores por defecto: " + error.getMessage());
-                    // Fallback: crear entidades transitorias (se persistirán en cascada si hay cascade configurado)
-                    Pais pais = Pais.builder().nombre(DEFAULT).build();
-                    Provincia provincia = Provincia.builder().nombre(DEFAULT).pais(pais).build();
-                    Municipio municipio = Municipio.builder().nombre(DEFAULT).provincia(provincia).build();
-                    Localidad localidad = Localidad.builder().nombre(DEFAULT).municipio(municipio).build();
-                    return Mono.just(Ubicacion.builder()
-                            .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
-                            .latitud(ubiInputDTO.getLat())
-                            .longitud(ubiInputDTO.getLon())
-                            .localidad(localidad)
-                            .build());
-                })
-                .switchIfEmpty(Mono.defer(() -> {
-                    System.err.println("[UbicacionNormalizer] No se pudo crear ubicación con valores por defecto usando normalizadores, creando entidades transitorias");
-                    // Fallback final: crear entidades transitorias (se persistirán en cascada si hay cascade configurado)
-                    Pais pais = Pais.builder().nombre(DEFAULT).build();
-                    Provincia provincia = Provincia.builder().nombre(DEFAULT).pais(pais).build();
-                    Municipio municipio = Municipio.builder().nombre(DEFAULT).provincia(provincia).build();
-                    Localidad localidad = Localidad.builder().nombre(DEFAULT).municipio(municipio).build();
-                    return Mono.just(Ubicacion.builder()
-                            .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
-                            .latitud(ubiInputDTO.getLat())
-                            .longitud(ubiInputDTO.getLon())
-                            .localidad(localidad)
-                            .build());
-                }));
-    }
-
 }

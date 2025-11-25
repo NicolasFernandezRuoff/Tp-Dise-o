@@ -17,6 +17,7 @@ import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -31,6 +32,14 @@ public class DinamicaController implements IDinamicaController {
 
     public DinamicaController(IDinamicaService dinamicaService) {
         this.dinamicaService = dinamicaService;
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    @GetMapping("{idFuente}/usuarios/{idAdmin}/solicitudes-gestionadas")
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(@PathVariable Long idAdmin,
+                                                                                         @PathVariable String idFuente) {
+        return this.dinamicaService.obtenerSolicitudesModificacionGestionadasPor(idAdmin);
     }
 
     @PreAuthorize("permitAll()")
@@ -79,9 +88,7 @@ public class DinamicaController implements IDinamicaController {
             }
         }
         
-        // Si no hay autenticación, retornar lista vacía (para "Mis Hechos" requiere autenticación)
-        System.out.println("=== [DINÁMICA CONTROLLER] No hay autenticación. Retornando lista vacía.");
-        return Flux.empty();
+        return dinamicaService.obtenerHechos(fechaActualizacion);
     }
 
     @PreAuthorize("permitAll()")
@@ -113,7 +120,7 @@ public class DinamicaController implements IDinamicaController {
         System.out.println("HechoInputDTO parseado: " + hecho);
         System.out.println("  - Título: " + hecho.getTitulo());
         System.out.println("  - Descripción: " + (hecho.getDescripcion() != null ? hecho.getDescripcion().substring(0, Math.min(50, hecho.getDescripcion().length())) + "..." : "null"));
-        System.out.println("  - Categoría: " + (hecho.getCategoria() != null ? hecho.getCategoria().getCategoria() : "null"));
+        System.out.println("  - Categoría: " + (hecho.getCategoria() != null ? hecho.getCategoria() : "null"));
         System.out.println("  - ID Contribuyente recibido: " + hecho.getIdContribuyente());
         System.out.println("  - Fecha Acontecimiento: " + hecho.getFechaAcontecimiento());
         
@@ -226,22 +233,23 @@ public class DinamicaController implements IDinamicaController {
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<SolicitudDeModificacionDTO> crearSolicitud(
             @PathVariable Long idFuente,
-            @RequestBody SolicitudDeModificacionDTO solicitud
+            @RequestBody SolicitudDeModificacionDTO solicitud,
+            Authentication authentication
     ){
         System.out.println("Solicitud que llego " + solicitud);
-        return this.dinamicaService.generarSolicitud(solicitud);
+        return this.dinamicaService.generarSolicitud(solicitud, obtenerIdDeUsuario(authentication));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @Override
     @GetMapping("{idFuente}/solicitudes")
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(
-            @PathVariable Long idFuente,
-            @RequestParam Long idAdministrador
+            @PathVariable Long idFuente
     ){
-        return this.dinamicaService.obtenerSolicitudes(idAdministrador);
+        return this.dinamicaService.obtenerSolicitudes();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @Override
     @GetMapping("{idFuente}/solicitudes/contribuyente/{idContribuyente}")
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPorContribuyente(
@@ -279,9 +287,9 @@ public class DinamicaController implements IDinamicaController {
     public Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(
             @PathVariable Long idFuente,
             @PathVariable Long idSolicitud,
-            @RequestParam Long idAdministrador
+            Authentication authentication
     ){
-        return this.dinamicaService.aceptarSolicitudes(idAdministrador, idSolicitud);
+        return this.dinamicaService.aceptarSolicitudes(obtenerIdDeUsuario(authentication), idSolicitud);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -291,9 +299,9 @@ public class DinamicaController implements IDinamicaController {
     public Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(
             @PathVariable Long idFuente,
             @PathVariable Long idSolicitud,
-            @RequestParam Long idAdministrador
+            Authentication authentication
     ){
-        return this.dinamicaService.rechazarSolicitudes(idAdministrador, idSolicitud);
+        return this.dinamicaService.rechazarSolicitudes(obtenerIdDeUsuario(authentication), idSolicitud);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -303,10 +311,10 @@ public class DinamicaController implements IDinamicaController {
     public Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(
             @PathVariable Long idFuente,
             @PathVariable Long idSolicitud,
-            @RequestParam Long idAdministrador,
-            @RequestBody SolicitudDeModificacionDTO solicitudSugerida
+            @RequestBody SolicitudDeModificacionDTO solicitudSugerida,
+            Authentication authentication
     ){
-        return this.dinamicaService.aceptarSolicitudesConSugerencia(idAdministrador, idSolicitud, solicitudSugerida);
+        return this.dinamicaService.aceptarSolicitudesConSugerencia(obtenerIdDeUsuario(authentication), idSolicitud, solicitudSugerida);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -400,5 +408,9 @@ public class DinamicaController implements IDinamicaController {
         }).subscribeOn(reactor.core.scheduler.Schedulers.boundedElastic());
     }
 
+    private Long obtenerIdDeUsuario(Authentication authentication) {
+        JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
+        return (Long) token.getTokenAttributes().get("id");
+    }
 
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.solicitudes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud.SolicitudDeEliminacion;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ISolicitudRepository;
 import org.springframework.context.annotation.Profile;
@@ -50,5 +51,8 @@ public class SolicitudRepository implements ISolicitudRepository {
 
     @Override
     public Flux<SolicitudDeEliminacion> findAllByIdContribuyente(Long idContribuyente) { return null; }
+
+    @Override
+    public Flux<SolicitudDeEliminacion> findByEstadoActual(EstadoSolicitud estado) {return null;}
 
 }

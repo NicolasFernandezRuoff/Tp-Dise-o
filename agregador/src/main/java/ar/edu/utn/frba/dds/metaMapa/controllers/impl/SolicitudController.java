@@ -135,6 +135,6 @@ public class SolicitudController implements ISolicitudController {
     @Override
     @GetMapping(PATH_SOLICITUDES + "/admin/{idAdmin}")
     public Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(@PathVariable Long idAdmin) {
-        return solicitudService.findByAdmin(idAdmin);
+        return null; // tODO:VER
     }
 }

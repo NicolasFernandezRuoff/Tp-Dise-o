@@ -4,16 +4,15 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.UserRegisterOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.CambioEstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.EstadoModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.HechoPropuesto;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.ErrorDeAcceso;
 import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.errors.RecursoNoEnocontrado;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IContribuyentesRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.IHechosRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ISolicitudesRepository;
-import ar.edu.utn.frba.dds.metaMapa.models.repositories.JpaCategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.ContribuyenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.HechoInputDTO;
@@ -40,24 +39,31 @@ import java.util.Optional;
 
 @Service
 public class DinamicaService implements IDinamicaService {
-    private IHechosRepository hechosRepository;
-    private IContribuyentesRepository contribuyentesRespository;
-    private ISolicitudesRepository solicitudesRepository;
-    private AgregacionPort webClientAgregacionAdapter;
-    private JpaCategoriaRepository categoriaRepository;
-    private ar.edu.utn.frba.dds.metaMapa.services.port.impl.WebClientAuthSSOAdapter webClientAuthSSOAdapter;
+    private final IHechosRepository hechosRepository;
+    private final IContribuyentesRepository contribuyentesRespository;
+    private final ISolicitudesRepository solicitudesRepository;
+    private final AgregacionPort webClientAgregacionAdapter;
+    private final ar.edu.utn.frba.dds.metaMapa.services.port.impl.WebClientAuthSSOAdapter webClientAuthSSOAdapter;
 
 
     public DinamicaService(
-            IHechosRepository hechosRepository, AgregacionPort webClientAgregacionAdapter, IContribuyentesRepository contribuyentesRespository, ISolicitudesRepository solicitudesRepository, JpaCategoriaRepository categoriaRepository, ar.edu.utn.frba.dds.metaMapa.services.port.impl.WebClientAuthSSOAdapter webClientAuthSSOAdapter) {
+            IHechosRepository hechosRepository,
+            AgregacionPort webClientAgregacionAdapter,
+            IContribuyentesRepository contribuyentesRespository,
+            ISolicitudesRepository solicitudesRepository,
+            ar.edu.utn.frba.dds.metaMapa.services.port.impl.WebClientAuthSSOAdapter webClientAuthSSOAdapter) {
         this.hechosRepository = hechosRepository;
         this.contribuyentesRespository = contribuyentesRespository;
         this.webClientAgregacionAdapter = webClientAgregacionAdapter;
         this.solicitudesRepository = solicitudesRepository;
-        this.categoriaRepository = categoriaRepository;
         this.webClientAuthSSOAdapter = webClientAuthSSOAdapter;
     }
 
+    @Override
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(Long idAdmin) {
+        return this.solicitudesRepository.findByAdministradorInvolucrado(idAdmin)
+                .map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
+    }
 
     @Override
     public Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion) {
@@ -109,8 +115,8 @@ public class DinamicaService implements IDinamicaService {
                         Hecho hecho = MapperDinamica.hechoDTOToHecho(hechoDTO, idContribuyente, hechoDTO.getCategoria());
                         System.out.println("=== [DINÁMICA SERVICE] Guardando hecho en BD ===");
                         System.out.println("  - Título: " + hecho.getTitulo());
-                        System.out.println("  - Categoría: " + hecho.getCategoria().getDescripcion());
-                        System.out.println("  - ID de categoría: " + hecho.getCategoria().getIdCategoria());
+                        System.out.println("  - Categoría: " + hecho.getCategoria());
+                        System.out.println("  - ID de categoría: " + hecho.getCategoria());
                         System.out.println("  - ID Contribuyente (auth-sso): " + (hecho.getIdContribuyente() != null ? hecho.getIdContribuyente() : "ANÓNIMO"));
 
                         return this.hechosRepository.guardar(hecho)
@@ -185,45 +191,58 @@ public class DinamicaService implements IDinamicaService {
                 });
     }
 
-    @Override
-    public Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitudDeModificacionDTO) {
+    public Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitudDeModificacionDTO, Long idAdmin) {
+
         return hechosRepository.buscarHechoPorId(solicitudDeModificacionDTO.getIdHecho())
                 .flatMap(hecho -> {
+
                     Long idContribuyenteSolicitud = solicitudDeModificacionDTO.getSolicitudDehecho().getIdContribuyente();
-                    Long idContribuyenteHecho = hecho.getIdContribuyente(); // ID del usuario de auth-sso
+                    Long idContribuyenteHecho = hecho.getIdContribuyente();
 
                     if (idContribuyenteHecho == null || !idContribuyenteHecho.equals(idContribuyenteSolicitud)) {
-                        return Mono.error(new ErrorDeAcceso("no se puede solicitar una modificacion del hecho con id: "
-                                + hecho.getId() + " dado que el contribuyente con id: "
-                                + idContribuyenteSolicitud + " no es el creador del mismo"));
+                        return Mono.error(new ErrorDeAcceso(
+                                "no se puede solicitar una modificacion del hecho con id: "
+                                        + hecho.getId() + " dado que el contribuyente con id: "
+                                        + idContribuyenteSolicitud + " no es el creador del mismo"
+                        ));
                     }
 
                     return this.validadModificacion(solicitudDeModificacionDTO)
                             .then(Mono.defer(() -> {
+
                                 SolicitudDeModificacion solicitud =
                                         MapperDinamica.solicitudDeModificacionDTOToSolicitudDeModificacion(
-                                                solicitudDeModificacionDTO, hecho
+                                                solicitudDeModificacionDTO,
+                                                hecho
                                         );
-                                solicitud.setEstado(EstadoModificacion.PENDIENTE);
-                                Mono<SolicitudDeModificacionDTO> soliModificacionDTO = this.solicitudesRepository.generarSolicitud(solicitud).map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
 
-                                return soliModificacionDTO.map(s -> {
-                                    s.setIdModificacion(solicitud.getIdSolicitud());
-                                    return s;
-                                });
+                                return this.solicitudesRepository.generarSolicitud(solicitud)
+                                        .flatMap(s -> {
+                                            CambioEstadoSolicitud cambioEstado = CambioEstadoSolicitud.builder()
+                                                    .idAdministrador(idAdmin)
+                                                    .solicitud(s)
+                                                    .estado(EstadoModificacion.PENDIENTE)
+                                                    .fecha(LocalDateTime.now())
+                                                    .build();
+
+                                            s.agregarCambioDeEstado(cambioEstado);
+                                            return this.solicitudesRepository.generarSolicitud(s);
+                                        })
+                                        .map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO)
+                                        .map(dto -> {
+                                            dto.setId(solicitud.getId());
+                                            return dto;
+                                        });
+
                             }));
                 });
     }
 
 
     @Override
-    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador) {
-        if (this.esAdministrador(idAdministrador)) {
-            Flux<SolicitudDeModificacion> solicitud = this.solicitudesRepository.obtenerSolicitudes();
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudes() { // Solo solicitudes pendientes
+            Flux<SolicitudDeModificacion> solicitud = this.solicitudesRepository.obtenerSolicitudes().filter(s -> s.estadoReciente().getEstado() == EstadoModificacion.PENDIENTE );
             return solicitud.map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
-        } else {
-            throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
-        }
     }
 
     @Override
@@ -234,18 +253,15 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idSolicitud){
-        if (this.esAdministrador(idAdministrador)) {
             Mono<SolicitudDeModificacion> solicitud =  this.solicitudesRepository.buscarSolicitudPorId(idSolicitud);
             return solicitud
-                    .map(solitud -> {
-                        SolicitudDeModificacionDTO dto = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud);
-                        dto.setIdModificacion(idSolicitud);
+                    .map(s -> {
+                        SolicitudDeModificacionDTO dto = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(s);
+                        dto.setId(idSolicitud);
+                        dto.setIdContribuyente(s.getIdContribuyente());
                         return dto;
                     })
                     .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " , idSolicitud)));
-        } else {
-            throw new ErrorDeAcceso("Solo los adminitradores pueden acceder aqui");
-        }
     }
 
     @Override
@@ -258,7 +274,7 @@ public class DinamicaService implements IDinamicaService {
                             sol.getHechoAModificar().getIdContribuyente() != null &&
                             sol.getHechoAModificar().getIdContribuyente().equals(idContribuyente)) {
                         SolicitudDeModificacionDTO dto = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(sol);
-                        dto.setIdModificacion(idSolicitud);
+                        dto.setId(idSolicitud);
                         return Mono.just(dto);
                     } else {
                         return Mono.error(new ErrorDeAcceso("La solicitud no pertenece al contribuyente"));
@@ -269,9 +285,6 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idAdministrador, Long idSolicitud) {
-        if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
-            return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
-        }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada", idSolicitud));
@@ -282,49 +295,37 @@ public class DinamicaService implements IDinamicaService {
                         this.hechosRepository.buscarHechoPorId(solicitud.getIdHecho().getId())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
                                     // Buscar la categoría existente antes de sobreescribir
-                                    String descripcionCategoria = solicitud.getHechoAModificar().getCategoria();
-                                    return Mono.fromCallable(() -> {
-                                                // Primero intentar búsqueda exacta
-                                                Optional<Categoria> categoriaExistente = categoriaRepository.findByDescripcion(descripcionCategoria);
-                                                if (categoriaExistente.isEmpty()) {
-                                                    // Si no se encuentra, intentar búsqueda case-insensitive y sin espacios
-                                                    categoriaExistente = categoriaRepository.findByDescripcionIgnoreCaseAndTrim(descripcionCategoria);
-                                                }
+                                    String categoria = solicitud.getHechoAModificar().getCategoria();
 
-                                                if (categoriaExistente.isPresent()) {
-                                                    return categoriaExistente.get();
-                                                } else {
-                                                    throw new RuntimeException("La categoría '" + descripcionCategoria + "' no existe en la base de datos. Las categorías deben estar precargadas.");
-                                                }
-                                            })
-                                            .subscribeOn(Schedulers.boundedElastic())
-                                            .flatMap(categoria -> {
-                                                if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
-                                                    return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
-                                                }
+                                    if (!solicitud.estadoReciente().getEstado().equals(EstadoModificacion.PENDIENTE)) {
+                                        return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
+                                    }
 
-                                                Hecho hechoModificado = MapperDinamica.sobreescribirHechoConCategoria(hechoOriginal, solicitud.getHechoAModificar(), hechoOriginal.getIdContribuyente(), categoria);
-                                                this.hechosRepository.actualizarHecho(hechoModificado);
+                                    Hecho hechoModificado = MapperDinamica.sobreescribirHechoConCategoria(hechoOriginal, solicitud.getHechoAModificar(), hechoOriginal.getIdContribuyente(), categoria);
+                                    this.hechosRepository.actualizarHecho(hechoModificado);
 
-                                                // Marcar la solicitud como aceptada
-                                                solicitud.setEstado(EstadoModificacion.ACEPTADO);
+                                    CambioEstadoSolicitud cambioEstado = CambioEstadoSolicitud.builder()
+                                            .idAdministrador(idAdministrador)
+                                            .solicitud(solicitud)
+                                            .estado(EstadoModificacion.ACEPTADO)
+                                            .fecha(LocalDateTime.now())
+                                            .build();
 
-                                                Mono<SolicitudDeModificacionDTO> soliModificacionDTO = this.solicitudesRepository.generarSolicitud(solicitud).map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
+                                    // Marcar la solicitud como aceptada
+                                    solicitud.agregarCambioDeEstado(cambioEstado);
 
-                                                return soliModificacionDTO.map(s -> {
-                                                    s.setIdModificacion(solicitud.getIdSolicitud());
-                                                    return s;
-                                                });
-                                            });
+                                    Mono<SolicitudDeModificacionDTO> soliModificacionDTO = this.solicitudesRepository.generarSolicitud(solicitud).map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
+
+                                    return soliModificacionDTO.map(s -> {
+                                        s.setId(solicitud.getId());
+                                        return s;
+                                    });
                                 })
                 );
     }
 
     @Override
     public Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idAdministrador, Long idSolicitud){
-        if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
-            return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
-        }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada", idSolicitud));
@@ -332,15 +333,23 @@ public class DinamicaService implements IDinamicaService {
 
         return this.solicitudesRepository.buscarSolicitudPorId(idSolicitud)
                 .flatMap(solicitud -> {
-                    if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
+                    if (!solicitud.estadoReciente().getEstado().equals(EstadoModificacion.PENDIENTE)) {
                         return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
                     }
-                    solicitud.setEstado(EstadoModificacion.RECHAZADO);
+
+                    CambioEstadoSolicitud cambioEstado = CambioEstadoSolicitud.builder()
+                            .idAdministrador(idAdministrador)
+                            .solicitud(solicitud)
+                            .estado(EstadoModificacion.RECHAZADO)
+                            .fecha(LocalDateTime.now())
+                            .build();
+
+                    solicitud.agregarCambioDeEstado(cambioEstado);
 
                     Mono<SolicitudDeModificacionDTO> soliModificacionDTO = this.solicitudesRepository.generarSolicitud(solicitud).map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
 
                     return soliModificacionDTO.map(s -> {
-                        s.setIdModificacion(solicitud.getIdSolicitud());
+                        s.setId(solicitud.getId());
                         return s;
                     });
                 });
@@ -348,9 +357,6 @@ public class DinamicaService implements IDinamicaService {
 
     @Override
     public Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idAdministrador, Long idSolicitud, SolicitudDeModificacionDTO solicitudSugerida){
-        if (!this.esAdministrador(idAdministrador)) { // Caso no es administrador
-            return Mono.error(new ErrorDeAcceso("Solo los administradores pueden acceder aquí"));
-        }
 
         if (!this.solicitudesRepository.esValidaLaSolicitud(idSolicitud)) { // Caso la solicitud no existe en el sistema
             return Mono.error(new RecursoNoEnocontrado("Solicitud no encontrada", idSolicitud));
@@ -361,56 +367,47 @@ public class DinamicaService implements IDinamicaService {
                         this.hechosRepository.buscarHechoPorId(solicitud.getIdHecho().getId())
                                 .flatMap(hechoOriginal -> { // Hecho DTO
 
-                                    if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
+                                    if (!solicitud.estadoReciente().getEstado().equals(EstadoModificacion.PENDIENTE)) {
                                         return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
                                     }
 
                                     // Buscar la categoría de la sugerencia del administrador
-                                    String descripcionCategoria = solicitudSugerida.getSolicitudDehecho().getCategoria().getCategoria();
-                                    return Mono.fromCallable(() -> {
-                                                // Primero intentar búsqueda exacta
-                                                Optional<Categoria> categoriaExistente = categoriaRepository.findByDescripcion(descripcionCategoria);
-                                                if (categoriaExistente.isEmpty()) {
-                                                    // Si no se encuentra, intentar búsqueda case-insensitive y sin espacios
-                                                    categoriaExistente = categoriaRepository.findByDescripcionIgnoreCaseAndTrim(descripcionCategoria);
-                                                }
+                                    String categoria = solicitudSugerida.getSolicitudDehecho().getCategoria();
 
-                                                if (categoriaExistente.isPresent()) {
-                                                    return categoriaExistente.get();
-                                                } else {
-                                                    throw new RuntimeException("La categoría '" + descripcionCategoria + "' no existe en la base de datos. Las categorías deben estar precargadas.");
-                                                }
-                                            })
-                                            .subscribeOn(Schedulers.boundedElastic())
-                                            .flatMap(categoria -> {
-                                                if (!solicitud.getEstado().equals(EstadoModificacion.PENDIENTE)) {
-                                                    return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
-                                                }
+                                    if (!solicitud.estadoReciente().getEstado().equals(EstadoModificacion.PENDIENTE)) {
+                                        return Mono.error(new ErrorDeAcceso("La solicitud ya fue revisada"));
+                                    }
 
-                                                // Convertir HechoInputDTO a HechoPropuesto
-                                                HechoPropuesto hechoPropuestoSugerido = MapperDinamica.hechoInputDTOToHechoPropuesto(solicitudSugerida.getSolicitudDehecho());
+                                    // Convertir HechoInputDTO a HechoPropuesto
+                                    HechoPropuesto hechoPropuestoSugerido = MapperDinamica.hechoInputDTOToHechoPropuesto(solicitudSugerida.getSolicitudDehecho());
 
-                                                // Usar la sugerencia del administrador en lugar de la solicitud original
-                                                Hecho hechoModificado = MapperDinamica.sobreescribirHechoConCategoria(hechoOriginal, hechoPropuestoSugerido, hechoOriginal.getIdContribuyente(), categoria);
-                                                this.hechosRepository.actualizarHecho(hechoModificado);
+                                    // Usar la sugerencia del administrador en lugar de la solicitud original
+                                    Hecho hechoModificado = MapperDinamica.sobreescribirHechoConCategoria(hechoOriginal, hechoPropuestoSugerido, hechoOriginal.getIdContribuyente(), categoria);
+                                    this.hechosRepository.actualizarHecho(hechoModificado);
 
-                                                // Marcar la solicitud como aceptada
-                                                solicitud.setEstado(EstadoModificacion.ACEPTADO_CON_SUGERENCIA);
+                                    CambioEstadoSolicitud cambioEstado = CambioEstadoSolicitud.builder()
+                                            .idAdministrador(idAdministrador)
+                                            .solicitud(solicitud)
+                                            .estado(EstadoModificacion.ACEPTADO_CON_SUGERENCIA)
+                                            .fecha(LocalDateTime.now())
+                                            .build();
 
-                                                Mono<SolicitudDeModificacionDTO> soliModificacionDTO = this.solicitudesRepository.generarSolicitud(solicitud).map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
+                                    // Marcar la solicitud como aceptada
+                                    solicitud.agregarCambioDeEstado(cambioEstado);
 
-                                                return soliModificacionDTO.map(s -> {
-                                                    s.setIdModificacion(solicitud.getIdSolicitud());
-                                                    return s;
-                                                });
-                                            });
+                                    Mono<SolicitudDeModificacionDTO> soliModificacionDTO = this.solicitudesRepository.generarSolicitud(solicitud).map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
+
+                                    return soliModificacionDTO.map(s -> {
+                                        s.setId(solicitud.getId());
+                                        return s;
+                                    });
                                 })
                 );
     }
 
     private Mono<List<String>> mapearImagenAUrl(List<FilePart> imagenes) {
         Path pathProyecto = Paths.get("").toAbsolutePath();
-        Path directorioImagenes = pathProyecto.resolve("gestionUsuario/src/main/resources/static/img");
+        Path directorioImagenes = pathProyecto.resolve("frontend/src/main/resources/static/img");
 
         try {
             Files.createDirectories(directorioImagenes); // Asegura que exista
@@ -447,12 +444,7 @@ public class DinamicaService implements IDinamicaService {
         }
 
         if(!this.hechosRepository.existeUnHechoConId(idHecho)) {
-            return Mono.error(new RecursoNoEnocontrado("El hecho no existe", solicitud.getIdModificacion()));
-        }
-
-        // Validar si ya existe una solicitud pendiente para este hecho
-        if(this.solicitudesRepository.existeSolicitudPendienteParaHecho(idHecho)) {
-            return Mono.error(new ErrorDeAcceso("Ya existe una solicitud de modificación pendiente para este hecho"));
+            return Mono.error(new RecursoNoEnocontrado("El hecho no existe", solicitud.getIdHecho()));
         }
 
         return this.hechosRepository.buscarHechoPorId(idHecho)

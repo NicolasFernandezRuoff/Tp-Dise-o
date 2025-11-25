@@ -6,6 +6,7 @@ import io.sentry.Sentry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.ClientResponse;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -27,23 +28,38 @@ public abstract class FuenteHechosAdapter {
                     .baseUrl(baseUrl)
                     .build();
 
-            System.out.println(baseUrl + resourcePath );
+            String fullPath = resourcePath + "/hechos";
+            System.out.println(baseUrl + fullPath);
 
-            return webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(resourcePath + "/hechos")
-                            .queryParam("lastUpdate", lastUpdate)
-                            .build())
+            WebClient.RequestHeadersSpec<?> request = webClient.get().uri(uriBuilder -> {
+                uriBuilder.path(fullPath);
+                if (lastUpdate != null) {
+                    uriBuilder.queryParam("lastUpdate", lastUpdate);
+                }
+                return uriBuilder.build();
+            });
+
+            return request
                     .retrieve()
+                    .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(), this::manejarErrorHttp)
                     .bodyToFlux(HechoInputDTO.class)
                     .timeout(FUENTE_TIMEOUT)
                     .collectList()
                     .block(FUENTE_TIMEOUT);
         } catch (Exception e) {
-            logger.error("Ocurrió un error al utilizar el Adapter de Fuentes");
+            logger.error("Ocurrió un error al utilizar el Adapter de Fuentes: {}", e.getMessage());
             Sentry.captureException(e);
             throw new RuntimeException("Error al obtener los hechos de la API", e);
         }
     }
-}
 
+    private reactor.core.publisher.Mono<? extends Throwable> manejarErrorHttp(ClientResponse response) {
+        return response.bodyToMono(String.class)
+                .defaultIfEmpty("")
+                .flatMap(body -> {
+                    String mensaje = String.format("HTTP %d al consumir la fuente. Body: %s", response.statusCode().value(), body);
+                    logger.error(mensaje);
+                    return reactor.core.publisher.Mono.error(new RuntimeException(mensaje));
+                });
+    }
+}

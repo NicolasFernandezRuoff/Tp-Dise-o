@@ -1,17 +1,10 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.EstadoModificacion;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ISolicitudesService;
-import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,12 +25,12 @@ import java.util.List;
 @RequestMapping("/hechos")
 @RequiredArgsConstructor
 public class HechoController {
-
     private final IColeccionService coleccionesService;
     private final IHechoService hechosService;
     private final ICategoriaService categoriaService;
-    private final IContribuyenteService contribuyenteService;
     private final ISolicitudesService solicitudesService;
+    private final IUbicacionService ubicacionService;
+    private final IUsuarioService usuarioService;
 
     @GetMapping("/cargaDeHechos")
     public String mostrarFormularioCarga(Model model) {
@@ -46,18 +40,16 @@ public class HechoController {
             List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
             System.out.println("Categorías obtenidas: " + categorias.size());
             model.addAttribute("categorias", categorias);
-            
-            List<ColeccionDTO> colecciones = coleccionesService.buscarTodas(null);
-            System.out.println("Colecciones obtenidas: " + colecciones.size());
-            colecciones.forEach(c -> System.out.println("  - ID: " + c.getId() + ", Título: " + c.getTitulo()));
-            model.addAttribute("colecciones", colecciones);
-            
-            System.out.println("Formulario cargado con " + categorias.size() + " categorías y " + colecciones.size() + " colecciones");
+
+            List<ProvinciaDTO> provincias = ubicacionService.getProvincias();
+            System.out.println("Provincias obtenidas: " + provincias.size());
+            model.addAttribute("provincias", provincias);
+
         } catch (Exception error) {
             System.err.println(" Error al cargar formulario: " + error.getMessage());
             error.printStackTrace();
             model.addAttribute("categorias", java.util.Collections.emptyList());
-            model.addAttribute("colecciones", java.util.Collections.emptyList());
+            model.addAttribute("provincias", java.util.Collections.emptyList());
         }
         
         return "cargaDeHechos";
@@ -67,44 +59,37 @@ public class HechoController {
     public String registrarNuevoHecho(
             @ModelAttribute HechoInputDTO hechoInputDTO,
             @RequestParam("imagenes") List<MultipartFile> fotos,
-            @RequestParam(value = "coleccion.nombre", required = false) String nombreColeccion,
-            Authentication authentication
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
         System.out.println("=== [GESTIÓN USUARIO] Registrar Nuevo Hecho ===");
         System.out.println("HechoInputDTO recibido: " + hechoInputDTO);
-        System.out.println("Nombre de colección recibido: '" + nombreColeccion + "'");
         System.out.println("Cantidad de imágenes: " + (fotos != null ? fotos.size() : 0));
-        
+
         try {
-            String email = AuthenticationUtils.obtenerEmail(authentication);
-            System.out.println("Email del usuario autenticado: " + email);
-            
+            System.out.println("EMAIL!:" +authentication.getName());
             Long idContribuyente = null;
-            if (email != null) {
-                var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-                if (contribuyenteDTO != null) {
-                    System.out.println("Contribuyente encontrado: ID=" + contribuyenteDTO.getIdContribuyente() + ", Email=" + contribuyenteDTO.getEmail());
-                    idContribuyente = contribuyenteDTO.getIdContribuyente();
-                } else {
-                    System.out.println("No se encontró contribuyente para el email: " + email);
-                }
+            if (authentication.getName() != null) {
+                idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
+                System.out.println("idContribuyente: " + idContribuyente);
             } else {
                 System.out.println("Usuario anónimo - guardando hecho sin contribuyente");
             }
 
             hechosService.guardarHecho(hechoInputDTO, fotos, idContribuyente);
             System.out.println(" [GESTIÓN USUARIO] Hecho guardado exitosamente");
-            
-            if (nombreColeccion != null && !nombreColeccion.trim().isEmpty()) {
-                System.out.println(" [GESTIÓN USUARIO] ATENCIÓN: Se recibió colección '" + nombreColeccion + "' pero no se procesa aún");
-            }
-            
+
             return "redirect:/?hechoCreado=true";
 
         } catch (Exception ex) {
-            System.err.println(" [GESTIÓN USUARIO] Error al registrar hecho: " + ex.getMessage());
             ex.printStackTrace();
-            return "redirect:/error/500";
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje",
+                    "Debes estar logeado para poder cargar hechos.");
+
+            return "redirect:/cargaDeHechos";
         }
     }
 
@@ -127,15 +112,18 @@ public class HechoController {
             hecho.setFechaAcontecimiento(fechaHora.toString());
         }
 
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email != null) {
+        System.out.println("lLEGAMO?: ");
+
+        if (authentication.getName() != null) {
             try {
-                var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-                if (contribuyenteDTO != null) {
-                    solicitudDeModificacionDTO.getSolicitudDehecho()
-                            .setIdContribuyente(contribuyenteDTO.getIdContribuyente());
+                Long idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
+                System.out.println("TAMO?: " + idcontribuyenteDTO);
+                if (idcontribuyenteDTO != null) {
+                    System.out.println("idcontribuyenteDTO: " + idcontribuyenteDTO);
+                    solicitudDeModificacionDTO.setIdContribuyente(idcontribuyenteDTO);
+                    solicitudDeModificacionDTO.getSolicitudDehecho().setIdContribuyente(idcontribuyenteDTO);
                     solicitudesService.crearSolicitudDeModificacion(solicitudDeModificacionDTO);
-                    return "redirect:/";
+                    return "redirect:/solicitudes/mis-solicitudes?success=creada";
                 }
             } catch (Exception e) {
                 System.err.println("Error al crear solicitud de modificación: " + e.getMessage());
@@ -148,8 +136,7 @@ public class HechoController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/mis-hechos")
     public String misHechos(Model model, Authentication authentication) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
+        if (authentication.getName() == null) {
             return "redirect:/login";
         }
 
@@ -157,10 +144,9 @@ public class HechoController {
             // El servicio de hechos ya llama directamente al agregador que busca el contribuyente por email del JWT
             // No necesitamos buscar el contribuyente aquí, el agregador lo hace automáticamente
             System.out.println("=== [FRONTEND CONTROLLER] Obteniendo mis hechos ===");
-            System.out.println("  - Email del usuario: " + email);
             
-            // Pasamos null como ID porque el servicio ya no lo usa, el agregador obtiene el email del JWT
-            List<HechoOutputDTO> hechos = hechosService.obtenerHechosPorContribuyente(null);
+           Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
+            List<HechoOutputDTO> hechos = hechosService.obtenerHechosPorContribuyente(idContribuyente);
             
             System.out.println("  - Hechos obtenidos: " + (hechos != null ? hechos.size() : 0));
             
@@ -190,14 +176,13 @@ public class HechoController {
             Model model,
             Authentication authentication
     ) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
+        if (authentication.getName() == null) {
             return "redirect:/login";
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            Long idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
+            if (idcontribuyenteDTO == null) {
                 return "redirect:/error/404";
             }
 
@@ -206,7 +191,7 @@ public class HechoController {
                 return "redirect:/error/404";
             }
 
-            if (!hecho.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente())) {
+            if (!hecho.getIdContribuyente().equals(idcontribuyenteDTO)) {
                 return "redirect:/error/403";
             }
 
@@ -249,8 +234,8 @@ public class HechoController {
             Model model,
             Authentication authentication
     ) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
+
+        if (authentication.getName() == null) {
             return "redirect:/login";
         }
 
@@ -262,12 +247,12 @@ public class HechoController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            var idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
+            if (idcontribuyenteDTO == null) {
                 return "redirect:/error/404";
             }
 
-            var solicitud = solicitudesService.buscarSolicitudPorIdComoAdmin(solicitudId, contribuyenteDTO.getIdContribuyente());
+            var solicitud = solicitudesService.buscarSolicitudPorIdComoAdmin(solicitudId, idcontribuyenteDTO);
             if (solicitud == null) {
                 return "redirect:/error/404";
             }
@@ -308,14 +293,16 @@ public class HechoController {
             @RequestParam("imagenes") List<MultipartFile> fotos,
             Authentication authentication
     ) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
+
+        System.out.println("En la funcion de actualizarHecho !!!");
+
+        if (authentication.getName() == null) {
             return "redirect:/login";
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            var idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
+            if (idcontribuyenteDTO == null) {
                 return "redirect:/error/404";
             }
 
@@ -324,7 +311,7 @@ public class HechoController {
                 return "redirect:/error/404";
             }
 
-            if (!hecho.getIdContribuyente().equals(contribuyenteDTO.getIdContribuyente())) {
+            if (!hecho.getIdContribuyente().equals(idcontribuyenteDTO)) {
                 return "redirect:/error/403";
             }
 
@@ -332,14 +319,23 @@ public class HechoController {
                 return "redirect:/hechos/mis-hechos?error=tiempoExpirado";
             }
 
-            hechoActualizado.setIdContribuyente(contribuyenteDTO.getIdContribuyente());
+            hechoActualizado.setIdContribuyente(idcontribuyenteDTO);
+            HechoInputDTO hechoActualizadoMergeado =  this.hechosService.actualizarHechosConCamposNuevos(hechoActualizado, hecho);
+
+            CambioEstadoDinamica cambioEstadoDinamica = new CambioEstadoDinamica(EstadoModificacion.PENDIENTE, LocalDateTime.now());
+
             
             SolicitudDeModificacionDTO solicitudDTO = SolicitudDeModificacionDTO.builder()
-                    .idHecho(idHecho)
-                    .solicitudDehecho(hechoActualizado)
-                    .estado(EstadoModificacion.PENDIENTE)
+                    .idHecho(hecho.getIdHechoExterno())
+                    .solicitudDehecho(hechoActualizadoMergeado)
+                    .cambioEstado(cambioEstadoDinamica)
+                    .idContribuyente(idcontribuyenteDTO)
                     .build();
-            
+
+            System.out.println("hechoActualizado" + hechoActualizado);
+            System.out.println("hecho" + hecho);
+            System.out.println("Solicitud de hechos" + solicitudDTO);
+
             solicitudesService.crearSolicitudDeModificacion(solicitudDTO);
             return "redirect:/hechos/mis-hechos?success=solicitudCreada";
         } catch (Exception error) {
@@ -357,8 +353,7 @@ public class HechoController {
             @RequestParam("imagenes") List<MultipartFile> fotos,
             Authentication authentication
     ) {
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
+        if (authentication.getName() == null) {
             return "redirect:/login";
         }
 
@@ -370,30 +365,32 @@ public class HechoController {
         }
 
         try {
-            var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-            if (contribuyenteDTO == null) {
+            Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
+            if (idContribuyente == null) {
                 return "redirect:/error/404";
             }
 
-            var solicitudOriginal = solicitudesService.buscarSolicitudPorIdComoAdmin(solicitudId, contribuyenteDTO.getIdContribuyente());
+            var solicitudOriginal = solicitudesService.buscarSolicitudPorIdComoAdmin(solicitudId, idContribuyente);
             if (solicitudOriginal == null) {
                 return "redirect:/error/404";
             }
 
+            CambioEstadoDinamica cambioEstadoDinamica = new CambioEstadoDinamica(EstadoModificacion.ACEPTADO_CON_SUGERENCIA, LocalDateTime.now());
+
             hechoActualizado.setIdContribuyente(solicitudOriginal.getSolicitudDehecho().getIdContribuyente());
-            
+
             SolicitudDeModificacionDTO solicitudConSugerencia = SolicitudDeModificacionDTO.builder()
                     .idHecho(solicitudOriginal.getIdHecho())
+                    .idContribuyente(idContribuyente)
                     .solicitudDehecho(hechoActualizado)
-                    .estado(EstadoModificacion.ACEPTADO_CON_SUGERENCIA)
-                    .build();
+                    .cambioEstado(cambioEstadoDinamica).build();
             
-            solicitudesService.aceptarConSugerencia(1L, solicitudId, contribuyenteDTO.getIdContribuyente(), solicitudConSugerencia);
-            return "redirect:/solicitudes/pendientes?success=aceptadoConSugerencia";
+            solicitudesService.aceptarConSugerencia(1L, solicitudId, idContribuyente, solicitudConSugerencia);
+            return "redirect:/solicitudes/modificacion/pendientes?success=aceptadoConSugerencia";
         } catch (Exception error) {
             System.err.println("Error al aceptar con sugerencia: " + error.getMessage());
             error.printStackTrace();
-            return "redirect:/solicitudes/pendientes?error=aceptarConSugerencia";
+            return "redirect:/solicitudes/modificacion/pendientes?error=aceptarConSugerencia";
         }
     }
 }

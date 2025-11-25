@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.config;
 
 import ar.edu.utn.frba.dds.metaMapa.providers.CustomAuthProvider;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.CustomOidcUserService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.OAuth2UserService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.CustomOidcUserService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.OAuth2UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -64,10 +64,20 @@ public class SecurityConfig {
                                 "/registration",
                                 "/css/**",
                                 "/js/**",
-                                "/images/**",
+                                "/img/**",
                                 "/error/**",
                                 "/mapa/**",
-                                "/colecciones"
+                                "/mapa",
+                                "/colecciones",
+                                "/hechos/cargaDeHechos", // Permite ver el formulario
+                                "/hechos",               // Permite enviar el POST del formulario
+                                "/hechos/**",
+                                "/api/internal/ubicacion/**",
+                                "/contactenos",
+                                "/colecciones/**",
+                                "/hechos/**",
+                                "/estadisticas/**",
+                                "/estadisticas"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

@@ -1,14 +1,17 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.CategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.impl.FuenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IContribuyenteService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IHechoService;
-import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.CategoriaService;
+import ar.edu.utn.frba.dds.metaMapa.service.impl.FuenteService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
+
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -18,9 +21,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Controller
-@RequestMapping("/colecciones")
+@RequestMapping()
 public class ColeccionController implements IColeccionController {
 
     private final IColeccionService coleccionService;
@@ -28,29 +33,40 @@ public class ColeccionController implements IColeccionController {
     private final FuenteService fuenteService;
     private final CategoriaService categoriaService;
     private final IHechoService hechoService;
-    private final IContribuyenteService contribuyenteService;
+    private final IUsuarioService usuarioService;
+    private final IUbicacionService ubicacionService;
 
     public ColeccionController(IColeccionService coleccionService,
-                               BasicModelColeccionProvider basicModelColeccionProvider, 
-                               FuenteService fuenteService, 
+                               BasicModelColeccionProvider basicModelColeccionProvider,
+                               FuenteService fuenteService,
                                CategoriaService categoriaService,
+                               IUbicacionService ubicacionService,
                                IHechoService hechoService,
-                               IContribuyenteService contribuyenteService) {
+                               IUsuarioService usuarioService) {
         this.coleccionService = coleccionService;
         this.basicModelColeccionProvider = basicModelColeccionProvider;
         this.fuenteService = fuenteService;
+        this.ubicacionService = ubicacionService;
         this.categoriaService = categoriaService;
         this.hechoService = hechoService;
-        this.contribuyenteService = contribuyenteService;
+        this.usuarioService = usuarioService;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("colecciones/{id}")
     public String verUnaColeccion(@PathVariable Long id,
                                   FiltroColeccionDTO filtros,
                                   Model model) {
-        ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
-        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
+        System.out.println("Filstros de colecciones " + filtros);
+
+        ColeccionSOLOPARAVIEWDTO coleccion = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
+        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo(), filtros);
         basicModelColeccionProvider.poblarModelConFiltros(model);
+        model.addAttribute("fuentes", fuenteService.obtenerFuentesPorColeccion(coleccion));
+        model.addAttribute("categorias", categoriaService.getAllCategorias());
+        model.addAttribute("provincias", ubicacionService.getProvincias());
+        model.addAttribute("municipios", new ArrayList<MunicipioDTO>());
+        model.addAttribute("localidades", new ArrayList<LocalidadDTO>());
+
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("hechos", hechos);
         model.addAttribute("param", filtros);
@@ -58,7 +74,7 @@ public class ColeccionController implements IColeccionController {
         return "coleccion";
     }
 
-    @PostMapping("/crear")
+    @PostMapping("colecciones/crear")
     @PreAuthorize("hasRole('ADMIN')")
     public String crear(ColeccionDTO nuevaColeccion, // El RedirectAttributes es para manejar errores
                         @RequestParam(value = "fuentesSeleccionadas", required = false) List<Long> fuentesSeleccionadas,
@@ -67,18 +83,21 @@ public class ColeccionController implements IColeccionController {
             System.out.println("IDs de fuentes seleccionadas: " + fuentesSeleccionadas);
 
             List<FuenteOutputAgregador> fuentesSeleccionadasDTO = fuenteService.obtenerFuentesSeleccionadas(fuentesSeleccionadas);
+            System.out.println("IDs de fuentes seleccionadas: " + fuentesSeleccionadasDTO);
+
+
             nuevaColeccion.setFuentes(fuentesSeleccionadasDTO);
 
             System.out.println("IDs de fuentes seleccionadas: " + nuevaColeccion);
             this.coleccionService.crearColeccion(nuevaColeccion);
 
-            redirectAttributes.addAttribute("alertaTipo", "success");
-            redirectAttributes.addAttribute("alertaMensaje", "Colección creada correctamente.");
-            return "redirect:/administrador?success=coleccionCreada";
+            redirectAttributes.addFlashAttribute("alertaTipo", "success");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Colección creada correctamente.");
+            return "redirect:/administrador";
         } catch (Exception e) {
             System.err.println("Error al crear coleccion: " + e.getMessage());
 
-            if(e.getMessage().contains("401") || e.getMessage().contains("403"))
+            if (e.getMessage().contains("401") || e.getMessage().contains("403"))
                 return "redirect:error/403";
 
             redirectAttributes.addFlashAttribute("alertaTipo", "danger");
@@ -89,7 +108,7 @@ public class ColeccionController implements IColeccionController {
     }
 
 
-    @GetMapping("/form-coleccion-nueva")
+    @GetMapping("colecciones/form-coleccion-nueva")
     public String formCreacion(Model model) {
         try {
             List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
@@ -98,9 +117,8 @@ public class ColeccionController implements IColeccionController {
             coleccion.setFuentes(new ArrayList<>());
             List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes();
             List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
-            
-            // Manejar posibles errores al obtener colecciones
-            List<ColeccionDTO> colecciones = new ArrayList<>();
+
+            List<ColeccionDTO> colecciones;
             try {
                 colecciones = this.coleccionService.buscarTodas(null);
                 if (colecciones == null) {
@@ -134,15 +152,13 @@ public class ColeccionController implements IColeccionController {
         }
     }
 
-    @GetMapping("/{idColeccion}/hecho/{idHecho}")
+    @GetMapping("/hechos/{idHecho}")
     public String verHecho(
-            @PathVariable Long idColeccion,
             @PathVariable Long idHecho,
             Model model,
             Authentication authentication
     ) {
         System.out.println("=== [COLECCION CONTROLLER] Ver Hecho en Colección ===");
-        System.out.println("ID Colección: " + idColeccion);
         System.out.println("ID Hecho: " + idHecho);
 
         try {
@@ -152,20 +168,18 @@ public class ColeccionController implements IColeccionController {
                 System.err.println("Hecho no encontrado: " + idHecho);
                 return "redirect:/error/404";
             }
-            
+
             // Obtener el ID del contribuyente actual solo si está autenticado
             // (para mostrar/ocultar botones de edición en la vista)
             Long idContribuyenteActual = null;
-            String email = AuthenticationUtils.obtenerEmail(authentication);
-            
-            if (email != null) {
-                try {
-                    var contribuyenteDTO = contribuyenteService.obtenerContribuyentePorEmail(email).block();
-                    if (contribuyenteDTO != null) {
-                        idContribuyenteActual = contribuyenteDTO.getIdContribuyente();
+
+            if (authentication != null) {
+                if (authentication.getName() != null) {
+                    try {
+                        idContribuyenteActual = usuarioService.obtenerIdUsuario(authentication.getName());
+                    } catch (Exception e) {
+                        System.err.println("Error al obtener contribuyente: " + e.getMessage());
                     }
-                } catch (Exception e) {
-                    System.err.println("Error al obtener contribuyente: " + e.getMessage());
                 }
             }
             
@@ -180,4 +194,110 @@ public class ColeccionController implements IColeccionController {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("colecciones/{id}/modificar")
+    public String modificarColeccion(
+            @PathVariable Long id,
+            Model model
+    ) {
+        ColeccionDTO coleccion = coleccionService.obtenerColeccionPorId(id);
+        List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
+        List<FuenteOutputAgregador> fuentes = this.fuenteService.obtenerTodasLasFuentes();
+
+        System.out.println("Fuente de la coleccion" + coleccion.getFuentes());
+        System.out.println("Fuentes" + fuentes);
+
+        List<FuenteOutputAgregador> fuentesNoPertenecientes =
+                fuentes.stream()
+                        .filter(f -> coleccion.getFuentes().stream()
+                                .noneMatch(fc -> Objects.equals(fc.getIdExterno(), f.getIdExterno()))
+                        )
+                        .collect(Collectors.toList());
+
+        System.out.println("fuentesNoPertenecientesc" + fuentesNoPertenecientes);
+
+        List<CategoriaDTO> categoriaDTOS = this.categoriaService.getAllCategorias();
+
+        model.addAttribute("coleccion", coleccion);
+        model.addAttribute("algoritmosConsenso", algoritmos);
+        model.addAttribute("fuentes", fuentesNoPertenecientes);
+        model.addAttribute("categorias", categoriaDTOS);
+
+        return "modificarColeccion";
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/colecciones/{id}/actualizar")
+    public String actualizarColeccion(
+            @PathVariable Long id,
+            @ModelAttribute("coleccion") ColeccionDTO coleccionNueva,
+            @RequestParam(value = "fuentesSeleccionadas", required = false) List<Long> fuentesSeleccionadas,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            System.out.println("coleccionActualuzada" + coleccionNueva);
+            System.out.println("Fuente sleccionadas" + fuentesSeleccionadas);
+
+            coleccionNueva.setId(id);
+            List<FuenteOutputAgregador> fuentesSeleccionadasDTO = new ArrayList<>();
+            System.out.println("Antes del if de fuenetesSeleccionadas is empty");
+            if (fuentesSeleccionadas != null && !fuentesSeleccionadas.isEmpty()) {
+                System.out.println("Antes de la solicitud de fuentes");
+                fuentesSeleccionadasDTO = fuenteService.obtenerFuentesSeleccionadas(fuentesSeleccionadas);
+                System.out.println("Despues de la solicitud de fuentes");
+                coleccionNueva.setFuentes(fuentesSeleccionadasDTO);
+                System.out.println("fuentesSeleccionadas" + fuentesSeleccionadasDTO);
+            } else {
+                System.out.println("No se seleccionaron fuentes");
+                coleccionNueva.setFuentes(new ArrayList<>());
+            }
+
+            System.out.println("Despues del if de fuenetesSeleccionadas is empty");
+
+            System.out.println("Antes del obtenerCOleccion por id");
+            ColeccionSOLOPARAVIEWDTO coleccionBase = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
+            System.out.println("ColeccionBase" + coleccionBase);
+
+
+            System.out.println("Antes del modificar coleccion");
+            ColeccionSOLOPARAVIEWDTO coleccionAcatualizada = this.coleccionService.modificarColeccion(coleccionNueva, coleccionBase);
+            System.out.println("Antes del modificar coleccionAcatualizada" + coleccionAcatualizada);
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "success");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Colección modificada correctamente.");
+            return "redirect:/administrador";
+
+        } catch (Exception e) {
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al modificar la colección.");
+            return "redirect:/colecciones/" + id + "/modificar";
+        }
+    }
+
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("colecciones/{idColeccion}/eliminar")
+    public String eliminarColeccion(
+            @PathVariable Long idColeccion,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            this.coleccionService.eliminarColeccion(idColeccion);
+            redirectAttributes.addFlashAttribute("alertaTipo", "success");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Se pudo eliminar correctamente");
+
+            return "redirect:/administrador";
+
+        } catch (Exception e) {
+            System.err.println("Error al crear coleccion: " + e.getMessage());
+
+            if (e.getMessage().contains("401") || e.getMessage().contains("403"))
+                return "redirect:error/403";
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al eliminar la colección. Vuelve a intentarlo.");
+            return "redirect:/colecciones/form-coleccion-nueva";
+        }
+    }
 }

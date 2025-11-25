@@ -41,9 +41,11 @@ public class ColeccionMapper {
 
     public static Coleccion toDomainSinFuentes(ColeccionInputDTO coleccionDTO, ICategoriaRepository categoriaRepository) {
 
+
+
         return Coleccion.builder()
                 .titulo(coleccionDTO.getTitulo())
-                .criterios(coleccionDTO.getCriterioDePertenencia().stream()
+                .criterios(coleccionDTO.getCriterioDePertenencia() == null? null : coleccionDTO.getCriterioDePertenencia().stream()
                         .map(criterio -> FactoryCriterio.crearCriterio(criterio, categoriaRepository))
                         .collect(Collectors.toList()))
                 .algoritmoConsenso(coleccionDTO.getAlgoritmoConsenso())

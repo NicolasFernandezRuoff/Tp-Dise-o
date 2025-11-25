@@ -52,13 +52,8 @@ public class HechoSpecsHelper {
         return (root, query, criteriaBuilder) -> root.get("id").in(ids);
     }
 
-
     public static Specification<Hecho> hasContribuyenteId(Long idContribuyente) {
-        return (root, query, criteriaBuilder) -> {
-            if (idContribuyente == null) {
-                return criteriaBuilder.isNull(root.get("contribuyente"));
-            }
-            return criteriaBuilder.equal(root.get("contribuyente").get("contr_id"), idContribuyente);
-        };
+        return (root, query, criteriaBuilder) ->
+                criteriaBuilder.equal(root.get("idContribuyente"), idContribuyente);
     }
 }

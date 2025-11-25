@@ -48,7 +48,6 @@ public class CategoriaController implements ICategoriaController {
         return this.categoriaRepository.deleteById(id);
     }
 
-    @PreAuthorize("permitAll()")
     @GetMapping
     public Mono<List<CategoriaOutputDTO>> findAll() {
         return this.categoriaRepository.findAll()

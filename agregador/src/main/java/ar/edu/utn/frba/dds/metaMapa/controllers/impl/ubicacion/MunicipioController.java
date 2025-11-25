@@ -10,10 +10,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPr
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.MunicipiosAdapterGeoref;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -26,14 +23,24 @@ public class MunicipioController implements IMunicipioController {
         this.municipioRepository = municipioRepository;
     }
 
-    @Override
     @PreAuthorize("permitAll()")
     @GetMapping
-    public Flux<MunicipioOutputDTO> findAllMunicipios() {
-        Specification<Municipio> spec = (root, query, criteriaBuilder) ->
-                criteriaBuilder.notEqual(root.get("nombre"), "DESCONOCIDO");
+    public Flux<MunicipioOutputDTO> findAllMunicipios(
+            @RequestParam(required = false) String provincia
+    ) {
+        Specification<Municipio> spec = (root, query, cb) -> {
+            var predicado = cb.notEqual(root.get("nombre"), "DESCONOCIDO");
+
+            if (provincia != null && !provincia.isEmpty()) {
+                predicado = cb.and(predicado,
+                        cb.equal(root.get("provincia").get("nombre"), provincia)
+                );
+            }
+            return predicado;
+        };
+
         return this.municipioRepository.findAll(spec)
-                .map(m -> new MunicipioOutputDTO(m.getNombre(), m.getId(), m.getProvincia().getId()));
+                .map(m -> new MunicipioOutputDTO(m.getNombre(), m.getId()));
     }
 
 

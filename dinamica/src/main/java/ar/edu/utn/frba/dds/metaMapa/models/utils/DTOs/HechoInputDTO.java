@@ -14,7 +14,7 @@ import lombok.*;
 public class HechoInputDTO {
     private String titulo;
     private String descripcion;
-    private CategoriaDTO categoria;
+    private String categoria;
     private UbicacionDTO ubicacion;
     private Long idContribuyente;
     private String emailContribuyente;

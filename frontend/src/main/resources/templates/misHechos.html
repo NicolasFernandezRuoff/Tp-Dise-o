@@ -11,296 +11,190 @@
     <link th:href="@{/css/variables.css}" rel="stylesheet">
     <link th:href="@{/css/navbar.css}" rel="stylesheet">
     <link th:href="@{/css/footer.css}" rel="stylesheet">
+
+    <style>
+        /* Estilos extra para que quede más lindo */
+        .card-horizontal {
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden; /* Para que la imagen respete los bordes */
+        }
+        .card-horizontal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+        }
+        .img-cover {
+            object-fit: cover;
+            height: 100%;
+            min-height: 200px;
+            width: 100%;
+        }
+        .text-truncate-multiline {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 bg-light">
 
 <div th:replace="~{layout/navbar :: navbar}"></div>
 
 <main class="flex-grow-1">
     <div class="container py-5">
-        
-        <!-- Header -->
+
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="fw-bold text-primary">
-                    <i class="bi bi-journal-text"></i> Mis Hechos
+                    <i class="bi bi-journal-album"></i> Mis Hechos
                 </h2>
-                <p class="text-muted">Gestiona los hechos que has creado</p>
+                <p class="text-muted mb-0">Gestiona y revisa tu historial de contribuciones ️</p>
             </div>
-            <a th:href="@{/hechos/cargaDeHechos}" class="btn btn-primary btn-lg">
-                <i class="bi bi-plus-circle"></i> Cargar Nuevo Hecho
+            <a th:href="@{/hechos/cargaDeHechos}" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-plus-lg"></i> Nuevo Hecho
             </a>
         </div>
 
-        <!-- Mensajes de alerta -->
-        <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill"></i>
+        <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
             <span th:if="${param.success[0] == 'actualizado'}">¡Hecho actualizado exitosamente!</span>
-            <span th:if="${param.success[0] == 'solicitudCreada'}">¡Solicitud de modificación creada exitosamente! Un administrador la revisará.</span>
+            <span th:if="${param.success[0] == 'solicitudCreada'}">¡Solicitud enviada! Un admin la revisará.</span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 
-        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-            <span th:if="${param.error[0] == 'tiempoExpirado'}">No puedes modificar este hecho. Han pasado más de 7 días desde su creación.</span>
-            <span th:if="${param.error[0] == 'actualizacion'}">Ocurrió un error al actualizar el hecho.</span>
-            <span th:if="${param.error[0] == 'solicitudModificacion'}">Ocurrió un error al crear la solicitud de modificación.</span>
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${param.error[0] == 'tiempoExpirado' ? 'El tiempo de edición ha expirado.' : 'Ocurrió un error.'}">Error</span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 
-        <!-- Mensaje si no hay hechos -->
-        <div th:if="${hechos == null or #lists.isEmpty(hechos)}" class="text-center p-5">
-            <i class="bi bi-inbox display-1 text-muted mb-3"></i>
-            <h4 class="text-secondary">No has creado hechos aún</h4>
-            <p class="text-muted fs-5">
-                Crea tu primer hecho para comenzar a contribuir a MetaMapa.
-            </p>
-            <a th:href="@{/hechos/cargaDeHechos}" class="btn btn-primary btn-lg mt-3">
-                <i class="bi bi-plus-circle"></i> Cargar Mi Primer Hecho
+        <div th:if="${hechos == null or #lists.isEmpty(hechos)}" class="text-center p-5 bg-white rounded shadow-sm">
+            <div class="mb-3"></div> <h4 class="text-secondary">Aún no tienes hechos registrados</h4>
+            <p class="text-muted">¡Comienza a poblar el mapa con tu conocimiento!</p>
+            <a th:href="@{/hechos/cargaDeHechos}" class="btn btn-primary btn-lg mt-2">
+                Crear mi primer hecho
             </a>
         </div>
 
-        <!-- Lista de hechos -->
-        <div th:if="${hechos != null and !#lists.isEmpty(hechos)}" class="row g-4">
-            <div th:each="hecho : ${hechos}" class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm border-0 hover-card">
-                    
-                    <!-- Imagen del hecho -->
-                    <div th:if="${hecho.multimedia != null and !hecho.multimedia.isEmpty()}" 
-                         class="position-relative">
-                        <img th:src="${hecho.multimedia[0]}" 
-                             class="card-img-top object-fit-cover" 
-                             style="height: 200px;" 
-                             alt="Imagen del hecho">
-                        
-                        <!-- Badge de estado de modificación -->
-                        <span th:if="${hecho.tieneSolicitudEliminacionPendiente}" 
-                              class="position-absolute top-0 start-0 m-2 badge bg-danger">
-                            <i class="bi bi-hourglass-split"></i> Eliminación pendiente
-                        </span>
-                        <span th:if="${hecho.puedeSerEditado() && !hecho.tieneSolicitudEliminacionPendiente}" 
-                              class="position-absolute top-0 end-0 m-2 badge bg-warning">
-                            <i class="bi bi-file-earmark-text"></i> Puede solicitar modificación
-                        </span>
-                        <span th:if="${!hecho.puedeSerEditado() && !hecho.tieneSolicitudEliminacionPendiente}" 
-                              class="position-absolute top-0 end-0 m-2 badge bg-secondary">
-                            <i class="bi bi-lock"></i> No modificable
-                        </span>
-                    </div>
-                    
-                    <div th:if="${hecho.multimedia == null or hecho.multimedia.isEmpty()}" 
-                         class="bg-light d-flex align-items-center justify-content-center" 
-                         style="height: 200px;">
-                        <i class="bi bi-image display-1 text-muted"></i>
-                    </div>
+        <div th:if="${hechos != null and !#lists.isEmpty(hechos)}" class="d-flex flex-column gap-3">
 
-                    <div class="card-body">
-                        <!-- Categoría -->
-                        <span class="badge bg-info mb-2" th:text="${hecho.categoria}">Categoría</span>
-                        
-                        <!-- Título -->
-                        <h5 class="card-title" th:text="${hecho.titulo}">Título del Hecho</h5>
-                        
-                        <!-- Descripción -->
-                        <p class="card-text text-muted" 
-                           th:text="${#strings.length(hecho.descripcion) > 100 ? #strings.substring(hecho.descripcion, 0, 100) + '...' : hecho.descripcion}">
-                            Descripción
-                        </p>
-                        
-                        <!-- Información adicional -->
-                        <div class="small text-muted">
-                            <p class="mb-1">
-                                <i class="bi bi-calendar-event"></i>
-                                <strong>Fecha:</strong> 
-                                <span th:text="${hecho.fechaAcontecimiento}">Fecha</span>
-                            </p>
-                            <p class="mb-1">
-                                <i class="bi bi-clock-history"></i>
-                                <strong>Creado:</strong> 
-                                <span th:text="${#temporals.format(hecho.fechaAlta, 'dd/MM/yyyy HH:mm')}">Fecha creación</span>
-                            </p>
-                            
-                            <!-- Días restantes para solicitar modificación -->
-                            <p th:if="${hecho.puedeSerEditado()}" class="mb-1 text-warning">
-                                <i class="bi bi-file-earmark-text"></i>
-                                <strong>Puedes solicitar modificación por:</strong> 
-                                <span th:text="${hecho.diasRestantesParaEditar()} + ' día(s) más'">X días</span>
-                            </p>
-                            <p th:if="${!hecho.puedeSerEditado()}" class="mb-1 text-muted">
-                                <i class="bi bi-lock-fill"></i>
-                                <strong>Plazo de modificación expirado</strong>
-                            </p>
+            <div th:each="hecho : ${hechos}" class="card card-horizontal border-0 shadow-sm rounded-4">
+                <div class="row g-0 align-items-center">
+
+                    <div class="col-md-3 position-relative" style="min-height: 220px;">
+
+                        <img th:src="${hecho.multimedia != null and !hecho.multimedia.isEmpty()}
+                                ? ${hecho.multimedia[0]}
+                                : '/img/NoHayFoto.jpg'"
+                                 class="img-cover rounded-start-4"
+                                 alt="Imagen del hecho">
+
+                        <div class="position-absolute top-0 start-0 p-2">
+                            <span th:if="${hecho.tieneSolicitudEliminacionPendiente}" class="badge bg-danger shadow-sm">
+                                <i class="bi bi-trash"></i> Eliminación pendiente
+                            </span>
+                            <span th:if="${hecho.puedeSerEditado() && !hecho.tieneSolicitudEliminacionPendiente}" class="badge bg-warning text-dark shadow-sm">
+                                <i class="bi bi-pencil"></i> Editable
+                            </span>
+                            <span th:if="${!hecho.puedeSerEditado() && !hecho.tieneSolicitudEliminacionPendiente}" class="badge bg-secondary shadow-sm">
+                                <i class="bi bi-lock"></i> Cerrado
+                            </span>
                         </div>
                     </div>
 
-                    <div class="card-footer bg-light border-0">
-                        <div class="d-flex justify-content-between gap-2">
-                            <!-- Botón ver detalles -->
-                            <button type="button" class="btn btn-outline-primary btn-sm flex-grow-1"
-                                    data-bs-toggle="modal" 
-                                    th:attr="data-bs-target='#modalDetalle' + ${hecho.id}">
-                                <i class="bi bi-eye"></i> Ver
-                            </button>
-                            
-                            <!-- Botón solicitar modificación (solo si es posible) -->
-                            <a th:if="${hecho.puedeSerEditado()}"
-                               th:href="@{'/hechos/' + ${hecho.id} + '/editar'}" 
-                               class="btn btn-warning btn-sm flex-grow-1">
-                                <i class="bi bi-file-earmark-text"></i> Modificar
+                    <div class="col-md-7">
+                        <div class="card-body py-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 rounded-pill me-2">
+                                    <i class="bi bi-tag-fill"></i> <span th:text="${hecho.categoria}">Categoría</span>
+                                </span>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> Alta: <span th:text="${#temporals.format(hecho.fechaAlta, 'dd/MM/yyyy')}">Fecha</span>
+                                </small>
+                            </div>
+
+                            <h4 class="card-title fw-bold mb-1" th:text="${hecho.titulo}">Título del Hecho</h4>
+
+                            <p class="card-text text-muted text-truncate-multiline mb-3"
+                               th:text="${hecho.descripcion}">
+                                Descripción del hecho...
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3 text-secondary small">
+                                <span>
+                                    <i class="bi bi-calendar-event text-primary"></i>
+                                    <strong class="text-dark">Acontecimiento:</strong> <span th:text="${hecho.fechaAcontecimiento}">01/01/2023</span>
+                                </span>
+                                <span th:if="${hecho.ubicacion != null}">
+                                    <i class="bi bi-geo-alt-fill text-danger"></i>
+                                    <strong class="text-dark">Ubicación:</strong> Lat <span th:text="${hecho.ubicacion.latitud}"></span>, Lon <span th:text="${hecho.ubicacion.longitud}"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 border-start-md text-center p-3">
+                        <div class="d-grid gap-2">
+
+                            <a th:href="@{'/hechos/' + ${hecho.id}}" class="btn btn-outline-primary fw-semibold">
+                                Ver hecho <i class="bi bi-arrow-right-short"></i>
                             </a>
-                            
-                            <button th:if="${!hecho.puedeSerEditado()}"
-                                    class="btn btn-secondary btn-sm flex-grow-1" 
-                                    disabled>
-                                <i class="bi bi-lock-fill"></i> No modificable
-                            </button>
-                            
-                            <!-- Botón solicitar eliminación (solo si no hay solicitud pendiente) -->
-                            <button th:if="${!hecho.tieneSolicitudEliminacionPendiente}"
-                                    type="button" 
-                                    class="btn btn-outline-danger btn-sm"
-                                    data-bs-toggle="modal" 
-                                    th:attr="data-bs-target='#modalSolicitarEliminacion' + ${hecho.id}">
-                                <i class="bi bi-trash3"></i>
-                            </button>
-                            
-                            <!-- Indicador de solicitud de eliminación pendiente -->
-                            <button th:if="${hecho.tieneSolicitudEliminacionPendiente}"
-                                    type="button" 
-                                    class="btn btn-outline-secondary btn-sm"
-                                    disabled
-                                    title="Ya existe una solicitud de eliminación pendiente para este hecho">
-                                <i class="bi bi-hourglass-split"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Modal de detalles -->
-                <div class="modal fade" th:id="'modalDetalle' + ${hecho.id}" 
-                     tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-lg modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header bg-primary text-white">
-                                <h5 class="modal-title">
-                                    <i class="bi bi-info-circle"></i> Detalles del Hecho
-                                </h5>
-                                <button type="button" class="btn-close btn-close-white" 
-                                        data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <h4 th:text="${hecho.titulo}">Título</h4>
-                                <p class="text-muted" th:text="${hecho.descripcion}">Descripción completa</p>
-                                
-                                <hr>
-                                
-                                <dl class="row">
-                                    <dt class="col-sm-4">Categoría:</dt>
-                                    <dd class="col-sm-8" th:text="${hecho.categoria}">Categoría</dd>
-                                    
-                                    <dt class="col-sm-4">Fecha del acontecimiento:</dt>
-                                    <dd class="col-sm-8" th:text="${hecho.fechaAcontecimiento}">Fecha</dd>
-                                    
-                                    <dt class="col-sm-4">Fecha de alta:</dt>
-                                    <dd class="col-sm-8" 
-                                        th:text="${#temporals.format(hecho.fechaAlta, 'dd/MM/yyyy HH:mm')}">
-                                        Fecha creación
-                                    </dd>
-                                    
-                                    <dt class="col-sm-4">Estado:</dt>
-                                    <dd class="col-sm-8">
-                                        <span class="badge bg-info">
-                                            <i class="bi bi-clock-history"></i> Pendiente de agregación a colecciones
-                                        </span>
-                                    </dd>
-                                    
-                                    <dt class="col-sm-4" th:if="${hecho.ubicacion != null}">Ubicación:</dt>
-                                    <dd class="col-sm-8" th:if="${hecho.ubicacion != null}">
-                                        Lat: <span th:text="${hecho.ubicacion.latitud}">0</span>, 
-                                        Lon: <span th:text="${hecho.ubicacion.longitud}">0</span>
-                                    </dd>
-                                </dl>
-                                
-                                <!-- Multimedia -->
-                                <div th:if="${hecho.multimedia != null and !hecho.multimedia.isEmpty()}">
-                                    <h6>Imágenes:</h6>
-                                    <div class="row g-2">
-                                        <div th:each="imagen : ${hecho.multimedia}" class="col-6">
-                                            <img th:src="${imagen}" class="img-fluid rounded" alt="Imagen del hecho">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                    Cerrar
+                            <hr class="my-2 opacity-25">
+
+                            <div class="d-flex justify-content-center gap-2">
+                                <a th:if="${hecho.puedeSerEditado()}"
+                                   th:href="@{'/hechos/' + ${hecho.id} + '/editar'}"
+                                   class="btn btn-sm btn-light text-warning border"
+                                   title="Modificar">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <button th:if="${!hecho.tieneSolicitudEliminacionPendiente}"
+                                        type="button"
+                                        class="btn btn-sm btn-light text-danger border"
+                                        data-bs-toggle="modal"
+                                        th:attr="data-bs-target='#modalSolicitarEliminacion' + ${hecho.id}"
+                                        title="Solicitar Eliminación">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+
+                                <button th:if="${hecho.tieneSolicitudEliminacionPendiente}" disabled class="btn btn-sm btn-light text-muted border">
+                                    <i class="bi bi-hourglass"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Modal de solicitud de eliminación -->
-                <div class="modal fade" th:id="'modalSolicitarEliminacion' + ${hecho.id}" 
-                     tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <form th:action="@{/solicitudes/eliminacion}" method="post">
-                                <input type="hidden" name="idHecho" th:value="${hecho.id}" />
-                                
-                                <div class="modal-header bg-danger text-white">
-                                    <h5 class="modal-title">
-                                        <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
-                                    </h5>
-                                    <button type="button" class="btn-close btn-close-white" 
-                                            data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                
-                                <div class="modal-body">
-                                    <div class="alert alert-warning">
-                                        <i class="bi bi-info-circle"></i> 
-                                        <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
-                                    </div>
-                                    
-                                    <h6 th:text="${hecho.titulo}">Título del hecho</h6>
-                                    
-                                    <div class="mb-3 mt-3">
-                                        <label th:for="'motivoMisHechos' + ${hecho.id}" class="form-label">
-                                            Motivo de eliminación <span class="text-danger">*</span>
-                                        </label>
-                                        <textarea class="form-control" 
-                                                  th:id="'motivoMisHechos' + ${hecho.id}"
-                                                  name="motivoDeEliminacion" 
-                                                  rows="4" 
-                                                  placeholder="Explica por qué solicitas la eliminación de este hecho..."
-                                                  required></textarea>
-                                        <div class="form-text">
-                                            Proporciona una razón clara para que el administrador pueda evaluar tu solicitud.
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        Cancelar
-                                    </button>
-                                    <button type="submit" class="btn btn-danger">
-                                        <i class="bi bi-send"></i> Enviar Solicitud
-                                    </button>
-                                </div>
-                            </form>
+                </div> </div> <div th:each="hecho : ${hechos}"
+                                   class="modal fade"
+                                   th:id="'modalSolicitarEliminacion' + ${hecho.id}"
+                                   tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form th:action="@{/solicitudes/eliminacion}" method="post">
+                        <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Eliminar Hecho</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
-                    </div>
+                        <div class="modal-body">
+                            <p>¿Por qué deseas eliminar: <strong th:text="${hecho.titulo}"></strong>?</p>
+                            <textarea class="form-control" name="motivoDeEliminacion" rows="3" placeholder="Describe el motivo..." required></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-danger">Confirmar Solicitud</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
 
-    </div>
+        </div> </div>
 </main>
 
 <div th:replace="~{layout/footer :: footer}"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-

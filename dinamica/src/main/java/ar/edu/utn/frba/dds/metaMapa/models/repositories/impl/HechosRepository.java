@@ -47,7 +47,6 @@ public class HechosRepository implements IHechosRepository {
         return Flux.fromIterable(hechos);
     }
 
-
     @Override
     public Mono<Hecho> buscarHechoPorId(Long idHecho) {
         return Mono.justOrEmpty(jpaRepo.findById(idHecho));
@@ -55,14 +54,14 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public Mono<Hecho> guardar(Hecho hecho) {
-        log.info("Guardando hecho con id: {}", hecho.getId());
+        log.info("[Dinamica.HechoRepository] Guardando Hecho con ID: {}", hecho.getId());
         return Mono.fromCallable(() -> jpaRepo.save(hecho))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
     public void actualizarHecho(Hecho hechoActualizado) {
-        log.info("Actualizando hecho con id: {}", hechoActualizado.getId());
+        log.info("[Dinamica.HechoRepository] Actualizando Hecho con ID: {}", hechoActualizado.getId());
         jpaRepo.save(hechoActualizado);
     }
 
@@ -74,7 +73,7 @@ public class HechosRepository implements IHechosRepository {
 
     @Override
     public Mono<Hecho> marcarComoEliminado(Long idHecho) {
-        log.info("Marcando como eliminado el hecho con id: {}", idHecho);
+        log.info("[Dinamica.HechoRepository] Marcando como eliminado Hecho con ID: {}", idHecho);
         return Mono.justOrEmpty(
                 jpaRepo.findById(idHecho).map(hecho -> {
                     hecho.setEliminado(true);

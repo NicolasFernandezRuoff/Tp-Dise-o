@@ -1,14 +1,13 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ICategoriaService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.IColeccionService;
-import ar.edu.utn.frba.dds.metaMapa.service.fixes.interfaces.ubicacion.IUbicacionService;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/mapa")
@@ -29,21 +29,20 @@ public class MapaController {
 
     @GetMapping("")
     public String mapaPrincipal(Model model) {
-
+        // 1. Datos básicos
         List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
-        List<ProvinciaDTO> provincias = ubicacionService.getProvincias();
-        List<MunicipioDTO> municipios = ubicacionService.getMunicipios();
-        List<LocalidadDTO> localidades = ubicacionService.getLocalidades();
-        List<ColeccionDTO> colecciones = coleccionService.buscarTodas(new FiltroColeccionDTO());
+        List<ProvinciaDTO> provincias = ubicacionService.getProvincias(); // Solo Provincias
+        List<ColeccionDTO> colecciones = coleccionService.buscarTodas(new FiltrosAgregadorDTO());
 
+        // 2. Inyectar al modelo
         model.addAttribute("categorias", categorias);
         model.addAttribute("provincias", provincias);
-        model.addAttribute("municipios", municipios);
-        model.addAttribute("localidades", localidades);
         model.addAttribute("colecciones", colecciones);
-        model.addAttribute("idColeccion", null);
 
-        String ubicacionesJson = ubicacionService.mapearUbicacionesAJson(colecciones);
+        // 3. Ubicaciones para el mapa
+        String ubicacionesJson = ubicacionService.mapearUbicacionesAJson(colecciones, new FiltrosAgregadorDTO());
+        System.out.println("ubicaciones de los hehcos" + ubicacionesJson);
+
         model.addAttribute("todasLasUbicacionesJson", ubicacionesJson);
 
         return "mapa";
@@ -51,47 +50,53 @@ public class MapaController {
 
     @GetMapping("/filtrado")
     public String filtrarMapa(
-            @RequestParam Long idColeccion,
+            @RequestParam(required = false) Long idColeccion, // Ojo: puede ser null si no filtran por colección
             @RequestParam(required = false) List<String> categorias,
             @RequestParam(required = false) List<String> titulos,
-            @RequestParam(required = false) List<String> provincias,
+            @RequestParam(required = false) List<String> provincias, // Viene del select multiple
             @RequestParam(required = false) List<String> municipios,
             @RequestParam(required = false) List<String> localidades,
             @RequestParam(required = false) String fechaInicio,
             @RequestParam(required = false) String fechaFin,
             Model model
     ) {
-        FiltroColeccionDTO filtros = FiltroColeccionDTO.builder()
+        // 1. Construir filtro
+        FiltrosAgregadorDTO filtros = FiltrosAgregadorDTO.builder()
+                .coleccionId(idColeccion)
                 .categorias(categorias)
                 .titulos(titulos)
                 .provincias(provincias)
                 .municipios(municipios)
                 .localidades(localidades)
-                .fechaInicio(fechaInicio)
-                .fechaFin(fechaFin)
+                .fechaInicio(Optional.ofNullable(fechaInicio))
+                .fechaFin(Optional.ofNullable(fechaFin))
                 .build();
 
+        System.out.println("Filtros Seleccionados en el mapa" + filtros);
+
+        // 2. Datos para repoblar filtros
         List<CategoriaDTO> categoriasDTO = categoriaService.getAllCategorias();
         List<ProvinciaDTO> provinciasDTO = ubicacionService.getProvincias();
-        List<MunicipioDTO> municipiosDTO = ubicacionService.getMunicipios();
-        List<LocalidadDTO> localidadesDTO = ubicacionService.getLocalidades();
+        List<ColeccionDTO> todasLasColecciones = coleccionService.buscarTodas(new FiltrosAgregadorDTO()); // Para el combo
 
-        // Filtrás la colección seleccionada
-        List<ColeccionDTO> coleccionFiltrada =
-                coleccionService.buscarTodas(filtros)
-                        .stream()
-                        .filter(c -> c.getId().equals(idColeccion))
-                        .toList();
+
+        // 3. Buscar resultados filtrados
+        List<HechoOutputDTO> hechosDeColeccion = coleccionService.buscarTodasFiltrado(filtros);
+
 
         model.addAttribute("categorias", categoriasDTO);
         model.addAttribute("provincias", provinciasDTO);
-        model.addAttribute("municipios", municipiosDTO);
-        model.addAttribute("localidades", localidadesDTO);
-        model.addAttribute("colecciones", coleccionFiltrada);
-        model.addAttribute("idColeccion", idColeccion);
+        model.addAttribute("colecciones", todasLasColecciones); // Mantenemos todas en el combo
 
-        String ubicacionesJson = ubicacionService.mapearUbicacionesAJson(coleccionFiltrada);
+        // 4. JSON de puntos filtrados
+        String ubicacionesJson = ubicacionService.mapearUbicacionesDeHechosAJson(hechosDeColeccion);
+        System.out.println("ubicaciones de los hechos" + ubicacionesJson);
+
         model.addAttribute("todasLasUbicacionesJson", ubicacionesJson);
+
+        // IMPORTANTE: Pasar los valores seleccionados al HTML para que el JS los recupere
+        model.addAttribute("filtroMunicipiosSeleccionados", municipios);
+        model.addAttribute("filtroLocalidadesSeleccionadas", localidades);
 
         return "mapa";
     }

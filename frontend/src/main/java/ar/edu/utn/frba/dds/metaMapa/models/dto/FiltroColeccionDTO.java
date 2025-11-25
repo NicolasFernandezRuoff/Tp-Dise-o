@@ -22,5 +22,6 @@ public class FiltroColeccionDTO {
     String fechaInicio;
     String fechaFin;
     ModoNavegacion modo = ModoNavegacion.IRRESTRICTOS;
+    List<Long> idFuentes;
 
 }

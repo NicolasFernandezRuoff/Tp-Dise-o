@@ -11,10 +11,11 @@ import java.util.List;
 @AllArgsConstructor
 @ToString
 public class HechoInputDTO {
+    private Long idHecho;
     private Long id;
     private String titulo;
     private String descripcion;
-    private CategoriaDTO categoria = new CategoriaDTO();
+    private String categoria;
     private UbicacionDTO ubicacion = new UbicacionDTO();
     private Long idContribuyente;
     private ContribuyenteDTO contribuyente;

@@ -28,9 +28,8 @@ public class Hecho {
     @Column
     private String descripcion;
 
-    @ManyToOne
-    @JoinColumn(name = "id_categoria")
-    private Categoria categoria;
+    @Column(name="categoria")
+    private String categoria;
 
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "id_ubicacion")
@@ -89,7 +88,7 @@ public class Hecho {
         private Long idFuente;
         private String titulo;
         private String descripcion;
-        private Categoria categoria;
+        private String categoria;
         private Ubicacion ubicacion;
         private LocalDateTime fechaAcontecimiento;
         private OrigenHecho origen;
@@ -115,7 +114,7 @@ public class Hecho {
             this.descripcion = descripcion;
             return this;
         }
-        public Builder categoria(Categoria categoria) {
+        public Builder categoria(String categoria) {
             this.categoria = categoria;
             return this;
         }
@@ -163,7 +162,7 @@ public class Hecho {
         System.out.println(
                 "Título: " + this.getTitulo() + ",\n" +
                         "Descripción: " + this.getDescripcion() + ",\n" +
-                        "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
+                        "Categoria: " + this.getCategoria() + ",\n" +
                         "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
                         "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
                         "Longitud: " + this.getUbicacion().getLongitud());

@@ -24,46 +24,24 @@ public class RefrescoService implements IRefrescoService {
 
     @Override
     public Mono<Void> refreshAllHechos() {
+        logger.info("[Agregacion.RefrescoService] Refrescando...");
+
+        // 4. Ahora que los hechos se guardaron, guardamos/actualizamos la fuente
         return fuenteRepository.findAll()
-                .flatMapMany(Flux::fromIterable) // convertimos la lista a un flujo de fuentes
-                .filter(f -> !f.getTipoFuente().equals(OrigenHecho.DINAMICA))
-                .flatMap(f -> Flux.fromIterable(f.getHechos())
-                        .collectList()
-                        .flatMap(hechoDTOs -> {
-                            int cantHechos = hechoDTOs.size();
-                            return hechoService.saveAll(hechoDTOs)
-                                    .doOnNext(nn -> logger.info("Hechos refrescados: {}", cantHechos))
-                                    .then(Mono.just(f));
-                        })
-                )
+                .flatMapMany(Flux::fromIterable) // Asumo que findAll devuelve Mono<List<Fuente>>
                 .flatMap(f -> {
-                    try {
-                        return Flux.fromIterable(f.getHechos())
-                                .collectList()
-                                .flatMap(hechoDTOs -> {
-                                    if (hechoDTOs.isEmpty()) {
-                                        return Mono.just(f);
-                                    }
-                                    return hechoService.saveAll(hechoDTOs)
-                                            .then(Mono.just(f));
-                                })
-                                .onErrorResume(error -> {
-                                    logger.error("Error al refrescar hechos de la fuente ID={}, tipo={}: {}",
-                                            f.getId(), f.getTipoFuente(), error.getMessage());
-                                    return Mono.just(f); // Continuar con otras fuentes
-                                });
-                    } catch (Exception e) {
-                        logger.error("Error al obtener hechos de la fuente ID={}, tipo={}: {}",
-                                f.getId(), f.getTipoFuente(), e.getMessage());
-                        return Mono.just(f); // Continuar con otras fuentes
-                    }
+                    logger.info("[Agregacion.RefrescoService] Refrescando hechos de la Fuente con ID: {}", f.getId());
+                    return Flux.fromIterable(f.getHechos())
+                            .collectList() // 2. Juntamos los hechos en una lista
+                            .flatMap(hechoDTOs -> {
+                                System.out.println(hechoDTOs);
+
+                                return hechoService.saveAll(hechoDTOs)
+                                        .then(Mono.just(f));
+                            });
                 })
                 .flatMap(fuenteRepository::save)
-                .doOnNext(f -> logger.info("Actualización último refresco de la fuente: {}", f.getId()))
-                .onErrorResume(error -> {
-                    logger.error("Error al guardar fuente durante el refresco: {}", error.getMessage());
-                    return Mono.empty(); // Continuar con otras fuentes
-                })
+                .doOnNext(c -> logger.info("[Agregacion.RefrescoService] Fuente actualizada"))
                 .then();
     }
 }

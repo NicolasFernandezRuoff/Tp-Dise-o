@@ -29,14 +29,26 @@ public class UsuariosController {
         return this.hechoService.findAllByContribuyenteId(idUsuario);
     }
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @GetMapping("/{idUsuario}/solicitudes")
     public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPorUsuario(@PathVariable Long idUsuario,
                                                                           Authentication authentication) {
         JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
         String rol = (String) token.getTokenAttributes().get("rol");
-        if(rol.equalsIgnoreCase(Rol.ADMIN.toString())) return this.solicitudService.findByAdmin(idUsuario);
-        else return this.solicitudService.findAllByIdContribuyente(idUsuario);
+        System.out.println("ROL: " + rol);
+        return this.solicitudService.findAllSolicitudesBy(idUsuario);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @GetMapping("/solicitudes-pendientes")
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPendientes() {
+        return this.solicitudService.findAllSolicitudesPendientes();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @GetMapping("/{idAdmin}/solicitudes-gestionadas")
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesGestionadasPor(@PathVariable Long idAdmin) {
+        return this.solicitudService.findAllGestionadasPor(idAdmin);
     }
 
 }
