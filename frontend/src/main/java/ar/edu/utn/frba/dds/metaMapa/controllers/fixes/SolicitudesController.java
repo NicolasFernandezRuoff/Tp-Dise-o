@@ -43,12 +43,15 @@ public class SolicitudesController {
 
             boolean esMod = "modificacion".equals(tipo) && id != null;
             boolean esElim = "eliminacion".equals(tipo) && id != null;
-
+            System.out.println("Que pasa? " + esMod + " - User: " + usuario.getId() + " - Soli: " + id);
             model.addAttribute("solicitudSeleccionada", esMod ? solicitudesService.buscarSolicitudPorId(id, usuario.getId()) : null);
             model.addAttribute("solicitudSeleccionadaElim", esElim ? solicitudesService.buscarSolicitudPorIdEliminacion(id) : null);
 
             if (esMod) {
-                model.addAttribute("solicitudSeleccionada", solicitudesService.buscarSolicitudPorId(id, usuario.getId()));
+                var sol = solicitudesService.buscarSolicitudPorId(id, usuario.getId());
+                System.out.println("Buscando ID: " + id + " para Usuario: " + usuario.getId());
+                System.out.println("Resultado encontrado: " + (sol != null ? "SI" : "NO (Es NULL)"));
+                model.addAttribute("solicitudSeleccionada", sol);
             }
 
             if (esElim) {

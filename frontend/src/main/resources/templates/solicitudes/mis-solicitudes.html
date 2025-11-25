@@ -63,15 +63,15 @@
             <div class="list-group" id="listaSolicitudes">
 
                 <a th:each="solicitud : ${solicitudesModificacion}"
-                   th:href="@{/solicitudes/mis-solicitudes(id=${solicitud.idContribuyente}, tipo='modificacion')}"
+                   th:href="@{/solicitudes/mis-solicitudes(id=${solicitud.id}, tipo='modificacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
                    th:attr="data-tipo='modificacion', data-estado=${solicitud.cambioEstado.estado}"
-                   th:classappend="${solicitudSeleccionada != null and solicitud.idContribuyente == solicitudSeleccionada.idContribuyente} ? ' active'">
+                   th:classappend="${solicitudSeleccionada != null and solicitud.id == solicitudSeleccionada.id} ? ' active'">
 
                     <div class="d-flex align-items-center">
                         <i class="bi bi-pencil-square me-2 text-warning"></i>
                         <div class="flex-grow-1">
-                            <strong>Modificación #<span th:text="${solicitud.idContribuyente}">1</span></strong>
+                            <strong>Modificación #<span th:text="${solicitud.}">1</span></strong>
                             <small class="d-block text-muted"
                                    th:text="${solicitud.solicitudDehecho != null ? solicitud.solicitudDehecho.titulo : '—'}">
                                 Título
@@ -79,9 +79,9 @@
                         </div>
                     </div>
                     <div class="mt-2">
-                         <span class="badge"
-                               th:classappend="${solicitud.cambioEstado.estado.name() == 'PENDIENTE' ? 'bg-secondary' : (solicitud.cambioEstado.estado.name() == 'RECHAZADO' ? 'bg-danger' : 'bg-success')}"
-                               th:text="${solicitud.cambioEstado.estado}">ESTADO</span>
+             <span class="badge"
+                   th:classappend="${solicitud.cambioEstado.estado.toString() == 'PENDIENTE' ? 'bg-secondary' : (solicitud.cambioEstado.estado.toString() == 'RECHAZADO' ? 'bg-danger' : 'bg-success')}"
+                   th:text="${solicitud.cambioEstado.estado}">ESTADO</span>
                     </div>
                 </a>
 
@@ -99,10 +99,10 @@
                         </div>
                     </div>
                     <div class="mt-2">
-                         <span th:if="${solicitud.estadoReciente != null}"
-                               class="badge"
-                               th:classappend="${solicitud.estadoReciente.estado == 'PENDIENTE' ? 'bg-secondary' : (solicitud.estadoReciente.estado == 'RECHAZADO' ? 'bg-danger' : 'bg-success')}"
-                               th:text="${solicitud.estadoReciente.estado}">ESTADO</span>
+             <span th:if="${solicitud.estadoReciente != null}"
+                   class="badge"
+                   th:classappend="${solicitud.estadoReciente.estado.toString() == 'PENDIENTE' ? 'bg-secondary' : (solicitud.estadoReciente.estado.toString() == 'RECHAZADO' ? 'bg-danger' : 'bg-success')}"
+                   th:text="${solicitud.estadoReciente.estado}">ESTADO</span>
                     </div>
                 </a>
             </div>
@@ -123,12 +123,12 @@
                         <div class="d-flex align-items-center">
                             <i class="bi bi-pencil-square display-6 me-3 text-warning"></i>
                             <h3 class="card-title mb-0 text-primary text-primary-force"
-                                th:text="'Solicitud de Modificación N°' + ${solicitudSeleccionada.idContribuyente}">
+                                th:text="'Solicitud de Modificación N°' + ${solicitudSeleccionada.id}">
                             </h3>
                         </div>
                         <div>
                              <span class="badge fs-6"
-                                   th:classappend="${solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE' ? 'bg-secondary' : (solicitudSeleccionada.cambioEstado.estado.name() == 'RECHAZADO' ? 'bg-danger' : 'bg-success')}"
+                                   th:classappend="${solicitudSeleccionada.cambioEstado.estado.toString() == 'PENDIENTE' ? 'bg-secondary' : (solicitudSeleccionada.cambioEstado.estado.name() == 'RECHAZADO' ? 'bg-danger' : 'bg-success')}"
                                    th:text="${solicitudSeleccionada.cambioEstado.estado}">ESTADO</span>
                         </div>
                     </div>
