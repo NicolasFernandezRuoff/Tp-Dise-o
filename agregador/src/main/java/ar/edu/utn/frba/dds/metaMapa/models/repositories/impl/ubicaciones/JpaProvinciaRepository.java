@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface JpaProvinciaRepository extends JpaRepository<Provincia, Long> {
-    Optional<Provincia> findByNombre(String nombre);
+    Optional<Provincia> findFirstByNombre(String nombre);
 }

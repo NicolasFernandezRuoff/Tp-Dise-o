@@ -17,15 +17,6 @@ public class RefrescoScheduler {
         this.refrescoService = refrescoService;
     }
 
-//    @Scheduled(fixedRate = MILISEGUNDOS_ACTUALIZACION * SEGUNDOS_ACTUALIZACION) // Cada 1h
-//    public void actualizarHechos() {
-//        refrescoService.refreshAllHechos()
-//                .doOnSuccess( v -> logger.info("[Agregación.RefrescoScheduler]¡Refresco de colección terminado!"))
-//                .doOnError(e -> logger.error("[Agregación.RefrescoScheduler]Error en la actualizacion de hechos: {}", e.getMessage()))
-//                .subscribe();
-//    }
-
-
     @Scheduled(fixedDelay = MILISEGUNDOS_ACTUALIZACION * SEGUNDOS_ACTUALIZACION)
     public void actualizarHechos() {
         logger.info("[Agregación.RefrescoScheduler] Iniciando refresco de hechos...");

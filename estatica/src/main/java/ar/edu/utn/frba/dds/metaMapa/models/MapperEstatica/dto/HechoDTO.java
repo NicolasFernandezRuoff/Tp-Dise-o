@@ -31,7 +31,7 @@ public class HechoDTO {
     @NotNull(message = "¡El ID de la fuente es obligatorio para la creación de un hecho!")
     private Long idFuente;
     @NotNull(message = "¡El ID es obligatorio para la creación de un hecho!")
-    private Long idHechoPorFuente;
+    private Long idHecho;
     private List<Etiqueta> etiquetas;
     private boolean eliminado;
     private boolean consensuado;

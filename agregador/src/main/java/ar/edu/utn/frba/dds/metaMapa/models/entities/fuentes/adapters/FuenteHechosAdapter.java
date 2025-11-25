@@ -7,9 +7,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.ClientResponse;
+import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,7 +20,7 @@ public abstract class FuenteHechosAdapter {
     private static final Logger logger = LoggerFactory.getLogger(FuenteHechosAdapter.class);
 
     protected WebClient webClient;
-    private static final Duration FUENTE_TIMEOUT = Duration.ofSeconds(10);
+    private static final Duration FUENTE_TIMEOUT = Duration.ofMinutes(2);
 
     protected FuenteHechosAdapter() {
         this.webClient = WebClient.create();
@@ -27,12 +29,18 @@ public abstract class FuenteHechosAdapter {
     public Flux<HechoInputDTO> getHechosReactive(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
         String fullUrl = baseUrl + resourcePath + "/hechos";
 
+        // 1. Construimos la URI usando UriComponentsBuilder que sí entiende URLs completas
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(fullUrl);
+
+        if (lastUpdate != null) {
+            builder.queryParam("lastUpdate", lastUpdate);
+        }
+
+        URI uri = builder.build().toUri();
+
+        // 2. Pasamos la URI ya fabricada al WebClient
         return webClient.get()
-                .uri(uriBuilder -> {
-                    uriBuilder.path(fullUrl);
-                    if (lastUpdate != null) uriBuilder.queryParam("lastUpdate", lastUpdate);
-                    return uriBuilder.build();
-                })
+                .uri(uri)
                 .retrieve()
                 .onStatus(
                         status -> status.is4xxClientError() || status.is5xxServerError(),

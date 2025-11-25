@@ -9,7 +9,9 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IPa
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 import java.time.Duration;
 
@@ -34,6 +36,8 @@ public class GeorefAdapter {
         this.properties = properties;
         this.webClient = WebClient.builder()
                 .baseUrl(properties.getBaseUrl())
+                // Aumentar el buffer de memoria para respuestas grandes si fuera necesario
+                .codecs(configurer -> configurer.defaultCodecs().maxInMemorySize(16 * 1024 * 1024))
                 .build();
         this.localidadRepository = localidadRepository;
         this.provinciaRepository = provinciaRepository;
@@ -54,6 +58,14 @@ public class GeorefAdapter {
                 .retrieve()
                 .bodyToMono(GeorefUbicacionResponse.class)
                 .timeout(GEOREF_TIMEOUT)
+
+                // --- SOLUCIÓN AL 429: REINTENTAR CON ESPERA ---
+                .retryWhen(Retry.backoff(3, Duration.ofSeconds(2)) // 3 intentos, espera inicial 2s
+                        .filter(throwable -> throwable instanceof WebClientResponseException.TooManyRequests ||
+                                throwable instanceof WebClientResponseException.ServiceUnavailable)
+                        .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> retrySignal.failure())
+                )
+
                 .flatMap(response -> createProvincia(response)
                         .flatMap(provincia -> createMunicipio(response, provincia)
                                 .flatMap(municipio -> createLocalidad(response, municipio)
@@ -66,13 +78,14 @@ public class GeorefAdapter {
                                 )
                         ))
                 .onErrorResume(e -> {
-                    System.err.println("[GeorefAdapter] Error al llamar a GeoRef o procesar respuesta: " + e.getMessage());
-                    System.err.println("[GeorefAdapter] Creando ubicación con valores por defecto");
+                    // Logueamos pero continuamos con el default para no romper el proceso masivo
+                    System.err.println("[GeorefAdapter] Fallo tras reintentos: " + e.getMessage());
                     return crearUbicacionConValoresPorDefecto(ubicacion);
                 });
     }
 
     // --- Métodos de Creación Segura (PERSISTEN EN BD) ---
+    // Nota: Asegúrate de que tus repositorios usen findFirstBy... como corregimos antes
 
     private Mono<Pais> obtenerOCrearPaisDefault() {
         return paisRepository.findById(1L)
@@ -90,6 +103,7 @@ public class GeorefAdapter {
                         return crearProvinciaConDefault(pais);
                     }
 
+                    // Importante: findByNombre debe ser el método seguro (findFirst) del Adapter
                     return this.provinciaRepository.findByNombre(nombreProvincia)
                             .switchIfEmpty(this.provinciaRepository.save(
                                     Provincia.builder().nombre(nombreProvincia).pais(pais).build()
@@ -126,9 +140,6 @@ public class GeorefAdapter {
     }
 
     private Mono<Localidad> createLocalidad(GeorefUbicacionResponse response, Municipio municipio) {
-        // La API de Ubicación de GeoRef a veces no devuelve localidad exacta en el endpoint de coordenadas,
-        // por lo que a menudo se usa DEFAULT o se extrae si está disponible.
-        // Aquí simplificamos usando DEFAULT como estaba antes, pero PERSISTIDO.
         return crearLocalidadConDefault(municipio);
     }
 

@@ -50,5 +50,7 @@ WORKDIR /app
 # Copiamos el .jar que esta en el target del servicio
 COPY --from=builder /app/${MODULE_NAME}/target/*.jar app.jar
 
+COPY ${MODULE_NAME}/script_final.sql /app/script_final.sql
+
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
