@@ -10,5 +10,5 @@ public interface ISolicitudesRepository {
     Flux<SolicitudDeModificacion> obtenerSolicitudes();
     Flux<SolicitudDeModificacion> obtenerSolicitudesPorContribuyente(Long idContribuyente);
     Boolean esValidaLaSolicitud(Long idSolicitud);
-
+    Flux<SolicitudDeModificacion> findByAdministradorInvolucrado(Long idAdmin);
 }

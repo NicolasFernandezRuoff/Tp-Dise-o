@@ -36,14 +36,19 @@ public class UsuariosController {
         JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
         String rol = (String) token.getTokenAttributes().get("rol");
         System.out.println("ROL: " + rol);
-        if(rol.equalsIgnoreCase(Rol.ADMIN.toString())) return this.solicitudService.findByAdmin(idUsuario);
-        else return this.solicitudService.findAllByIdContribuyente(idUsuario);
+        return this.solicitudService.findAllSolicitudesBy(idUsuario);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN')")
     @GetMapping("/solicitudes-pendientes")
     public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPendientes() {
         return this.solicitudService.findAllSolicitudesPendientes();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @GetMapping("/{idAdmin}/solicitudes-gestionadas")
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesGestionadasPor(@PathVariable Long idAdmin) {
+        return this.solicitudService.findAllGestionadasPor(idAdmin);
     }
 
 }

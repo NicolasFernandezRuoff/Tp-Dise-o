@@ -8,10 +8,11 @@ import java.util.List;
 public interface ISolicitudesService {
     List<SolicitudDeEliminacionDTO> obtenerTodaSolicitudEliminacionPendiente();
     List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionDe(Long idUsuario);
+    List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionGestionadasPor(Long idAdministrador);
 
     List<SolicitudDeModificacionDTO> obtenerTodaSolicitudModificacionPendiente();
     List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idAdministrador);
-    List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientesParaGestionar(Long idAdministrador);
+    List<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(Long idAdministrador);
 
     SolicitudDeModificacionDTO buscarSolicitudPorId(Long idSolicitud, Long idContribuyente);
     SolicitudDeModificacionDTO buscarSolicitudPorIdComoAdmin(Long idSolicitud, Long idAdministrador);

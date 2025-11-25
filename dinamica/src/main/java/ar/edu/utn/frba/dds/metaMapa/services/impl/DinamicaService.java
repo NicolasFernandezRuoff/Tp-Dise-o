@@ -59,6 +59,11 @@ public class DinamicaService implements IDinamicaService {
         this.webClientAuthSSOAdapter = webClientAuthSSOAdapter;
     }
 
+    @Override
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(Long idAdmin) {
+        return this.solicitudesRepository.findByAdministradorInvolucrado(idAdmin)
+                .map(MapperDinamica::solicitudDeModificacionToSolicitudDeModificacionDTO);
+    }
 
     @Override
     public Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion) {

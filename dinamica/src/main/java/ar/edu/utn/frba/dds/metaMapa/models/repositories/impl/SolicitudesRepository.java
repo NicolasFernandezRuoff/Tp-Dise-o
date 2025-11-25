@@ -49,4 +49,9 @@ public class SolicitudesRepository implements ISolicitudesRepository {
         return jpaRepo.existsById(idSolicitud);
     }
 
+    @Override
+    public Flux<SolicitudDeModificacion> findByAdministradorInvolucrado(Long idAdmin) {
+        return Mono.fromCallable(()-> this.jpaRepo.findByAdministradorInvolucrado(idAdmin))
+                .flatMapMany(Flux::fromIterable);
+    }
 }

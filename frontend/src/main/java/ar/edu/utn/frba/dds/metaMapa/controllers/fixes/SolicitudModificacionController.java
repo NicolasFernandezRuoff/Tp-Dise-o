@@ -30,7 +30,7 @@ public class SolicitudModificacionController {
             Authentication authentication
     ) {
         System.out.println("=== [SOLICITUDES PENDIENTES] Accediendo a solicitudes pendientes ===");
-        
+
         String email = AuthenticationUtils.obtenerEmail(authentication);
         if (email == null) {
             System.err.println("=== [SOLICITUDES PENDIENTES] No se pudo obtener email del token JWT ===");
@@ -85,11 +85,11 @@ public class SolicitudModificacionController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesPendientes/{idSolicitud}/aprobar")
     public String aprobarSolicitudPendiente(
-            @PathVariable Long idSolicitud, 
+            @PathVariable Long idSolicitud,
             Authentication authentication
     ) {
         System.out.println("=== [SOLICITUDES PENDIENTES] Aprobando solicitud ID: " + idSolicitud + " ===");
-        
+
         String email = AuthenticationUtils.obtenerEmail(authentication);
         if (email == null) {
             return "redirect:/error/403";
@@ -106,7 +106,7 @@ public class SolicitudModificacionController {
                     idSolicitud,
                     idUsuario
             );
-            
+
             System.out.println(" Solicitud aprobada exitosamente");
             return "redirect:/solicitudes/modificacion/pendientes?exito=aprobar";
         } catch (Exception e) {
@@ -119,11 +119,11 @@ public class SolicitudModificacionController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/solicitudesPendientes/{idSolicitud}/rechazar")
     public String rechazarSolicitudPendiente(
-            @PathVariable Long idSolicitud, 
+            @PathVariable Long idSolicitud,
             Authentication authentication
     ) {
         System.out.println("=== [SOLICITUDES PENDIENTES] Rechazando solicitud ID: " + idSolicitud + " ===");
-        
+
         String email = AuthenticationUtils.obtenerEmail(authentication);
         if (email == null) {
             return "redirect:/error/403";
@@ -140,7 +140,7 @@ public class SolicitudModificacionController {
                     idSolicitud,
                     idUsuario
             );
-            
+
             System.out.println(" Solicitud rechazada exitosamente");
             return "redirect:/solicitudes/modificacion/pendientes";
         } catch (Exception e) {

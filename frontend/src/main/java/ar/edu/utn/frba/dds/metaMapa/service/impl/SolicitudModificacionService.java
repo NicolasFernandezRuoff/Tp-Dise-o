@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacio
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -17,16 +18,12 @@ public class SolicitudModificacionService implements ISolicitudesService {
     private final Long idFuenteDinamica;
     private final String dinamicaGatewayPath;
     private final String agregacionGatewayPath;
-    private final String gatewayBaseUrl;
 
     public SolicitudModificacionService(
             @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
-            @Value("${gateway.service.url}") String gatewayBaseUrl,
             WebApiCallerService webApiCallerService) {
         this.webApiCallerService = webApiCallerService;
         this.idFuenteDinamica = idFuenteDinamica;
-        this.gatewayBaseUrl = gatewayBaseUrl;
-        // Las rutas son relativas al gateway base URL
         this.dinamicaGatewayPath = "/api/dinamicas/fuentes";
         this.agregacionGatewayPath = "/api/agregacion";
     }
@@ -54,51 +51,39 @@ public class SolicitudModificacionService implements ISolicitudesService {
     }
 
     @Override
-    public List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idAdministrador) {
-        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes?idAdministrador=" + idAdministrador;
-        System.out.println("=== [obtenerTodasLasSolicitudes - PARA MIS-SOLICITUDES ADMIN] ===");
-        System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
-        System.out.println("  - idFuenteDinamica: " + idFuenteDinamica);
-        System.out.println("  - idAdministrador: " + idAdministrador);
-        System.out.println("  - URL construida: " + url);
-        System.out.println("  - Llamando a webApiCallerService.getList()...");
-        
-        List<SolicitudDeModificacionDTO> solicitudes = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
-        
-        System.out.println("  - Solicitudes recibidas: " + (solicitudes != null ? solicitudes.size() : "null"));
-        
-        if (solicitudes == null) {
-            return List.of();
-        }
-        
-        // Filtrar solo las solicitudes que ya fueron gestionadas (no pendientes)
-        // En "mis-solicitudes" del administrador solo deben aparecer las que ya gestionó
-        List<SolicitudDeModificacionDTO> solicitudesGestionadas = solicitudes.stream()
-                .filter(solicitud -> {
-                    // Solo incluir solicitudes que NO están pendientes
-                    boolean esGestionada = solicitud.getCambioEstado().getEstado() != null
-                            && solicitud.getCambioEstado().getEstado().name() != null
-                            && !solicitud.getCambioEstado().getEstado().name().equals("PENDIENTE");
-                    if (!esGestionada) {
-                        System.out.println("  - Filtrando solicitud ID=" + solicitud.getIdModificacion() + " porque está PENDIENTE");
-                    }
-                    return esGestionada;
-                })
-                .collect(Collectors.toList());
-        
-        System.out.println("  - Solicitudes gestionadas (no pendientes): " + solicitudesGestionadas.size());
-        
-        return solicitudesGestionadas.stream()
-                .map(solicitud -> {
-                    Long idContrib = solicitud.getSolicitudDehecho().getIdContribuyente();
-                    return solicitud;
-                })
-                .collect(Collectors.toList());
+    public List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionGestionadasPor(Long idAdministrador) {
+        System.out.println("=== [SOLICITUDES SERVICE] Obtener Solicitudes Eliminación Gestionadas Por " + idAdministrador+ "===");
+        String url = agregacionGatewayPath + "/usuarios/" + idAdministrador + "/solicitudes-gestionadas";
+        return webApiCallerService.getList(url, SolicitudDeEliminacionDTO.class);
     }
 
     @Override
-    public List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientesParaGestionar(Long idAdministrador) {
-        return List.of();
+    public List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idUsuario) {
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" +  "/contribuyente/" + idUsuario;
+        System.out.println("=== [obtenerSolicitudesDeModificacionDe - PARA MIS-SOLICITUDES] ===");
+        System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
+        System.out.println("  - idFuenteDinamica: " + idFuenteDinamica);
+        System.out.println("  - URL construida: " + url);
+        System.out.println("  - Llamando a webApiCallerService.getList()...");
+
+        return getSolicitudDeModificacionDTOS(url);
+    }
+
+    @Override
+    public List<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(Long idAdministrador) {
+        System.out.println("=== [SOLICITUDES SERVICE] Obtener Solicitudes Modificación Gestionadas Por " + idAdministrador+ "===");
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/usuarios/" + idAdministrador + "/solicitudes-gestionadas";
+        return getSolicitudDeModificacionDTOS(url);
+    }
+
+    @NotNull
+    private List<SolicitudDeModificacionDTO> getSolicitudDeModificacionDTOS(String url) {
+        List<SolicitudDeModificacionDTO> solis = webApiCallerService.getList(url, SolicitudDeModificacionDTO.class);
+        System.out.println("  - Solicitudes recibidas: " + (solis != null ? solis.size() : "null"));
+        if (solis == null) {
+            return List.of();
+        }
+        return solis;
     }
 
     @Override

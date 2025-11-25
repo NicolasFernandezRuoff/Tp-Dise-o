@@ -16,7 +16,7 @@ import java.util.List;
 
 
 public interface IDinamicaService {
-
+    Flux<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(Long idAdmin);
     Flux<HechoDTO> obtenerHechos(LocalDateTime fechaActualizacion);
     Flux<HechoDTO> obtenerHechosPorContribuyente(Long idContribuyente, LocalDateTime fechaActualizacion);
     Mono<HechoDTO> cargarHecho(HechoInputDTO hecho, List<FilePart> imagenes);

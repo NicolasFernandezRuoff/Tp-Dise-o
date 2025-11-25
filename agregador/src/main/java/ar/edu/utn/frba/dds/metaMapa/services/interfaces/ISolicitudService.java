@@ -38,9 +38,10 @@ public interface ISolicitudService {
      * @param idAdmin ID del administrador.
      * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con las solicitudes gestionadas por el administrador.
      */
-    Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin);
 
-    Flux<SolicitudDeEliminacionOutputDTO> findAllByIdContribuyente(Long idContribuyente);
+    Flux<SolicitudDeEliminacionOutputDTO> findAllGestionadasPor(Long idAdmin);
+
+    Flux<SolicitudDeEliminacionOutputDTO>findAllSolicitudesBy(Long idUser);
 
     Flux<SolicitudDeEliminacionOutputDTO> findAllSolicitudesPendientes();
 }

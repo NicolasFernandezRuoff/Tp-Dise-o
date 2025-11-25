@@ -36,6 +36,14 @@ public class DinamicaController implements IDinamicaController {
 
     @PreAuthorize("permitAll()")
     @Override
+    @GetMapping("{idFuente}/usuarios/{idAdmin}/solicitudes-gestionadas")
+    public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(@PathVariable Long idAdmin,
+                                                                                         @PathVariable String idFuente) {
+        return this.dinamicaService.obtenerSolicitudesModificacionGestionadasPor(idAdmin);
+    }
+
+    @PreAuthorize("permitAll()")
+    @Override
     @GetMapping("{idFuente}/hechos")
     public Flux<HechoDTO> obtenerHechos(
             @PathVariable Long idFuente,

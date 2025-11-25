@@ -38,7 +38,8 @@ public class SolicitudEliminacionControllerGraphQL {
     ) {
         JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
         String rol = (String) token.getTokenAttributes().get("rol");
-        if(rol.equalsIgnoreCase(Rol.ADMIN.toString())) return this.solicitudService.findByAdmin(idUsuario);
-        else return this.solicitudService.findAllByIdContribuyente(idUsuario);
+        //if(rol.equalsIgnoreCase(Rol.ADMIN.toString())) return this.solicitudService.findByAdmin(idUsuario);
+        //else return this.solicitudService.findAllByIdContribuyente(idUsuario);
+        return null;
     }
 }

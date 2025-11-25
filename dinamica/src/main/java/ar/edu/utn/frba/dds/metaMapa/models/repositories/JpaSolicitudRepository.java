@@ -15,4 +15,8 @@ public interface JpaSolicitudRepository extends JpaRepository<SolicitudDeModific
     @Query("SELECT s FROM SolicitudDeModificacion s WHERE s.hechoAModificar.idContribuyente = :idContribuyente")
     List<SolicitudDeModificacion> findByIdContribuyente(@Param("idContribuyente") Long idContribuyente);
 
+    @Query("SELECT DISTINCT s FROM SolicitudDeModificacion s JOIN s.cambiosDeEstado c WHERE c.idAdministrador = :idAdministrador")
+    List<SolicitudDeModificacion> findByAdministradorInvolucrado(@Param("idAdministrador") Long idAdministrador);
+
+    Long id(Long id);
 }

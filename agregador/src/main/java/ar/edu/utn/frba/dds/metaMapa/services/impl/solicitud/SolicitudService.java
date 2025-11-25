@@ -75,7 +75,13 @@ public class SolicitudService implements ISolicitudService {
     }
 
     @Override
-    public Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin) {
+    public Flux<SolicitudDeEliminacionOutputDTO> findAllSolicitudesBy(Long idContribuyente) {
+        return solicitudRepository.findAllByIdContribuyente(idContribuyente)
+                .map(s -> SolicitudMapper.toDTO(s, s.estadoReciente()));
+    }
+
+    @Override
+    public Flux<SolicitudDeEliminacionOutputDTO> findAllGestionadasPor(Long idAdmin) {
         logger.info("[Agregación.SolicitudService] El Admin con ID: {} pidió ver sus solicitudes gestionadas", idAdmin);
         return cambioEstadoRepository.findByIdAdmin(idAdmin)
                 .map(CambioDeEstado::getSolicitud)
@@ -104,11 +110,6 @@ public class SolicitudService implements ISolicitudService {
                 .flatMapMany(Flux::fromIterable);
     }
 
-    @Override
-    public Flux<SolicitudDeEliminacionOutputDTO> findAllByIdContribuyente(Long idContribuyente) {
-        return solicitudRepository.findAllByIdContribuyente(idContribuyente)
-                .map(s -> SolicitudMapper.toDTO(s, s.estadoReciente()));
-    }
 
     private Mono<SolicitudDeEliminacionOutputDTO> applyInitialEstadoAndReturnDTO(SolicitudDeEliminacion solicitud) {
         boolean esSpam = spamDetector.esSpam(solicitud.getMotivoDeEliminacion());
