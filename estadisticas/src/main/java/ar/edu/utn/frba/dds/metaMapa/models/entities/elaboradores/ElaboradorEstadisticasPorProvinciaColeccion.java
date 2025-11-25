@@ -39,6 +39,7 @@ public class ElaboradorEstadisticasPorProvinciaColeccion {
                                     .build();
                         })
                 )
+                .filter(est -> est.getCantidadHechos() > 0) // Filtrar solo estadísticas con datos reales
                 .toList();
     }
 

@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class EstadisticaHechosProvinciaColeccionDTO {
     private Long cantidadHechos;
     private Long coleccion;
+    private String nombreColeccion;
     private String nombreProvincia;
 }
 
