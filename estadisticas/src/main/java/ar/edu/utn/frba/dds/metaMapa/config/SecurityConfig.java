@@ -28,6 +28,14 @@ public class SecurityConfig {
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
 
+                        // -- Rutas de Swagger/OpenAPI -- Permitir acceso sin autenticación
+                        .pathMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**",
+                                "/webjars/**"
+                        ).permitAll()
+
                         .pathMatchers(HttpMethod.GET,
                                 "/api/estadisticas/**"
                         ).permitAll()

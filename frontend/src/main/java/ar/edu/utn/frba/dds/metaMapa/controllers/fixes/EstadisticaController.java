@@ -44,11 +44,9 @@ public class EstadisticaController {
             model.addAttribute("estadisticasProvinciaCategoria", estadisticaService.getEstadisticasProvinciaCategoriasToFront(categoriaId));
             System.out.println("[EstadisticaController] Estadísticas por provincia y categoría cargadas");
             
-            if (coleccionId != null) {
-                System.out.println("[EstadisticaController] Cargando estadísticas por provincia y colección...");
-                model.addAttribute("estadisticasProvinciaColeccion", estadisticaService.getEstadisticasProvinciaColeccionesToFront(coleccionId));
-                System.out.println("[EstadisticaController] Estadísticas por provincia y colección cargadas");
-            }
+            System.out.println("[EstadisticaController] Cargando estadísticas por provincia y colección...");
+            model.addAttribute("estadisticasProvinciaColeccion", estadisticaService.getEstadisticasProvinciaColeccionesToFront(coleccionId));
+            System.out.println("[EstadisticaController] Estadísticas por provincia y colección cargadas");
             
             // Cargar categorías para los filtros
             System.out.println("[EstadisticaController] Cargando categorías...");

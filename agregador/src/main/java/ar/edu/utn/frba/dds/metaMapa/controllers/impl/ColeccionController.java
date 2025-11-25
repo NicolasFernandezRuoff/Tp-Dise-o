@@ -30,11 +30,13 @@ public class ColeccionController implements IColeccionController {
         return coleccionService.createColeccion(coleccionInput);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping("/{id}")
     public Mono<ColeccionOutputDTO> obtenerColeccion(@PathVariable Long id) {
         return coleccionService.getColeccion(id);
     }
 
+    @PreAuthorize("permitAll()")
     @GetMapping
     public Flux<ColeccionOutputDTO> listarColecciones() {
         return coleccionService.getAllColecciones();

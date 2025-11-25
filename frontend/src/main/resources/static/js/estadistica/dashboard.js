@@ -20,6 +20,36 @@ function aplicarFiltros() {
     window.location.href = url;
 }
 
+// Función para aplicar filtro solo de categorías
+function aplicarFiltroCategorias() {
+    const categoriaId = document.getElementById('categoriaSelect').value;
+    
+    // Construir URL con parámetros
+    let url = '/estadisticas';
+    
+    if (categoriaId) {
+        url += '?categoriaId=' + categoriaId;
+    }
+    
+    // Redirigir con el filtro aplicado
+    window.location.href = url;
+}
+
+// Función para aplicar filtro solo de colecciones
+function aplicarFiltroColecciones() {
+    const coleccionId = document.getElementById('coleccionSelect').value;
+    
+    // Construir URL con parámetros
+    let url = '/estadisticas';
+    
+    if (coleccionId) {
+        url += '?coleccionId=' + coleccionId;
+    }
+    
+    // Redirigir con el filtro aplicado
+    window.location.href = url;
+}
+
 // Función para mostrar loading
 function mostrarLoading(elemento) {
     const loadingHtml = `
@@ -67,7 +97,7 @@ function actualizarGraficos() {
 
 // Función para exportar datos como CSV
 function exportarCSV(tipo) {
-    const url = `/api/estadisticas/csv-export/${tipo}`;
+    const url = `http://localhost:8086/api/estadisticas/csv-export/${tipo}`;
     window.open(url, '_blank');
 }
 
@@ -165,6 +195,8 @@ function alternarVistaGraficos() {
 
 // Exportar funciones globales
 window.aplicarFiltros = aplicarFiltros;
+window.aplicarFiltroCategorias = aplicarFiltroCategorias;
+window.aplicarFiltroColecciones = aplicarFiltroColecciones;
 window.actualizarGraficos = actualizarGraficos;
 window.exportarCSV = exportarCSV;
 window.refrescarDatos = refrescarDatos;
