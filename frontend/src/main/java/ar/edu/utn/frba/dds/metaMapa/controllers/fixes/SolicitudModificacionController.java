@@ -32,13 +32,14 @@ public class SolicitudModificacionController {
         try {
             var solicitudesModificacion = solicitudesService.obtenerTodaSolicitudModificacionPendiente();
             model.addAttribute("SolicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
-
+            System.out.println(solicitudesModificacion.get(0).toString());
             if (idSeleccionado != null) {
                 // Primero recuperamos el Admin logueado para cumplir con la firma del servicio si es necesario
                 String emailAdmin = AuthenticationUtils.obtenerEmail(authentication);
                 Long idAdmin = usuarioService.obtenerIdUsuario(emailAdmin);
 
                 SolicitudDeModificacionDTO solicitud = solicitudesService.buscarSolicitudPorIdComoAdmin(idSeleccionado, idAdmin);
+                System.out.println(solicitud.toString());
                 System.out.println("ACAAAAAA: " + solicitud.getIdContribuyente());
                 if (solicitud.getIdContribuyente() != null) {
                     var usuarioOriginal = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());

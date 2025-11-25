@@ -112,13 +112,16 @@ public class HechoController {
             hecho.setFechaAcontecimiento(fechaHora.toString());
         }
 
+        System.out.println("lLEGAMO?: ");
+
         if (authentication.getName() != null) {
             try {
                 Long idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
+                System.out.println("TAMO?: " + idcontribuyenteDTO);
                 if (idcontribuyenteDTO != null) {
-                    solicitudDeModificacionDTO.setIdModificacion(idcontribuyenteDTO);
-                    solicitudDeModificacionDTO.getSolicitudDehecho()
-                            .setIdContribuyente(idcontribuyenteDTO);
+                    System.out.println("idcontribuyenteDTO: " + idcontribuyenteDTO);
+                    solicitudDeModificacionDTO.setIdContribuyente(idcontribuyenteDTO);
+                    solicitudDeModificacionDTO.getSolicitudDehecho().setIdContribuyente(idcontribuyenteDTO);
                     solicitudesService.crearSolicitudDeModificacion(solicitudDeModificacionDTO);
                     return "redirect:/solicitudes/mis-solicitudes?success=creada";
                 }
@@ -326,6 +329,7 @@ public class HechoController {
                     .idHecho(hecho.getIdHechoExterno())
                     .solicitudDehecho(hechoActualizadoMergeado)
                     .cambioEstado(cambioEstadoDinamica)
+                    .idContribuyente(idcontribuyenteDTO)
                     .build();
 
             System.out.println("hechoActualizado" + hechoActualizado);
@@ -377,7 +381,7 @@ public class HechoController {
 
             SolicitudDeModificacionDTO solicitudConSugerencia = SolicitudDeModificacionDTO.builder()
                     .idHecho(solicitudOriginal.getIdHecho())
-                    .idModificacion(idContribuyente)
+                    .idContribuyente(idContribuyente)
                     .solicitudDehecho(hechoActualizado)
                     .cambioEstado(cambioEstadoDinamica).build();
             

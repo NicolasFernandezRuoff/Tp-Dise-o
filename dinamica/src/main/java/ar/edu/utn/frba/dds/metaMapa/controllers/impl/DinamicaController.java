@@ -34,7 +34,7 @@ public class DinamicaController implements IDinamicaController {
         this.dinamicaService = dinamicaService;
     }
 
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasRole('ADMIN')")
     @Override
     @GetMapping("{idFuente}/usuarios/{idAdmin}/solicitudes-gestionadas")
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesModificacionGestionadasPor(@PathVariable Long idAdmin,
@@ -249,6 +249,7 @@ public class DinamicaController implements IDinamicaController {
         return this.dinamicaService.obtenerSolicitudes();
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @Override
     @GetMapping("{idFuente}/solicitudes/contribuyente/{idContribuyente}")
     public Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPorContribuyente(

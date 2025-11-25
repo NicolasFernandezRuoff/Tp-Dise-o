@@ -255,9 +255,10 @@ public class DinamicaService implements IDinamicaService {
     public Mono<SolicitudDeModificacionDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idSolicitud){
             Mono<SolicitudDeModificacion> solicitud =  this.solicitudesRepository.buscarSolicitudPorId(idSolicitud);
             return solicitud
-                    .map(solitud -> {
-                        SolicitudDeModificacionDTO dto = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(solitud);
+                    .map(s -> {
+                        SolicitudDeModificacionDTO dto = MapperDinamica.solicitudDeModificacionToSolicitudDeModificacionDTO(s);
                         dto.setId(idSolicitud);
+                        dto.setIdContribuyente(s.getIdContribuyente());
                         return dto;
                     })
                     .switchIfEmpty(Mono.error(new RecursoNoEnocontrado("No existe el solicitud con id " , idSolicitud)));

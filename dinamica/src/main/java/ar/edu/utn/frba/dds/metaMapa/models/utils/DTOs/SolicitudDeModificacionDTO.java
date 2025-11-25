@@ -13,8 +13,7 @@ import lombok.ToString;
 @ToString
 public class SolicitudDeModificacionDTO {
     private Long idHecho;
-    @JsonProperty("idModificacion")
-    private Long idSolicitador;
+    private Long idContribuyente;
     private HechoInputDTO solicitudDehecho;
 
     // Solo para output

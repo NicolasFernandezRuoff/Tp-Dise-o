@@ -63,15 +63,15 @@
             <div class="list-group" id="listaSolicitudes">
 
                 <a th:each="solicitud : ${solicitudesModificacion}"
-                   th:href="@{/solicitudes/mis-solicitudes(id=${solicitud.idModificacion}, tipo='modificacion')}"
+                   th:href="@{/solicitudes/mis-solicitudes(id=${solicitud.idContribuyente}, tipo='modificacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
                    th:attr="data-tipo='modificacion', data-estado=${solicitud.cambioEstado.estado}"
-                   th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
+                   th:classappend="${solicitudSeleccionada != null and solicitud.idContribuyente == solicitudSeleccionada.idContribuyente} ? ' active'">
 
                     <div class="d-flex align-items-center">
                         <i class="bi bi-pencil-square me-2 text-warning"></i>
                         <div class="flex-grow-1">
-                            <strong>Modificación #<span th:text="${solicitud.idModificacion}">1</span></strong>
+                            <strong>Modificación #<span th:text="${solicitud.idContribuyente}">1</span></strong>
                             <small class="d-block text-muted"
                                    th:text="${solicitud.solicitudDehecho != null ? solicitud.solicitudDehecho.titulo : '—'}">
                                 Título
@@ -123,7 +123,7 @@
                         <div class="d-flex align-items-center">
                             <i class="bi bi-pencil-square display-6 me-3 text-warning"></i>
                             <h3 class="card-title mb-0 text-primary text-primary-force"
-                                th:text="'Solicitud de Modificación N°' + ${solicitudSeleccionada.idModificacion}">
+                                th:text="'Solicitud de Modificación N°' + ${solicitudSeleccionada.idContribuyente}">
                             </h3>
                         </div>
                         <div>

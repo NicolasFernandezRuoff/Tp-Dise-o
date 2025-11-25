@@ -22,13 +22,13 @@
             <h6 class="mb-3 mt-2 ps-2 text-muted text-uppercase small fw-bold">Modificaciones</h6>
             <div class="list-group list-group-flush" id="listaNotificacionesPendientes">
                 <a th:each="solicitud : ${SolicitudesModificacion}"
-                   th:href="@{/solicitudes/modificacion/pendientes(id=${solicitud.idModificacion})}"
+                   th:href="@{/solicitudes/modificacion/pendientes(id=${solicitud.idContribuyente})}"
                    class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2"
-                   th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
+                   th:classappend="${solicitudSeleccionada != null and solicitud.idContribuyente == solicitudSeleccionada.idContribuyente} ? ' active'">
 
                     <div class="d-flex align-items-center text-truncate">
                         <i class="bi bi-pencil-square me-2 text-warning"></i>
-                        <span class="small fw-bold me-1" th:text="'#' + ${solicitud.idModificacion}"></span>
+                        <span class="small fw-bold me-1" th:text="'#' + ${solicitud.idContribuyente}"></span>
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
@@ -64,7 +64,7 @@
                         <div class="d-flex align-items-center">
                             <i class="bi bi-pencil-square display-6 me-3 text-warning"></i>
                             <h3 class="card-title mb-0 text-primary text-primary-force"
-                                th:text="'Solicitud Modificación #' + ${solicitudSeleccionada.idModificacion}">
+                                th:text="'Solicitud Modificación #' + ${solicitudSeleccionada.idContribuyente}">
                             </h3>
                         </div>
                         <div>
@@ -143,18 +143,18 @@
                     <div class="d-flex gap-2 justify-content-end mt-4 pt-3 border-top"
                          th:if="${solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE'}">
 
-                        <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/rechazar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post">
+                        <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/rechazar(idSolicitud=${solicitudSeleccionada.idContribuyente})}" method="post">
                             <button class="btn btn-outline-danger" type="submit">
                                 <i class="bi bi-x-circle"></i> Rechazar
                             </button>
                         </form>
 
-                        <a th:href="@{/hechos/solicitudes/{solicitudId}/aceptar-con-modificaciones(solicitudId=${solicitudSeleccionada.idModificacion})}"
+                        <a th:href="@{/hechos/solicitudes/{solicitudId}/aceptar-con-modificaciones(solicitudId=${solicitudSeleccionada.idContribuyente})}"
                            class="btn btn-warning text-dark">
                             <i class="bi bi-pencil-square"></i> Editar y Aceptar
                         </a>
 
-                        <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post">
+                        <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idContribuyente})}" method="post">
                             <button class="btn btn-success text-white" type="submit">
                                 <i class="bi bi-check-circle"></i> Aprobar Directo
                             </button>

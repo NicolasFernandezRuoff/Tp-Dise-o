@@ -22,6 +22,9 @@ public class SolicitudDeModificacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name="idContribuyente")
+    private Long idContribuyente;
+
     @OneToOne
     @JoinColumn(name = "id_hecho")
     private Hecho idHecho;

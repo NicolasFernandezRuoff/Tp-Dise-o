@@ -59,7 +59,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
 
     @Override
     public List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idUsuario) {
-        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes/" +  "/contribuyente/" + idUsuario;
+        String url = dinamicaGatewayPath + "/" + idFuenteDinamica + "/solicitudes" +  "/contribuyente/" + idUsuario;
         System.out.println("=== [obtenerSolicitudesDeModificacionDe - PARA MIS-SOLICITUDES] ===");
         System.out.println("  - dinamicaGatewayPath: " + dinamicaGatewayPath);
         System.out.println("  - idFuenteDinamica: " + idFuenteDinamica);

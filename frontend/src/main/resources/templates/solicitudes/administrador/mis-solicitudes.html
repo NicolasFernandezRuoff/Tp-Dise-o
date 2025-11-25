@@ -55,16 +55,16 @@
 
                 <!-- Solicitudes de Modificación -->
                 <a th:each="solicitud : ${solicitudesModificacion}"
-                   th:href="@{/solicitudes/administrador/solicitudes-gestionadas(id=${solicitud.idModificacion}, tipo='modificacion')}"
+                   th:href="@{/solicitudes/administrador/solicitudes-gestionadas(id=${solicitud.idContribuyente}, tipo='modificacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
                    th:attr="data-tipo='modificacion', data-estado=${solicitud.cambioEstado.estado}"
-                   th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
+                   th:classappend="${solicitudSeleccionada != null and solicitud.idContribuyente == solicitudSeleccionada.idContribuyente} ? ' active'">
 
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center">
                             <i class="bi bi-pencil-square me-2 text-warning"></i>
                             <div>
-                                <strong class="d-block">Modif. #<span th:text="${solicitud.idModificacion}">1</span></strong>
+                                <strong class="d-block">Modif. #<span th:text="${solicitud.idContribuyente}">1</span></strong>
                                 <small class="text-muted"
                                        th:text="${solicitud.solicitudDehecho != null ? solicitud.solicitudDehecho.titulo : '—'}">
                                     Título
@@ -162,7 +162,7 @@
                             <i class="bi bi-pencil-square display-6 me-3 text-warning"></i>
                             <div>
                                 <h3 class="card-title mb-0 text-primary"
-                                    th:text="'Solicitud de Modificación N°' + ${solicitudSeleccionada.idModificacion}">
+                                    th:text="'Solicitud de Modificación N°' + ${solicitudSeleccionada.idContribuyente}">
                                     Solicitud de Modificación N°1
                                 </h3>
                                 <small class="text-muted">Gestionada por ti</small>
@@ -233,13 +233,13 @@
                     <!-- Acciones solo si está PENDIENTE -->
                     <div class="d-flex gap-3 justify-content-end mt-4">
                         <div th:if="${solicitudSeleccionada.estado != null and solicitudSeleccionada.estado.name() == 'PENDIENTE'}">
-                            <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
+                            <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/aprobar(idSolicitud=${solicitudSeleccionada.idContribuyente})}" method="post" class="d-inline">
                                 <button class="btn btn-success btn-lg" type="submit">
                                     <i class="bi bi-check-circle"></i> Aprobar
                                 </button>
                             </form>
 
-                            <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/rechazar(idSolicitud=${solicitudSeleccionada.idModificacion})}" method="post" class="d-inline">
+                            <form th:action="@{/solicitudes/solicitudesPendientes/{idSolicitud}/rechazar(idSolicitud=${solicitudSeleccionada.idContribuyente})}" method="post" class="d-inline">
                                 <button class="btn btn-danger btn-lg" type="submit">
                                     <i class="bi bi-x-circle"></i> Rechazar
                                 </button>
