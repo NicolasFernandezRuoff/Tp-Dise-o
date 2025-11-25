@@ -65,7 +65,7 @@ services:
     ports:
       - "8013:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
 
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: ${REDIS_PORT}
@@ -98,7 +98,7 @@ services:
     ports:
       - "8081:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
       # Conexión a la DB
       MYSQL_HOST: mysql-db
       MYSQL_PORT: 3306
@@ -150,7 +150,7 @@ services:
     ports:
       - "8082:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
       # Conexión a la DB
       MYSQL_HOST: mysql-db
       MYSQL_PORT: 3306
@@ -187,7 +187,7 @@ services:
     ports:
       - "8084:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
       # Conexión a la DB
       MYSQL_HOST: mysql-db
       MYSQL_PORT: 3306
@@ -222,7 +222,7 @@ services:
     ports:
       - "8086:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
       # Conexión a la DB
       MYSQL_HOST: mysql-db
       MYSQL_PORT: 3306
@@ -257,7 +257,7 @@ services:
     ports:
       - "8083:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
       # Conexión a la DB
       MYSQL_HOST: mysql-db
       MYSQL_PORT: 3306
@@ -294,7 +294,7 @@ services:
     ports:
       - "8089:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
 
       # BASE DE DATOS
       MYSQL_HOST: mysql-db
@@ -350,7 +350,7 @@ services:
     ports:
       - "8012:${SERVER_PORT}"
     environment:
-      SERVER_PORT: 8080
+      SERVER_PORT: ${PORT}
       # Conexión a la DB
       MYSQL_HOST: mysql-db
       MYSQL_PORT: 3306
