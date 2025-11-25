@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +26,7 @@ import java.util.List;
 public class SolicitudesController {
     private final IUsuarioService usuarioService;
     private final ISolicitudesService solicitudesService;
+    private final IHechoService hechoService;
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/mis-solicitudes")
@@ -42,6 +46,21 @@ public class SolicitudesController {
 
             model.addAttribute("solicitudSeleccionada", esMod ? solicitudesService.buscarSolicitudPorId(id, usuario.getId()) : null);
             model.addAttribute("solicitudSeleccionadaElim", esElim ? solicitudesService.buscarSolicitudPorIdEliminacion(id) : null);
+
+            if (esMod) {
+                model.addAttribute("solicitudSeleccionada", solicitudesService.buscarSolicitudPorId(id, usuario.getId()));
+            }
+
+            if (esElim) {
+                SolicitudDeEliminacionDTO solElim = solicitudesService.buscarSolicitudPorIdEliminacion(id);
+                model.addAttribute("solicitudSeleccionadaElim", solElim);
+
+                // BUSCAR LOS DATOS DEL HECHO PARA MOSTRARLOS
+                if (solElim != null && solElim.getIdHecho() != null) {
+                    HechoOutputDTO hechoDetalle = hechoService.obtenerHechoPorId(solElim.getIdHecho());
+                    model.addAttribute("hechoDetalleEliminacion", hechoDetalle);
+                }
+            }
 
             return "solicitudes/mis-solicitudes";
 
