@@ -197,7 +197,7 @@ public class HechoService implements IHechoService {
     @Override
     public HechoOutputDTO obtenerHechoPorId(Long idHecho) {
         String url = agregacionBaseUrl + navegacionUrl + baseUrlHecho + "/" + idHecho;
-        return webApiCallerService.get(url, HechoOutputDTO.class);
+        return webApiCallerService.getPublic(url, HechoOutputDTO.class);
     }
 
 

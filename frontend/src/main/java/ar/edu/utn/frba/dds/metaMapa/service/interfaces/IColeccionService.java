@@ -14,7 +14,7 @@ import java.util.List;
 public interface IColeccionService {
     List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros);
     ColeccionDTO crearColeccion(ColeccionDTO nuevaColeccion);
-    List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo);
+    List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo, FiltroColeccionDTO filtros);
     List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();
     ColeccionDTO obtenerColeccionPorId(Long id);
     List<HechoOutputDTO> buscarTodasFiltrado(FiltrosAgregadorDTO filtros);

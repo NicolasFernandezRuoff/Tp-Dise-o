@@ -75,7 +75,8 @@ public class SecurityConfig {
                                 "/api/internal/ubicacion/**",
                                 "/",
                                 "/estadisticas/**",
-                                "/estadisticas"
+                                "/estadisticas",
+                                "colecciones/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

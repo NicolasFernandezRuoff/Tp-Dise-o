@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.CategoriaService;
@@ -9,6 +11,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -29,16 +32,19 @@ public class ColeccionController implements IColeccionController {
     private final CategoriaService categoriaService;
     private final IHechoService hechoService;
     private final IUsuarioService usuarioService;
+    private final IUbicacionService ubicacionService;
 
     public ColeccionController(IColeccionService coleccionService,
-                               BasicModelColeccionProvider basicModelColeccionProvider, 
-                               FuenteService fuenteService, 
+                               BasicModelColeccionProvider basicModelColeccionProvider,
+                               FuenteService fuenteService,
                                CategoriaService categoriaService,
+                               IUbicacionService ubicacionService,
                                IHechoService hechoService,
                                IUsuarioService usuarioService) {
         this.coleccionService = coleccionService;
         this.basicModelColeccionProvider = basicModelColeccionProvider;
         this.fuenteService = fuenteService;
+        this.ubicacionService = ubicacionService;
         this.categoriaService = categoriaService;
         this.hechoService = hechoService;
         this.usuarioService = usuarioService;
@@ -51,8 +57,11 @@ public class ColeccionController implements IColeccionController {
         System.out.println("Filstros de colecciones " + filtros);
 
         ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
-        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
+        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo(), filtros);
         basicModelColeccionProvider.poblarModelConFiltros(model);
+        model.addAttribute("fuentes", fuenteService.obtenerFuentesPorColeccion(coleccion));
+        model.addAttribute("categorias", categoriaService.getAllCategorias());
+        model.addAttribute("provincias", ubicacionService.getProvincias());
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("hechos", hechos);
         model.addAttribute("param", filtros);
@@ -83,7 +92,7 @@ public class ColeccionController implements IColeccionController {
         } catch (Exception e) {
             System.err.println("Error al crear coleccion: " + e.getMessage());
 
-            if(e.getMessage().contains("401") || e.getMessage().contains("403"))
+            if (e.getMessage().contains("401") || e.getMessage().contains("403"))
                 return "redirect:error/403";
 
             redirectAttributes.addFlashAttribute("alertaTipo", "danger");
@@ -154,22 +163,24 @@ public class ColeccionController implements IColeccionController {
                 System.err.println("Hecho no encontrado: " + idHecho);
                 return "redirect:/error/404";
             }
-            
+
             // Obtener el ID del contribuyente actual solo si está autenticado
             // (para mostrar/ocultar botones de edición en la vista)
             Long idContribuyenteActual = null;
-            
-            if (authentication.getName() != null) {
-                try {
-                    idContribuyenteActual = usuarioService.obtenerIdUsuario(authentication.getName());
-                } catch (Exception e) {
-                    System.err.println("Error al obtener contribuyente: " + e.getMessage());
+
+            if (authentication != null) {
+                if (authentication.getName() != null) {
+                    try {
+                        idContribuyenteActual = usuarioService.obtenerIdUsuario(authentication.getName());
+                    } catch (Exception e) {
+                        System.err.println("Error al obtener contribuyente: " + e.getMessage());
+                    }
                 }
             }
-            
+
             model.addAttribute("hecho", hecho);
             model.addAttribute("idContribuyenteActual", idContribuyenteActual);
-            
+
             return "hechoPorColeccion";
         } catch (Exception e) {
             System.err.println("Error al obtener hecho: " + e.getMessage());

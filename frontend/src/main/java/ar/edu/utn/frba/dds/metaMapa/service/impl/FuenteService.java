@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteOutputAgregador;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FuenteProxy;
@@ -150,7 +151,7 @@ public class FuenteService implements IFuenteService {
         String finalUrl = pathBaseAgregador + fuentesBaseAgregador;
 
         try {
-            List<FuenteDTO> fuentes = this.webApiCallerService.getList(finalUrl, FuenteDTO.class);
+            List<FuenteDTO> fuentes = this.webApiCallerService.getListPublic(finalUrl, FuenteDTO.class);
 
             List<FuenteOutputAgregador> fuentesMapeadas = fuentes.stream()
                     .map(fuente -> FuenteOutputAgregador.builder()
@@ -179,5 +180,11 @@ public class FuenteService implements IFuenteService {
 
         seleccionadas.forEach(f -> f.setId(f.getIdExterno()));
         return seleccionadas;
+    }
+
+    @Override
+    public List<FuenteOutputAgregador> obtenerFuentesPorColeccion(ColeccionDTO coleccion){
+        return this.obtenerTodasLasFuentes().stream().filter(f -> coleccion.getFuentes()
+                .stream().map(FuenteOutputAgregador::getId).toList().contains(f.getId())).toList();
     }
 }

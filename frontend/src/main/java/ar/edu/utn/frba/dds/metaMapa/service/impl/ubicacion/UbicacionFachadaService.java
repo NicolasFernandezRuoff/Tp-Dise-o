@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
@@ -90,12 +91,11 @@ public class UbicacionFachadaService implements IUbicacionService {
                     }
 
                     return hechos.stream().map(hObj -> {
-                        var h = (ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO) hObj; // casteo seguro por diseño
+                        var h = (HechoInputDTO) hObj; // casteo seguro por diseño
                         System.out.println("Hechos: " + h);
 
                         Map<String, Object> mapa = new HashMap<>();
-                        mapa.put("idColeccion", c.getId());
-                        mapa.put("idHecho", h.getId());
+                        mapa.put("idHecho", h.getIdHecho());
                         mapa.put("latitud", h.getUbicacion() != null ? h.getUbicacion().getLatitud() : null);
                         mapa.put("longitud", h.getUbicacion() != null ? h.getUbicacion().getLongitud() : null);
                         mapa.put("titulo", h.getTitulo());
