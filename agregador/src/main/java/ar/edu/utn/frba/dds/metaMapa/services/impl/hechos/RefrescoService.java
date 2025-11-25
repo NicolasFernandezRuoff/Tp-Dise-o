@@ -30,11 +30,8 @@ public class RefrescoService implements IRefrescoService {
                 .flatMapMany(Flux::fromIterable) // convertimos la lista a un flujo de fuentes
                 .flatMap(f -> Flux.fromIterable(f.getHechos())
                         .collectList()
-                        .flatMap(hechoDTOs -> {
-                            System.out.println(hechoDTOs);
-                            return hechoService.saveAll(hechoDTOs)
-                                    .then(Mono.just(f));
-                        })
+                        .flatMap(hechoDTOs -> hechoService.saveAll(hechoDTOs)
+                                .then(Mono.just(f)))
                 )
                 .flatMap(fuenteRepository::save)
                 .doOnNext(c -> logger.info("[Agregacion.RefrescoService] Actualizando last_update de fuentes"))
