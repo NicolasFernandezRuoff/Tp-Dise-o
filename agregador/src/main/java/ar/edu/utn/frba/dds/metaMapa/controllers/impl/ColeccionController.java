@@ -72,15 +72,11 @@ public class ColeccionController implements IColeccionController {
         return coleccionService.quitarFuente(id, fuente);
     }
 
-
     @PreAuthorize("permitAll()")
     @GetMapping("/{id}/cantidad-hechos")
     public Mono<Long> getCantidadHechosDe(@PathVariable Long id) {
         return coleccionService.getCantidadHechosDe(id);
     }
-
-
-
 
 
     @GetMapping("/{id}/foto")

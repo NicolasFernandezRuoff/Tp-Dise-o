@@ -93,11 +93,9 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Mono<List<FuenteOutputDTO>> findAllFuentes() {
+    public Flux<FuenteOutputDTO> findAllFuentes() {
         return this.fuenteRepository.findAll()
-                .flatMapMany(Flux::fromIterable)
-                .map(FuenteMapper::toDTO)
-                .collectList();
+                .map(FuenteMapper::toDTO);
     }
 
     private void setBaseUrl(Fuente f) {
@@ -111,9 +109,12 @@ public class FuenteService implements IFuenteService {
 
     @Override
     public Mono<List<HechoInputDTO>> findHechosByFuente(Long id) {
-
+        return null;
+        /*
         return this.fuenteRepository.findById(id)
                 .flatMapMany(fuente -> Flux.fromIterable(fuente.getHechos()))
                 .collectList();
+
+         */
     }
 }

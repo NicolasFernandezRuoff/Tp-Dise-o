@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import io.micrometer.observation.annotation.Observed;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -60,9 +61,11 @@ public class MemoryColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<Long> contarHechosDe(Long id) { return null;};
-
+    public Mono<Long> contarHechosDe(Long id) { return null;}
 
     @Override
-    public Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id){return null;}
+    public Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id, Pageable pag) {
+        return null;
+    }
+
 }

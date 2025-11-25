@@ -11,6 +11,7 @@ import java.util.List;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
@@ -49,7 +50,7 @@ public class FuenteController implements IFuenteController {
     }
 
     @GetMapping
-    public Mono<List<FuenteOutputDTO>> findAllFuentes(){
+    public Flux<FuenteOutputDTO> findAllFuentes(){
         return this.fuenteService.findAllFuentes();
     }
 

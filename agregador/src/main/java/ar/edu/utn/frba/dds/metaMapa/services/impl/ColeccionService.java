@@ -20,6 +20,8 @@ import jakarta.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -220,6 +222,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public Mono<String> obtenerFoto(Long idColeccion){
-        return this.coleccionRepository.buscarPrimeraFotoAsociadaAunHecho(idColeccion);
+        Pageable pag = PageRequest.of(0, 1);
+        return this.coleccionRepository.buscarPrimeraFotoAsociadaAunHecho(idColeccion, pag);
     }
 }

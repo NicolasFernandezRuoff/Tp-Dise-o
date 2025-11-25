@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -62,14 +63,23 @@ public class AdapterJpaColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<Long> contarHechosDe() {
-        return Mono.fromCallable(() -> jpaColeccionRepository.)
+    public Mono<Long> contarHechosDe(Long id) {
+        return Mono.fromCallable(() -> jpaColeccionRepository.countHechosByColeccionId(id))
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
 
     @Override
-    public Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id){
-        return Mono.just()
+    public Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id, Pageable pag) {
+        return Mono.fromCallable(() -> jpaColeccionRepository.findPrimeraFotoDeColeccion(id, pag))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(lista -> {
+                    if (lista.isEmpty()) {
+                        return Mono.empty();
+                    }
+
+                    return Mono.just(lista.get(0));
+                });
     }
 }
 
