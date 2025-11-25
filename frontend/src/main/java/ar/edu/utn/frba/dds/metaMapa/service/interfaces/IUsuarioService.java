@@ -11,5 +11,9 @@ public interface IUsuarioService {
     Rol getRolBy(String accessToken);
     Long obtenerIdUsuario(String email);
     UserRegisterDTO obtenerUsuarioPorEmail(String email);
+    UserRegisterDTO obtenerUsuarioPorId(Long id);
     UserRegisterDTO registrarUsuarioSSO(String email, String nombre, String apellido);
 }
+
+
+

@@ -15,6 +15,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRep
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.ColeccionMapper;
+import ar.edu.utn.frba.dds.metaMapa.services.mappers.FuenteMapper;
 import jakarta.transaction.Transactional;
 
 import org.slf4j.Logger;
@@ -84,9 +85,28 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<ColeccionOutputDTO> updateColeccion(Long id, ColeccionInputDTO coleccionInput) {
-        //TODO: Implementar
-        return null;
+    @Transactional
+    public Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccionInput) {
+        // 1. Buscamos primero para asegurar que existe (Fail-fast)
+        return coleccionRepository.findById(coleccionInput.getId())
+                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(coleccionInput.getId())))
+                .flatMap(coleccionEnBaseDeDatos -> {
+
+                    Coleccion coleccionActualizada = ColeccionMapper.toDomainSinFuentes(coleccionInput, categoriaRepository);
+                    coleccionActualizada.setId(coleccionEnBaseDeDatos.getId());
+
+                    return Flux.fromIterable(coleccionInput.getFuentes())
+                            .flatMap(this::verificarFuente)
+                            .collectList()
+                            .flatMap(fuentesValidas -> {
+                                coleccionActualizada.setFuentes(fuentesValidas);
+
+                                return coleccionRepository.save(coleccionActualizada);
+                            });
+                })
+                .map(ColeccionMapper::toDTO)
+                .doOnSuccess(dto -> logger.info("[Agregacion.ColeccionService] Colección actualizada exitosamente: {}", dto.getId()))
+                .doOnError(e -> logger.warn("[Agregacion.ColeccionService] Error al actualizar la colección", e));
     }
 
     @Override

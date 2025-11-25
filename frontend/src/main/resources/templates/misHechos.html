@@ -64,12 +64,12 @@
 
         <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            <span th:text="${param.error[0] == 'tiempoExpirado' ? '⏳ El tiempo de edición ha expirado.' : 'Ocurrió un error.'}">Error</span>
+            <span th:text="${param.error[0] == 'tiempoExpirado' ? 'El tiempo de edición ha expirado.' : 'Ocurrió un error.'}">Error</span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 
         <div th:if="${hechos == null or #lists.isEmpty(hechos)}" class="text-center p-5 bg-white rounded shadow-sm">
-            <div class="mb-3">🌿</div> <h4 class="text-secondary">Aún no tienes hechos registrados</h4>
+            <div class="mb-3"></div> <h4 class="text-secondary">Aún no tienes hechos registrados</h4>
             <p class="text-muted">¡Comienza a poblar el mapa con tu conocimiento!</p>
             <a th:href="@{/hechos/cargaDeHechos}" class="btn btn-primary btn-lg mt-2">
                 Crear mi primer hecho
@@ -83,15 +83,11 @@
 
                     <div class="col-md-3 position-relative" style="min-height: 220px;">
 
-                        <img th:if="${hecho.multimedia != null and !hecho.multimedia.isEmpty()}"
-                             th:src="${hecho.multimedia[0]}"
-                             class="img-cover rounded-start-4"
-                             alt="Imagen del hecho">
-
-                        <div th:if="${hecho.multimedia == null or hecho.multimedia.isEmpty()}"
-                             class="bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center h-100 rounded-start-4">
-                            <i class="bi bi-image text-muted fs-1"></i>
-                        </div>
+                        <img th:src="${hecho.multimedia != null and !hecho.multimedia.isEmpty()}
+                                ? ${hecho.multimedia[0]}
+                                : '/img/NoHayFoto.jpg'"
+                                 class="img-cover rounded-start-4"
+                                 alt="Imagen del hecho">
 
                         <div class="position-absolute top-0 start-0 p-2">
                             <span th:if="${hecho.tieneSolicitudEliminacionPendiente}" class="badge bg-danger shadow-sm">

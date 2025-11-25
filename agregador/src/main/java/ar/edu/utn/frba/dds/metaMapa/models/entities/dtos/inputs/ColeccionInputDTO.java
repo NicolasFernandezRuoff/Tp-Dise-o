@@ -14,7 +14,8 @@ import java.util.List;
 @Data
 @ToString
 public class ColeccionInputDTO {
-    
+    private Long id;
+
     @NotBlank(message = "El título es obligatorio")
     private String titulo;
     

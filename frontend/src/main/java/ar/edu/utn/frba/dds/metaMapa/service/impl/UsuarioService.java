@@ -244,4 +244,52 @@ public class UsuarioService implements IUsuarioService {
             throw new RuntimeException("Error de conexión con el servicio de autenticación.", e);
         }
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public UserRegisterDTO obtenerUsuarioPorId(Long id) {
+        try {
+            log.info("Obteniendo usuario por ID desde auth-sso: {}", id);
+
+            Map<String, Object> response = webClient
+                    .get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/users/{id}")
+                            .build(id))
+                    .retrieve()
+                    .bodyToMono(Map.class)
+                    .block();
+
+            if (response == null) {
+                return null;
+            }
+
+            UserRegisterDTO dto = new UserRegisterDTO();
+            if (response.get("id") != null) {
+                dto.setId(Long.valueOf(response.get("id").toString()));
+            }
+            dto.setEmail((String) response.get("email"));
+            dto.setNombre((String) response.get("nombre"));
+            dto.setApellido((String) response.get("apellido"));
+            dto.setPassword((String) response.get("password"));
+
+            if (response.get("rol") != null) {
+                dto.setRol(response.get("rol").toString());
+            }
+
+            return dto;
+
+        } catch (WebClientResponseException e) {
+            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+                log.debug("Usuario no encontrado con ID: {}", id);
+                return null;
+            }
+            log.error("Error al buscar usuario por ID: {}", e.getMessage());
+            throw new RuntimeException("Error al buscar usuario por ID: " + e.getMessage(), e);
+        } catch (Exception e) {
+            log.error("Error de conexión al buscar usuario por ID: {}", e.getMessage());
+            throw new RuntimeException("Error de conexión con el servicio de autenticación.", e);
+        }
+    }
+
 }

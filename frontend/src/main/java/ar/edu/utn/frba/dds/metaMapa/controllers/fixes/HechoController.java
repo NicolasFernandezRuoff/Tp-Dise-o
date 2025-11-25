@@ -120,7 +120,7 @@ public class HechoController {
                     solicitudDeModificacionDTO.getSolicitudDehecho()
                             .setIdContribuyente(idcontribuyenteDTO);
                     solicitudesService.crearSolicitudDeModificacion(solicitudDeModificacionDTO);
-                    return "redirect:/";
+                    return "redirect:/solicitudes/mis-solicitudes?success=creada";
                 }
             } catch (Exception e) {
                 System.err.println("Error al crear solicitud de modificación: " + e.getMessage());

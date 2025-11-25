@@ -18,6 +18,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping()
@@ -31,8 +33,8 @@ public class ColeccionController implements IColeccionController {
     private final IUsuarioService usuarioService;
 
     public ColeccionController(IColeccionService coleccionService,
-                               BasicModelColeccionProvider basicModelColeccionProvider, 
-                               FuenteService fuenteService, 
+                               BasicModelColeccionProvider basicModelColeccionProvider,
+                               FuenteService fuenteService,
                                CategoriaService categoriaService,
                                IHechoService hechoService,
                                IUsuarioService usuarioService) {
@@ -83,7 +85,7 @@ public class ColeccionController implements IColeccionController {
         } catch (Exception e) {
             System.err.println("Error al crear coleccion: " + e.getMessage());
 
-            if(e.getMessage().contains("401") || e.getMessage().contains("403"))
+            if (e.getMessage().contains("401") || e.getMessage().contains("403"))
                 return "redirect:error/403";
 
             redirectAttributes.addFlashAttribute("alertaTipo", "danger");
@@ -154,11 +156,11 @@ public class ColeccionController implements IColeccionController {
                 System.err.println("Hecho no encontrado: " + idHecho);
                 return "redirect:/error/404";
             }
-            
+
             // Obtener el ID del contribuyente actual solo si está autenticado
             // (para mostrar/ocultar botones de edición en la vista)
             Long idContribuyenteActual = null;
-            
+
             if (authentication.getName() != null) {
                 try {
                     idContribuyenteActual = usuarioService.obtenerIdUsuario(authentication.getName());
@@ -166,10 +168,10 @@ public class ColeccionController implements IColeccionController {
                     System.err.println("Error al obtener contribuyente: " + e.getMessage());
                 }
             }
-            
+
             model.addAttribute("hecho", hecho);
             model.addAttribute("idContribuyenteActual", idContribuyenteActual);
-            
+
             return "hechoPorColeccion";
         } catch (Exception e) {
             System.err.println("Error al obtener hecho: " + e.getMessage());
@@ -178,4 +180,96 @@ public class ColeccionController implements IColeccionController {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("colecciones/{id}/modificar")
+    public String modificarColeccion(
+            @PathVariable Long id,
+            Model model
+    ) {
+        ColeccionDTO coleccion = coleccionService.obtenerColeccionPorId(id);
+        List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
+        List<FuenteOutputAgregador> fuentes = this.fuenteService.obtenerTodasLasFuentes();
+
+        System.out.println("Fuente de la coleccion" + coleccion.getFuentes());
+        System.out.println("Fuentes" + fuentes);
+
+        List<FuenteOutputAgregador> fuentesNoPertenecientes =
+                fuentes.stream()
+                        .filter(f -> coleccion.getFuentes().stream()
+                                .noneMatch(fc -> Objects.equals(fc.getIdExterno(), f.getIdExterno()))
+                        )
+                        .collect(Collectors.toList());
+
+        System.out.println("fuentesNoPertenecientesc" + fuentesNoPertenecientes);
+
+        List<CategoriaDTO> categoriaDTOS = this.categoriaService.getAllCategorias();
+
+        model.addAttribute("coleccion", coleccion);
+        model.addAttribute("algoritmosConsenso", algoritmos);
+        model.addAttribute("fuentes", fuentesNoPertenecientes);
+        model.addAttribute("categorias", categoriaDTOS);
+
+        return "modificarColeccion";
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/colecciones/{id}/actualizar")
+    public String actualizarColeccion(
+            @PathVariable Long id,
+            @ModelAttribute("coleccion") ColeccionDTO coleccionNueva,
+            @RequestParam(value = "fuentesSeleccionadas", required = false) List<Long> fuentesSeleccionadas,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            System.out.println("coleccionActualuzada" + coleccionNueva);
+
+            coleccionNueva.setId(id);
+            List<FuenteOutputAgregador> fuentesSeleccionadasDTO = new ArrayList<>();
+            if(fuentesSeleccionadas.isEmpty()) {
+                fuentesSeleccionadasDTO = fuenteService.obtenerFuentesSeleccionadas(fuentesSeleccionadas);
+            }
+            coleccionNueva.setFuentes(fuentesSeleccionadasDTO);
+
+            ColeccionDTO coleccionBase = this.coleccionService.obtenerColeccionPorId(id);
+            System.out.println("ColeccionBase" + coleccionBase);
+
+            this.coleccionService.modificarColeccion(coleccionNueva, coleccionBase);
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "success");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Colección modificada correctamente.");
+            return "redirect:/administrador";
+
+        } catch (Exception e) {
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al modificar la colección.");
+            return "redirect:/colecciones/" + id + "/modificar";
+        }
+    }
+
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("colecciones/{idColeccion}/eliminar")
+    public String eliminarColeccion(
+            @PathVariable Long idColeccion,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            this.coleccionService.eliminarColeccion(idColeccion);
+            redirectAttributes.addFlashAttribute("alertaTipo", "success");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Se pudo eliminar correctamente");
+
+            return "redirect:/administrador";
+
+        } catch (Exception e) {
+            System.err.println("Error al crear coleccion: " + e.getMessage());
+
+            if (e.getMessage().contains("401") || e.getMessage().contains("403"))
+                return "redirect:error/403";
+
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al eliminar la colección. Vuelve a intentarlo.");
+            return "redirect:/colecciones/form-coleccion-nueva";
+        }
+    }
 }

@@ -93,10 +93,10 @@ public class SolicitudEliminacionController {
                 return "redirect:/hechos/" + solicitudDTO.getIdHecho();
             }
 
-            return "redirect:/solicitudes/eliminacion/pendientes?success=aprobada";
+            return "redirect:/solicitudes/mis-solicitudes?success=creada";
         } catch (Exception error) {
             error.printStackTrace();
-            return "redirect:/solicitudes/eliminacion/pendientes?error=aprobar";
+            return "redirect:/solicitudes/mis-solicitudes?error=creacion";
         }
     }
 
