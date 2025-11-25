@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -29,15 +30,15 @@ public class NavegacionController implements INavegacionController {
     @PreAuthorize("permitAll()")
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/consensuados")
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
-                                                             @ModelAttribute FiltrosDTO filtrosDTO) {
+    public Flux<HechoOutputDTO> findHechosConsensuados(@PathVariable Long idColeccion,
+                                                       @ModelAttribute FiltrosDTO filtrosDTO) {
         return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
     }
 
     @PreAuthorize("permitAll()")
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/irrestrictos")
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long idColeccion,
+    public Flux<HechoOutputDTO> findHechosIrrestrictos(@PathVariable Long idColeccion,
                                                              @RequestParam(required = false) List<String> categorias,
                                                              @RequestParam(required = false) List<String> titulos,
                                                              @RequestParam(required = false) List<String> provincias,

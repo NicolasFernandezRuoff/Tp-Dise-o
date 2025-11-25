@@ -19,7 +19,7 @@ public interface INavegacionController {
      * @param  categorias FiltrosDTO con los criterios de filtrado.
      * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
      */
-    Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long coleccionId,
+    Flux<HechoOutputDTO> findHechosIrrestrictos(@PathVariable Long coleccionId,
                                                       @RequestParam(required = false) List<String> categorias,
                                                       @RequestParam(required = false) List<String> titulos,
                                                       @RequestParam(required = false) List<String> provincias,
@@ -35,7 +35,7 @@ public interface INavegacionController {
      * @param filtrosDTO Objeto FiltrosDTO con los criterios de filtrado.
      * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
      */
-    Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long coleccionId,
+    Flux<HechoOutputDTO> findHechosConsensuados(@PathVariable Long coleccionId,
                                           FiltrosDTO filtrosDTO);
 
     Mono<HechoOutputDTO> findHechoById(@PathVariable Long idHecho);

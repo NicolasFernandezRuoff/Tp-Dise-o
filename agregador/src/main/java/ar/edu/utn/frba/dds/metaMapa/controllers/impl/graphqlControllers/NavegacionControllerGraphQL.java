@@ -24,15 +24,13 @@ public class NavegacionControllerGraphQL {
     @PreAuthorize("permitAll()")
     @QueryMapping(name="hechosConsensuados")
     Flux<HechoOutputDTO> findHechosConsensuados(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
-        return this.navegacionService.findHechosConsensuados(idColeccion, filtro)
-                .flatMapMany(Flux::fromIterable);
+        return this.navegacionService.findHechosConsensuados(idColeccion, filtro);
     }
 
     @PreAuthorize("permitAll()")
     @QueryMapping(name="hechosIrrestrictos")
     Flux<HechoOutputDTO> findHechosIrrestrictos(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
-        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtro)
-                .flatMapMany(Flux::fromIterable);
+        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtro);
     }
 
     @PreAuthorize("permitAll()")
