@@ -1,7 +1,10 @@
 // Gráfico de barras para estadísticas por provincia y colección
 function crearGraficoProvinciaColeccion() {
     const ctx = document.getElementById('chartProvinciaColeccion');
-    if (!ctx) return;
+    if (!ctx) {
+        console.log('Canvas chartProvinciaColeccion no encontrado');
+        return;
+    }
 
     // Procesar datos
     const datos = estadisticasProvinciaColeccion || [];
