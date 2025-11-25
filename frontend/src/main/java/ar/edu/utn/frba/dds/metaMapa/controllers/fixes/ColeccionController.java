@@ -222,6 +222,7 @@ public class ColeccionController implements IColeccionController {
     ) {
         try {
             System.out.println("coleccionActualuzada" + coleccionNueva);
+            System.out.println("Fuente sleccionadas" + fuentesSeleccionadas);
 
             coleccionNueva.setId(id);
             List<FuenteOutputAgregador> fuentesSeleccionadasDTO = new ArrayList<>();
@@ -229,6 +230,7 @@ public class ColeccionController implements IColeccionController {
                 fuentesSeleccionadasDTO = fuenteService.obtenerFuentesSeleccionadas(fuentesSeleccionadas);
             }
             coleccionNueva.setFuentes(fuentesSeleccionadasDTO);
+            System.out.println("fuentesSeleccionadas" + fuentesSeleccionadasDTO);
 
             ColeccionDTO coleccionBase = this.coleccionService.obtenerColeccionPorId(id);
             System.out.println("ColeccionBase" + coleccionBase);

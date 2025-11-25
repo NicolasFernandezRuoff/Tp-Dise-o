@@ -100,11 +100,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     public ColeccionDTO modificarColeccion(ColeccionDTO updated, ColeccionDTO base) {
         ColeccionDTO coleccionNormalizada = this.normalizarColeccion(updated, base);
-        System.out.println(coleccionNormalizada);
-
-
-        return coleccionNormalizada;
-
+        return this.webApiCallerService.patch(agregadorUrl + coleccionUrl + "/" + coleccionNormalizada.getId(), coleccionNormalizada, ColeccionDTO.class);
     }
 
     private ColeccionDTO normalizarColeccion(ColeccionDTO updated, ColeccionDTO base) {
