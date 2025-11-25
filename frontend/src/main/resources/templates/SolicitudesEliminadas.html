@@ -108,57 +108,69 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-md-6">
+                        <div class="col-md-7">
                             <div class="card h-100 shadow-sm border-0 bg-light">
-                                <div class="card-body py-2">
-                                    <h6 class="text-primary mb-2"><i class="bi bi-geo-alt me-1"></i> Hecho</h6>
-                                    <p class="mb-1 small"><strong>ID Hecho:</strong> <span th:text="${solicitudSeleccionadaEliminacion.idHecho}">1</span></p>
+                                <div class="card-body py-3">
+                                    <h6 class="text-primary mb-3 border-bottom pb-2">
+                                        <i class="bi bi-geo-alt-fill me-1"></i> Detalle del Hecho
+                                    </h6>
+
+                                    <dl class="row mb-0 small">
+                                        <dt class="col-sm-3">ID:</dt>
+                                        <dd class="col-sm-9" th:text="${solicitudSeleccionadaEliminacion.idHecho}"></dd>
+
+                                        <dt class="col-sm-3">Título:</dt>
+                                        <dd class="col-sm-9 fw-bold" th:text="${hechoDetalle != null ? hechoDetalle.titulo : '—'}"></dd>
+
+                                        <dt class="col-sm-3">Descripción:</dt>
+                                        <dd class="col-sm-9 text-muted"
+                                            th:text="${hechoDetalle != null ? #strings.abbreviate(hechoDetalle.descripcion, 100) : '—'}"></dd>
+
+                                        <dt class="col-sm-3">Ubicación:</dt>
+                                        <dd class="col-sm-9"
+                                            th:if="${hechoDetalle != null and hechoDetalle.ubicacion != null}">
+                                            Lat: <span th:text="${hechoDetalle.ubicacion.latitud}"></span>,
+                                            Lon: <span th:text="${hechoDetalle.ubicacion.longitud}"></span>
+                                        </dd>
+                                    </dl>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <div class="card h-100 shadow-sm border-0">
-                                <div class="card-body py-2">
-                                    <h6 class="text-primary mb-2"><i class="bi bi-person-circle me-1"></i> Solicitante</h6>
-                                    <div class="small" th:if="${solicitudSeleccionadaEliminacion.contribuyente != null}">
-                                        <div th:text="${solicitudSeleccionadaEliminacion.contribuyente.nombre + ' ' + solicitudSeleccionadaEliminacion.contribuyente.apellido}">Nombre</div>
-                                        <div class="text-muted" th:text="${solicitudSeleccionadaEliminacion.contribuyente.email}">Email</div>
-                                    </div>
-                                    <div class="small" th:if="${solicitudSeleccionadaEliminacion.contribuyente == null}">
-                                        ID: <span th:text="${solicitudSeleccionadaEliminacion.idContribuyente}"></span>
+                                <div class="card-body py-3">
+                                    <h6 class="text-primary mb-3 border-bottom pb-2">
+                                        <i class="bi bi-person-circle me-1"></i> Solicitante
+                                    </h6>
+
+                                    <div class="small">
+                                        <p class="mb-1"><strong>Nombre:</strong>
+                                            <span th:text="${solicitanteDetalle != null ? solicitanteDetalle.nombre + ' ' + solicitanteDetalle.apellido : '—'}"></span>
+                                        </p>
+                                        <p class="mb-1"><strong>Email:</strong>
+                                            <span class="text-muted" th:text="${solicitanteDetalle != null ? solicitanteDetalle.email : '—'}"></span>
+                                        </p>
+                                        <p class="mb-1"><strong>ID Solicitante:</strong>
+                                            <span th:text="${solicitudSeleccionadaEliminacion.idContribuyente}"></span>
+                                        </p>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="mt-3">
-                        <p class="mb-1 small fw-bold text-muted">Historial de Cambios</p>
-                        <ul class="list-group list-group-flush small border rounded-2"
-                            th:if="${solicitudSeleccionadaEliminacion.historialCambios != null}">
-                            <li class="list-group-item d-flex justify-content-between align-items-center py-1 bg-light"
-                                th:each="cambio : ${solicitudSeleccionadaEliminacion.historialCambios}">
-                                <span>
-                                    <strong th:text="${cambio.estado}">Estado</strong>
-                                    <span class="text-muted ms-2" th:text="${#temporals.format(cambio.tiempoDeEstado, 'dd/MM/yyyy HH:mm')}">Fecha</span>
-                                </span>
-                                <span class="badge bg-secondary" style="font-size: 0.65rem;" th:text="'Admin ' + ${cambio.idAdmin}">Admin</span>
-                            </li>
-                        </ul>
                     </div>
 
                     <div class="d-flex gap-2 justify-content-end mt-4 pt-3 border-top">
                         <div th:if="${solicitudSeleccionadaEliminacion.estadoReciente == null or solicitudSeleccionadaEliminacion.estadoReciente.estado == 'PENDIENTE'}">
 
                             <form th:action="@{/solicitudes/eliminacion/{id}/rechazar(id=${solicitudSeleccionadaEliminacion.idSolicitud})}" method="post" class="d-inline">
-                                <button class="btn btn-eliminar btn-bordo-force btn-sm px-3" type="submit">
+                                <button class="btn btn-eliminar btn-bordo-force btn-sm px-4" type="submit">
                                     <i class="bi bi-x-circle"></i> Rechazar
                                 </button>
                             </form>
 
                             <form th:action="@{/solicitudes/eliminacion/{id}/aprobar(id=${solicitudSeleccionadaEliminacion.idSolicitud})}" method="post" class="d-inline">
-                                <button class="btn btn-aprobar btn-sm px-3" type="submit">
+                                <button class="btn btn-primary btn-sm px-4" type="submit">
                                     <i class="bi bi-check-circle"></i> Aprobar
                                 </button>
                             </form>

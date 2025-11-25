@@ -55,7 +55,7 @@
                 
                 <!-- Solicitudes de Modificación -->
                 <a th:each="solicitud : ${solicitudesModificacion}"
-                   th:href="@{/solicitudes/administrador/mis-solicitudes(id=${solicitud.idModificacion}, tipo='modificacion')}"
+                   th:href="@{/solicitudes/administrador/solicitudes-gestionadas(id=${solicitud.idModificacion}, tipo='modificacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
                    th:attr="data-tipo='modificacion', data-estado=${solicitud.cambioEstado.estado}"
                    th:classappend="${solicitudSeleccionada != null and solicitud.idModificacion == solicitudSeleccionada.idModificacion} ? ' active'">
@@ -90,7 +90,7 @@
 
                 <!-- Solicitudes de Eliminación -->
                 <a th:each="solicitud : ${solicitudesEliminacion}"
-                   th:href="@{/solicitudes/administrador/mis-solicitudes(id=${solicitud.idSolicitud}, tipo='eliminacion')}"
+                   th:href="@{/solicitudes/administrador/solicitudes-gestionadas(id=${solicitud.idSolicitud}, tipo='eliminacion')}"
                    class="list-group-item list-group-item-action solicitud-item"
                    th:attr="data-tipo='eliminacion', data-estado=${solicitud.estadoReciente != null ? solicitud.estadoReciente.estado : 'PENDIENTE'}"
                    th:classappend="${solicitudSeleccionadaElim != null and solicitud.idSolicitud == solicitudSeleccionadaElim.idSolicitud} ? ' active'">

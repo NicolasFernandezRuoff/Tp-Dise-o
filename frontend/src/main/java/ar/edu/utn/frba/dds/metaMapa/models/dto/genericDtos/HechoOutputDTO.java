@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.UbicacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.OrigenHecho;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
