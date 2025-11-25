@@ -97,7 +97,7 @@ function actualizarGraficos() {
 
 // Función para exportar datos como CSV
 function exportarCSV(tipo) {
-    const url = `/api/estadisticas/csv-export/${tipo}`;
+    const url = `http://localhost:8086/api/estadisticas/csv-export/${tipo}`;
     window.open(url, '_blank');
 }
 
