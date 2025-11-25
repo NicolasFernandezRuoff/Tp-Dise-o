@@ -25,20 +25,24 @@
 
             <div class="mb-3">
                 <label class="form-label small fw-bold">Tipo:</label>
-                <select class="form-select form-select-sm" id="filtroTipo">
-                    <option value="todas">Todas</option>
-                    <option value="modificacion">Modificación</option>
-                    <option value="eliminacion">Eliminación</option>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label small fw-bold">Estado:</label>
-                <select class="form-select form-select-sm" id="filtroEstado">
-                    <option value="todos">Todos</option>
-                    <option value="PENDIENTE">Pendiente</option>
-                    <option value="ACEPTADO">Aceptado</option>
-                    <option value="RECHAZADO">Rechazado</option>
-                </select>
+
+                <div class="input-group input-group-sm">
+                <span class="input-group-text">
+                    <i class="bi bi-funnel"></i>
+                </span>
+
+                    <select class="form-select form-select-sm" id="filtroTipo"
+                            style="border-radius: 10px; padding: 6px; font-weight: 500; cursor: pointer;">
+                        <option value="todas"
+                                th:selected="${filtroTipo == 'todas'}">Todas</option>
+
+                        <option value="modificacion"
+                                th:selected="${filtroTipo == 'modificacion'}">Modificación</option>
+
+                        <option value="eliminacion"
+                                th:selected="${filtroTipo == 'eliminacion'}">Eliminación</option>
+                    </select>
+                </div>
             </div>
 
             <div class="list-group" id="listaSolicitudes">
@@ -65,13 +69,15 @@
                               class="badge bg-secondary badge-sm">PENDIENTE</span>
                         <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.toString() == 'RECHAZADO'}"
                               class="badge bg-danger badge-sm">RECHAZADO</span>
-                        <span th:if="${solicitud.cambioEstado.estado != null and (solicitud.cambioEstado.estado.toString() == 'ACEPTADO' or solicitud.cambioEstado.estado.toString() == 'ACEPTADO_CON_SUGERENCIA')}"
+                        <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.toString() == 'ACEPTADO'}"
                               class="badge bg-success badge-sm">ACEPTADO</span>
+                        <span th:if="${solicitud.cambioEstado.estado != null and solicitud.cambioEstado.estado.toString() == 'ACEPTADO_CON_SUGERENCIA'}"
+                              class="badge bg-warning text-dark badge-sm">ACEPTADO con sugerencia</span>
                     </div>
 
                     <small class="text-muted d-block mt-1">
                         <i class="bi bi-person"></i>
-                        <span th:text="${solicitud.solicitudDehecho != null && solicitud.solicitudDehecho.contribuyente != null ? solicitud.solicitudDehecho.contribuyente.nombre : '—'}">
+                        <span th:text="${solicitud.contribuyente != null ? solicitud.contribuyente.nombre : '—'}">
                             Contribuyente
                         </span>
                     </small>
@@ -141,12 +147,12 @@
                     <div class="card mt-3 shadow-sm border-0">
                         <div class="card-body">
                             <h5 class="mb-3 text-primary"><i class="bi bi-person-circle me-2"></i>Contribuyente</h5>
-                            <div th:if="${solicitudSeleccionada.solicitudDehecho != null && solicitudSeleccionada.solicitudDehecho.contribuyente != null}">
-                                <p><strong>Nombre:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho.contribuyente.nombre}"></span></p>
-                                <p><strong>Apellido:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho.contribuyente.apellido}"></span></p>
-                                <p><strong>Email:</strong> <span th:text="${solicitudSeleccionada.solicitudDehecho.contribuyente.email}"></span></p>
+                            <div th:if="${solicitudSeleccionada.contribuyente != null }">
+                                <p><strong>Nombre:</strong> <span th:text="${solicitudSeleccionada.contribuyente.nombre}"></span></p>
+                                <p><strong>Apellido:</strong> <span th:text="${solicitudSeleccionada.contribuyente.apellido}"></span></p>
+                                <p><strong>Email:</strong> <span th:text="${solicitudSeleccionada.contribuyente.email}"></span></p>
                             </div>
-                            <div th:unless="${solicitudSeleccionada.solicitudDehecho != null && solicitudSeleccionada.solicitudDehecho.contribuyente != null}" class="text-muted">
+                            <div th:unless="${solicitudSeleccionada.contribuyente != null }" class="text-muted">
                                 Información no disponible.
                             </div>
                         </div>
@@ -192,7 +198,18 @@
 
                         <div th:unless="${solicitudSeleccionada.cambioEstado.estado.toString() == 'PENDIENTE'}">
                             <div class="alert alert-info py-2">
-                                <i class="bi bi-info-circle"></i> Solicitud cerrada (<span th:text="${solicitudSeleccionada.cambioEstado.estado}"></span>)
+                                <i class="bi bi-info-circle"></i>
+                                Solicitud cerrada (
+                                <span th:if="${solicitudSeleccionada.cambioEstado.estado.toString() == 'RECHAZADO'}">
+                                    RECHAZADO
+                                </span>
+                                  <span th:if="${solicitudSeleccionada.cambioEstado.estado.toString() == 'ACEPTADO'}">
+                                    ACEPTADO
+                                </span>
+                                   <span th:if="${solicitudSeleccionada.cambioEstado.estado.toString() == 'ACEPTADO_CON_SUGERENCIA'}">
+                                    ACEPTADO con sugerencia
+                                </span>
+                                )
                             </div>
                         </div>
                     </div>
@@ -278,5 +295,19 @@
 <div th:replace="~{layout/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/misSolicitudesAdmin.js}"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        const filtroTipo = document.getElementById("filtroTipo");
+
+        filtroTipo.addEventListener("change", () => {
+            const tipo = filtroTipo.value;
+
+            window.location.href = `/solicitudes/administrador/solicitudes-gestionadas?tipo=${tipo}`;
+        });
+
+    });
+</script>
 </body>
 </html>

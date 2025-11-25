@@ -325,6 +325,7 @@ public class MapperDinamica {
         HechoInputDTO hechoAModificar = MapperDinamica.hechoPropuestotoHechoInput(solicitudDeModificacion.getHechoAModificar());
 
         return SolicitudDeModificacionDTO.builder()
+                .id(solicitudDeModificacion.getId())
                 .idHecho(solicitudDeModificacion.getIdHecho().getId())
                 .idContribuyente(solicitudDeModificacion.getIdContribuyente())
                 .solicitudDehecho(hechoAModificar)

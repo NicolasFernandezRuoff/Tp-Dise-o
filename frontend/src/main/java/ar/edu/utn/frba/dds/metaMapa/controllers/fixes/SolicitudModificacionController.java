@@ -30,9 +30,10 @@ public class SolicitudModificacionController {
             Authentication authentication
     ) {
         try {
-            var solicitudesModificacion = solicitudesService.obtenerTodaSolicitudModificacionPendiente();
+            List<SolicitudDeModificacionDTO> solicitudesModificacion = solicitudesService.obtenerTodaSolicitudModificacionPendiente();
             model.addAttribute("SolicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
-            System.out.println(solicitudesModificacion.get(0).toString());
+            System.out.println("Solicitud Modificacion: " + solicitudesModificacion);
+            //System.out.println(solicitudesModificacion.get(0).toString());
             if (idSeleccionado != null) {
                 // Primero recuperamos el Admin logueado para cumplir con la firma del servicio si es necesario
                 String emailAdmin = AuthenticationUtils.obtenerEmail(authentication);

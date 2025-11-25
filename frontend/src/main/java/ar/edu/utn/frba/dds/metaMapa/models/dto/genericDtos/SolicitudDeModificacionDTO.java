@@ -14,4 +14,5 @@ public class SolicitudDeModificacionDTO {
     private Long id;
     private HechoInputDTO solicitudDehecho;
     private CambioEstadoDinamica cambioEstado;
+    private ContribuyenteDTO contribuyente;
 }

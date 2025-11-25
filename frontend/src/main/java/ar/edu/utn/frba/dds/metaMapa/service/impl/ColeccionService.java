@@ -71,7 +71,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public ColeccionDTO obtenerColeccionPorId(Long id) {
-        ColeccionDTO coleccionDTO = this.webApiCallerService.get(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
+        ColeccionDTO coleccionDTO = this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
         return this.calcularCampos(List.of(coleccionDTO)).get(0); // Siemopre populo el primero
     }
 

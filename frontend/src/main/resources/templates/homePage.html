@@ -86,13 +86,6 @@
                             <h5 class="card-title mt-2" th:text="${coleccion.titulo}">Título</h5>
                             <p class="card-text" th:text="${coleccion.descripcion}">Descripción</p>
 
-                            <div class="map-preview mt-3">
-                                <div th:id="'map-' + ${coleccionStat.index}"
-                                     th:data-ubicaciones="${coleccion.ubicacionesJson}"
-                                     style="height:120px;"
-                                     class="mapa-coleccion">
-                                </div>
-                            </div>
                         </div>
                     </button>
                 </form>

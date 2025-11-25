@@ -57,6 +57,7 @@
                     <option value="PENDIENTE">Pendiente</option>
                     <option value="ACEPTADO">Aceptado</option>
                     <option value="RECHAZADO">Rechazado</option>
+                    <option value="ACEPTADO_CON_SUGERENCIA">Aceptado con sugerencia</option>
                 </select>
             </div>
 
@@ -71,7 +72,7 @@
                     <div class="d-flex align-items-center">
                         <i class="bi bi-pencil-square me-2 text-warning"></i>
                         <div class="flex-grow-1">
-                            <strong>Modificación #<span th:text="${solicitud.}">1</span></strong>
+                            <strong>Modificación #<span th:text="${solicitud.id}">1</span></strong>
                             <small class="d-block text-muted"
                                    th:text="${solicitud.solicitudDehecho != null ? solicitud.solicitudDehecho.titulo : '—'}">
                                 Título
@@ -79,9 +80,30 @@
                         </div>
                     </div>
                     <div class="mt-2">
-             <span class="badge"
-                   th:classappend="${solicitud.cambioEstado.estado.toString() == 'PENDIENTE' ? 'bg-secondary' : (solicitud.cambioEstado.estado.toString() == 'RECHAZADO' ? 'bg-danger' : 'bg-success')}"
-                   th:text="${solicitud.cambioEstado.estado}">ESTADO</span>
+
+                        <span th:if="${solicitud.cambioEstado.estado != null
+             and solicitud.cambioEstado.estado.toString() == 'PENDIENTE'}"
+                              class="badge bg-secondary badge-sm">
+    PENDIENTE
+</span>
+
+                        <span th:if="${solicitud.cambioEstado.estado != null
+             and solicitud.cambioEstado.estado.toString() == 'RECHAZADO'}"
+                              class="badge bg-danger badge-sm">
+    RECHAZADO
+</span>
+
+                        <span th:if="${solicitud.cambioEstado.estado != null
+             and solicitud.cambioEstado.estado.toString() == 'ACEPTADO'}"
+                              class="badge bg-success badge-sm">
+    ACEPTADO
+</span>
+
+                        <span th:if="${solicitud.cambioEstado.estado != null
+             and solicitud.cambioEstado.estado.toString() == 'ACEPTADO_CON_SUGERENCIA'}"
+                              class="badge bg-warning text-dark badge-sm">
+    ACEPTADO con sugerencia
+</span>
                     </div>
                 </a>
 
@@ -169,6 +191,7 @@
                             <p th:if="${solicitudSeleccionada.cambioEstado.estado.name() == 'PENDIENTE'}" class="text-muted"><i class="bi bi-clock"></i> Revisión pendiente.</p>
                             <p th:if="${solicitudSeleccionada.cambioEstado.estado.name() == 'ACEPTADO'}" class="text-success"><i class="bi bi-check-circle"></i> Aceptada.</p>
                             <p th:if="${solicitudSeleccionada.cambioEstado.estado.name() == 'RECHAZADO'}" class="text-danger"><i class="bi bi-x-circle"></i> Rechazada.</p>
+                            <p th:if="${solicitudSeleccionada.cambioEstado.estado.name() == 'ACEPTADO_CON_SUGERENCIA'}" class="text-warning"><i class="bi bi-x-circle"></i> Aceptado con sugrencia.</p>
                         </div>
                     </div>
                 </div>
