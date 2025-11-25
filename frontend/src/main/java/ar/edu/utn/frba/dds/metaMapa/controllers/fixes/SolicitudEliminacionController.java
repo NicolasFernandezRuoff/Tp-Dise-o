@@ -41,24 +41,22 @@ public class SolicitudEliminacionController {
                 var solicitud = solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado);
                 model.addAttribute("solicitudSeleccionadaEliminacion", solicitud);
 
-                // Buscamos Datos del Solicitante (Contribuyente)
+                // buscamos al usuario que hizo la solicitud, NO al admin logueado
                 if(solicitud.getIdContribuyente() != null) {
                     try {
-                        var solicitante = usuarioService.obtenerUsuarioPorEmail(authentication.getName());
+                        var solicitante = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());
                         model.addAttribute("solicitanteDetalle", solicitante);
                     } catch (Exception ex) {
-                        System.err.println("No se encontró usuario con ID: " + solicitud.getIdContribuyente());
                         model.addAttribute("solicitanteDetalle", null);
                     }
                 }
 
-                // Buscamos Datos del Hecho (Título, Ubicación, Origen)
+                // Datos del Hecho
                 if(solicitud.getIdHecho() != null) {
                     try {
                         var hecho = hechoService.obtenerHechoPorId(solicitud.getIdHecho());
                         model.addAttribute("hechoDetalle", hecho);
                     } catch (Exception ex) {
-                        System.err.println("No se encontró hecho con ID: " + solicitud.getIdHecho());
                         model.addAttribute("hechoDetalle", null);
                     }
                 }
@@ -71,8 +69,7 @@ public class SolicitudEliminacionController {
             return "SolicitudesEliminadas";
         } catch (Exception e) {
             e.printStackTrace();
-            model.addAttribute("solicitudesEliminacion", List.of());
-            return "SolicitudesEliminadas";
+            return "redirect:/error/error"; // O manejarlo como prefieras
         }
     }
 

@@ -29,56 +29,42 @@ public class SolicitudModificacionController {
             Model model,
             Authentication authentication
     ) {
-        System.out.println("=== [SOLICITUDES PENDIENTES] Accediendo a solicitudes pendientes ===");
-
-        String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            System.err.println("=== [SOLICITUDES PENDIENTES] No se pudo obtener email del token JWT ===");
-            return "redirect:/error/403";
-        }
-
         try {
-            Long idUsuario = usuarioService.obtenerIdUsuario(email);
-            if (idUsuario == null) {
-                System.err.println("=== [SOLICITUDES PENDIENTES] No se encontró contribuyente para el email: " + email + " ===");
-                return "redirect:/error/403";
-            }
-
-            System.out.println("=== [SOLICITUDES PENDIENTES] Contribuyente encontrado: ID=" + idUsuario + " ===");
-
-            // Obtener todas las solicitudes pendientes para gestionar (incluyendo las pendientes)
             var solicitudesModificacion = solicitudesService.obtenerTodaSolicitudModificacionPendiente();
             model.addAttribute("SolicitudesModificacion", solicitudesModificacion != null ? solicitudesModificacion : List.of());
-            System.out.println("SolicitudesModificacion cargadas para gestionar: " + (solicitudesModificacion != null ? solicitudesModificacion.size() : 0));
 
-            // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null) {
-                SolicitudDeModificacionDTO solicitud = solicitudesService
-                        .buscarSolicitudPorIdComoAdmin(idSeleccionado, idUsuario);
+                // Primero recuperamos el Admin logueado para cumplir con la firma del servicio si es necesario
+                String emailAdmin = AuthenticationUtils.obtenerEmail(authentication);
+                Long idAdmin = usuarioService.obtenerIdUsuario(emailAdmin);
 
-                UserRegisterDTO usuario =  usuarioService.obtenerUsuarioPorEmail(authentication.getName());
-                ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
-                        .idContribuyente(usuario.getId())
-                        .apellido(usuario.getApellido())
-                        .nombre(usuario.getNombre())
-                        .email(usuario.getEmail())
-                        .build();
+                SolicitudDeModificacionDTO solicitud = solicitudesService.buscarSolicitudPorIdComoAdmin(idSeleccionado, idAdmin);
+                System.out.println("ACAAAAAA: " + solicitud.getIdContribuyente());
+                if (solicitud.getIdContribuyente() != null) {
+                    var usuarioOriginal = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());
 
-                solicitud.getSolicitudDehecho().setContribuyente(contribuyenteDTO);
+                    // Mapeamos al DTO interno para que el HTML lo lea fácil
+                    ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                            .idContribuyente(usuarioOriginal.getId())
+                            .apellido(usuarioOriginal.getApellido())
+                            .nombre(usuarioOriginal.getNombre())
+                            .email(usuarioOriginal.getEmail())
+                            .build();
+
+                    if(solicitud.getSolicitudDehecho() != null) {
+                        solicitud.getSolicitudDehecho().setContribuyente(contribuyenteDTO);
+                    }
+                }
 
                 model.addAttribute("solicitudSeleccionada", solicitud);
-                System.out.println("Solicitud seleccionada cargada: ID=" + idSeleccionado);
             } else {
                 model.addAttribute("solicitudSeleccionada", null);
             }
 
             return "SolicitudesPendientes";
         } catch (Exception e) {
-            System.err.println("Error al cargar solicitudes pendientes: " + e.getMessage());
             e.printStackTrace();
-            model.addAttribute("SolicitudesModificacion", List.of());
-            model.addAttribute("solicitudSeleccionada", null);
-            return "SolicitudesPendientes";
+            return "redirect:/error/error";
         }
     }
 
