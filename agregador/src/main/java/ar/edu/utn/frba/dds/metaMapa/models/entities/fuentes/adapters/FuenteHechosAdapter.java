@@ -17,11 +17,11 @@ import java.util.List;
 public abstract class FuenteHechosAdapter {
     private static final Logger logger = LoggerFactory.getLogger(FuenteHechosAdapter.class);
 
-    protected final WebClient webClient;
+    protected WebClient webClient;
     private static final Duration FUENTE_TIMEOUT = Duration.ofSeconds(10);
 
-    protected FuenteHechosAdapter(WebClient webClient) {
-        this.webClient = webClient;
+    protected FuenteHechosAdapter() {
+        this.webClient = WebClient.create();
     }
 
     public Flux<HechoInputDTO> getHechosReactive(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {

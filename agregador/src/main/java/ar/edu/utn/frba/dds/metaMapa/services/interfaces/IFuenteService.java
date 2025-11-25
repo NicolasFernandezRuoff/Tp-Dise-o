@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.FuenteInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.FuenteOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -39,7 +40,7 @@ public interface IFuenteService {
      *
      * @return Mono<List<Fuente>> con la lista de todas las fuentes.
      */
-    Mono<List<FuenteOutputDTO>> findAllFuentes();
+    Flux<FuenteOutputDTO> findAllFuentes();
 
     /**
      * Obtiene un hecho de una fuente.

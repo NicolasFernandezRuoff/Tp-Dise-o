@@ -31,8 +31,8 @@ public class FuenteRepository implements IFuenteRepository {
     }
 
     @Override
-    public Mono<List<Fuente>> findAll() {
-        return Mono.justOrEmpty(fuentes.values().stream().collect(Collectors.toList()));
+    public Flux<Fuente> findAll() {
+        return null;
     }
 
     @Override

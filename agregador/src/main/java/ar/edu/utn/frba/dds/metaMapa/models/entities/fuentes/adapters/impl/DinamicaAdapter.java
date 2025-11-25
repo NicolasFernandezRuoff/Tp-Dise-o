@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters.IDinamicaAd
 import io.sentry.Sentry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
@@ -15,7 +16,9 @@ public class DinamicaAdapter extends FuenteHechosAdapter implements IDinamicaAda
     private static final Duration DINAMICA_TIMEOUT = Duration.ofSeconds(10);
     private static final Logger logger = LoggerFactory.getLogger(DinamicaAdapter.class);
 
-    private DinamicaAdapter() {}
+    private DinamicaAdapter() {
+    }
+
 
     @Override
     public Void sendDeletedHecho(String baseUrl, String resourcePath, Long idHecho) {

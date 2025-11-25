@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.colecciones;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,5 +28,15 @@ public interface JpaColeccionRepository extends JpaRepository<Coleccion, Long>{
             "SELECT f.id FROM Coleccion c JOIN c.fuentes f WHERE c.id = :coleccionId" +
             ")")
     long countHechosByColeccionId(@Param("coleccionId") Long coleccionId);
+
+    @Query("SELECT m " +
+            "FROM Hecho h " +
+            "JOIN h.multimedia m " +
+            "WHERE h.eliminado = false " +
+            "AND h.fuente.id IN (" +
+            "SELECT f.id FROM Coleccion c JOIN c.fuentes f WHERE c.id = :coleccionId" +
+            ") " +
+            "ORDER BY h.fechaAcontecimiento DESC")
+    List<String> findPrimeraFotoDeColeccion(@Param("coleccionId") Long coleccionId, Pageable pageable);
 }
 
