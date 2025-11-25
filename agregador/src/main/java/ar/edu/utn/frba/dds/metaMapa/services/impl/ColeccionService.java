@@ -89,7 +89,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     @Transactional
     public Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccionInput) {
-        return coleccionRepository.findById(coleccionInput.getId())
+        return coleccionRepository.findByIdWithCriterios(coleccionInput.getId())
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(coleccionInput.getId())))
                 .flatMap(coleccionEnBaseDeDatos -> {
 
