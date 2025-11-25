@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeModificacionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.EstadoModificacion;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.*;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
@@ -119,10 +116,11 @@ public class HechoController {
             try {
                 Long idcontribuyenteDTO = usuarioService.obtenerIdUsuario(authentication.getName());
                 if (idcontribuyenteDTO != null) {
+                    solicitudDeModificacionDTO.setIdModificacion(idcontribuyenteDTO);
                     solicitudDeModificacionDTO.getSolicitudDehecho()
                             .setIdContribuyente(idcontribuyenteDTO);
                     solicitudesService.crearSolicitudDeModificacion(solicitudDeModificacionDTO);
-                    return "redirect:/";
+                    return "redirect:/solicitudes/mis-solicitudes?success=creada";
                 }
             } catch (Exception e) {
                 System.err.println("Error al crear solicitud de modificación: " + e.getMessage());
@@ -293,6 +291,8 @@ public class HechoController {
             Authentication authentication
     ) {
 
+        System.out.println("En la funcion de actualizarHecho !!!");
+
         if (authentication.getName() == null) {
             return "redirect:/login";
         }
@@ -317,13 +317,21 @@ public class HechoController {
             }
 
             hechoActualizado.setIdContribuyente(idcontribuyenteDTO);
+            HechoInputDTO hechoActualizadoMergeado =  this.hechosService.actualizarHechosConCamposNuevos(hechoActualizado, hecho);
+
+            CambioEstadoDinamica cambioEstadoDinamica = new CambioEstadoDinamica(EstadoModificacion.PENDIENTE, LocalDateTime.now());
+
             
             SolicitudDeModificacionDTO solicitudDTO = SolicitudDeModificacionDTO.builder()
-                    .idHecho(idHecho)
-                    .solicitudDehecho(hechoActualizado)
-                    .estado(EstadoModificacion.PENDIENTE)
+                    .idHecho(hecho.getIdHechoExterno())
+                    .solicitudDehecho(hechoActualizadoMergeado)
+                    .cambioEstado(cambioEstadoDinamica)
                     .build();
-            
+
+            System.out.println("hechoActualizado" + hechoActualizado);
+            System.out.println("hecho" + hecho);
+            System.out.println("Solicitud de hechos" + solicitudDTO);
+
             solicitudesService.crearSolicitudDeModificacion(solicitudDTO);
             return "redirect:/hechos/mis-hechos?success=solicitudCreada";
         } catch (Exception error) {
@@ -363,20 +371,22 @@ public class HechoController {
                 return "redirect:/error/404";
             }
 
+            CambioEstadoDinamica cambioEstadoDinamica = new CambioEstadoDinamica(EstadoModificacion.ACEPTADO_CON_SUGERENCIA, LocalDateTime.now());
+
             hechoActualizado.setIdContribuyente(solicitudOriginal.getSolicitudDehecho().getIdContribuyente());
-            
+
             SolicitudDeModificacionDTO solicitudConSugerencia = SolicitudDeModificacionDTO.builder()
                     .idHecho(solicitudOriginal.getIdHecho())
+                    .idModificacion(idContribuyente)
                     .solicitudDehecho(hechoActualizado)
-                    .estado(EstadoModificacion.ACEPTADO_CON_SUGERENCIA)
-                    .build();
+                    .cambioEstado(cambioEstadoDinamica).build();
             
             solicitudesService.aceptarConSugerencia(1L, solicitudId, idContribuyente, solicitudConSugerencia);
-            return "redirect:/solicitudes/pendientes?success=aceptadoConSugerencia";
+            return "redirect:/solicitudes/modificacion/pendientes?success=aceptadoConSugerencia";
         } catch (Exception error) {
             System.err.println("Error al aceptar con sugerencia: " + error.getMessage());
             error.printStackTrace();
-            return "redirect:/solicitudes/pendientes?error=aceptarConSugerencia";
+            return "redirect:/solicitudes/modificacion/pendientes?error=aceptarConSugerencia";
         }
     }
 }

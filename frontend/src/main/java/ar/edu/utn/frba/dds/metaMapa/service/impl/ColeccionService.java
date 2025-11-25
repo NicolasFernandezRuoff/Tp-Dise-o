@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -98,7 +99,8 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public ColeccionDTO obtenerColeccionPorId(Long id) {
-        return this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
+        ColeccionDTO coleccionDTO = this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
+        return this.calcularCampos(List.of(coleccionDTO)).get(0); // Siemopre populo el primero
     }
 
     @Override
@@ -262,5 +264,130 @@ public class ColeccionService implements IColeccionService {
             // Manejo de excepción básico, en producción podría requerir un logging más robusto.
             return value;
         }
+    }
+    @Override
+    public Void eliminarColeccion(Long idColeccion){
+        return this.webApiCallerService.delete(agregadorUrl + coleccionUrl + "/" + idColeccion);
+    }
+
+    @Override
+    public ColeccionDTO modificarColeccion(ColeccionDTO updated, ColeccionDTO base) {
+        ColeccionDTO coleccionNormalizada = this.normalizarColeccion(updated, base);
+        return this.webApiCallerService.patch(agregadorUrl + coleccionUrl + "/" + coleccionNormalizada.getId(), coleccionNormalizada, ColeccionDTO.class);
+    }
+
+    private ColeccionDTO normalizarColeccion(ColeccionDTO updated, ColeccionDTO base) {
+
+        if (base == null) return updated;
+        if (updated == null) return base;
+
+        ColeccionDTO res = new ColeccionDTO();
+
+        res.setId(base.getId());
+
+        res.setTitulo(
+                isNullOrEmpty(updated.getTitulo())
+                        ? base.getTitulo()
+                        : updated.getTitulo()
+        );
+
+        res.setDescripcion(
+                isNullOrEmpty(updated.getDescripcion())
+                        ? base.getDescripcion()
+                        : updated.getDescripcion()
+        );
+
+        res.setAlgoritmoConsenso(
+                isNullOrEmpty(updated.getAlgoritmoConsenso())
+                        ? base.getAlgoritmoConsenso()
+                        : updated.getAlgoritmoConsenso()
+        );
+
+        res.setImagen(
+                isNullOrEmpty(updated.getImagen())
+                        ? base.getImagen()
+                        : updated.getImagen()
+        );
+
+        res.setCategoria(
+                isNullOrEmpty(updated.getCategoria())
+                        ? base.getCategoria()
+                        : updated.getCategoria()
+        );
+
+        res.setUbicacionesJson(
+                isNullOrEmpty(updated.getUbicacionesJson())
+                        ? base.getUbicacionesJson()
+                        : updated.getUbicacionesJson()
+        );
+
+
+        res.setFuentes(
+                mergeFuentes(updated.getFuentes(), base.getFuentes())
+        );
+
+        res.setHechosPorColeccion(
+                updated.getHechosPorColeccion() == null
+                        ? base.getHechosPorColeccion()
+                        : updated.getHechosPorColeccion()
+        );
+
+        res.setCriterioDePertenencia(
+                updated.getCriterioDePertenencia() == null
+                        ? base.getCriterioDePertenencia()
+                        : updated.getCriterioDePertenencia()
+        );
+
+        res.setFuentesIds(
+                updated.getFuentesIds() == null
+                        ? base.getFuentesIds()
+                        : updated.getFuentesIds()
+        );
+
+        // === CAMPOS CALCULADOS ===
+        res.setCantidadHechos(
+                updated.getCantidadHechos() == null
+                        ? base.getCantidadHechos()
+                        : updated.getCantidadHechos()
+        );
+
+        res.setCantidadFuentes(
+                updated.getCantidadFuentes() == null
+                        ? base.getCantidadFuentes()
+                        : updated.getCantidadFuentes()
+        );
+
+        res.setCantidadCriterios(
+                updated.getCantidadCriterios() == null
+                        ? base.getCantidadCriterios()
+                        : updated.getCantidadCriterios()
+        );
+
+        res.setFechaCreacion(base.getFechaCreacion()); // no se modifica
+
+        res.setFechaModificacion(
+                isNullOrEmpty(updated.getFechaModificacion())
+                        ? base.getFechaModificacion()
+                        : updated.getFechaModificacion()
+        );
+
+        return res;
+
+    }
+
+    private List<FuenteOutputAgregador> mergeFuentes(List<FuenteOutputAgregador> updated, List<FuenteOutputAgregador> base) {
+        if (base == null && updated == null) return null;
+        if (base == null) return updated;
+        if (updated == null) return base;
+
+        List<FuenteOutputAgregador> result = new ArrayList<>();
+        result.addAll(base);
+        result.addAll(updated); // CONCATENAR
+        return result;
+    }
+
+    // Misma función auxiliar que ya usás:
+    private boolean isNullOrEmpty(String s) {
+        return s == null || s.trim().isEmpty();
     }
 }

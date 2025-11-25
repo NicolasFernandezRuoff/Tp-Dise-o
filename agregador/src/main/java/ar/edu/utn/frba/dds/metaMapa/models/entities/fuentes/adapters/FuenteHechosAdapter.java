@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.services.impl.ConsensoService;
 import io.sentry.Sentry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

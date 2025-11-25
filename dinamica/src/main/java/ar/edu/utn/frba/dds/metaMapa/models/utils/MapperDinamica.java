@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones.*;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.CambioEstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.HechoPropuesto;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.metaMapa.models.utils.DTOs.*;
@@ -315,7 +316,6 @@ public class MapperDinamica {
         return SolicitudDeModificacion.builder()
                 .idHecho(hecho)
                 .hechoAModificar(hechoAModificar)
-                .estado(solicitudDeModificacionDTO.getEstado())
                 .build();
     }
 
@@ -325,9 +325,12 @@ public class MapperDinamica {
 
         return SolicitudDeModificacionDTO.builder()
                 .idHecho(solicitudDeModificacion.getIdHecho().getId())
-                .idModificacion(solicitudDeModificacion.getIdSolicitud())
+                .idSolicitador(solicitudDeModificacion.getId())
                 .solicitudDehecho(hechoAModificar)
-                .estado(solicitudDeModificacion.getEstado())
+                .cambioEstado(CambioEstadoDTO.builder()
+                        .estado(solicitudDeModificacion.estadoReciente().getEstado())
+                        .fechaCambio(solicitudDeModificacion.estadoReciente().getFecha())
+                        .build())
                 .build();
     }
 

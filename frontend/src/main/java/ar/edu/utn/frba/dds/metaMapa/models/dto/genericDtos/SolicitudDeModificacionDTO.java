@@ -9,8 +9,9 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SolicitudDeModificacionDTO {
+    private Long idContribuyente;
     private Long idHecho;
     private Long idModificacion;
     private HechoInputDTO solicitudDehecho = new HechoInputDTO();
-    private EstadoModificacion estado;
+    private CambioEstadoDinamica cambioEstado;
 }

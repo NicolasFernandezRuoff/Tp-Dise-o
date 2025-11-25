@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 import ar.edu.utn.frba.dds.metaMapa.utils.AuthenticationUtils;
@@ -18,40 +19,59 @@ import java.util.List;
 @RequestMapping("/solicitudes")
 @RequiredArgsConstructor
 public class SolicitudEliminacionController {
+
     private final ISolicitudesService solicitudesService;
     private final IUsuarioService usuarioService;
+    private final IHechoService hechoService; // Inyectamos servicio de Hechos
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/eliminacion")
-    public String solicitudesEliminacion(
+    @GetMapping("/eliminacion/pendientes")
+    public String obtenerSolicitudesEliminacionPendientes(
             @RequestParam(name = "id", required = false) Long idSeleccionado,
             Model model,
             Authentication authentication
     ) {
         System.out.println("=== [SOLICITUDES ELIMINACIÓN] Accediendo a solicitudes de eliminación ===");
-        
-        Long id = usuarioService.obtenerIdUsuario(authentication.getName());
 
         try {
-            var solicitudesEliminacion = solicitudesService.obtenerSolicitudesEliminacionDe(id);
+            var solicitudesEliminacion = solicitudesService.obtenerTodaSolicitudEliminacionPendiente();
             model.addAttribute("solicitudesEliminacion", solicitudesEliminacion != null ? solicitudesEliminacion : List.of());
-            System.out.println("Solicitudes de eliminación cargadas: " + (solicitudesEliminacion != null ? solicitudesEliminacion.size() : 0));
 
-            // Si hay una solicitud seleccionada, cargarla
             if (idSeleccionado != null) {
                 var solicitud = solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado);
-                System.out.println("Solicitud seleccionada: " + solicitud);
                 model.addAttribute("solicitudSeleccionadaEliminacion", solicitud);
+
+                // Buscamos Datos del Solicitante (Contribuyente)
+                if(solicitud.getIdContribuyente() != null) {
+                    try {
+                        var solicitante = usuarioService.obtenerUsuarioPorEmail(authentication.getName());
+                        model.addAttribute("solicitanteDetalle", solicitante);
+                    } catch (Exception ex) {
+                        System.err.println("No se encontró usuario con ID: " + solicitud.getIdContribuyente());
+                        model.addAttribute("solicitanteDetalle", null);
+                    }
+                }
+
+                // Buscamos Datos del Hecho (Título, Ubicación, Origen)
+                if(solicitud.getIdHecho() != null) {
+                    try {
+                        var hecho = hechoService.obtenerHechoPorId(solicitud.getIdHecho());
+                        model.addAttribute("hechoDetalle", hecho);
+                    } catch (Exception ex) {
+                        System.err.println("No se encontró hecho con ID: " + solicitud.getIdHecho());
+                        model.addAttribute("hechoDetalle", null);
+                    }
+                }
+
             } else {
                 model.addAttribute("solicitudSeleccionadaEliminacion", null);
+                model.addAttribute("solicitanteDetalle", null);
+                model.addAttribute("hechoDetalle", null);
             }
-
             return "SolicitudesEliminadas";
         } catch (Exception e) {
-            System.err.println("Error al obtener solicitudes de eliminación: " + e.getMessage());
             e.printStackTrace();
             model.addAttribute("solicitudesEliminacion", List.of());
-            model.addAttribute("solicitudSeleccionadaEliminacion", null);
             return "SolicitudesEliminadas";
         }
     }
@@ -62,28 +82,21 @@ public class SolicitudEliminacionController {
             Authentication authentication,
             RedirectAttributes redirectAttributes
     ) {
-        System.out.println("=== [SOLICITUDES ELIMINACIÓN] Creando solicitud de eliminación ===");
-
         try {
             Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
             solicitudDTO.setIdContribuyente(idContribuyente);
-
             SolicitudDeEliminacionDTO solicitudCreada = solicitudesService.crearSolicitudEliminacion(solicitudDTO);
 
-            // Verificamos el estado
             if (solicitudCreada.getEstadoReciente() != null
                     && "RECHAZADO_SPAM".equals(solicitudCreada.getEstadoReciente().getEstado())) {
-                System.out.println("Fue rechazado: " + solicitudDTO.getIdHecho());
                 redirectAttributes.addAttribute("error", "spam_detectado");
                 return "redirect:/hechos/" + solicitudDTO.getIdHecho();
             }
 
-            // CASO ÉXITO
-            return "redirect:/?solicitudEliminacionCreada=true";
-
+            return "redirect:/solicitudes/mis-solicitudes?success=creada";
         } catch (Exception error) {
             error.printStackTrace();
-            return "redirect:/?error=solicitudEliminacionFallida";
+            return "redirect:/solicitudes/mis-solicitudes?error=creacion";
         }
     }
 
@@ -93,26 +106,15 @@ public class SolicitudEliminacionController {
             @PathVariable Long idSolicitud,
             Authentication authentication
     ) {
-        System.out.println("=== [SOLICITUDES ELIMINACIÓN] Aprobando solicitud ID: " + idSolicitud + " ===");
-        
         String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            return "redirect:/error/403";
-        }
-
+        if (email == null) return "redirect:/error/403";
         try {
             Long idUser = usuarioService.obtenerIdUsuario(email);
-            if (idUser == null) {
-                return "redirect:/error/403";
-            }
-            
             solicitudesService.aprobarSolicitudEliminacion(idSolicitud, idUser);
-            System.out.println(" Solicitud de eliminación aprobada exitosamente");
-            return "redirect:/solicitudes/eliminacion?success=aprobada";
+            return "redirect:/solicitudes/eliminacion/pendientes?success=aprobada";
         } catch (Exception error) {
-            System.err.println(" Error al aprobar solicitud: " + error.getMessage());
             error.printStackTrace();
-            return "redirect:/solicitudes/eliminacion?error=aprobar";
+            return "redirect:/solicitudes/eliminacion/pendientes?error=aprobar";
         }
     }
 
@@ -122,26 +124,15 @@ public class SolicitudEliminacionController {
             @PathVariable Long idSolicitud,
             Authentication authentication
     ) {
-        System.out.println("=== [SOLICITUDES ELIMINACIÓN] Rechazando solicitud ID: " + idSolicitud + " ===");
-        
         String email = AuthenticationUtils.obtenerEmail(authentication);
-        if (email == null) {
-            return "redirect:/error/403";
-        }
-
+        if (email == null) return "redirect:/error/403";
         try {
-            var contribuyenteDTO = usuarioService.obtenerIdUsuario(email);
-            if (contribuyenteDTO == null) {
-                return "redirect:/error/403";
-            }
-            
-            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, usuarioService.obtenerIdUsuario(email));
-            System.out.println("Solicitud de eliminación rechazada exitosamente");
-            return "redirect:/solicitudes/eliminacion?success=rechazada";
+            Long idUser = usuarioService.obtenerIdUsuario(email);
+            solicitudesService.rechazarSolicitudEliminacion(idSolicitud, idUser);
+            return "redirect:/solicitudes/eliminacion/pendientes?success=rechazada";
         } catch (Exception error) {
-            System.err.println("Error al rechazar solicitud: " + error.getMessage());
             error.printStackTrace();
-            return "redirect:/solicitudes/eliminacion?error=rechazar";
+            return "redirect:/solicitudes/eliminacion/pendientes?error=rechazar";
         }
     }
 }

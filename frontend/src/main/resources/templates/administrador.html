@@ -45,7 +45,7 @@
                         </div>
                         <h5 class="card-title fw-bold">Solicitudes de Modificación</h5>
                         <p class="card-text">Solicitudes de modificación de hechos que requieren revisión y aprobación.</p>
-                        <a th:href="@{/solicitudes/pendientes}" class="btn btn-sm btn-mostaza">Gestionar</a>
+                        <a th:href="@{/solicitudes/modificacion/pendientes}" class="btn btn-sm btn-mostaza">Gestionar</a>
                     </div>
                 </div>
             </div>
@@ -93,7 +93,7 @@
                         </div>
                         <h5 class="card-title fw-bold">Solicitudes de eliminación</h5>
                         <p class="card-text">Revisa y procesa las solicitudes de eliminación de hechos por parte de los usuarios.</p>
-                        <a th:href="@{/solicitudes/eliminacion}" class="btn btn-sm btn-bordo">Revisar</a>
+                        <a th:href="@{/solicitudes/eliminacion/pendientes}" class="btn btn-sm btn-bordo">Revisar</a>
                     </div>
                 </div>
             </div>
@@ -139,7 +139,25 @@
                         <p class="card-text">
                             Revisa todas las solicitudes que has gestionado como administrador.
                         </p>
-                        <a th:href="@{/solicitudes/administrador/mis-solicitudes}" class="btn btn-sm btn-info">Ver Mis Solicitudes</a>
+                        <a th:href="@{/solicitudes/administrador/solicitudes-gestionadas}"
+                           class="btn btn-sm"
+                           style="
+                            background: linear-gradient(135deg, #17a2b8, #138496);
+                            color: white;
+                            padding: 6px 14px;
+                            border-radius: 8px;
+                            font-weight: 600;
+                            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+                            border: none;
+                            transition: all 0.25s ease;
+                            text-decoration: none;
+                            display: inline-block;
+   "
+                           onmouseover="this.style.background='linear-gradient(135deg, #138496, #0f6774)'"
+                           onmouseout="this.style.background='linear-gradient(135deg, #17a2b8, #138496)'"
+                        >
+                            Ver Mis Solicitudes
+                        </a>
                     </div>
                 </div>
             </div>

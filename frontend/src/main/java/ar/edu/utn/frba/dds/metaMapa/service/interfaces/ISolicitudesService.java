@@ -9,7 +9,7 @@ public interface ISolicitudesService {
     List<SolicitudDeEliminacionDTO> obtenerTodaSolicitudEliminacionPendiente();
     List<SolicitudDeEliminacionDTO> obtenerSolicitudesEliminacionDe(Long idUsuario);
 
-    List<SolicitudDeModificacionDTO> obtenerTodaSolicitudModificacionPendiente(Long idContribuyente);
+    List<SolicitudDeModificacionDTO> obtenerTodaSolicitudModificacionPendiente();
     List<SolicitudDeModificacionDTO> obtenerSolicitudesDeModificacionDe(Long idAdministrador);
     List<SolicitudDeModificacionDTO> obtenerSolicitudesPendientesParaGestionar(Long idAdministrador);
 

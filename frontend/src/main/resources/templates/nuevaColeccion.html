@@ -139,7 +139,7 @@
                         <div th:if="${colecciones != null and !#lists.isEmpty(colecciones)}" class="row g-3">
                             <div th:each="coleccionExistente : ${colecciones}" class="col-md-6 col-lg-4">
                                 <div class="card h-100 shadow-sm border-0">
-                                    <div class="card-header bg-primary text-white back-primary back-primary-force">
+                                    <div class="card-header bg-primary text-white back-primary ">
                                         <h5 class="mb-0" th:text="${coleccionExistente.titulo}">Título</h5>
                                     </div>
                                     <div class="card-body">
@@ -168,16 +168,16 @@
                                     <div class="card-footer bg-light">
                                         <div class="d-flex gap-2">
                                             <a th:href="@{'/colecciones/' + ${coleccionExistente.id}}" 
-                                               class="btn btn-primary btn-sm flex-grow-1 btn-primary-force">
+                                               class="btn btn-primary btn-sm flex-grow-1 ">
                                                 <i class="bi bi-eye"></i> Ver
                                             </a>
                                             <a th:href="@{'/colecciones/' + ${coleccionExistente.id} + '/modificar'}" 
                                                class="btn btn-warning btn-sm flex-grow-1 btn-mostaza-force">
                                                 <i class="bi bi-pencil-square"></i> Editar
                                             </a>
-                                            <button type="button" 
+                                            <button type="button"
                                                     class="btn btn-danger btn-sm btn-bordo-force"
-                                                    data-bs-toggle="modal" 
+                                                    data-bs-toggle="modal"
                                                     th:attr="data-bs-target='#modalEliminar' + ${coleccionExistente.id}"
                                                     title="Eliminar colección">
                                                 <i class="bi bi-trash3"></i>
@@ -187,39 +187,44 @@
                                 </div>
                                 
                                 <!-- Modal de confirmación de eliminación -->
-                                <div class="modal fade" th:id="'modalEliminar' + ${coleccionExistente.id}" 
+                                <div class="modal fade" th:id="'modalEliminar' + ${coleccionExistente.id}"
                                      tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">
                                         <div class="modal-content">
+
                                             <div class="modal-header bg-danger text-white">
                                                 <h5 class="modal-title">
                                                     <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Eliminación
                                                 </h5>
-                                                <button type="button" class="btn-close btn-close-white" 
-                                                        data-bs-dismiss="modal" aria-label="Close"></button>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                             </div>
+
                                             <div class="modal-body">
-                                                <p>¿Estás seguro de que deseas eliminar la colección 
-                                                   <strong th:text="${coleccionExistente.titulo}">título</strong>?</p>
+                                                <p>¿Estás seguro de que deseas eliminar la colección
+                                                    <strong th:text="${coleccionExistente.titulo}">título</strong>?
+                                                </p>
                                                 <p class="text-danger">
                                                     <i class="bi bi-info-circle"></i> Esta acción no se puede deshacer.
                                                 </p>
                                             </div>
+
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                                                     Cancelar
                                                 </button>
-                                                <form th:action="@{'/colecciones/' + ${coleccionExistente.id} + '/eliminar'}" 
-                                                      method="post" class="d-inline">
+
+                                                <form th:action="@{'/colecciones/' + ${coleccionExistente.id} + '/eliminar'}" method="post">
                                                     <input type="hidden"
                                                            th:if="${_csrf != null}"
                                                            th:name="${_csrf.parameterName}"
                                                            th:value="${_csrf.token}" />
+
                                                     <button type="submit" class="btn btn-danger">
                                                         <i class="bi bi-trash3"></i> Eliminar
                                                     </button>
                                                 </form>
                                             </div>
+
                                         </div>
                                     </div>
                                 </div>

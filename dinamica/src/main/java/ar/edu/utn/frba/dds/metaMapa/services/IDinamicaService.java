@@ -24,14 +24,14 @@ public interface IDinamicaService {
     Mono<HechoDTO> actualizarHecho(Long idHecho, HechoInputDTO hecho, List<FilePart> imagenes);
     Mono<HechoDTO> eliminarHecho(Long idHecho);
 
-    Flux<SolicitudDeModificacionDTO> obtenerSolicitudes(Long idAdministrador);
+    Flux<SolicitudDeModificacionDTO> obtenerSolicitudes();
     Flux<SolicitudDeModificacionDTO> obtenerSolicitudesPorContribuyente(Long idContribuyente);
     Mono<SolicitudDeModificacionDTO> obtenerSolicitudesPorId(Long idAdministrador, Long idsolicitud);
     Mono<SolicitudDeModificacionDTO> obtenerSolicitudesPorIdParaContribuyente(Long idContribuyente, Long idsolicitud);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudes(Long idAdministrador, Long idSolicitud);
     Mono<SolicitudDeModificacionDTO> rechazarSolicitudes(Long idAdministrador, Long idSolicitud);
     Mono<SolicitudDeModificacionDTO> aceptarSolicitudesConSugerencia(Long idAdministrador, Long idSolicitud, SolicitudDeModificacionDTO solicitudSugerida);
-    Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitud);
+    Mono<SolicitudDeModificacionDTO> generarSolicitud(SolicitudDeModificacionDTO solicitud, Long idAdmin);
 
     Mono<Contribuyente> crearContribuyente(ContribuyenteDTO contribuyenteDTO);
     Contribuyente obtenerContribuyentePorId(Long idContribuyente);

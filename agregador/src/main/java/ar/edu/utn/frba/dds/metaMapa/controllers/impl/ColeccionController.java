@@ -41,9 +41,9 @@ public class ColeccionController implements IColeccionController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/{id}")
-    public Mono<ColeccionOutputDTO> modificarColeccion(@PathVariable Long id, @Valid @RequestBody ColeccionInputDTO coleccionInput) {
-        return coleccionService.updateColeccion(id, coleccionInput);
+    @PatchMapping()
+    public Mono<ColeccionOutputDTO> modificarColeccion(@Valid @RequestBody ColeccionInputDTO coleccionInput) {
+        return coleccionService.updateColeccion(coleccionInput);
     }
 
     @PreAuthorize("hasRole('ADMIN')")

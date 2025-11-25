@@ -19,8 +19,8 @@ import java.util.stream.Collectors;
 @Service
 public class EstadisticasHechoProvinciaCategoriaService {
 
-    private EstadisticaHechosPorProvinciaYCategoriaRepository estadisticasHechoProvinciaCategoriaRepository;
-    private CategoriaRepository categoriaRepository;
+    private final EstadisticaHechosPorProvinciaYCategoriaRepository estadisticasHechoProvinciaCategoriaRepository;
+    private final CategoriaRepository categoriaRepository;
 
     public EstadisticasHechoProvinciaCategoriaService(EstadisticaHechosPorProvinciaYCategoriaRepository
                                                               estadisticasHechoProvinciaCategoriaRepository,

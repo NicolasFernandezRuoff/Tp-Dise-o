@@ -14,5 +14,6 @@ public interface IHechoService {
     List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente);
     HechoOutputDTO obtenerHechoPorId(Long idHecho);
     void actualizarHecho(Long idHecho, HechoInputDTO hechoActualizado, List<MultipartFile> fotos);
+    HechoInputDTO actualizarHechosConCamposNuevos(HechoInputDTO hechoActualizado, HechoOutputDTO hechoBase);
 }
 

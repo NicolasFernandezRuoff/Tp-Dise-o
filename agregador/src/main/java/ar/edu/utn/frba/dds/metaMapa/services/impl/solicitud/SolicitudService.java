@@ -46,12 +46,11 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Mono<SolicitudDeEliminacionOutputDTO> create(SolicitudDeEliminacionInputDTO solicitudDTO) {
-        logger.info("Creando Solicitud de Eliminacion para el Hecho con ID: {}", solicitudDTO.getIdHecho());
+        logger.info("[Agregación.SolicitudService] Creando Solicitud de Eliminacion para el Hecho con ID: {}", solicitudDTO.getIdHecho());
         return this.hechoRepository.findById(solicitudDTO.getIdHecho())
                 .switchIfEmpty(Mono.error(new HechoNotFoundException(solicitudDTO.getIdHecho())))
                 // Permitir múltiples solicitudes de eliminación para el mismo hecho
                 .flatMap(h -> Mono.fromCallable(() -> SolicitudMapper.toDomain(solicitudDTO, h))) // paso a dominio
-                .doOnNext(s -> logger.info("Solicitud con ID: {} ha sido guardada por el Contribuyente con ID: {}", s.getId(), s.getIdContribuyente()))
                 .flatMap(this::applyInitialEstadoAndReturnDTO); // aplicar estado
     }
 
@@ -60,7 +59,7 @@ public class SolicitudService implements ISolicitudService {
                 .map(lista -> lista.stream()
                         .map(solicitud -> {
                             CambioDeEstado estadoReciente = solicitud.estadoReciente();
-                            if (estadoReciente == null) logger.warn("La solicitud con ID: {} no tiene Estado", solicitud.getId());
+                            if (estadoReciente == null) logger.warn("[Agregación.SolicitudService] La solicitud con ID: {} no tiene Estado", solicitud.getId());
 
                             return SolicitudMapper.toDTO(solicitud, estadoReciente);
                         })
@@ -77,7 +76,7 @@ public class SolicitudService implements ISolicitudService {
 
     @Override
     public Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin) {
-        logger.info("El Admin con ID: {} pidió ver sus solicitudes gestionadas", idAdmin);
+        logger.info("[Agregación.SolicitudService] El Admin con ID: {} pidió ver sus solicitudes gestionadas", idAdmin);
         return cambioEstadoRepository.findByIdAdmin(idAdmin)
                 .map(CambioDeEstado::getSolicitud)
                 .collectList()
@@ -94,7 +93,7 @@ public class SolicitudService implements ISolicitudService {
                             })
                             .toList();
 
-                    logger.info("Total de solicitudes únicas gestionadas por admin {}: {}", idAdmin, solicitudesUnicas.size());
+                    logger.info("[Agregación.SolicitudService] Total de solicitudes únicas gestionadas por admin {}: {}", idAdmin, solicitudesUnicas.size());
                     return solicitudesUnicas.stream()
                             .map(solicitud -> {
                                 CambioDeEstado estadoReciente = solicitud.estadoReciente();
@@ -117,7 +116,7 @@ public class SolicitudService implements ISolicitudService {
                 ? EstadoSolicitud.RECHAZADO_SPAM
                 : EstadoSolicitud.PENDIENTE;
 
-        logger.info("Estado inicial: {}{}", estado, esSpam ? " (spam detectado)" : " (no es spam)");
+        logger.info("[Agregación.SolicitudService] Estado inicial: {}{}", estado, esSpam ? " (spam detectado)" : " (no es spam)");
 
         CambioDeEstado cambio = CambioDeEstado.builder()
                 .fechaCambio(LocalDateTime.now())
@@ -130,7 +129,7 @@ public class SolicitudService implements ISolicitudService {
         // Guardamos la solicitud junto con el cambio persistido (se puede asi gracias al CASCADE)
         return solicitudRepository.save(solicitud)
                 .doOnNext(s -> {
-                    logger.info("Solicitud de eliminación guardada con ID: {}", s.getId());
+                    logger.info("[Agregación.SolicitudService] Solicitud con ID: {} ha sido guardada por el Contribuyente con ID: {}", s.getId(), s.getIdContribuyente());
                     if (s.getCambiosDeEstado() != null && !s.getCambiosDeEstado().isEmpty()) {
                         System.out.println("  - Primer cambio: " + s.getCambiosDeEstado().get(0).getEstado() +
                                          " (fecha: " + s.getCambiosDeEstado().get(0).getFechaCambio() + ")");

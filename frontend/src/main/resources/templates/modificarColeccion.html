@@ -21,6 +21,12 @@
 <!-- Navbar -->
 <div th:replace="~{layout/navbar :: navbar}"></div>
 
+<div th:if="${alertaMensaje}" class="alert alert-dismissible fade show"
+     th:classappend="' alert-' + ${alertaTipo}" role="alert">
+    <span th:text="${alertaMensaje}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+</div>
+
 <main class="flex-grow-1 py-5">
     <div class="container">
         <div class="card shadow-sm border-0 rounded-4 formulario-card">
@@ -167,19 +173,13 @@
                                 <dd class="col-sm-9">
                                     <span th:text="${coleccion.cantidadHechos != null ? coleccion.cantidadHechos : 0}">0</span> hechos en total
                                 </dd>
-                                
-                                <dt class="col-sm-3">Creada:</dt>
-                                <dd class="col-sm-9" th:text="${coleccion.fechaCreacion != null ? #temporals.format(coleccion.fechaCreacion, 'dd/MM/yyyy HH:mm') : '—'}">—</dd>
-                                
-                                <dt class="col-sm-3">Última modificación:</dt>
-                                <dd class="col-sm-9" th:text="${coleccion.fechaModificacion != null ? #temporals.format(coleccion.fechaModificacion, 'dd/MM/yyyy HH:mm') : '—'}">—</dd>
                             </dl>
                         </div>
                     </div>
 
                     <!-- Botones -->
                     <div class="d-flex justify-content-between gap-3">
-                        <a th:href="@{/colecciones/mis-colecciones}" class="btn btn-outline-secondary px-4">
+                        <a th:href="@{/colecciones/form-coleccion-nueva}" class="btn btn-outline-secondary px-4">
                             <i class="bi bi-arrow-left"></i> Cancelar
                         </a>
                         

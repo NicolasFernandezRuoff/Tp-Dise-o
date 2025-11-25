@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.HechoNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IFuenteRepository;
@@ -21,6 +23,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,50 +39,81 @@ public class HechoService implements IHechoService {
 
     @Override // Push-Based: Cuando el cliente, es decir, una Fuente, tiene nuevo hecho, nos avisa y guardamos
     public Mono<HechoOutputDTO> saveHecho(HechoInputDTO hechoDTO) {
-        logger.info("Guardando Hecho: {} - {}", hechoDTO.getIdHechoExterno(), hechoDTO.getOrigen());
+        logger.info("[Agregacion.HechoService] Guardando Hecho: {} - {}", hechoDTO.getIdHechoExterno(), hechoDTO.getOrigen());
         OrigenHecho origen = hechoDTO.getOrigen();
         Long idExterno = hechoDTO.getIdFuente();
         return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
-                .doOnNext(c -> logger.info("Categoría normalizada: {}", c.getDescripcion()))
+                .doOnNext(c -> logger.info("[Agregacion.HechoService] Categoría normalizada: {}", c.getDescripcion()))
                 .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
                 .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
-                        .doOnNext(f -> logger.info("Fuente encontrada: {}", f.getId()))
+                        .doOnNext(f -> logger.info("[Agregacion.HechoService] Fuente encontrada: {}", f.getId()))
                         .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
                         .flatMap(f ->
                                 this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c)
-                                        .doOnNext(h -> logger.info("Hecho normalizado: {}", h.getTitulo()))
+                                        .doOnNext(h -> logger.info("[Agregacion.HechoService] Hecho normalizado: {}", h.getTitulo()))
                                         .switchIfEmpty(Mono.error(new HechoNotFoundException(hechoDTO.getIdHechoExterno())))
                                         .flatMap(this.hechoRepository::saveHecho)
                         ))
                 .map(HechoMapper::toDTO)
-                .doOnSuccess(dto -> logger.info("Hecho guardado: {}", dto.getId()));
+                .doOnSuccess(dto -> logger.info("[Agregacion.HechoService] Hecho guardado: {}", dto.getId()));
     }
 
     @Override
     public Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs) {
         int cantHechos = hechoDTOs.size();
-        logger.info("Guardando Hechos : {}", cantHechos);
+        logger.info("[Agregacion.HechoService] Procesando {} hechos...", cantHechos);
+
         return Flux.fromIterable(hechoDTOs)
                 .flatMap(hechoDTO -> {
                     OrigenHecho origen = hechoDTO.getOrigen();
                     Long idExterno = hechoDTO.getIdFuente();
-                    return this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
-                            .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria())))
-                            .flatMap(c -> this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
+
+                    // Normalizamos Categoria y Fuente
+                    return Mono.zip(
+                            this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
+                                    .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria()))),
+                            this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
                                     .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
-                                    .flatMap(f -> this.normalizacionService.normalizarUbiYFecha(hechoDTO, f, c))
-                            );
+                    ).flatMap(tuple -> {
+                        Categoria categoria = tuple.getT1();
+                        Fuente fuente = tuple.getT2();
+
+                        // Normalizamos Ubicación y Fecha
+                        return this.normalizacionService.normalizarUbiYFecha(hechoDTO, fuente, categoria)
+                                .flatMap(hechoNormalizadoTemp -> {
+                                    // Buscamos si ya existe este hecho en la BD por su Fuente + ID original
+                                    return hechoRepository.findByFuenteAndIdPorFuente(fuente, hechoDTO.getIdHechoExterno())
+                                            .map(hechoExistente -> {
+                                                // CASO ACTUALIZACION
+                                                // Copiamos los datos nuevos sobre el objeto existente
+                                                // PERO MANTENEMOS EL ID DE BASE DE DATOS (hechoExistente.getId())
+                                                actualizarEntidad(hechoExistente, hechoNormalizadoTemp);
+                                                return hechoExistente;
+                                            })
+                                            .defaultIfEmpty(hechoNormalizadoTemp); // CASO NUEVO: Usamos el objeto nuevo
+                                });
+                    });
                 })
                 .collectList()
-                .flatMapMany(listaNormalizados ->
-                        this.hechoRepository.saveAll(listaNormalizados)
+                .flatMapMany(listaParaGuardar ->
+                        // saveAll actualiza si tienen ID, o crea si ID es null
+                        this.hechoRepository.saveAll(listaParaGuardar)
                                 .collectList()
-                                .doOnNext(listaGuardados ->
-                                        logger.info("Hechos guardados exitosamente: {}", listaGuardados.size())
-                                )
+                                .doOnNext(lista -> logger.info("Guardados/Actualizados: {}", lista.size()))
                                 .flatMapMany(Flux::fromIterable)
                 )
                 .map(HechoMapper::toDTO);
+    }
+
+    // Métdo auxiliar para copiar propiedades sin perder el ID
+    private void actualizarEntidad(Hecho target, Hecho source) {
+        target.setTitulo(source.getTitulo());
+        target.setDescripcion(source.getDescripcion());
+        target.setFechaAcontecimiento(source.getFechaAcontecimiento());
+        target.setCategoria(source.getCategoria());
+        target.setUbicacion(source.getUbicacion());
+        target.setMultimedia(source.getMultimedia());
+        target.setUpdateAt(LocalDateTime.now());
     }
 
     @Override

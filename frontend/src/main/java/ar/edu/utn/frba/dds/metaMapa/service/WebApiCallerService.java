@@ -2,28 +2,19 @@ package ar.edu.utn.frba.dds.metaMapa.service;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.AuthResponseDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.dtosCaller.RefreshTokenDTO;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -331,18 +322,20 @@ public class WebApiCallerService {
 
     /**
      * Ejecuta una llamada HTTP DELETE
+     *
+     * @return
      */
-    public void delete(String url) {
-        executeWithTokenRetry(accessToken -> {
-            webClientGateway
+    public Void delete(String url) {
+        return executeWithTokenRetry(accessToken -> {
+            return webClientGateway
                     .delete()
                     .uri(url)
                     .header("Authorization", "Bearer " + accessToken)
                     .retrieve()
                     .bodyToMono(Void.class)
                     .block();
-            return null;
         });
+
     }
 
     /**

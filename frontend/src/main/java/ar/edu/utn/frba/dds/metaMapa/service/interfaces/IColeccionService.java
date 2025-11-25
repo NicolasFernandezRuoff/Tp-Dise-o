@@ -16,4 +16,6 @@ public interface IColeccionService {
     ColeccionDTO obtenerColeccionPorId(Long id);
     ColeccionSOLOPARAVIEWDTO obtenerColeccionSOLOPARAVIEWPorId(Long id);
     List<HechoOutputDTO> buscarTodasFiltrado(FiltrosAgregadorDTO filtros);
+    Void eliminarColeccion(Long idColeccion);
+    ColeccionDTO modificarColeccion(ColeccionDTO coleccion, ColeccionDTO coleccionBase);
 }

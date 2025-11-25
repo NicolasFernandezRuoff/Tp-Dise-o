@@ -39,7 +39,7 @@ public class FuenteService implements IFuenteService {
     public Mono<Void> sendDeletedHechoToDinamica(Long idHecho) {
         System.out.println("=== [FUENTE SERVICE] Enviando hecho eliminado a dinámica ===");
         System.out.println("ID Hecho: " + idHecho);
-        
+        logger.info("[Agregacion.FuenteService] Enviando Hecho con ID: {} para ser eliminado en Dinámica", idHecho);
         return this.hechoRepository.findById(idHecho)
                 .switchIfEmpty(Mono.error(new HechoNotFoundException(idHecho)))
                 .doOnNext(h -> System.out.println("Hecho encontrado: ID=" + h.getId() + ", Fuente ID=" + h.getFuente().getId()))
@@ -70,7 +70,7 @@ public class FuenteService implements IFuenteService {
     @Override
     public Mono<FuenteOutputDTO> saveFuente(FuenteInputDTO f) {
         Fuente fuente = FuenteMapper.toDomain(f);
-        logger.info("Guardando la Fuente: {} - {}", fuente.getIdFuenteExterna(), fuente.getTipoFuente());
+        logger.info("[Agregacion.FuenteService] Guardando la Fuente: {} - {}", fuente.getIdFuenteExterna(), fuente.getTipoFuente());
 
         return this.fuenteRepository
                 .findByTipoOrigenAndIdFuenteExterna(f.getTipoFuente(), f.getIdExterno())
@@ -83,7 +83,7 @@ public class FuenteService implements IFuenteService {
                         return this.fuenteRepository.save(fuente);
                     }
                 })
-                .doOnNext(fg -> logger.info("Fuente guardada con ID: {}", fg.getId()))
+                .doOnNext(fg -> logger.info("[Agregacion.FuenteService] Fuente guardada con ID: {}", fg.getId()))
                 .map(FuenteMapper::toDTO);
     }
 

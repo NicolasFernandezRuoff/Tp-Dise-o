@@ -14,6 +14,7 @@ import java.util.Map;
 
 @Repository
 public class HechosRepository implements IHechosRepository {
+    private final static Logger log = LoggerFactory.getLogger(HechosRepository.class);
     private final Map<Long, List<Hecho>> diccionarioHechosPorFuente = new HashMap<>();
     @Override
     public boolean perteneceLaFuente(Long idFuente){
@@ -21,7 +22,8 @@ public class HechosRepository implements IHechosRepository {
     }
 
     @Override
-    public void guardarHechsoPorIdFuente(Long id, List<Hecho> hechos){
+    public void guardarHechsoPorIdFuente(Long id, List<Hecho> hechos) {
+        log.info("[Estática.HechosRepository] Guardando {} Hechos de la Fuente con ID: {}", hechos.size(), id);
         diccionarioHechosPorFuente.put(id, hechos);
     }
 

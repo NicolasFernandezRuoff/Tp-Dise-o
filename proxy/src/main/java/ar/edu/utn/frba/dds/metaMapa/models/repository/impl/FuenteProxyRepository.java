@@ -25,7 +25,7 @@ public class FuenteProxyRepository implements IFuenteProxyRepository {
 
     @Override
     public void agregarFuente(Long id, Fuente fuente) {
-        log.info("Agregando fuente con id {}", id);
+        log.info("[Proxy.FuenteProxyRepository] Agregando Fuente con ID: {}", id);
         jpaRepo.save(fuente);
     }
 

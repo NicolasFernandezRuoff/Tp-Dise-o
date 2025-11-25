@@ -29,7 +29,7 @@ public class GlobalExceptionHandler {
     // Capturador de excepciones de accesos a la bdd
     @ExceptionHandler({SQLException.class, DataAccessException.class})
     public ResponseEntity<ExceptionDTO> handleDatabaseErrors(Exception e) {
-        logger.error("Error al conectarse con la base de datos", e);
+        logger.error("[Agregacion.DatabaseException] Error al conectarse con la base de datos", e);
         Sentry.captureException(e);
         ExceptionDTO exDTO = new ExceptionDTO(
                 e.getClass().getSimpleName(),
@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExternalMicroserviceException.class)
     public ResponseEntity<ExceptionDTO> handleExternalMicroserviceException(ExternalMicroserviceException e) {
-        logger.error("Error al conectarse con la base de datos", e);
+        logger.error("[Agregacion.ExternalMicroserviceException] Error al conectarse con la base de datos", e);
         Sentry.captureException(e);
         ExceptionDTO exDTO = new ExceptionDTO(
                 e.getClass().getSimpleName(),
@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(CategoryESException.class)
     public ResponseEntity<ExceptionDTO> handleCategoryESException(CategoryESException e) {
-        logger.error("Error al sincronizar ElasticSearch con las categorías");
+        logger.error("[Agregacion.ElasticSearchCategorySearch] Error al sincronizar ElasticSearch con las categorías");
         Sentry.captureException(e);
         ExceptionDTO exDTO = new ExceptionDTO(
                 e.getClass().getSimpleName(),
@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(CategoriaNotFound.class)
     public ResponseEntity<ExceptionDTO> CategoriaNotFound(CategoriaNotFound ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}", ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -69,7 +69,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AlreadyCancelled.class)
     public ResponseEntity<ExceptionDTO> handleAlreadyCancelled(AlreadyCancelled ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -78,7 +78,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ColeccionNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleColeccionNotFoundException(ColeccionNotFoundException ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -87,7 +87,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HechoNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleHechoNotFoundException(HechoNotFoundException ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -96,7 +96,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(SolicitudNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleSolicitudNotFoundException(SolicitudNotFoundException ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(),
                 ex.getMessage());
@@ -113,7 +113,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FuenteNotFoundException.class)
     public ResponseEntity<ExceptionDTO> handleFuenteNotFoundException(FuenteNotFoundException ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage());
         return new ResponseEntity<>(exDTO, HttpStatus.NOT_FOUND);
@@ -121,7 +121,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FuenteConflictError.class)
     public ResponseEntity<ExceptionDTO> handleFuenteConflictError(FuenteConflictError ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage());
         return new ResponseEntity<>(exDTO, HttpStatus.CONFLICT);
@@ -129,7 +129,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HechoAlreadyRequested.class)
     public ResponseEntity<ExceptionDTO> handleHechoAlreadyRequested(HechoAlreadyRequested ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage()
         );
@@ -138,7 +138,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FuentesNotFound.class)
     public ResponseEntity<ExceptionDTO> handleFuentesNotFound(FuentesNotFound ex) {
-        logger.warn(ex.getMessage());
+        logger.warn("[Agregacion] {}",ex.getMessage());
         ExceptionDTO exDTO = new ExceptionDTO(
                 ex.getClass().getSimpleName(), ex.getMessage()
         );

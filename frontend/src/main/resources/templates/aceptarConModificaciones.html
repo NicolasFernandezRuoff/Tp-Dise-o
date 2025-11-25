@@ -101,7 +101,7 @@
                             <option th:each="cat : ${categorias}" 
                                     th:value="${cat.categoria}" 
                                     th:text="${cat.categoria}"
-                                    th:selected="${cat.categoria == hecho.categoria.categoria}">
+                                    th:selected="${cat.categoria == hecho.categoria}">
                                 Categoría
                             </option>
                         </select>
