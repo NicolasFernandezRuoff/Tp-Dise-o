@@ -65,7 +65,6 @@ public class GeorefAdapter {
                                 throwable instanceof WebClientResponseException.ServiceUnavailable)
                         .onRetryExhaustedThrow((retryBackoffSpec, retrySignal) -> retrySignal.failure())
                 )
-                // -----------------------------------------------
 
                 .flatMap(response -> createProvincia(response)
                         .flatMap(provincia -> createMunicipio(response, provincia)

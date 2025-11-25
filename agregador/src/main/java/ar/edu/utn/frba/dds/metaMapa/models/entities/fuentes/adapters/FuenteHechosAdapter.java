@@ -20,7 +20,7 @@ public abstract class FuenteHechosAdapter {
     private static final Logger logger = LoggerFactory.getLogger(FuenteHechosAdapter.class);
 
     protected WebClient webClient;
-    private static final Duration FUENTE_TIMEOUT = Duration.ofSeconds(10);
+    private static final Duration FUENTE_TIMEOUT = Duration.ofMinutes(2);
 
     protected FuenteHechosAdapter() {
         this.webClient = WebClient.create();
