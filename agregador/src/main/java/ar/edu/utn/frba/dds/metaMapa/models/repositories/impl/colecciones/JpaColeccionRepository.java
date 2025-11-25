@@ -20,4 +20,6 @@ public interface JpaColeccionRepository extends JpaRepository<Coleccion, Long>{
 
     @Query("SELECT c FROM Coleccion c LEFT JOIN FETCH c.criterios WHERE c.id = :id")
     Optional<Coleccion> findByIdWithCriterios(@Param("id") Long id);
+
 }
+

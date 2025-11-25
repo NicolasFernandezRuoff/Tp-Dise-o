@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.providers.BasicModelColeccionProvider;
 import ar.edu.utn.frba.dds.metaMapa.service.impl.CategoriaService;
@@ -9,6 +11,7 @@ import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
 
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -31,16 +34,19 @@ public class ColeccionController implements IColeccionController {
     private final CategoriaService categoriaService;
     private final IHechoService hechoService;
     private final IUsuarioService usuarioService;
+    private final IUbicacionService ubicacionService;
 
     public ColeccionController(IColeccionService coleccionService,
                                BasicModelColeccionProvider basicModelColeccionProvider,
                                FuenteService fuenteService,
                                CategoriaService categoriaService,
+                               IUbicacionService ubicacionService,
                                IHechoService hechoService,
                                IUsuarioService usuarioService) {
         this.coleccionService = coleccionService;
         this.basicModelColeccionProvider = basicModelColeccionProvider;
         this.fuenteService = fuenteService;
+        this.ubicacionService = ubicacionService;
         this.categoriaService = categoriaService;
         this.hechoService = hechoService;
         this.usuarioService = usuarioService;
@@ -52,9 +58,15 @@ public class ColeccionController implements IColeccionController {
                                   Model model) {
         System.out.println("Filstros de colecciones " + filtros);
 
-        ColeccionDTO coleccion = this.coleccionService.obtenerColeccionPorId(id);
-        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo());
+        ColeccionSOLOPARAVIEWDTO coleccion = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
+        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo(), filtros);
         basicModelColeccionProvider.poblarModelConFiltros(model);
+        model.addAttribute("fuentes", fuenteService.obtenerFuentesPorColeccion(coleccion));
+        model.addAttribute("categorias", categoriaService.getAllCategorias());
+        model.addAttribute("provincias", ubicacionService.getProvincias());
+        model.addAttribute("municipios", new ArrayList<MunicipioDTO>());
+        model.addAttribute("localidades", new ArrayList<LocalidadDTO>());
+
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("hechos", hechos);
         model.addAttribute("param", filtros);
@@ -161,17 +173,19 @@ public class ColeccionController implements IColeccionController {
             // (para mostrar/ocultar botones de edición en la vista)
             Long idContribuyenteActual = null;
 
-            if (authentication.getName() != null) {
-                try {
-                    idContribuyenteActual = usuarioService.obtenerIdUsuario(authentication.getName());
-                } catch (Exception e) {
-                    System.err.println("Error al obtener contribuyente: " + e.getMessage());
+            if (authentication != null) {
+                if (authentication.getName() != null) {
+                    try {
+                        idContribuyenteActual = usuarioService.obtenerIdUsuario(authentication.getName());
+                    } catch (Exception e) {
+                        System.err.println("Error al obtener contribuyente: " + e.getMessage());
+                    }
                 }
             }
-
+            
             model.addAttribute("hecho", hecho);
             model.addAttribute("idContribuyenteActual", idContribuyenteActual);
-
+            
             return "hechoPorColeccion";
         } catch (Exception e) {
             System.err.println("Error al obtener hecho: " + e.getMessage());
@@ -226,16 +240,28 @@ public class ColeccionController implements IColeccionController {
 
             coleccionNueva.setId(id);
             List<FuenteOutputAgregador> fuentesSeleccionadasDTO = new ArrayList<>();
-            if(fuentesSeleccionadas.isEmpty()) {
+            System.out.println("Antes del if de fuenetesSeleccionadas is empty");
+            if (fuentesSeleccionadas != null && !fuentesSeleccionadas.isEmpty()) {
+                System.out.println("Antes de la solicitud de fuentes");
                 fuentesSeleccionadasDTO = fuenteService.obtenerFuentesSeleccionadas(fuentesSeleccionadas);
+                System.out.println("Despues de la solicitud de fuentes");
+                coleccionNueva.setFuentes(fuentesSeleccionadasDTO);
+                System.out.println("fuentesSeleccionadas" + fuentesSeleccionadasDTO);
+            } else {
+                System.out.println("No se seleccionaron fuentes");
+                coleccionNueva.setFuentes(new ArrayList<>());
             }
-            coleccionNueva.setFuentes(fuentesSeleccionadasDTO);
-            System.out.println("fuentesSeleccionadas" + fuentesSeleccionadasDTO);
 
-            ColeccionDTO coleccionBase = this.coleccionService.obtenerColeccionPorId(id);
+            System.out.println("Despues del if de fuenetesSeleccionadas is empty");
+
+            System.out.println("Antes del obtenerCOleccion por id");
+            ColeccionSOLOPARAVIEWDTO coleccionBase = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
             System.out.println("ColeccionBase" + coleccionBase);
 
-            this.coleccionService.modificarColeccion(coleccionNueva, coleccionBase);
+
+            System.out.println("Antes del modificar coleccion");
+            ColeccionSOLOPARAVIEWDTO coleccionAcatualizada = this.coleccionService.modificarColeccion(coleccionNueva, coleccionBase);
+            System.out.println("Antes del modificar coleccionAcatualizada" + coleccionAcatualizada);
 
             redirectAttributes.addFlashAttribute("alertaTipo", "success");
             redirectAttributes.addFlashAttribute("alertaMensaje", "Colección modificada correctamente.");

@@ -13,5 +13,7 @@ public class FuenteDTO {
     private String tipoFuente;
     private String path;
     private String apiKey;
+    private Long idFuente;
+    private String origen;
 }
 

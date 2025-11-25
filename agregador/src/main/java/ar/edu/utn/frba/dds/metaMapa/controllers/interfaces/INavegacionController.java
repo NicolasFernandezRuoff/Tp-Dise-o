@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import org.springframework.web.bind.annotation.RequestParam;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -15,11 +16,17 @@ public interface INavegacionController {
      * Obtiene los hechos irrestrictos de una colección según los filtros proporcionados.
      *
      * @param coleccionId ID de la colección.
-     * @param filtrosDTO Objeto FiltrosDTO con los criterios de filtrado.
+     * @param  categorias FiltrosDTO con los criterios de filtrado.
      * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
      */
     Mono<List<HechoOutputDTO>> findHechosIrrestrictos(@PathVariable Long coleccionId,
-                                                     FiltrosDTO filtrosDTO);
+                                                      @RequestParam(required = false) List<String> categorias,
+                                                      @RequestParam(required = false) List<String> titulos,
+                                                      @RequestParam(required = false) List<String> provincias,
+                                                      @RequestParam(required = false) List<String> municipios,
+                                                      @RequestParam(required = false) List<String> localidades,
+                                                      @RequestParam(required = false) String fechaInicio,
+                                                      @RequestParam(required = false) String fechaFin);
 
     /**
      * Obtiene los hechos consensuados de una colección según los filtros proporcionados.

@@ -9,9 +9,35 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // Referencias a los selects (JQuery para Select2)
+    const $selectColeccion = $('#idColeccion');
     const $selectProvincia = $('#filtroProvincia');
     const $selectMunicipio = $('#filtroMunicipio');
     const $selectLocalidad = $('#filtroLocalidad');
+
+    // Referencia al botón
+    const $btnAplicarFiltros = $('#btnAplicarFiltros'); // <-- Nueva referencia
+
+    // Función para habilitar/deshabilitar el botón
+    function toggleAplicarFiltrosButton() {
+        // Obtenemos el valor de la colección.
+        // Si es una cadena vacía (opción por defecto) o null, significa que no se ha elegido una colección.
+        const idColeccionSeleccionada = $selectColeccion.val();
+
+        const isColeccionSelected = idColeccionSeleccionada !== null && idColeccionSeleccionada !== '';
+
+        $btnAplicarFiltros.prop('disabled', !isColeccionSelected);
+    }
+
+    // ==========================================
+    // LÓGICA DE CONTROL DEL BOTÓN DE FILTROS
+    // ==========================================
+
+    // 1. Establecer el estado inicial del botón al cargar la página
+    toggleAplicarFiltrosButton();
+
+    // 2. Escuchar el cambio en el select de Colección
+    $selectColeccion.on('change', toggleAplicarFiltrosButton);
+
 
     // ==========================================
     // LÓGICA DE CARGA EN CASCADA
@@ -122,4 +148,30 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
     }
+    // ==========================================
+    //  MANEJO DE ENVÍO DE FORMULARIO PARA LIMPIAR PARÁMETROS VACÍOS
+    // ==========================================
+
+    const $form = $('.buscador-personalizado');
+
+    $form.on('submit', function(event) {
+        event.preventDefault(); // Detener el envío normal del formulario
+        const formData = new FormData(this);
+        const url = new URL(this.action);
+
+        url.search = ''; // Limpiar cualquier parámetro de la URL base
+
+        // Iterar sobre los pares clave-valor de los datos del formulario
+        for (const [key, value] of formData.entries()) {
+            // Eliminar valores que sean nulos, vacíos o que Select2 crea como valores no seleccionados
+            if (value !== null && value !== '' && value !== 'null' && value !== 'undefined') {
+                url.searchParams.append(key, value);
+            }
+        }
+
+        // Redirigir a la URL limpia
+        window.location.href = url.toString();
+    });
+    // ==========================================
+
 });

@@ -30,6 +30,9 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityWebFilterChain securityFilterChain(ServerHttpSecurity http) {
+        String ROL_ADMIN = "ADMIN";
+        String ROL_CONTRIBUYENTE = "CONTRIBUYENTE";
+
         http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
@@ -40,6 +43,9 @@ public class SecurityConfig {
                                     "/api/estaticas/fuentes/{id}/hechos"
                         ).permitAll()
 
+                        .pathMatchers(HttpMethod.POST,
+                                    "/api/estaticas/**")
+                        .hasAnyRole(ROL_ADMIN)
 
                         // Zero Trust --> Como MINIMO deben estar autenticadas
                         // 3. Todas las rutas del agregador requieren autenticación

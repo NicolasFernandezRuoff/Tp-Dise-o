@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.ILocalidadService;
@@ -64,7 +66,7 @@ public class UbicacionFachadaService implements IUbicacionService {
         System.out.println("Cantidad de Colecciones: " + colecciones.size());
 
         // FIX: evitar NPE con hechosPorColeccion
-        System.out.println("Cantidad de hechos: " +
+        System.out.println("Cantidad de hechos (pre-cargados): " +
                 colecciones.stream()
                         .mapToLong(c -> c.getHechosPorColeccion() == null ? 0 : c.getHechosPorColeccion().size())
                         .sum()
@@ -76,23 +78,64 @@ public class UbicacionFachadaService implements IUbicacionService {
                 .flatMap(c -> {
                     System.out.println("Iterando coleccion id: " + c.getId());
 
-                    return this.hechoService.solicitarHechosPorIdColeccion(c.getId(), filtros)
-                            .stream()
-                            .map(h -> {
-                                System.out.println("Hechos: " + h);
+                    // Si la colección ya trae hechos precargados (modo público no trae, autenticado sí tras calcularCampos)
+                    List<?> hechos = c.getHechosPorColeccion();
+                    if (hechos == null || hechos.isEmpty()) {
+                        try {
+                            // Intentar cargar hechos si no estaban disponibles (solo funcionará si hay token)
+                            hechos = this.hechoService.solicitarHechosPorIdColeccion(c.getId(), filtros);
+                        } catch (RuntimeException e) {
+                            System.out.println("[UbicacionFachadaService] No se pudieron cargar hechos para coleccion " + c.getId() + ": " + e.getMessage());
+                            hechos = List.of();
+                        }
+                    }
 
-                                Map<String, Object> mapa = new HashMap<>();
-                                mapa.put("idColeccion", c.getId());
-                                mapa.put("idHecho", h.getId());
-                                mapa.put("latitud", h.getUbicacion().getLatitud());
-                                mapa.put("longitud", h.getUbicacion().getLongitud());
-                                mapa.put("titulo", h.getTitulo());
-                                mapa.put("descripcion", h.getDescripcion());
-                                mapa.put("imagen", (h.getMultimedia() != null && !h.getMultimedia().isEmpty())
-                                        ? h.getMultimedia().get(0)
-                                        : null);
-                                return mapa;
-                            });
+                    return hechos.stream().map(hObj -> {
+                        var h = (HechoInputDTO) hObj; // casteo seguro por diseño
+                        System.out.println("Hechos: " + h);
+
+                        Map<String, Object> mapa = new HashMap<>();
+                        mapa.put("idHecho", h.getIdHecho());
+                        mapa.put("latitud", h.getUbicacion() != null ? h.getUbicacion().getLatitud() : null);
+                        mapa.put("longitud", h.getUbicacion() != null ? h.getUbicacion().getLongitud() : null);
+                        mapa.put("titulo", h.getTitulo());
+                        mapa.put("descripcion", h.getDescripcion());
+                        mapa.put("imagen", (h.getMultimedia() != null && !h.getMultimedia().isEmpty())
+                                ? h.getMultimedia().get(0)
+                                : null);
+                        return mapa;
+                    });
+                })
+                .toList();
+    }
+
+    @Override
+    public List<Map<String, Object>> mapearUbicacionesdeHecho(List<HechoOutputDTO> hechos) {
+
+
+        System.out.println("mapearUbicacionesdeHecho");
+        System.out.println("Cantidad de hechos a mapear: " + hechos.size());
+
+        return hechos.stream()
+                .map(h -> {
+                    Map<String, Object> mapa = new HashMap<>();
+
+                    mapa.put("idHecho", h.getId());
+
+                    if (h.getUbicacion() != null) {
+                        mapa.put("latitud", h.getUbicacion().getLatitud());
+                        mapa.put("longitud", h.getUbicacion().getLongitud());
+                    } else {
+                        mapa.put("latitud", null);
+                        mapa.put("longitud", null);
+                    }
+
+                    mapa.put("titulo", h.getTitulo());
+                    mapa.put("descripcion", h.getDescripcion());
+                    mapa.put("imagen", (h.getMultimedia() != null && !h.getMultimedia().isEmpty())
+                            ? h.getMultimedia().get(0)
+                            : null);
+                    return mapa;
                 })
                 .toList();
     }
@@ -105,5 +148,13 @@ public class UbicacionFachadaService implements IUbicacionService {
             return "[]";
         }
     }
-}
 
+    @Override
+    public String mapearUbicacionesDeHechosAJson(List<HechoOutputDTO> hechos) {
+        try {
+            return mapper.writeValueAsString(mapearUbicacionesdeHecho(hechos));
+        } catch (Exception e){
+            return "[]";
+        }
+    }
+}

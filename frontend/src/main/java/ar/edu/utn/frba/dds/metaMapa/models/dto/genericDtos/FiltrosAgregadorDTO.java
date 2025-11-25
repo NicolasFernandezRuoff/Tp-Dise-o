@@ -18,6 +18,7 @@ public class FiltrosAgregadorDTO {
     private List<String> municipios;
     private List<String> localidades;
     private List<Long> fuentes;
+    private Long coleccionId;
 
     @Builder.Default
     private Optional<String> fechaInicio = Optional.empty();

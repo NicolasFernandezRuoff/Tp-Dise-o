@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
+
 @Service
 public class ColeccionService implements IColeccionService {
     private static final Logger logger = LoggerFactory.getLogger(ColeccionService.class);
@@ -87,21 +89,47 @@ public class ColeccionService implements IColeccionService {
     @Override
     @Transactional
     public Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccionInput) {
-        // 1. Buscamos primero para asegurar que existe (Fail-fast)
-        return coleccionRepository.findById(coleccionInput.getId())
+        return coleccionRepository.findByIdWithCriterios(coleccionInput.getId())
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(coleccionInput.getId())))
                 .flatMap(coleccionEnBaseDeDatos -> {
 
-                    Coleccion coleccionActualizada = ColeccionMapper.toDomainSinFuentes(coleccionInput, categoriaRepository);
-                    coleccionActualizada.setId(coleccionEnBaseDeDatos.getId());
+                    // 1. Usamos el mapper solo para "parsear" el DTO a un objeto temporal con los datos nuevos
+                    Coleccion datosNuevos = ColeccionMapper.toDomainSinFuentes(coleccionInput, categoriaRepository);
 
+                    // 2. ACTUALIZAMOS LOS CAMPOS SIMPLES DE LA ENTIDAD GESTIONADA
+                    coleccionEnBaseDeDatos.setTitulo(datosNuevos.getTitulo());
+                    coleccionEnBaseDeDatos.setDescripcion(datosNuevos.getDescripcion());
+                    coleccionEnBaseDeDatos.setAlgoritmoConsenso(datosNuevos.getAlgoritmoConsenso());
+
+                    // 3. ACTUALIZAMOS LA LISTA "CRITERIOS" (La culpable del error)
+                    // NO hagas setCriterios(nuevaLista). Modifica el contenido de la lista existente.
+                    if (coleccionEnBaseDeDatos.getCriterios() == null) {
+                        coleccionEnBaseDeDatos.setCriterios(new ArrayList<>());
+                    }
+
+                    // Limpiamos los viejos y agregamos los nuevos para que Hibernate detecte los cambios
+                    coleccionEnBaseDeDatos.getCriterios().clear();
+                    if (datosNuevos.getCriterios() != null) {
+                        coleccionEnBaseDeDatos.getCriterios().addAll(datosNuevos.getCriterios());
+                    }
+
+                    // 4. Procesamos las fuentes asíncronamente
                     return Flux.fromIterable(coleccionInput.getFuentes())
                             .flatMap(this::verificarFuente)
                             .collectList()
                             .flatMap(fuentesValidas -> {
-                                coleccionActualizada.setFuentes(fuentesValidas);
 
-                                return coleccionRepository.save(coleccionActualizada);
+                                // 5. ACTUALIZAMOS LA LISTA "FUENTES"
+                                // Misma técnica: clear() + addAll()
+                                if (coleccionEnBaseDeDatos.getFuentes() == null) {
+                                    coleccionEnBaseDeDatos.setFuentes(new ArrayList<>());
+                                }
+
+                                coleccionEnBaseDeDatos.getFuentes().clear();
+                                coleccionEnBaseDeDatos.getFuentes().addAll(fuentesValidas);
+
+                                // 6. Guardamos la entidad ORIGINAL modificada (@3c5d3179)
+                                return coleccionRepository.save(coleccionEnBaseDeDatos);
                             });
                 })
                 .map(ColeccionMapper::toDTO)

@@ -277,6 +277,17 @@ public class WebApiCallerService {
         );
     }
 
+    public <T> java.util.List<T> postListPublic(String url, Object body, Class<T> responseType) {
+        return webClientGateway
+                        .post()
+                        .uri(url)
+                        .bodyValue(body != null ? body : "")
+                        .retrieve()
+                        .bodyToFlux(responseType)
+                        .collectList()
+                        .block();
+    }
+
     /**
      * Ejecuta una llamada HTTP PUT
      */
@@ -359,6 +370,16 @@ public class WebApiCallerService {
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
         HttpServletRequest request = attributes.getRequest();
         return (String) request.getSession().getAttribute("accessToken");
+    }
+
+    // NUEVO: Exponer verificación pública de token sin revelar implementación interna
+    public boolean hasAccessToken() {
+        try {
+            return getAccessTokenFromSession() != null;
+        } catch (IllegalStateException e) {
+            // Si no hay contexto de request (llamada fuera del ciclo HTTP) considerar que no hay token
+            return false;
+        }
     }
 
     /**

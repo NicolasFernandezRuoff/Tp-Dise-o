@@ -17,7 +17,9 @@ public class FactoryFiltros {
 
         Specification<Hecho> filtroBase = Specification.where(HechoSpecsHelper.isNotEliminado());
 
-        if (!filtros.getProvincias().isEmpty()) {
+        if(filtros == null) return filtroBase;
+
+        if (filtros.getProvincias() != null) {
             Specification<Hecho> specProv = filtros.getProvincias()
                     .stream()
                     .map(HechoSpecsHelper::isFromProvincia)
@@ -29,7 +31,7 @@ public class FactoryFiltros {
             }
         }
 
-        if (!filtros.getLocalidades().isEmpty()) {
+        if (filtros.getLocalidades() != null) {
             Specification<Hecho> specLoc = filtros.getLocalidades()
                     .stream()
                     .map(HechoSpecsHelper::isFromLocalidad)
@@ -41,7 +43,7 @@ public class FactoryFiltros {
             }
         }
 
-        if (!filtros.getMunicipios().isEmpty()) {
+        if (filtros.getMunicipios() != null) {
             Specification<Hecho> specMun = filtros.getMunicipios()
                     .stream()
                     .map(HechoSpecsHelper::isFromMunicipio)
@@ -53,7 +55,7 @@ public class FactoryFiltros {
             }
         }
 
-        if (!filtros.getCategorias().isEmpty()) {
+        if (filtros.getCategorias() != null) {
             Specification<Hecho> specCate = filtros.getCategorias()
                     .stream()
                     .map(HechoSpecsHelper::hasCategoria)
@@ -65,7 +67,7 @@ public class FactoryFiltros {
             }
         }
 
-        if (!filtros.getTitulos().isEmpty()) {
+        if (filtros.getTitulos() != null) {
             Specification<Hecho> specTitle = filtros.getTitulos()
                     .stream()
                     .map(HechoSpecsHelper::containsTitulo)

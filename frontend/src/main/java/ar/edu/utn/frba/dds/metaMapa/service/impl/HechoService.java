@@ -147,7 +147,20 @@ public class HechoService implements IHechoService {
             urlBuilder.append(firstParam ? "?" : "&").append("fechaFin=").append(filtrosDTO.getFechaFin().get());
         }
 
-        return webApiCallerService.getListPublic(urlBuilder.toString(), HechoInputDTO.class);
+        String urlFinal = urlBuilder.toString();
+
+        // Fallback: si no hay token usamos endpoint público (suponiendo que irrestrictos es público)
+        try {
+            if (webApiCallerService.hasAccessToken()) {
+                return webApiCallerService.getList(urlFinal, HechoInputDTO.class);
+            } else {
+                System.out.println("[HechoService] Modo público: usando getListPublic para URL " + urlFinal);
+                return webApiCallerService.getListPublic(urlFinal, HechoInputDTO.class);
+            }
+        } catch (RuntimeException e) {
+            System.out.println("[HechoService] Error recuperando hechos (" + e.getMessage() + ") -> devolviendo lista vacía");
+            return List.of();
+        }
     }
 
     @Override
@@ -185,7 +198,7 @@ public class HechoService implements IHechoService {
     @Override
     public HechoOutputDTO obtenerHechoPorId(Long idHecho) {
         String url = agregacionBaseUrl + navegacionUrl + baseUrlHecho + "/" + idHecho;
-        return webApiCallerService.get(url, HechoOutputDTO.class);
+        return webApiCallerService.getPublic(url, HechoOutputDTO.class);
     }
 
 

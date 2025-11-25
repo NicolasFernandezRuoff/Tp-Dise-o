@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
@@ -61,6 +62,7 @@ public class MapaController {
     ) {
         // 1. Construir filtro
         FiltrosAgregadorDTO filtros = FiltrosAgregadorDTO.builder()
+                .coleccionId(idColeccion)
                 .categorias(categorias)
                 .titulos(titulos)
                 .provincias(provincias)
@@ -77,22 +79,19 @@ public class MapaController {
         List<ProvinciaDTO> provinciasDTO = ubicacionService.getProvincias();
         List<ColeccionDTO> todasLasColecciones = coleccionService.buscarTodas(new FiltrosAgregadorDTO()); // Para el combo
 
-        // 3. Buscar resultados filtrados
-        List<ColeccionDTO> resultados = coleccionService.buscarTodas(filtros);
 
-        // Si filtraron por ID específico, reducimos la lista
-        if (idColeccion != null) {
-            resultados = resultados.stream()
-                    .filter(c -> c.getId().equals(idColeccion))
-                    .toList();
-        }
+        // 3. Buscar resultados filtrados
+        List<HechoOutputDTO> hechosDeColeccion = coleccionService.buscarTodasFiltrado(filtros);
+
 
         model.addAttribute("categorias", categoriasDTO);
         model.addAttribute("provincias", provinciasDTO);
         model.addAttribute("colecciones", todasLasColecciones); // Mantenemos todas en el combo
 
         // 4. JSON de puntos filtrados
-        String ubicacionesJson = ubicacionService.mapearUbicacionesAJson(resultados, filtros);
+        String ubicacionesJson = ubicacionService.mapearUbicacionesDeHechosAJson(hechosDeColeccion);
+        System.out.println("ubicaciones de los hechos" + ubicacionesJson);
+
         model.addAttribute("todasLasUbicacionesJson", ubicacionesJson);
 
         // IMPORTANTE: Pasar los valores seleccionados al HTML para que el JS los recupere

@@ -67,6 +67,7 @@ public class SecurityConfig {
                                 "/img/**",
                                 "/error/**",
                                 "/mapa/**",
+                                "/mapa",
                                 "/colecciones",
                                 "/hechos/cargaDeHechos", // Permite ver el formulario
                                 "/hechos",               // Permite enviar el POST del formulario
@@ -75,6 +76,8 @@ public class SecurityConfig {
                                 "/contactenos",
                                 "/colecciones/**",
                                 "/hechos/**"
+                                "/estadisticas/**",
+                                "/estadisticas"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

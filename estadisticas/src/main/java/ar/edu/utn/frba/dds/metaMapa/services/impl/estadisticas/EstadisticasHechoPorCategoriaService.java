@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IEstadisticasHechoPorCat
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.EstadisticaMapper;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,7 +38,7 @@ public class EstadisticasHechoPorCategoriaService implements IEstadisticasHechoP
 
         var resultados = this.estadisticaHechosPorCategoriaRepository.findAll(spec.toSpecification());
         System.out.println("[EstadisticasHechoPorCategoriaService] DEBUG - Estadísticas encontradas en BD: " + resultados.size());
-        
+
         // DEBUG: Mostrar detalles de cada estadística encontrada
         resultados.forEach(est -> {
             System.out.println("   - Estadística BD: Categoría: " + est.getCategoria().getNombre() + " (ID: " + est.getCategoria().getId() + ") - Cantidad: " + est.getCantidadHechos() + " - Fecha: " + est.getFechaElaboracion());
@@ -46,7 +47,7 @@ public class EstadisticasHechoPorCategoriaService implements IEstadisticasHechoP
         var dtoResultados = resultados.stream()
                 .map(EstadisticaMapper::toDTO)
                 .collect(Collectors.toList());
-        
+
         System.out.println("[EstadisticasHechoPorCategoriaService] DEBUG - DTOs generados: " + dtoResultados.size());
         return dtoResultados;
     }
