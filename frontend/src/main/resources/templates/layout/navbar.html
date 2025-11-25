@@ -24,6 +24,7 @@
                     <a class="nav-link" th:href="@{/solicitudes/mis-solicitudes}">Mis Solicitudes</a>
                 </li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/contactenos}">Contacto / Soporte</a></li>
+
                 <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" th:href="@{/administrador}">Administrador</a>
                 </li>

@@ -75,7 +75,7 @@ public class SecurityConfig {
                                 "/api/internal/ubicacion/**",
                                 "/contactenos",
                                 "/colecciones/**",
-                                "/hechos/**"
+                                "/hechos/**",
                                 "/estadisticas/**",
                                 "/estadisticas"
                         ).permitAll()
