@@ -35,7 +35,7 @@ public class HomePageController {
         List<ColeccionDTO> colecciones;
         try {
             System.out.println("  - Intentando obtener colecciones...");
-            colecciones = coleccionService.buscarTodas(null);
+            colecciones = coleccionService.buscarTodasSoloColecciones();
             System.out.println("  - Colecciones obtenidas exitosamente: " + colecciones.size());
         } catch (Exception e) {
             System.err.println("  - Error al obtener colecciones en HomePageController: " + e.getMessage());

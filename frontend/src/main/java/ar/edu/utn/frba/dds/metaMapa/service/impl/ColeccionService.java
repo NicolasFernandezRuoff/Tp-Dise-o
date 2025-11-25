@@ -41,6 +41,23 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
+    public List<ColeccionDTO> buscarTodasSoloColecciones() {
+        String finalUrl = agregadorUrl + coleccionUrl;
+        List<ColeccionDTO> colecciones = this.webApiCallerService.getListPublic(finalUrl, ColeccionDTO.class);
+        return this.asignarFotoAColeccion(colecciones);
+    }
+
+    private List<ColeccionDTO> asignarFotoAColeccion(List<ColeccionDTO> colecciones) {
+        for (ColeccionDTO coleccion : colecciones) {
+            String finalUrlFoto = agregadorUrl + coleccionUrl + coleccion.getId() + "/foto";
+            String foto = this.webApiCallerService.getPublic(finalUrlFoto, String.class);
+            coleccion.setImagen(foto);
+        }
+
+        return colecciones;
+    }
+
+    @Override
     public List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros) {
         String finalUrl = agregadorUrl + coleccionUrl;
         List<ColeccionDTO> colecciones = this.webApiCallerService.getListPublic(finalUrl, ColeccionDTO.class);

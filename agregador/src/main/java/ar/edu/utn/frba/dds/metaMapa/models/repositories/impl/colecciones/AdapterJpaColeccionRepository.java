@@ -60,6 +60,17 @@ public class AdapterJpaColeccionRepository implements IColeccionRepository {
         return Flux.defer(() -> Flux.fromIterable(jpaColeccionRepository.findAll()))
                 .subscribeOn(Schedulers.boundedElastic());
     }
+
+    @Override
+    public Mono<Long> contarHechosDe() {
+        return Mono.fromCallable(() -> jpaColeccionRepository.)
+    }
+
+
+    @Override
+    public Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id){
+        return Mono.just()
+    }
 }
 
 

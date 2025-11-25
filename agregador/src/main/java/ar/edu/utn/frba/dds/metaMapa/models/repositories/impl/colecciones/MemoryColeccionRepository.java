@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.colecciones;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
+import io.micrometer.observation.annotation.Observed;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -58,4 +59,10 @@ public class MemoryColeccionRepository implements IColeccionRepository {
         return null;
     }
 
+    @Override
+    public Mono<Long> contarHechosDe(Long id) { return null;};
+
+
+    @Override
+    public Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id){return null;}
 }

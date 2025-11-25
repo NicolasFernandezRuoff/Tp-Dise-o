@@ -75,4 +75,9 @@ public interface IColeccionService {
      */
     Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(Long id, AlgoritmoConsensoInputDTO algoritmoInput);
 
+
+
+    Mono<String> obtenerFoto(Long id);
+
+    Mono<Long> getCantidadHechosDe(Long id);
 }

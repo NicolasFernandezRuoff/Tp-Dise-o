@@ -212,4 +212,14 @@ public class ColeccionService implements IColeccionService {
                 .doOnError(error -> logger.error("[Agregacion.ColeccionService] Error modificando algoritmo de consenso para colección {}: {}",
                         id, error.getMessage()));
     }
+
+    @Override
+    public Mono<Long> getCantidadHechosDe(Long id) {
+        return this.coleccionRepository.contarHechosDe(id);
+    }
+
+    @Override
+    public Mono<String> obtenerFoto(Long idColeccion){
+        return this.coleccionRepository.buscarPrimeraFotoAsociadaAunHecho(idColeccion);
+    }
 }

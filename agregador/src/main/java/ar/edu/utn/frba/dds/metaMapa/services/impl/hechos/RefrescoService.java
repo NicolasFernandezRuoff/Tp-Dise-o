@@ -12,36 +12,40 @@ import reactor.core.publisher.Mono;
 
 @Service
 public class RefrescoService implements IRefrescoService {
+    private static final int BATCH_SIZE = 200;          // probar 100-500
+    private static final int CONCURRENCY = 32;          // número paralelo para flatMap
     private final IFuenteRepository fuenteRepository;
     private final IHechoService hechoService;
     private static final Logger logger = LoggerFactory.getLogger(RefrescoService.class);
 
-    public RefrescoService(IHechoService hechoService,
-                           IFuenteRepository fuenteRepository) {
+    public RefrescoService(IHechoService hechoService, IFuenteRepository fuenteRepository) {
         this.hechoService = hechoService;
         this.fuenteRepository = fuenteRepository;
     }
 
     @Override
     public Mono<Void> refreshAllHechos() {
-        logger.info("[Agregacion.RefrescoService] Refrescando...");
+        logger.info("[RefrescoService] Inicio de refresco");
 
-        // 4. Ahora que los hechos se guardaron, guardamos/actualizamos la fuente
         return fuenteRepository.findAll()
-                .flatMapMany(Flux::fromIterable) // Asumo que findAll devuelve Mono<List<Fuente>>
-                .flatMap(f -> {
-                    logger.info("[Agregacion.RefrescoService] Refrescando hechos de la Fuente con ID: {}", f.getId());
-                    return Flux.fromIterable(f.getHechos())
-                            .collectList() // 2. Juntamos los hechos en una lista
-                            .flatMap(hechoDTOs -> {
-                                System.out.println(hechoDTOs);
-
-                                return hechoService.saveAll(hechoDTOs)
-                                        .then(Mono.just(f));
-                            });
-                })
-                .flatMap(fuenteRepository::save)
-                .doOnNext(c -> logger.info("[Agregacion.RefrescoService] Fuente actualizada"))
-                .then();
+                // procesar fuentes en paralelo pero evitando inundar
+                .flatMap(fuente ->
+                                // transformamos en FLUX de hechos reactivo sin bloquear
+                                fuente.getHechosReactive()
+                                        // agrupar en batches para guardar en bloques
+                                        .buffer(BATCH_SIZE)
+                                        .filter(batch -> !batch.isEmpty())
+                                        .flatMap(batch -> {
+                                            // saveAll debe aceptar un batch (Flux/Iterable)
+                                            return hechoService.saveAll(batch)
+                                                    .collectList() // guardado por batch
+                                                    .doOnNext(saved -> logger.info("[Refresco] Guardados {} hechos para fuente {}", saved.size(), fuente.getId()));
+                                        }, CONCURRENCY)
+                        , CONCURRENCY
+                )
+                .doOnError(e -> logger.error("[RefrescoService] Error refrescando: {}", e.getMessage()))
+                .then()
+                .doOnSuccess(v -> logger.info("[RefrescoService] Refresco terminado"));
     }
 }
+

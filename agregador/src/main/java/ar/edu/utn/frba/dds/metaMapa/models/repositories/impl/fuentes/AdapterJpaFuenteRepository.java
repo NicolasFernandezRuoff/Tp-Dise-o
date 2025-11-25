@@ -28,8 +28,8 @@ public class AdapterJpaFuenteRepository implements IFuenteRepository {
     }
 
     @Override
-    public Mono<List<Fuente>> findAll() {
-        return Mono.fromCallable(jpaFuenteRepository::findAll)
+    public Flux<Fuente> findAll() {
+        return Flux.defer(() -> Flux.fromIterable(jpaFuenteRepository.findAll()))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 

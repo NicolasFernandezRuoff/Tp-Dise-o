@@ -21,5 +21,11 @@ public interface JpaColeccionRepository extends JpaRepository<Coleccion, Long>{
     @Query("SELECT c FROM Coleccion c LEFT JOIN FETCH c.criterios WHERE c.id = :id")
     Optional<Coleccion> findByIdWithCriterios(@Param("id") Long id);
 
+    @Query("SELECT COUNT(h) FROM Hecho h " +
+            "WHERE h.eliminado = false " +
+            "AND h.fuente.id IN (" +
+            "SELECT f.id FROM Coleccion c JOIN c.fuentes f WHERE c.id = :coleccionId" +
+            ")")
+    long countHechosByColeccionId(@Param("coleccionId") Long coleccionId);
 }
 

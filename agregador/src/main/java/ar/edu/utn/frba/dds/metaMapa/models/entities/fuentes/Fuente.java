@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.converters.AdapterConver
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+import reactor.core.publisher.Flux;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -53,13 +54,13 @@ public class Fuente {
     }
 
     @JsonIgnore
-    public List<HechoInputDTO> getHechos() {
-        List<HechoInputDTO> hechos = this.adapter.getHechos(baseUrl, this.getFullURI(), lastUpdate);
-        if(!hechos.isEmpty()) {
-            this.actualizarLastUpdate();
-            return hechos;
+    public Flux<HechoInputDTO> getHechosReactive() {
+        if (this.adapter == null) {
+            return Flux.empty();
         }
-        return List.of();
+        return this.adapter.getHechosReactive(this.baseUrl, this.getFullURI(), this.lastUpdate)
+                .doOnNext(h -> {/* opcional log por hecho */ })
+                .doOnComplete(this::actualizarLastUpdate);
     }
 
     public void actualizarLastUpdate() {
