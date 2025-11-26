@@ -181,7 +181,7 @@ public class SolicitudModificacionService implements ISolicitudesService {
     public SolicitudDeEliminacionDTO crearSolicitudEliminacion(SolicitudDeEliminacionDTO solicitudDeEliminacionDTO) {
         try {
             String url = agregacionGatewayPath + "/solicitudes";
-            return webApiCallerService.postPublic(url, solicitudDeEliminacionDTO, SolicitudDeEliminacionDTO.class);
+            return webApiCallerService.post(url, solicitudDeEliminacionDTO, SolicitudDeEliminacionDTO.class);
         } catch (RuntimeException e) {
             String message = e.getMessage();
             

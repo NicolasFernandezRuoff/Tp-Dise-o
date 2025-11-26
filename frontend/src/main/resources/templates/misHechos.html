@@ -13,10 +13,9 @@
     <link th:href="@{/css/footer.css}" rel="stylesheet">
 
     <style>
-        /* Estilos extra para que quede más lindo */
         .card-horizontal {
             transition: transform 0.2s, box-shadow 0.2s;
-            overflow: hidden; /* Para que la imagen respete los bordes */
+            overflow: hidden; /* ESTO ES LO QUE ROMPÍA EL MODAL SI ESTABA ADENTRO */
         }
         .card-horizontal:hover {
             transform: translateY(-2px);
@@ -64,7 +63,7 @@
 
         <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            <span th:text="${param.error[0] == 'tiempoExpirado' ? 'El tiempo de edición ha expirado.' : 'No se puede solicitar edición de un hecho dos veces.'}">Error</span>
+            <span th:text="${param.error[0] == 'tiempoExpirado' ? 'El tiempo de edición ha expirado.' : 'Ocurrió un error.'}">Error</span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 
@@ -82,12 +81,11 @@
                 <div class="row g-0 align-items-center">
 
                     <div class="col-md-3 position-relative" style="min-height: 220px;">
-
                         <img th:src="${hecho.multimedia != null and !hecho.multimedia.isEmpty()}
                                 ? ${hecho.multimedia[0]}
                                 : '/img/NoHayFoto.jpg'"
-                                 class="img-cover rounded-start-4"
-                                 alt="Imagen del hecho">
+                             class="img-cover rounded-start-4"
+                             alt="Imagen del hecho">
 
                         <div class="position-absolute top-0 start-0 p-2">
                             <span th:if="${hecho.tieneSolicitudEliminacionPendiente}" class="badge bg-danger shadow-sm">
@@ -117,7 +115,7 @@
 
                             <p class="card-text text-muted text-truncate-multiline mb-3"
                                th:text="${hecho.descripcion}">
-                                Descripción del hecho...
+                                Descripción...
                             </p>
 
                             <div class="d-flex flex-wrap gap-3 text-secondary small">
@@ -135,7 +133,6 @@
 
                     <div class="col-md-2 border-start-md text-center p-3">
                         <div class="d-grid gap-2">
-
                             <a th:href="@{'/hechos/' + ${hecho.id}}" class="btn btn-outline-primary fw-semibold">
                                 Ver hecho <i class="bi bi-arrow-right-short"></i>
                             </a>
@@ -165,129 +162,122 @@
                             </div>
                         </div>
                     </div>
-
-                </div> </div> <div th:each="hecho : ${hechos}"
-                                   class="modal fade"
-                                   th:id="'modalSolicitarEliminacion' + ${hecho.id}"
-                                   tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <form th:action="@{/solicitudes/eliminacion}" method="post">
-                                    <input type="hidden" name="idHecho" th:value="${hecho.id}" />
-
-                                    <div class="modal-header bg-danger text-white">
-                                        <h5 class="modal-title">
-                                            <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
-                                        </h5>
-                                        <button type="button" class="btn-close btn-close-white"
-                                                data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-
-                                    <div class="modal-body">
-                                        <div class="alert alert-warning">
-                                            <i class="bi bi-info-circle"></i>
-                                            <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
-                                        </div>
-
-                                        <h6 th:text="${hecho.titulo}">Título del hecho</h6>
-
-                                        <div class="mb-3 mt-3">
-                                            <label for="motivo" class="form-label">
-                                                Motivo de eliminación <span class="text-danger">*</span>
-                                            </label>
-                                            <textarea class="form-control"
-                                                      id="motivo"
-                                                      name="motivoDeEliminacion"
-                                                      rows="5"
-                                                      placeholder="Explica detalladamente el motivo (mínimo 500 caracteres)..."
-                                                      minlength="500"
-                                                      required
-                                                      oninput="actualizarContadorEliminacion(this)"></textarea>
-
-                                            <div class="d-flex justify-content-between mt-1">
-                                                <small class="text-muted">Mínimo 500 caracteres obligatorios.</small>
-                                                <small class="text-end fw-bold">
-                                                    <span id="contadorEliminacion" class="text-danger">0</span> / 500
-                                                </small>
-                                            </div>
-                                        </div>
-
-                                        <script>
-                                            function actualizarContadorEliminacion(textarea) {
-                                                const longitud = textarea.value.length;
-                                                const contador = document.getElementById('contadorEliminacion');
-                                                const min = 500;
-
-                                                contador.textContent = longitud;
-
-                                                if (longitud < min) {
-                                                    contador.classList.remove('text-success');
-                                                    contador.classList.add('text-danger');
-                                                } else {
-                                                    contador.classList.remove('text-danger');
-                                                    contador.classList.add('text-success');
-                                                }
-                                            }
-                                        </script>
-                                    </div>
-
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                            <i class="bi bi-x-circle"></i> Cancelar
-                                        </button>
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="bi bi-trash"></i> Enviar Solicitud
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-            </div>
-        </div>
-            <nav aria-label="Page navigation" class="mt-4" th:if="${totalPages > 0}">
-                <ul class="justify-content-center pagination">
+            </div> <nav aria-label="Page navigation" class="mt-4" th:if="${totalPages > 0}">
+            <ul class="justify-content-center pagination">
+                <li class="page-item" th:classappend="${!hasPrevious} ? ' disabled'">
+                    <button class="page-link pagination-items" type="button"
+                            th:onclick="'cambiarPagina(' + (${page} - 1) + ')'"
+                            th:disabled="${!hasPrevious}">
+                        ‹ Anterior
+                    </button>
+                </li>
+                <li class="page-item disabled">
+                        <span class="page-link pagination-items text-dark">
+                            Página <span th:text="${page + 1}">1</span> de <span th:text="${totalPages}">1</span>
+                        </span>
+                </li>
+                <li class="page-item" th:classappend="${!hasNext} ? ' disabled'">
+                    <button class="page-link pagination-items" type="button"
+                            th:onclick="'cambiarPagina(' + (${page} + 1) + ')'"
+                            th:disabled="${!hasNext}">
+                        Siguiente ›
+                    </button>
+                </li>
+            </ul>
+        </nav>
 
-                    <li class="page-item" th:classappend="${!hasPrevious} ? ' disabled'">
-                        <button class="page-link pagination-items"
-                                type="button"
-                                th:onclick="'cambiarPagina(' + (${page} - 1) + ')'"
-                                th:disabled="${!hasPrevious}">
-                            ‹ Anterior
-                        </button>
-                    </li>
-
-                    <li class="page-item disabled">
-                    <span class="page-link pagination-items text-dark">
-                        Página <span th:text="${page + 1}">1</span> de <span th:text="${totalPages}">1</span>
-                    </span>
-                    </li>
-
-                    <li class="page-item" th:classappend="${!hasNext} ? ' disabled'">
-                        <button class="page-link pagination-items"
-                                type="button"
-                                th:onclick="'cambiarPagina(' + (${page} + 1) + ')'"
-                                th:disabled="${!hasNext}">
-                            Siguiente ›
-                        </button>
-                    </li>
-                </ul>
-            </nav>
         </div>
     </div>
 </main>
 
+<div th:if="${hechos != null}" th:each="hecho : ${hechos}">
+    <div class="modal fade"
+         th:id="'modalSolicitarEliminacion' + ${hecho.id}"
+         tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/solicitudes/eliminacion}" method="post">
+                    <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">
+                            <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white"
+                                data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
+                        </div>
+
+                        <h6 th:text="${hecho.titulo}" class="fw-bold">Título del hecho</h6>
+
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">
+                                Motivo de eliminación <span class="text-danger">*</span>
+                            </label>
+
+                            <textarea class="form-control"
+                                      name="motivoDeEliminacion"
+                                      rows="5"
+                                      placeholder="Explica detalladamente el motivo (mínimo 500 caracteres)..."
+                                      minlength="500"
+                                      required
+                                      th:oninput="'actualizarContador(this, \'' + ${hecho.id} + '\')'"></textarea>
+
+                            <div class="d-flex justify-content-between mt-1">
+                                <small class="text-muted">Mínimo 500 caracteres.</small>
+                                <small class="text-end fw-bold">
+                                    <span th:id="'contador-' + ${hecho.id}" class="text-danger">0</span> / 500
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Enviar Solicitud
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div th:replace="~{layout/footer :: footer}"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     function cambiarPagina(pagina) {
         const url = new URL(window.location.href);
         url.searchParams.set("page", pagina);
         window.location.href = url.toString();
+    }
+
+    function actualizarContador(textarea, idHecho) {
+        const longitud = textarea.value.length;
+        const contador = document.getElementById('contador-' + idHecho);
+        const min = 500;
+
+        if (contador) {
+            contador.textContent = longitud;
+
+            if (longitud < min) {
+                contador.classList.remove('text-success');
+                contador.classList.add('text-danger');
+            } else {
+                contador.classList.remove('text-danger');
+                contador.classList.add('text-success');
+            }
+        }
     }
 </script>
 </body>
