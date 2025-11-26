@@ -188,7 +188,8 @@
                     </div>
                 </div>
 
-                <div class="card shadow-sm mb-4" th:if="${hecho.multimedia != null}">
+                <div class="card shadow-sm mb-4"
+                     th:if="${hecho.multimedia != null and !hecho.multimedia.isEmpty()}">
                     <div class="card-body">
                         <h4 class="card-title fw-bold mb-4">
                             <i class="bi bi-images me-2 text-primary-meta"></i> Galería Multimedia
@@ -241,11 +242,11 @@
                 <div class="card shadow-sm mb-4 card-acciones">
                     <div class="card-body d-grid gap-2">
 
-                        <button type="button"
-                                id="btnSolicitarModificacion"
-                                class="btn btn-modidificaion btn-lg fw-bold w-100">
-                            <i class="bi bi-pencil me-1"></i> Solicitar Modificación
-                        </button>
+<!--                        <button type="button"-->
+<!--                                id="btnSolicitarModificacion"-->
+<!--                                class="btn btn-modidificaion btn-lg fw-bold w-100">-->
+<!--                            <i class="bi bi-pencil me-1"></i> Solicitar Modificación-->
+<!--                        </button>-->
 
                         <button type="button" id="btnCompartir" class="btn btn-compartir w-100">
                             <i class="bi bi-share"></i> Compartir
