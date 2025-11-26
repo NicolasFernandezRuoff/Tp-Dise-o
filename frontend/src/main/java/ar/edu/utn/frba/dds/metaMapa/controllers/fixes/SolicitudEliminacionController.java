@@ -120,7 +120,7 @@ public class SolicitudEliminacionController {
         } catch (Exception error) {
             error.printStackTrace();
             // Si falla, volvemos al hecho para no dejar al usuario en el limbo
-            return "redirect:/hechos/" + solicitudDTO.getIdHecho() + "?error=error_tecnico";
+            return "redirect:/hechos/" + solicitudDTO.getIdHecho() + "?error=creacion";
         }
     }
 

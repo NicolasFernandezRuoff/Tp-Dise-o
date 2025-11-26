@@ -34,7 +34,42 @@
                         <i class="bi bi-exclamation-octagon-fill"></i> Solicitud Rechazada
                     </h4>
                     <p class="mb-0">
-                        Tu solicitud de eliminación ha sido rechazada. El motivo se considera <strong>SPAM</strong>.
+                        Tu solicitud de eliminación ha sido rechazada automáticamente. El motivo ingresado se considera <strong>SPAM</strong>.
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${param.error != null and param.error[0] != 'spam_detectado'}"
+             class="alert alert-warning border-warning shadow-sm mb-4 alert-dismissible fade show"
+             role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill display-6 flex-shrink-0 me-3 text-warning"></i>
+                <div>
+                    <h4 class="alert-heading fw-bold mb-1">Ocurrió un problema</h4>
+                    <p class="mb-0">
+                        <span th:if="${param.error[0] == 'error_tecnico'}">Hubo un error técnico al procesar tu solicitud. Por favor intenta más tarde.</span>
+                        <span th:if="${param.error[0] == 'creacion'}">No se pudo crear la solicitud debido a un error inesperado.</span>
+                        <span th:unless="${param.error[0] == 'error_tecnico' or param.error[0] == 'creacion'}"
+                              th:text="'Error: ' + ${param.error[0]}">Error desconocido.</span>
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${param.success}"
+             class="alert alert-success border-success shadow-sm mb-4 alert-dismissible fade show"
+             role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill display-6 flex-shrink-0 me-3 text-success"></i>
+                <div>
+                    <h4 class="alert-heading fw-bold mb-1">¡Operación Exitosa!</h4>
+                    <p class="mb-0">
+                        <span th:if="${param.success[0] == 'solicitudCreada'}">Tu solicitud ha sido enviada correctamente para revisión.</span>
+                        <span th:if="${param.success[0] == 'modificacionCreada'}">La solicitud de modificación se generó con éxito.</span>
+                        <span th:unless="${param.success[0] == 'solicitudCreada' or param.success[0] == 'modificacionCreada'}">La acción se completó correctamente.</span>
                     </p>
                 </div>
             </div>
