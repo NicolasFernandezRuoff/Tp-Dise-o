@@ -12,5 +12,4 @@ import java.util.Optional;
 @Repository
 public interface JpaProvinciaRepository extends JpaRepository<Provincia, Long>, JpaSpecificationExecutor<Provincia> {
     Optional<Provincia> findFirstByNombre(String nombre);
-    List<Provincia> findAll(Specification<Provincia> a);
 }

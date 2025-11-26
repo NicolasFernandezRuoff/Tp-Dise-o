@@ -37,10 +37,6 @@ public class EstadisticaController implements IEstadisticaController {
     private final EstadisticasHechoPorProvinciaYColeccionService estadisticasHechoPorProvinciaYColeccionService;
     private final EstadisticaService estadisticaService;
     private final EstadisticaHechosPorCategoriaRepository estadisticaHechosPorCategoriaRepository;
-    private final EstadisticaHechosPorHoraYCategoriaRepository estadisticaHechosPorHoraYCategoriaRepository;
-    private final EstadisticaHechosPorProvinciaYCategoriaRepository estadisticaHechosPorProvinciaYCategoriaRepository;
-    private final EstadisticaHechosPorProvinciaYColeccionRepository estadisticaHechosPorProvinciaYColeccionRepository;
-    private final EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService;
     private final ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos httpAgregadorHechosAdapter;
     private final ProcesadorEstadisticasHechos procesadorEstadisticasHechos;
 
@@ -50,10 +46,6 @@ public class EstadisticaController implements IEstadisticaController {
                                  EstadisticasHechoPorProvinciaYColeccionService estadisticasHechoPorProvinciaYColeccionService,
                                  EstadisticaService estadisticaService,
                                  EstadisticaHechosPorCategoriaRepository estadisticaHechosPorCategoriaRepository,
-                                 EstadisticaHechosPorHoraYCategoriaRepository estadisticaHechosPorHoraYCategoriaRepository,
-                                 EstadisticaHechosPorProvinciaYCategoriaRepository estadisticaHechosPorProvinciaYCategoriaRepository,
-                                 EstadisticaHechosPorProvinciaYColeccionRepository estadisticaHechosPorProvinciaYColeccionRepository,
-                                 EstadisticaSolicitudesSpamRepository estadisticasSolicitudesSpamService,
                                  ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos httpAgregadorHechosAdapter,
                                  ProcesadorEstadisticasHechos procesadorEstadisticasHechos) {
         this.estadisticasHechoPorCategoriaService = estadisticasHechoPorCategoriaService;
@@ -62,10 +54,6 @@ public class EstadisticaController implements IEstadisticaController {
         this.estadisticasHechoPorHoraYCategoriaService = estadisticasHechoPorHoraYCategoriaService;
         this.estadisticaService = estadisticaService;
         this.estadisticaHechosPorCategoriaRepository = estadisticaHechosPorCategoriaRepository;
-        this.estadisticaHechosPorHoraYCategoriaRepository = estadisticaHechosPorHoraYCategoriaRepository;
-        this.estadisticaHechosPorProvinciaYCategoriaRepository = estadisticaHechosPorProvinciaYCategoriaRepository;
-        this.estadisticaHechosPorProvinciaYColeccionRepository = estadisticaHechosPorProvinciaYColeccionRepository;
-        this.estadisticasSolicitudesSpamService = estadisticasSolicitudesSpamService;
         this.httpAgregadorHechosAdapter = httpAgregadorHechosAdapter;
         this.procesadorEstadisticasHechos = procesadorEstadisticasHechos;
     }
@@ -87,7 +75,7 @@ public class EstadisticaController implements IEstadisticaController {
     @PreAuthorize("permitAll()")
     @PostMapping("/prov-categoria")
     public Flux<IEstadisticaDTO> getEstadisticas(@RequestBody CategoriaInputDTO categorias) {
-        List<IEstadisticaDTO> lista =this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
+        List<IEstadisticaDTO> lista = this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
         return Flux.fromIterable(lista);
     }
 
@@ -193,25 +181,6 @@ public class EstadisticaController implements IEstadisticaController {
             return Mono.just(info.toString());
         } catch (Exception e) {
             return Mono.just("Error en debug de BD: " + e.getMessage());
-        }
-    }
-
-    @GetMapping("/limpiar-db")
-    public Mono<String> limpiarBaseDatos() {
-        try {
-            System.out.println("[EstadisticaController] Limpiando base de datos de estadísticas...");
-            
-            estadisticaHechosPorCategoriaRepository.deleteAll();
-            estadisticaHechosPorHoraYCategoriaRepository.deleteAll();
-            estadisticaHechosPorProvinciaYCategoriaRepository.deleteAll();
-            estadisticaHechosPorProvinciaYColeccionRepository.deleteAll();
-            estadisticasSolicitudesSpamService.deleteAll();
-            
-            System.out.println("[EstadisticaController] Base de datos limpiada exitosamente");
-            return Mono.just("Base de datos de estadísticas limpiada exitosamente");
-        } catch (Exception e) {
-            System.err.println("[EstadisticaController] Error limpiando BD: " + e.getMessage());
-            return Mono.just("Error limpiando base de datos: " + e.getMessage());
         }
     }
 

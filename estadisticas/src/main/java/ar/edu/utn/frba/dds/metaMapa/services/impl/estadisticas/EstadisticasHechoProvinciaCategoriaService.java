@@ -1,3 +1,4 @@
+
 package ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;

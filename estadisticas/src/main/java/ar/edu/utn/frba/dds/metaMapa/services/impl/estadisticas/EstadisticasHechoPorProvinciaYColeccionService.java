@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.Estadist
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorProvinciaYColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.EstadisticaMapper;
+import io.sentry.Sentry;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +22,6 @@ public class EstadisticasHechoPorProvinciaYColeccionService {
                                                           ColeccionRepository coleccionRepository){
         this.estadisticaHechosPorProvinciaYColeccionRepository = estadisticaHechosPorProvinciaYColeccionRepository;
     }
-
     @Cacheable("EstadisticasPorProvColec")
     public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(ColeccionInputDTO coleccion) {
         try {
@@ -31,16 +31,12 @@ public class EstadisticasHechoPorProvinciaYColeccionService {
                         .map(EstadisticaMapper::toDTO)
                         .collect(Collectors.toList());
             }
-            System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Obteniendo estadísticas para colección: " + coleccion.getId());
             var estadisticas = this.estadisticaHechosPorProvinciaYColeccionRepository.findAll();
-            System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Total estadísticas en BD: " + estadisticas.size());
-            
-            // Filtrar por colección si se especifica un ID
+
             if (coleccion.getId() != null) {
                 estadisticas = estadisticas.stream()
                         .filter(est -> est.getColeccion() != null && est.getColeccion().getId().equals(coleccion.getId()))
                         .collect(Collectors.toList());
-                System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Estadísticas filtradas por colección " + coleccion.getId() + ": " + estadisticas.size());
             }
             
             return estadisticas.stream()
@@ -56,6 +52,7 @@ public class EstadisticasHechoPorProvinciaYColeccionService {
                     .filter(dto -> dto != null)
                     .collect(Collectors.toList());
         } catch (Exception e) {
+            Sentry.captureException(e);
             System.err.println("[EstadisticasHechoPorProvinciaYColeccionService] Error general: " + e.getMessage());
             e.printStackTrace();
             return List.of();

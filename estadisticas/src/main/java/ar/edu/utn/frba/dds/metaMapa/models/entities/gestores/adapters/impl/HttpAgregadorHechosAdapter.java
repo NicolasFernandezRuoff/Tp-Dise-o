@@ -41,42 +41,21 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos {
                     .retrieve()
                     .bodyToMono(String.class)
                     .block();
-            
-            System.out.println(" [HttpAgregadorHechosAdapter] ===== JSON CRUDO RECIBIDO =====");
-            System.out.println(jsonRaw != null && jsonRaw.length() > 500 ? jsonRaw.substring(0, 500) + "..." : jsonRaw);
-            System.out.println(" [HttpAgregadorHechosAdapter] ===== FIN JSON CRUDO =====");
-            
+
             // Ahora intentar deserializar
             List<Hecho> hechos = webClient.get()
                     .uri(PATH_HECHOS)
                     .retrieve()
                     .bodyToFlux(HechoInputDTO.class)
-                    .doOnNext(dto -> {
-                        System.out.println(" [HttpAgregadorHechosAdapter] DTO recibido - ID: " + dto.getId());
-                        if (dto.getFuenteDTO() != null) {
-                            System.out.println("   - FuenteDTO ID: " + dto.getFuenteDTO().getId());
-                        }
-                        if (dto.getCategoria() != null) {
-                            System.out.println("   - Categoría: " + dto.getCategoria().getNombre());
-                        }
-                        if (dto.getProvincia() != null) {
-                            System.out.println("   - Provincia: " + dto.getProvincia().getNombre());
-                        }
-                    })
                     .doOnError(error -> {
-                        System.err.println(" [HttpAgregadorHechosAdapter] ========================================");
-                        System.err.println(" [HttpAgregadorHechosAdapter] ERROR durante deserialización:");
-                        System.err.println(" [HttpAgregadorHechosAdapter] ========================================");
+                        Sentry.captureException(error);
                         System.err.println("   Mensaje: " + error.getMessage());
                         System.err.println("   Tipo: " + error.getClass().getName());
                         if (error.getCause() != null) {
                             System.err.println("   Causa raíz: " + error.getCause().getMessage());
                             System.err.println("   Tipo de causa: " + error.getCause().getClass().getName());
                         }
-                        System.err.println(" [HttpAgregadorHechosAdapter] ========================================");
-                        System.err.println(" [HttpAgregadorHechosAdapter] Stack trace completo:");
                         error.printStackTrace();
-                        System.err.println(" [HttpAgregadorHechosAdapter] ========================================");
                     })
                     .map(HechoInputDTO::fromEntity)
                     .collectList()

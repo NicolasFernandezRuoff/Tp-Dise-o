@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 @Component
 public class DatosInicialesProxy implements CommandLineRunner {
 
@@ -14,12 +16,15 @@ public class DatosInicialesProxy implements CommandLineRunner {
     private final String apiKey;
     private final String baseUrl;
 
+
+
     public DatosInicialesProxy(IProxyService proxyService,
                                @Value("${APICatedra.api.key}") String apiKey,
                                @Value("${APICatedra.api.base-url}") String baseUrl) {
         this.proxyService = proxyService;
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
+
     }
 
     @Override

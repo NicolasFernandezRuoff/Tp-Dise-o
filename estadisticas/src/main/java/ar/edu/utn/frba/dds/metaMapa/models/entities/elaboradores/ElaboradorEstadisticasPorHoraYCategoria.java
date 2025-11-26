@@ -30,21 +30,13 @@ public class ElaboradorEstadisticasPorHoraYCategoria {
                 .collect(Collectors.groupingBy(h -> h.getCategoria().getNombre(),
                         Collectors.groupingBy(Hecho::getHora, Collectors.counting())));
 
-        System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Hechos agrupados por categoría y hora: " + cantHechosPorCatYHora.size());
-        cantHechosPorCatYHora.forEach((nombreCat, horasMap) -> {
-            System.out.println("   - Categoría: " + nombreCat);
-            horasMap.forEach((hora, cantidad) -> {
-                System.out.println("     Hora " + hora + ": " + cantidad + " hechos");
-            });
-        });
-
         List<EstadisticasHechosHoraCategorias> resultado = categorias.stream()
                 .filter(c -> c.getNombre() != null && cantHechosPorCatYHora.containsKey(c.getNombre()))
                 .flatMap(c -> {
                     Map<Integer, Long> horasMap = cantHechosPorCatYHora.get(c.getNombre());
                     return horasMap.entrySet().stream()
                             .map(e -> {
-                                System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Creando estadística: Categoría=" + c.getNombre() + " (ID: " + c.getId() + "), Hora=" + e.getKey() + ", Cantidad=" + e.getValue());
+                                //System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Creando estadística: Categoría=" + c.getNombre() + " (ID: " + c.getId() + "), Hora=" + e.getKey() + ", Cantidad=" + e.getValue());
                                 return EstadisticasHechosHoraCategorias.builder()
                                         .hora(e.getKey())
                                         .categoria(c)

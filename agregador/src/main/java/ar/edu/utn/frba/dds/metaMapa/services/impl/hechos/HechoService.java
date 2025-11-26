@@ -110,7 +110,14 @@ public class HechoService implements IHechoService {
 
         // 2. PRE-FETCH FUENTES (Idem tu código)
         Set<Tuple2<OrigenHecho, Long>> fuentesUnicas = hechoDTOs.stream()
-                .map(dto -> Tuples.of(dto.getOrigen(), dto.getIdFuente()))
+                .map(dto -> {
+                    if (dto.getOrigen() == null || dto.getIdFuente() == null) {
+                        //logger.warn("Hecho inválido (origen o idFuente null): {}", dto);
+                        return null; // lo filtramos después
+                    }
+                    return Tuples.of(dto.getOrigen(), dto.getIdFuente());
+                })
+                .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
         Mono<Map<Tuple2<OrigenHecho, Long>, Fuente>> fuentesMapMono = Flux.fromIterable(fuentesUnicas)

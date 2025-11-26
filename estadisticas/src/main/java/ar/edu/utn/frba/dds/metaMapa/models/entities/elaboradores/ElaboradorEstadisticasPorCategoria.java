@@ -23,11 +23,6 @@ public class ElaboradorEstadisticasPorCategoria {
         Map<String, Long> cantHechosPorCategoriaNombre = hechos.stream()
                 .filter(h -> h.getCategoria() != null && h.getCategoria().getNombre() != null)
                 .collect(Collectors.groupingBy(h -> h.getCategoria().getNombre(), Collectors.counting()));
-        
-        System.out.println(" [ElaboradorEstadisticasPorCategoria] Hechos agrupados por nombre de categoría: " + cantHechosPorCategoriaNombre.size());
-        cantHechosPorCategoriaNombre.forEach((nombre, cantidad) -> {
-            System.out.println("   - Categoría: " + nombre + " -> " + cantidad + " hechos");
-        });
 
         // Crear estadísticas para categorías que tienen hechos
         List<EstadisticasHechosCategorias> resultado = cantHechosPorCategoriaNombre.entrySet().stream()
@@ -46,7 +41,7 @@ public class ElaboradorEstadisticasPorCategoria {
                         return null;
                     }
                     
-                    System.out.println(" [ElaboradorEstadisticasPorCategoria] Creando estadística para categoría: " + categoria.getNombre() + " (ID: " + categoria.getId() + ") - Cantidad: " + cantidad);
+                    //System.out.println(" [ElaboradorEstadisticasPorCategoria] Creando estadística para categoría: " + categoria.getNombre() + " (ID: " + categoria.getId() + ") - Cantidad: " + cantidad);
                     
                     return EstadisticasHechosCategorias.builder()
                             .fechaElaboracion(fechaEstadistica)

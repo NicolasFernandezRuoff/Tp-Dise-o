@@ -18,10 +18,9 @@ public class EstadisticasScheduler {
     }
 
     // @Scheduled(cron = "0 0 6 1 * ?")
-    @Scheduled(fixedRate = 20000)
+    @Scheduled(fixedRate = 20000 * 6)
     public void ejecutarEstadisticas() {
         logger.info("[Estadisticas.EstadisticasScheduler] Procesando estadisticas...");
-        this.limpliarVistas();
         try {
             schedulerService.procesarEstadisticas();
         } catch (Exception e) {
@@ -30,9 +29,5 @@ public class EstadisticasScheduler {
             logger.debug("[Estadisticas.EstadisticasScheduler] Stack trace completo:", e);
         }
     }
-
-    @CacheEvict(value = "hechosPorProvinciaYCategoria", allEntries = true)
-    public void limpliarVistas() {
-        logger.info("[Estadisticas.EstadisticasScheduler] Limpiando estadisticas en caché...");
-    }
+    
 }

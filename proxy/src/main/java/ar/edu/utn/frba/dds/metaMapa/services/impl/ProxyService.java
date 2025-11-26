@@ -64,7 +64,7 @@ public class ProxyService implements IProxyService {
                 .flatMapMany(fuente -> {
                     if ((fuente.getTipoFuente() == TipoFuente.CATEDRA) && this.fuenteRepository.existeFuenteCon(id)) {
                         Flux<Hecho> hechos = this.hechosRepository.obtenerHechosDeUnaPagina(id,filtros.getPagina(), filtros.getPageSize(), filtros.getLastUpdateAsDateTime());
-                        return hechos.map(MapperProxy::hechoToHechoDTO);
+                        return hechos.map(h -> MapperProxy.hechoToHechoDTO(h, id));
                     } else {
 
                         Flux<Hecho> hechos = fuente.getAdapter().obteneHecho(filtros)
@@ -73,7 +73,7 @@ public class ProxyService implements IProxyService {
                                     if (h.getUpdateAt() == null) return true;
                                     return h.getUpdateAt().isAfter(filtros.getLastUpdateAsDateTime());
                                 });
-                        return hechos.map(MapperProxy::hechoToHechoDTO);
+                        return  hechos.map(h -> MapperProxy.hechoToHechoDTO(h, id));
                     }
                 });
     }    
@@ -89,7 +89,7 @@ public class ProxyService implements IProxyService {
     @Override
     public Mono<HechoDTO> obtenerHechoPorId(Long idFuente, Long idHecho) {
         return this.hechosRepository.obtenerHechoPor(idFuente, idHecho)
-                .map(MapperProxy::hechoToHechoDTO)
+                .map(h -> MapperProxy.hechoToHechoDTO(h, idFuente))
                 .switchIfEmpty(Mono.error(new RecursoNoEncontrado("No se encontró el hecho con ID: " + idHecho + " y fuente ID: " + idFuente)));
     }
 

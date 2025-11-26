@@ -7,6 +7,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.ColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISchedulerService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IEstadisticaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -24,6 +26,7 @@ public class SchedulerService implements ISchedulerService {
     private ProcesadorEstadisticasHechos procesadorEstadisticasHechos;
 
     @Override
+    @CacheEvict(value = {"hechoPorProvinciaYCategoria", "EstadisticasPorHoraYCategoria", "EstadisticasPorCategoria","EstadisticasPorProvColec" }, allEntries = true)
     public void procesarEstadisticas() {
         try {
             procesadorEstadisticasHechos.obtenerEstadisticas();

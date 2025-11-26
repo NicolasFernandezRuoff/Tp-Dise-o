@@ -32,12 +32,6 @@ public class ElaboradorEstadisticasHechosPorProvinciaCategoria {
                 ));
         
         System.out.println(" [ElaboradorEstadisticasHechosPorProvinciaCategoria] Hechos agrupados por categoría y provincia: " + cantHechosPorProvYCatPorNombre.size());
-        cantHechosPorProvYCatPorNombre.forEach((catNombre, provMap) -> {
-            System.out.println("   - Categoría: " + catNombre + " (" + provMap.size() + " provincias)");
-            provMap.forEach((prov, cant) -> {
-                System.out.println("     * " + prov + ": " + cant + " hechos");
-            });
-        });
 
         // Crear estadísticas solo para combinaciones que tienen hechos (igual que ElaboradorEstadisticasPorCategoria)
         List<EstadisticasHechosProvinciaCategorias> resultado = cantHechosPorProvYCatPorNombre.entrySet().stream()
@@ -61,10 +55,7 @@ public class ElaboradorEstadisticasHechosPorProvinciaCategoria {
                             .map(provEntry -> {
                                 String nombreProvincia = provEntry.getKey();
                                 Long cantidad = provEntry.getValue();
-                                
-                                System.out.println(" [ElaboradorEstadisticasHechosPorProvinciaCategoria] Creando estadística - Categoría: " + 
-                                        categoria.getNombre() + " (ID: " + categoria.getId() + "), Provincia: " + nombreProvincia + ", Cantidad: " + cantidad);
-                                
+
                                 return EstadisticasHechosProvinciaCategorias.builder()
                                         .categoria(categoria)
                                         .fechaElaboracion(fechaEstadistica)

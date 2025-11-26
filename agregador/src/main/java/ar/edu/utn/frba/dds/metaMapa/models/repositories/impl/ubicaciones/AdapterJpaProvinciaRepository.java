@@ -38,11 +38,9 @@ public class AdapterJpaProvinciaRepository implements IProvinciaRepository {
     @Override
     public Mono<Provincia> findByNombre(String nombre) {
         return Mono.fromCallable(() ->
-                        // AQUÍ ESTABA EL ERROR: Debes llamar a findFirstByNombre
                         this.provinciaRepository.findFirstByNombre(nombre).orElse(null)
                 )
                 .subscribeOn(Schedulers.boundedElastic())
-                // Protección contra nulos
                 .flatMap(p -> p != null ? Mono.just(p) : Mono.empty());
     }
 

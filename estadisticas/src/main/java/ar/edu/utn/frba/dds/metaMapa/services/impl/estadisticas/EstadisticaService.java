@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.estadisticas.IEstadisticaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasHechos;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.ProcesadorEstadisticasSolicitudes;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.solicitudes.EstadisticasSolicitudesSpam;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.*;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.CsvExportService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IEstadisticaService;
@@ -41,53 +42,18 @@ public class EstadisticaService implements IEstadisticaService {
             var estadisticasCategorias = procesadorEstadisticasHechos.getEstadisticasHechosCategorias();
             logger.info("[Estadisticas.EstadisticaService] Guardando estadísticas por categoría: {}", estadisticasCategorias != null ? estadisticasCategorias.size() : 0);
 
-            // DEBUG: Mostrar detalles de cada estadística por categoría
-            if (estadisticasCategorias != null) {
-                System.out.println(" [EstadisticaService] DEBUG - Detalles de estadísticas por categoría:");
-                estadisticasCategorias.forEach(est -> {
-                    System.out.println("   - Categoría: " + est.getCategoria().getNombre() + " (ID: " + est.getCategoria().getId() + ") - Cantidad: " + est.getCantidadHechos());
-                });
-            }
-
             estadisticaHechosPorCategoriaRepository.saveAll(estadisticasCategorias);
 
             var estadisticasHoraCategoria = procesadorEstadisticasHechos.getEstadisticasHechosHoraCategorias();
             logger.info("[Estadisticas.EstadisticaService] Guardando estadísticas por hora y categoría: {}", estadisticasHoraCategoria != null ? estadisticasHoraCategoria.size() : 0);
             estadisticaHechosPorHoraYCategoriaRepository.saveAll(estadisticasHoraCategoria);
 
-            logger.info("[Estadisticas.EstadisticaService] Guardando estadística de spam...");
+            EstadisticasSolicitudesSpam statsSpam = procesadorEstadisticasSolicitudes.getEstadisticaSpam();
+            logger.info("[Estadisticas.EstadisticaService] Guardando estadística de spam: {}", statsSpam != null ? 1 : 0);
             estadisticasSolicitudesSpamRepository.save(procesadorEstadisticasSolicitudes.getEstadisticaSpam());
 
             var estadisticasProvinciaCategoria = procesadorEstadisticasHechos.getEstadisticasHechosProvinciaCategorias();
             logger.info("[Estadisticas.EstadisticaService] Guardando estadísticas por provincia y categoría: {}", estadisticasProvinciaCategoria != null ? estadisticasProvinciaCategoria.size() : 0);
-
-            // DEBUG: Mostrar detalles de cada estadística por provincia y categoría
-            if (estadisticasProvinciaCategoria != null && !estadisticasProvinciaCategoria.isEmpty()) {
-                System.out.println(" [EstadisticaService] DEBUG - Detalles de estadísticas por provincia y categoría:");
-                int contadorConHechos = 0;
-                long totalHechos = 0;
-                for (var est : estadisticasProvinciaCategoria) {
-                    if (est.getCantidadHechos() > 0) {
-                        contadorConHechos++;
-                        totalHechos += est.getCantidadHechos();
-                        System.out.println("   - Categoría: " + est.getCategoria().getNombre() +
-                                " (ID: " + est.getCategoria().getId() + "), Provincia: " +
-                                est.getNombreProvincia() + ", Cantidad: " + est.getCantidadHechos());
-                    }
-                }
-                logger.info("[Estadisticas.EstadisticaService] Total de estadísticas con hechos > 0: {} de {}", contadorConHechos, estadisticasProvinciaCategoria.size());
-                logger.info("[Estadisticas.EstadisticaService] Total de hechos contados: {}", totalHechos);
-
-                // Mostrar algunas estadísticas con cantidad 0 para debug
-                int muestrasCero = 0;
-                for (var est : estadisticasProvinciaCategoria) {
-                    if (est.getCantidadHechos() == 0 && muestrasCero < 5) {
-                        System.out.println("   [EJEMPLO CANTIDAD 0] Categoría: " + est.getCategoria().getNombre() +
-                                " (ID: " + est.getCategoria().getId() + "), Provincia: " + est.getNombreProvincia());
-                        muestrasCero++;
-                    }
-                }
-            }
 
             estadisticaHechosPorProvinciaYCategoriaRepository.saveAll(estadisticasProvinciaCategoria);
 
@@ -97,7 +63,7 @@ public class EstadisticaService implements IEstadisticaService {
 
             logger.info("[Estadisticas.EstadisticaService] Estadísticas actualizadas exitosamente en base de datos");
         } catch (Exception e) {
-            logger.info("[Estadisticas.EstadisticaService] Error al actualizar estadísticas: {}", e.getMessage());
+            logger.error("[Estadisticas.EstadisticaService] Error al actualizar estadísticas: {}", e.getMessage());
             Sentry.captureException(e);
             throw e;
         }
