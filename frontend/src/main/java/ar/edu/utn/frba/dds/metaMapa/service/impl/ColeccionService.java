@@ -417,16 +417,12 @@ public class ColeccionService implements IColeccionService {
                         : updated.getHechosPorColeccion()
         );
 
-        List<FiltrosDTO> updatedList = updated.getCriterioDePertenencia();
-        List<FiltrosDTO> baseList = base.getCriterioDePertenencia();
+
 
         res.setCriterioDePertenencia(
                 updated.getCriterioDePertenencia() == null
-                        ? base.getCriterioDePertenencia()
-                        : Stream.concat(
-                            updatedList == null ? Stream.empty() : updatedList.stream(),
-                            baseList == null ? Stream.empty() : baseList.stream()
-                        ).toList()
+                        ? null
+                        : updated.getCriterioDePertenencia().stream().filter(c -> !c.getEliminado()).toList()
         );
 
         res.setFuentesIds(

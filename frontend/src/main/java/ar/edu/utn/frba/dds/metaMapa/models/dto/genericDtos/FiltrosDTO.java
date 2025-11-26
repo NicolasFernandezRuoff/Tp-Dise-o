@@ -14,4 +14,6 @@ public class FiltrosDTO {
     private String fechaFin;
     private String latitud;
     private String longitud;
+
+    private Boolean eliminado = false;
 }

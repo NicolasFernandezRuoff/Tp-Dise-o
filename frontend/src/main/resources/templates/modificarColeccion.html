@@ -109,7 +109,26 @@
                             <!-- Placeholder para criterios dinámicos (se manejan con JS) -->
                             <div class="criterios-existentes mb-2">
                                 <div th:each="criterio, iterStat : ${coleccion.criterioDePertenencia}"
-                                     class="card mb-2 border-primary">
+                                     class="criterio-item card mb-2 p-2"
+                                     th:id="'criterio-row-' + ${iterStat.index}">
+
+                                    <input type="hidden"
+                                           th:field="*{criterioDePertenencia[__${iterStat.index}__].categoria}">
+                                    <input type="hidden"
+                                           th:field="*{criterioDePertenencia[__${iterStat.index}__].titulo}">
+                                    <input type="hidden"
+                                           th:field="*{criterioDePertenencia[__${iterStat.index}__].fechaInicio}">
+                                    <input type="hidden"
+                                           th:field="*{criterioDePertenencia[__${iterStat.index}__].fechaFin}">
+                                    <input type="hidden"
+                                           th:field="*{criterioDePertenencia[__${iterStat.index}__].latitud}">
+                                    <input type="hidden"
+                                           th:field="*{criterioDePertenencia[__${iterStat.index}__].longitud}">
+
+                                    <input type="hidden"
+                                           th:field="*{criterioDePertenencia[__${iterStat.index}__].eliminado}"
+                                           th:id="'input-eliminado-' + ${iterStat.index}">
+
 
                                     <div class="card-body py-2">
                                         <div class="d-flex justify-content-between align-items-center">
@@ -118,24 +137,20 @@
                                                 <i class="bi bi-funnel text-primary"></i>
                                                 <strong>Criterio #<span th:text="${iterStat.count}"></span>:</strong>
 
-                                                <!-- Categoria -->
                                                 <span th:if="${criterio.categoria != null}">
                                                     Categoría: <strong th:text="${criterio.categoria}"></strong>
                                                 </span>
 
-                                                <!-- Titulo -->
                                                 <span th:if="${criterio.titulo != null}">
                                                     Título contiene: <strong th:text="${criterio.titulo}"></strong>
                                                 </span>
 
-                                                <!-- Fecha -->
                                                 <span th:if="${criterio.fechaInicio != null or criterio.fechaFin != null}">
                                                     Fecha entre
                                                     <strong th:text="${criterio.fechaInicio ?: '---'}"></strong> y
                                                     <strong th:text="${criterio.fechaFin ?: '---'}"></strong>
                                                 </span>
 
-                                                <!-- Coordenadas -->
                                                 <span th:if="${criterio.latitud != null}">
                                                     Cerca de lat: <strong th:text="${criterio.latitud}"></strong>,
                                                     lon: <strong th:text="${criterio.longitud}"></strong>
@@ -145,7 +160,7 @@
                                             <!-- Botón eliminar -->
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-danger"
-                                                    onclick="eliminarCriterio([[${iterStat.index}]])">
+                                                    th:onclick="'marcarComoEliminado(' + ${iterStat.index} + ')'">
                                                 <i class="bi bi-trash3"></i>
                                             </button>
                                         </div>
@@ -158,6 +173,7 @@
                                 data-bs-toggle="modal" data-bs-target="#criterioModal">
                             <i class="bi bi-plus-circle-dotted"></i> Agregar Nuevo Criterio
                         </button>
+
                         <div class="form-text">
                             Los criterios determinan qué hechos pertenecen a esta colección
                         </div>
@@ -232,67 +248,99 @@
 <!-- Modal para seleccionar tipo de criterio -->
 <div class="modal fade" id="criterioModal" tabindex="-1" aria-labelledby="criterioModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content shadow rounded-4">
             <div class="modal-header">
-                <h5 class="modal-title" id="criterioModalLabel">Agregar un Criterio</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title fw-bold" id="criterioModalLabel">
+                    <i class="bi bi-funnel-plus"></i> Nuevo Criterio
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
+
             <div class="modal-body">
-                <p>Selecciona el tipo de criterio que deseas agregar.</p>
+                <p class="text-secondary">Selecciona el tipo de criterio que querés agregar:</p>
+
                 <div class="d-grid gap-2">
-                    <button type="button" class="btn btn-outline-primary" id="btn-add-categoria">
-                        <i class="bi bi-tags"></i> Agregar por Categoría
+
+                    <button id="btn-add-categoria" type="button" class="btn btn-outline-primary">
+                        <i class="bi bi-tag-fill"></i> Por Categoría
                     </button>
-                    <button type="button" class="btn btn-outline-primary" id="btn-add-titulo">
-                        <i class="bi bi-type"></i> Agregar por Título
+
+                    <button id="btn-add-titulo" type="button" class="btn btn-outline-primary">
+                        <i class="bi bi-card-text"></i> Por Título que Contenga
                     </button>
-                    <button type="button" class="btn btn-outline-primary" id="btn-add-fechas">
-                        <i class="bi bi-calendar-range"></i> Agregar por Rango de Fechas
+
+                    <button id="btn-add-fechas" type="button" class="btn btn-outline-primary">
+                        <i class="bi bi-calendar-date"></i> Por Rango de Fechas
                     </button>
+
                 </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Modal de confirmación de eliminación -->
-<div class="modal fade" th:id="'modalEliminar' + ${coleccion.id}" 
+<div class="modal fade" th:id="'modalEliminar' + ${coleccion.id}"
      tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
+
+            <!-- Header -->
             <div class="modal-header bg-danger text-white">
                 <h5 class="modal-title" id="modalEliminarLabel">
                     <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Eliminación
                 </h5>
-                <button type="button" class="btn-close btn-close-white" 
+                <button type="button" class="btn-close btn-close-white"
                         data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+
+            <!-- Body -->
             <div class="modal-body">
-                <p>¿Estás seguro de que deseas eliminar la colección 
-                   <strong th:text="${coleccion.titulo}">título</strong>?</p>
+                <p>
+                    ¿Estás seguro de que deseas eliminar la colección
+                    <strong th:text="${coleccion.titulo}">título</strong>?
+                </p>
+
                 <p class="text-danger mb-2">
                     <i class="bi bi-exclamation-circle"></i> Esta acción eliminará:
                 </p>
+
                 <ul class="text-danger">
-                    <li><span th:text="${coleccion.cantidadHechos != null ? coleccion.cantidadHechos : 0}">0</span> hechos</li>
+                    <li>
+                        <span th:text="${coleccion.cantidadHechos != null ? coleccion.cantidadHechos : 0}">
+                            0
+                        </span> hechos
+                    </li>
                     <li>Todos los criterios de pertenencia</li>
                     <li>Las relaciones con las fuentes</li>
                 </ul>
+
                 <p class="text-danger fw-bold">
                     <i class="bi bi-info-circle"></i> Esta acción NO se puede deshacer.
                 </p>
             </div>
+
+            <!-- Footer -->
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
                     Cancelar
                 </button>
-                <form th:action="@{'/colecciones/' + ${coleccion.id} + '/eliminar'}" 
+
+                <form th:action="@{'/colecciones/' + ${coleccion.id} + '/eliminar'}"
                       method="post" class="d-inline">
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-trash3"></i> Sí, Eliminar
                     </button>
                 </form>
             </div>
+
         </div>
     </div>
 </div>
@@ -310,8 +358,54 @@
     const categoriasGlobal = /*[[${categorias}]]*/ [];
     const coleccionId = /*[[${coleccion.id}]]*/ 0;
     /*]]>*/
+
+    function marcarComoEliminado(index) {
+        // 1. Buscamos el input hidden del booleano
+        const inputEliminado = document.getElementById('input-eliminado-' + index);
+
+        // 2. Buscamos la tarjeta visual
+        const row = document.getElementById('criterio-row-' + index);
+
+        if (inputEliminado && row) {
+            // Marcamos como eliminado (esto viajará como true al controller)
+            inputEliminado.value = 'true';
+
+            // Ocultamos visualmente para que el usuario sienta que se borró
+            row.style.display = 'none';
+
+            console.log("Criterio " + index + " marcado para eliminar.");
+        }
+    }
 </script>
 
+<script>
+    const coleccionId = /*[[${coleccion.id}]]*/ 0;
+
+    // Guardar qué índice se quiere borrar
+    function marcarComoEliminado(index) {
+        const input = document.getElementById("input-eliminado-" + index);
+        const row = document.getElementById("criterio-row-" + index);
+
+        if (input && row) {
+            input.value = "true";
+            row.style.opacity = "0.4";
+            row.style.pointerEvents = "none";
+            row.style.background = "#ffe5e5";
+        }
+    }
+
+    // Para botones del modal
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("btn-add-categoria").onclick = () =>
+            window.location.href = "/criterios/" + coleccionId + "/nuevo/categoria";
+
+        document.getElementById("btn-add-titulo").onclick = () =>
+            window.location.href = "/criterios/" + coleccionId + "/nuevo/titulo";
+
+        document.getElementById("btn-add-fechas").onclick = () =>
+            window.location.href = "/criterios/" + coleccionId + "/nuevo/fechas";
+    });
+</script>
 
 
 <script th:src="@{/js/nuevaColeccion.js}"></script>

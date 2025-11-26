@@ -280,6 +280,48 @@ public class ColeccionController implements IColeccionController {
             @RequestParam(value = "fuentesSeleccionadas", required = false) List<Long> fuentesSeleccionadas,
             RedirectAttributes redirectAttributes
     ) {
+        List<FiltrosDTO> filtrosSeparados = new ArrayList<>();
+
+        // Recorremos filtros mezclados que vienen del form
+        if (coleccionNueva.getCriterioDePertenencia() != null) {
+            for (FiltrosDTO filtro : coleccionNueva.getCriterioDePertenencia()) {
+
+
+                if (filtro.getCategoria() != null && !filtro.getCategoria().isBlank()) {
+                    FiltrosDTO filtroCategoria = new FiltrosDTO();
+                    filtroCategoria.setCategoria(filtro.getCategoria());
+                    filtroCategoria.setEliminado(filtro.getEliminado());
+                    filtrosSeparados.add(filtroCategoria);
+                }
+
+                // ----------------------------------------------------
+                // 2) FILTRO POR TÍTULO
+                // ----------------------------------------------------
+                if (filtro.getTitulo() != null && !filtro.getTitulo().isBlank()) {
+                    FiltrosDTO filtroTitulo = new FiltrosDTO();
+                    filtroTitulo.setTitulo(filtro.getTitulo());
+                    filtroTitulo.setEliminado(filtro.getEliminado());
+                    filtrosSeparados.add(filtroTitulo);
+                }
+
+                // ----------------------------------------------------
+                // 3) FILTRO POR FECHAS (rango completo)
+                // ----------------------------------------------------
+                if (filtro.getFechaInicio() != null || filtro.getFechaFin() != null) {
+                    FiltrosDTO filtroFechas = new FiltrosDTO();
+                    filtroFechas.setFechaInicio(filtro.getFechaInicio());
+                    filtroFechas.setFechaFin(filtro.getFechaFin());
+                    filtroFechas.setEliminado(filtro.getEliminado());
+                    filtrosSeparados.add(filtroFechas);
+                }
+            }
+        }
+
+
+        // Reemplazamos los mezclados por los separados
+        coleccionNueva.setCriterioDePertenencia(filtrosSeparados);
+
+
         try {
             System.out.println("coleccionActualuzada" + coleccionNueva);
             System.out.println("Fuente sleccionadas" + fuentesSeleccionadas);
