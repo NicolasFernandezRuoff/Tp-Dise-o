@@ -14,6 +14,6 @@ public class SolicitudDeEliminacionInputDTO {
     @NotNull(message = "El hecho es obligario")
     private Long idHecho;
 
-    @Size(min = 10, message = "El motivo de eliminación debe tener al menos 500 caracteres")
+    @Size(min = 500, message = "El motivo de eliminación debe tener al menos 500 caracteres")
     private String motivoDeEliminacion;
 }

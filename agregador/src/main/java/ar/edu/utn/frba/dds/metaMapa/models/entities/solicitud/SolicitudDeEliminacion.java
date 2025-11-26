@@ -27,7 +27,7 @@ public class SolicitudDeEliminacion {
     @JoinColumn(name="id_hecho", referencedColumnName = "id")
     private Hecho hecho;
 
-    @Column(name="motivo_eliminacion", length=500)
+    @Column(name="motivo_eliminacion", length=2000)
     private String motivoDeEliminacion;
 
     public static int caracteresMinimos = 500; // Static para test
