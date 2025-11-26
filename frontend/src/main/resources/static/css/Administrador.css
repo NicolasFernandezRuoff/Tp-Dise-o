@@ -87,3 +87,38 @@
 .btn-azul-personalizado { background-color: var(--azulMarino) !important;color: #fff !important;}
 .btn-azul-personalizado:hover {background-color: #fff !important;color: black}
 
+    /* Fuerza color blanco SIEMPRE en botones personalizados */
+    .btn-mostaza,
+    .btn-verdeAgua,
+    .btn-bordo,
+    .btn-azul-personalizado,
+    .btn-magenta {
+        color: #fff !important;
+        border: none !important;
+    }
+
+    /* Hover oscuro sin perder texto blanco */
+    .btn-mostaza:hover,
+    .btn-verdeAgua:hover,
+    .btn-bordo:hover,
+    .btn-azul-personalizado:hover,
+    .btn-magenta:hover {
+        filter: brightness(85%) !important;
+        background-color: inherit !important;
+        color: #fff !important;
+    }
+
+    /* EVITA QUE ESTOS BOTONES HEREDEN HOVERS DE <a> GLOBALES */
+    a.btn-mostaza:hover,
+    a.btn-verdeAgua:hover,
+    a.btn-bordo:hover,
+    a.btn-azul-personalizado:hover,
+    a.btn-magenta:hover {
+        color: #fff !important;
+        opacity: 1 !important;     /* evita que se vuelvan transparentes */
+        text-decoration: none !important;
+    }
+
+    a:hover {
+        color: #fff !important;
+    }
