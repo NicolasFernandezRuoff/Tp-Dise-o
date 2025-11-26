@@ -15,7 +15,14 @@ public interface IColeccionRepository {
     Mono<Void> delete(Long id);
     Flux<Coleccion> findAll();
     Mono<Coleccion> findByIdWithCriterios(Long id);
-    Mono<Long> contarHechosDe(Long id);
+    Mono<Long> contarHechosDe(Long id,
+                              List<String> categorias,
+                              List<String> titulos,
+                              List<String> provincias,
+                              List<String> municipios,
+                              List<String> localidades,
+                              String fechaInicio,
+                              String fechaFin);
 
     Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id, Pageable pag);
 }

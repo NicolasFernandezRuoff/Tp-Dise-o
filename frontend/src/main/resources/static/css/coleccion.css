@@ -1,4 +1,22 @@
 
+.pagination-items{
+  font-family: 'Inter', sans-serif;
+  color: var(--primary500);
+}
+.pagination-items:hover{
+  background-color: var(--borderAzul);
+  padding: 0.3rem 0.8rem;
+  text-decoration: none;
+  color: var(--primary500);
+}
+.page-item{
+  font-family: 'Inter', sans-serif;
+  color: var(--primary500);
+  margin-left: 5px;
+}
+.separado-paginas{
+  margin-left: 5px;
+}
 
 .etiqueta {
   display: inline-block;

@@ -4,9 +4,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import lombok.Data;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
+@Getter
 @Entity
 @DiscriminatorValue("FECHA_DE_ACONTECIMIENTO")
 public class CriterioFechaAcontecimiento extends CriterioDePertenencia {

@@ -19,14 +19,8 @@ public class HomePageController {
     @GetMapping("/")
     public String home(@RequestParam(name = "startIndex", defaultValue = "0") int startIndex,
                        Model model, Authentication authentication) {
-        
-        System.out.println("=== [HOMEPAGE] Iniciando carga de página de inicio ===");
-        System.out.println("Authentication: " + (authentication != null ? "presente" : "null"));
-        
+
         if (authentication != null) {
-            System.out.println("  - Principal: " + authentication.getPrincipal().getClass().getName());
-            System.out.println("  - Name: " + authentication.getName());
-            System.out.println("  - Authorities: " + authentication.getAuthorities());
             model.addAttribute("usuario", authentication.getPrincipal());
         } else {
             System.out.println("  - Usuario no autenticado");
@@ -34,12 +28,9 @@ public class HomePageController {
         
         List<ColeccionDTO> colecciones;
         try {
-            System.out.println("  - Intentando obtener colecciones...");
             colecciones = coleccionService.buscarTodasSoloColecciones();
-            System.out.println("  - Colecciones obtenidas exitosamente: " + colecciones.size());
+            System.out.println("Colecciones: " + colecciones);
         } catch (Exception e) {
-            System.err.println("  - Error al obtener colecciones en HomePageController: " + e.getMessage());
-            System.err.println("  - Tipo de excepción: " + e.getClass().getName());
             e.printStackTrace();
             colecciones = java.util.Collections.emptyList();
         }
@@ -65,7 +56,6 @@ public class HomePageController {
             model.addAttribute("coleccionDestacada", destacada);
         }
 
-        System.out.println("=== [HOMEPAGE] Página cargada exitosamente ===");
         return "homePage";
     }
 }

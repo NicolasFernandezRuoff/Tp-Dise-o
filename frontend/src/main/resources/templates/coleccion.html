@@ -28,7 +28,8 @@
             <i class="bi bi-search"></i> Buscador de Hechos por Colección
         </h4>
 
-        <form th:action="@{'/colecciones/' + ${coleccion.id}}" method="get" class="buscador-personalizado">
+        <form th:action="@{'/colecciones/' + ${coleccion.id}}" method="get" class="buscador-personalizado" id="formBuscador">
+            <input type="hidden" name="page" id="inputPage" th:value="${page}">
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <label class="form-label fw-semibold">Categoría</label>
@@ -139,7 +140,7 @@
             </div>
 
             <div class="d-flex justify-content-end gap-2 mt-4">
-                <button type="submit" class="btn btn-primary px-4">
+                <button type="submit" class="btn btn-primary px-4" onclick="document.getElementById('inputPage').value = 0">
                     <i class="bi bi-search"></i> Buscar
                 </button>
                 <a th:href="@{'/colecciones/' + ${coleccion.id}}" class="btn btn-outline-secondary px-4">
@@ -196,77 +197,122 @@
         <div id="mainRow" class="row g-3" th:if="${hechos != null and !#lists.isEmpty(hechos)}">
             <div id="hechosColumna" class="col-12">
                 <div class="row row-cols-1 row-cols-md-4 row-cols-lg-3 g-3">
+
                     <div class="col-md-6" th:each="hecho : ${hechos}">
 
-                        <a th:href="@{/hechos/{id}(id=${hecho.id})}"
-                           class="card h-100 shadow-sm border-0 w-100 text-start p-0 text-decoration-none text-reset">
+                        <div class="card h-100 shadow-sm border-0 w-100 text-start p-0">
 
-                            <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"
-                                 class="card-img-top" th:alt="${hecho.titulo}">
-                            <div class="card-body">
-                                <h5 class="card-title text-primary" th:text="${hecho.titulo}"></h5>
+                            <a th:href="@{/hechos/{id}(id=${hecho.id})}" class="text-decoration-none">
+                                <img th:src="${hecho.multimedia != null and #lists.size(hecho.multimedia) > 0 ? hecho.multimedia[0] : '/img/NoHayFoto.jpg'}"
+                                     class="card-img-top" th:alt="${hecho.titulo}">
+                            </a>
+
+                            <div class="card-body d-flex flex-column">
+                                <a th:href="@{/hechos/{id}(id=${hecho.id})}" class="text-decoration-none">
+                                    <h5 class="card-title text-primary" th:text="${hecho.titulo}"></h5>
+                                </a>
+
                                 <p class="card-text text-muted" th:text="${hecho.descripcion}"></p>
-                                <small class="text-secondary" th:text="${hecho.fechaAcontecimiento}"></small>
-                            </div>
-                        </a>
 
-                    </div>
+                                <div class="mt-auto d-flex justify-content-between align-items-center pt-3">
+                                    <small class="text-secondary" th:text="${hecho.fechaAcontecimiento}"></small>
 
-                    <div th:each="hecho : ${hechos}" class="modal fade" th:id="'modalSolicitarEliminacionColeccion' + ${hecho.id}"
-                         tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <form th:action="@{/solicitudes/eliminacion}" method="post">
-                                    <input type="hidden" name="idHecho" th:value="${hecho.id}" />
-
-                                    <div class="modal-header bg-danger text-white">
-                                        <h5 class="modal-title">
-                                            <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
-                                        </h5>
-                                        <button type="button" class="btn-close btn-close-white"
-                                                data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-
-                                    <div class="modal-body">
-                                        <div class="alert alert-warning">
-                                            <i class="bi bi-info-circle"></i>
-                                            <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
-                                        </div>
-
-                                        <h6 th:text="${hecho.titulo}">Título del hecho</h6>
-
-                                        <div class="mb-3 mt-3">
-                                            <label for="motivoEliminacion" class="form-label">
-                                                Motivo de eliminación <span class="text-danger">*</span>
-                                            </label>
-                                            <textarea class="form-control"
-                                                      th:id="'motivoEliminacion' + ${hecho.id}"
-                                                      name="motivoDeEliminacion"
-                                                      rows="5"
-                                                      placeholder="Explica por qué solicitas la eliminación de este hecho..."
-                                                      required></textarea>
-                                            <div class="form-text">
-                                                Proporciona una razón clara para que el administrador pueda evaluar tu solicitud.
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                            Cancelar
-                                        </button>
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="bi bi-send"></i> Enviar Solicitud
-                                        </button>
-                                    </div>
-                                </form>
+                                    <button type="button"
+                                            class="btn btn-outline-danger btn-sm"
+                                            data-bs-toggle="modal"
+                                            th:data-bs-target="'#modalSolicitarEliminacionColeccion' + ${hecho.id}"
+                                            title="Solicitar eliminación">
+                                        <i class="bi bi-trash"></i> Eliminar
+                                    </button>
+                                </div>
                             </div>
                         </div>
+
+                        <div class="modal fade"
+                             th:id="'modalSolicitarEliminacionColeccion' + ${hecho.id}"
+                             tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form th:action="@{/solicitudes/eliminacion}" method="post">
+                                        <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white"
+                                                    data-bs-dismiss="modal"></button>
+                                        </div>
+
+                                        <div class="modal-body">
+                                            <div class="alert alert-warning">
+                                                <i class="bi bi-info-circle"></i>
+                                                <strong>Nota:</strong> Esta solicitud será revisada por un administrador.
+                                            </div>
+
+                                            <h6 th:text="${hecho.titulo}">Título del hecho</h6>
+
+                                            <div class="mb-3 mt-3">
+                                                <label class="form-label">Motivo de eliminación <span class="text-danger">*</span></label>
+                                                <textarea class="form-control"
+                                                          th:id="'motivoEliminacion' + ${hecho.id}"
+                                                          name="motivoDeEliminacion"
+                                                          rows="5"
+                                                          placeholder="Explica por qué solicitas la eliminación..."
+                                                          required></textarea>
+                                                <div class="form-text">
+                                                    Proporciona una razón clara para facilitar la revisión.
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                Cancelar
+                                            </button>
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="bi bi-send"></i> Enviar Solicitud
+                                            </button>
+                                        </div>
+
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
         </div>
-        <div class="d-flex justify-content-center my-3" id="paginacion"></div>
+
+        <nav aria-label="Page navigation" class="mt-4" th:if="${totalPages > 0}">
+            <ul class="justify-content-center pagination">
+
+                <li class="page-item" th:classappend="${!hasPrevious} ? ' disabled'">
+                    <button class="page-link pagination-items"
+                            type="button"
+                            th:onclick="'cambiarPagina(' + (${page} - 1) + ')'"
+                            th:disabled="${!hasPrevious}">
+                        ‹ Anterior
+                    </button>
+                </li>
+
+                <li class="page-item disabled">
+                    <span class="page-link pagination-items text-dark">
+                        Página <span th:text="${page + 1}">1</span> de <span th:text="${totalPages}">1</span>
+                    </span>
+                </li>
+
+                <li class="page-item" th:classappend="${!hasNext} ? ' disabled'">
+                    <button class="page-link pagination-items"
+                            type="button"
+                            th:onclick="'cambiarPagina(' + (${page} + 1) + ')'"
+                            th:disabled="${!hasNext}">
+                        Siguiente ›
+                    </button>
+                </li>
+            </ul>
+        </nav>
     </div>
 </main>
 
@@ -303,6 +349,18 @@
             });
         }
 
+    });
+</script>
+
+<script>
+    // Función para manejar la paginación manteniendo los filtros
+    function cambiarPagina(nuevaPagina) {
+        document.getElementById('inputPage').value = nuevaPagina;
+
+        document.getElementById('formBuscador').submit();
+    }
+
+    document.getElementById('formBuscador').addEventListener('submit', function(event) {
     });
 </script>
 </body>

@@ -54,8 +54,13 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Flux<Hecho> findAll(Specification<Hecho> specs) {
+    public Flux<Hecho> findAll(Specification<Hecho> specs, int page, int size) {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
+        return null;
+    }
+
+    @Override
+    public Flux<Hecho> findAll(Specification<Hecho> specs) {
         return null;
     }
 

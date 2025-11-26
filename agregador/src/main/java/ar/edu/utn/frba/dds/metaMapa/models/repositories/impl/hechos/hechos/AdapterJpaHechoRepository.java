@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -47,8 +48,18 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
+    public Flux<Hecho> findAll(Specification<Hecho> specs, int page, int size) {
+        return Mono.fromCallable(() ->
+                        jpaHechoRepository.findAll(specs, PageRequest.of(page, size)).getContent()
+                ).subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+
+    @Override
     public Flux<Hecho> findAll(Specification<Hecho> specs) {
-        return Mono.fromCallable(() -> jpaHechoRepository.findAll(specs))
+        return Mono.fromCallable(() ->
+                        jpaHechoRepository.findAll(specs)
+                )
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(Flux::fromIterable);
     }

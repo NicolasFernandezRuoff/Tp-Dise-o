@@ -11,7 +11,6 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.util.List;
 
@@ -27,16 +26,17 @@ public class NavegacionService implements INavegacionService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros) {
+    public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size) {
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
-        return this.hechosProvider.findHechosConsensuados(idColeccion, specs)
+        return this.hechosProvider.findHechosConsensuados(idColeccion, specs, page, size)
                 .map(HechoMapper::toDTO)
                 .collectList();
     }
 
+
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {
+    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros, int page, int size) {
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
         return this.coleccionRepository.findByIdWithCriterios(idColeccion)
@@ -52,7 +52,7 @@ public class NavegacionService implements INavegacionService {
                     System.out.println("[NavegacionService] Buscando hechos irrestrictos para colección " + idColeccion + 
                                      " con " + c.getFuentes().size() + " fuentes");
                     
-                    return this.hechosProvider.findAllHechos(c, specs)
+                    return this.hechosProvider.findAllHechos(c, specs, page, size)
                             .filter(c::hechoCumpleCriterio)
                             .map(HechoMapper::toDTO)
                             .collectList()

@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/agregacion/colecciones")
 public class ColeccionController implements IColeccionController {
@@ -74,11 +76,40 @@ public class ColeccionController implements IColeccionController {
 
     @PreAuthorize("permitAll()")
     @GetMapping("/{id}/cantidad-hechos")
-    public Mono<Long> getCantidadHechosDe(@PathVariable Long id) {
-        return coleccionService.getCantidadHechosDe(id);
+    public Mono<Long> getCantidadHechosDe(
+            @PathVariable Long id,
+            @RequestParam(required = false) List<String> categorias,
+            @RequestParam(required = false) List<String> titulos,
+            @RequestParam(required = false) List<String> provincias,
+            @RequestParam(required = false) List<String> municipios,
+            @RequestParam(required = false) List<String> localidades,
+            @RequestParam(required = false) String fechaInicio,
+            @RequestParam(required = false) String fechaFin
+    ) {
+
+        System.out.println("id: " + id);
+        System.out.println("categorias: " + categorias);
+        System.out.println("titulos: " + titulos);
+        System.out.println("provincias: " + provincias);
+        System.out.println("municipios: " + municipios);
+        System.out.println("localidades: " + localidades);
+        System.out.println("fechaInicio: " + fechaInicio);
+        System.out.println("fechaFin: " + fechaFin);
+        var log = coleccionService.getCantidadHechosDe(
+                id,
+                categorias,
+                titulos,
+                provincias,
+                municipios,
+                localidades,
+                fechaInicio,
+                fechaFin);
+        System.out.println("log: " + log);
+        return log;
+
     }
 
-
+    @PreAuthorize("permitAll()")
     @GetMapping("/{id}/foto")
     public Mono<String> obtenerFoto(@PathVariable Long id) {
         return coleccionService.obtenerFoto(id);

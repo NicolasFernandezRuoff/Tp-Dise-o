@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.controllers.impl.graphqlControllers;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.NavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +12,6 @@ import org.springframework.stereotype.Controller;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
-
 @Controller
 @RequiredArgsConstructor
 public class NavegacionControllerGraphQL {
@@ -24,14 +21,14 @@ public class NavegacionControllerGraphQL {
     @PreAuthorize("permitAll()")
     @QueryMapping(name="hechosConsensuados")
     Flux<HechoOutputDTO> findHechosConsensuados(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
-        return this.navegacionService.findHechosConsensuados(idColeccion, filtro)
+        return this.navegacionService.findHechosConsensuados(idColeccion, filtro, 1, 1)
                 .flatMapMany(Flux::fromIterable);
     }
 
     @PreAuthorize("permitAll()")
     @QueryMapping(name="hechosIrrestrictos")
     Flux<HechoOutputDTO> findHechosIrrestrictos(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
-        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtro)
+        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtro, 1, 1)
                 .flatMapMany(Flux::fromIterable);
     }
 

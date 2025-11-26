@@ -55,7 +55,9 @@ public class SecurityConfig {
                                 "/api/agregacion/provincias",
                                 "/api/agregacion/algoritmos-consenso",
                                 "/api/agregacion/usuarios/*/solicitudes",
-                                "/api/agregacion/usuarios/*/hechos"
+                                "/api/agregacion/usuarios/*/hechos",
+                                "/api/agregacion/colecciones/*/foto",
+                                "/api/agregacion/colecciones/*/cantidad-hechos"
                         ).permitAll()
 
                         .pathMatchers("/graphiql", "/graphql/**").permitAll()

@@ -13,7 +13,12 @@ public interface IHechoRepository {
     Mono<Hecho> saveHecho(Hecho hecho);
     Mono<Void> delete(Long id);
     Mono<Void> setEliminadoTrue(Long id);
+    // Paginado
+    Flux<Hecho> findAll(Specification<Hecho> specs, int page, int size);
+
+    // No paginado (SOBRECARGA)
     Flux<Hecho> findAll(Specification<Hecho> specs);
+
     Mono<Hecho> findById(Long id);
     Flux<Hecho> saveAll(List<Hecho> hechos);
     Flux<Hecho> findAll();
