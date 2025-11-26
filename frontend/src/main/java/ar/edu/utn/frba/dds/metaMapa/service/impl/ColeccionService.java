@@ -93,7 +93,7 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros) {
+    public List<ColeccionSOLOPARAVIEWDTO> buscarTodas(FiltrosAgregadorDTO filtros) {
         String query = """
         query {
             colecciones {
@@ -120,11 +120,11 @@ public class ColeccionService implements IColeccionService {
 
         try {
             // 3. Ejecutamos la llamada PÚBLICA
-            List<ColeccionDTO> colecciones = graphQlClientService.executePublicQuery(
+            List<ColeccionSOLOPARAVIEWDTO> colecciones = graphQlClientService.executePublicQuery(
                     query,
                     variables,
                     "colecciones", // Nombre del campo root en "data"
-                    new ParameterizedTypeReference<List<ColeccionDTO>>() {}
+                    new ParameterizedTypeReference<List<ColeccionSOLOPARAVIEWDTO>>() {}
             );
 
             if (colecciones == null) {
@@ -148,12 +148,12 @@ public class ColeccionService implements IColeccionService {
          */
     }
 
-    private List<ColeccionDTO> calcularCampos(List<ColeccionDTO> colecciones) {
+    private List<ColeccionSOLOPARAVIEWDTO> calcularCampos(List<ColeccionSOLOPARAVIEWDTO> colecciones) {
         boolean modoPublico = !webApiCallerService.hasAccessToken();
         if (modoPublico) {
             System.out.println("[ColeccionService] Modo público: omitiendo carga de hechos para colecciones");
         }
-        for (ColeccionDTO c : colecciones) {
+        for (ColeccionSOLOPARAVIEWDTO c : colecciones) {
             if (!modoPublico) {
                 try {
                     c.setHechosPorColeccion(hechoService.solicitarHechosPorIdColeccion(c.getId(), new FiltrosAgregadorDTO()));

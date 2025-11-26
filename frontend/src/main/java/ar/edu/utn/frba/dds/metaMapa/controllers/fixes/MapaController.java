@@ -1,10 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
@@ -32,7 +29,7 @@ public class MapaController {
         // 1. Datos básicos
         List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
         List<ProvinciaDTO> provincias = ubicacionService.getProvincias(); // Solo Provincias
-        List<ColeccionDTO> colecciones = coleccionService.buscarTodas(new FiltrosAgregadorDTO());
+        List<ColeccionSOLOPARAVIEWDTO> colecciones = coleccionService.buscarTodas(new FiltrosAgregadorDTO());
 
         // 2. Inyectar al modelo
         model.addAttribute("categorias", categorias);
@@ -77,7 +74,7 @@ public class MapaController {
         // 2. Datos para repoblar filtros
         List<CategoriaDTO> categoriasDTO = categoriaService.getAllCategorias();
         List<ProvinciaDTO> provinciasDTO = ubicacionService.getProvincias();
-        List<ColeccionDTO> todasLasColecciones = coleccionService.buscarTodas(new FiltrosAgregadorDTO()); // Para el combo
+        List<ColeccionSOLOPARAVIEWDTO> todasLasColecciones = coleccionService.buscarTodas(new FiltrosAgregadorDTO()); // Para el combo
 
 
         // 3. Buscar resultados filtrados

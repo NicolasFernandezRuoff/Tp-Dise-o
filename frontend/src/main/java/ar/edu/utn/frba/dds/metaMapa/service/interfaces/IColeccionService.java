@@ -10,7 +10,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface IColeccionService {
-    List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros);
+    List<ColeccionSOLOPARAVIEWDTO> buscarTodas(FiltrosAgregadorDTO filtros);
     ColeccionDTO crearColeccion(ColeccionDTO nuevaColeccion);
     List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, Boolean modoCurado, FiltroColeccionDTO filtros, int page, int size);
     List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();

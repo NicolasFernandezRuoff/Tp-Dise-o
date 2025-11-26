@@ -9,7 +9,7 @@ type HechoOutput {
     fuenteDTO: Fuente!
     etiquetas: [Etiqueta]
     multimedia: [String]
-    idContribuyente: ID!
+    idContribuyente: ID
 }
 
 input Filtros {

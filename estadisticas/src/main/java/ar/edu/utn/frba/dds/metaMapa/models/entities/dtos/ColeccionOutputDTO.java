@@ -22,7 +22,6 @@ public class ColeccionOutputDTO {
     private String descripcion;
     private String algoritmoConsenso;
     private List<FuenteOutputDTO> fuentes;
-    private String criterioDePertenencia;
 
     public Coleccion toEntity() {
         List<Fuente> fuentes_entity = fuentes != null 

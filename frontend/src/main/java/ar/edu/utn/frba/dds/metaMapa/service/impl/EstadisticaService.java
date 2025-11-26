@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.CategoriaInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosHoraCategoriaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.EstadisticaHechosProvinciaCategoriaDTO;
@@ -94,7 +91,7 @@ public class EstadisticaService implements IEstadisticaService {
     public List<EstadisticasSolicitudesSpamDTO> getEstadisticasSpam() {
         System.out.println("[EstadisticaService] Llamando endpoint /spam...");
         try {
-            return webApiCallerService.getList(baseUrl + "/spam", EstadisticasSolicitudesSpamDTO.class);
+            return webApiCallerService.getListPublic(baseUrl + "/spam", EstadisticasSolicitudesSpamDTO.class);
         } catch (Exception e) {
             System.err.println("[EstadisticaService] Error en endpoint /spam: " + e.getMessage());
             return List.of();
@@ -107,7 +104,7 @@ public class EstadisticaService implements IEstadisticaService {
     }
 
     @Override
-    public List<ColeccionDTO> obtenerColecciones() {
+    public List<ColeccionSOLOPARAVIEWDTO> obtenerColecciones() {
         return coleccionService.buscarTodas(null);
     }
 

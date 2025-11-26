@@ -3,10 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.service.impl.ubicacion;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.LocalidadDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.MunicipioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.ColeccionDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.IUbicacionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ubicacion.ILocalidadService;
@@ -59,7 +56,7 @@ public class UbicacionFachadaService implements IUbicacionService {
 
     // Para no repetir y no ensuciar tanto el controlelr
     @Override
-    public List<Map<String, Object>> mapearUbicaciones(List<ColeccionDTO> colecciones, FiltrosAgregadorDTO filtros) {
+    public List<Map<String, Object>> mapearUbicaciones(List<ColeccionSOLOPARAVIEWDTO> colecciones, FiltrosAgregadorDTO filtros) {
 
         System.out.println("mapearUbicaciones");
         colecciones.forEach(c -> System.out.println("Colección: " + c));
@@ -141,7 +138,7 @@ public class UbicacionFachadaService implements IUbicacionService {
     }
 
     @Override
-    public String mapearUbicacionesAJson(List<ColeccionDTO> colecciones, FiltrosAgregadorDTO filtros) {
+    public String mapearUbicacionesAJson(List<ColeccionSOLOPARAVIEWDTO> colecciones, FiltrosAgregadorDTO filtros) {
         try {
             return mapper.writeValueAsString(mapearUbicaciones(colecciones, filtros));
         } catch (Exception e) {
