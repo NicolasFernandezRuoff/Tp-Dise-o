@@ -59,7 +59,7 @@ public class GraphQlClientService {
     private <T> T performGraphQlRequest(String queryBody, Map<String, Object> variables, String dataFieldName, ParameterizedTypeReference<T> responseType, String token) {
 
         GraphQlRequestBody request = new GraphQlRequestBody(queryBody, variables);
-        String uri = "/graphql";
+        String uri = "/api/agregacion/graphql";
 
         var requestSpec = webClient.post().uri(uri);
 

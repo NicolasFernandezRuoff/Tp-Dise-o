@@ -2,7 +2,7 @@ type HechoOutput {
     id: ID!
     titulo: String!
     descripcion: String!
-    categoriaDTO: CategoriaOutput!
+    categoria: String!
     ubicacion: UbicacionOutput!
     fechaAcontecimiento: String!
     fechaAlta: String!
@@ -22,14 +22,10 @@ input Filtros {
     fechaFin: String
 }
 
-type CategoriaOutput {
-    id: ID!
-    categoria: String!
-}
-
 type UbicacionOutput{
     id: ID!
-    calleAltura: String
+    calle: String
+    altura: String
     latitud: String
     longitud: String
     localidad: LocalidadOutput
