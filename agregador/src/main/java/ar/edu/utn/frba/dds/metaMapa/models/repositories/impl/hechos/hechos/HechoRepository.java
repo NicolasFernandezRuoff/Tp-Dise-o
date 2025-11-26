@@ -4,6 +4,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
@@ -72,7 +74,8 @@ public class HechoRepository implements IHechoRepository {
     @Override
     public Flux<Hecho> findAll() { return null; }
 
-
+    @Override
+    public Mono<Page<Hecho>> findAllPaged(Specification<Hecho> specs, Pageable page) { return null; }
 }
 
 

@@ -1,12 +1,16 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.colecciones;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryFiltros;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
+import ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos.JpaHechoRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import jakarta.persistence.criteria.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -16,17 +20,20 @@ import jakarta.persistence.PersistenceContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Profile("dev")
 public class AdapterJpaColeccionRepository implements IColeccionRepository {
     private final JpaColeccionRepository jpaColeccionRepository;
+    private final JpaHechoRepository jpaHechoRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
 
-    public AdapterJpaColeccionRepository(JpaColeccionRepository jpaColeccionRepository) {
+    public AdapterJpaColeccionRepository(JpaColeccionRepository jpaColeccionRepository, JpaHechoRepository jpaHechoRepository) {
         this.jpaColeccionRepository = jpaColeccionRepository;
+        this.jpaHechoRepository = jpaHechoRepository;
     }
 
     @Override
@@ -71,64 +78,43 @@ public class AdapterJpaColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<Long> contarHechosDe(Long id, List<String> categorias, List<String> titulos, List<String> provincias, List<String> municipios, List<String> localidades, String fechaInicio, String fechaFin) {
+    public Mono<Long> contarHechosDe(Long idColeccion,
+                                     List<String> categorias,
+                                     List<String> titulos,
+                                     List<String> provincias,
+                                     List<String> municipios,
+                                     List<String> localidades,
+                                     String fechaInicio,
+                                     String fechaFin) {
+
         return Mono.fromCallable(() -> {
+                    FiltrosDTO filtrosDTO = new FiltrosDTO();
+                    filtrosDTO.setCategorias(categorias);
+                    filtrosDTO.setTitulos(titulos);
+                    filtrosDTO.setProvincias(provincias);
+                    filtrosDTO.setMunicipios(municipios);
+                    filtrosDTO.setLocalidades(localidades);
+                    filtrosDTO.setFechaInicio(Optional.ofNullable(fechaInicio));
+                    filtrosDTO.setFechaFin(Optional.ofNullable(fechaFin));
 
-            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-            CriteriaQuery<Long> query = cb.createQuery(Long.class);
-            Root<Hecho> h = query.from(Hecho.class);
+                    Specification<Hecho> specBase = FactoryFiltros.crearFiltro(filtrosDTO);
 
-            query.select(cb.count(h));
+                    Specification<Hecho> specColeccion = (root, query, cb) -> {
+                        Subquery<Long> subquery = query.subquery(Long.class);
+                        Root<Coleccion> subRoot = subquery.from(Coleccion.class);
+                        Join<Coleccion, Fuente> subFuentes = subRoot.join("fuentes");
+                        subquery.select(subFuentes.get("id"))
+                                .where(cb.equal(subRoot.get("id"), idColeccion));
+                        return cb.in(root.get("fuente").get("id")).value(subquery);
+                    };
 
-            List<Predicate> predicates = new ArrayList<>();
+                    // 4. Unir ambas especificaciones (AND)
+                    Specification<Hecho> specFinal = specBase.and(specColeccion);
 
-            // Hechos activos
-            predicates.add(cb.isFalse(h.get("eliminado")));
-
-            // Filtrar por colección
-            Subquery<Long> sub = query.subquery(Long.class);
-            Root<Coleccion> c = sub.from(Coleccion.class);
-            Join<Object, Object> f = c.join("fuentes");
-            sub.select(f.get("id"))
-                    .where(cb.equal(c.get("id"), id));
-
-            predicates.add(h.get("fuente").get("id").in(sub));
-
-            // Filtros dinámicos:
-
-            if (categorias != null && !categorias.isEmpty()) {
-                predicates.add(h.get("categoria").in(categorias));
-            }
-
-            if (titulos != null && !titulos.isEmpty()) {
-                predicates.add(h.get("titulo").in(titulos));
-            }
-
-            if (provincias != null && !provincias.isEmpty()) {
-                predicates.add(h.get("provincia").in(provincias));
-            }
-
-            if (municipios != null && !municipios.isEmpty()) {
-                predicates.add(h.get("municipio").in(municipios));
-            }
-
-            if (localidades != null && !localidades.isEmpty()) {
-                predicates.add(h.get("localidad").in(localidades));
-            }
-
-            if (fechaInicio != null) {
-                predicates.add(cb.greaterThanOrEqualTo(h.get("fecha"), fechaInicio));
-            }
-
-            if (fechaFin != null) {
-                predicates.add(cb.lessThanOrEqualTo(h.get("fecha"), fechaFin));
-            }
-
-            query.where(predicates.toArray(new Predicate[0]));
-
-            return entityManager.createQuery(query).getSingleResult();
-
-        }).subscribeOn(Schedulers.boundedElastic());
+                    // 5. Ejecutar count
+                    return jpaHechoRepository.count(specFinal);
+                })
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
 

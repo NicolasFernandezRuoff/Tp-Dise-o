@@ -42,7 +42,7 @@ public class AdministradorController {
             ex.printStackTrace();
             // Los busque en interneto y estan re facheros
             redirectAttributes.addFlashAttribute("alertaTipo", "danger");
-            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al crear la fuente: " + ex.getMessage());
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error al crear la fuente");
             return "redirect:/administrador"; }
     }
 }

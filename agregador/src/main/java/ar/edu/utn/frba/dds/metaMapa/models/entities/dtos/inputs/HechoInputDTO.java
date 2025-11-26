@@ -28,7 +28,6 @@ public class HechoInputDTO {
     @NotNull(message = "¡La fecha de alta es obligatoria para la creación de un hecho!")
     private LocalDateTime fechaAlta;
 
-    // ToDo
     @NotNull(message = "¡La fuente del servicio externo es obligatoria!")
     private Long idFuente;
     private OrigenHecho origen;

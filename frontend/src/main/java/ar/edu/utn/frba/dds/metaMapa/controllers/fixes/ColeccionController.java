@@ -205,6 +205,7 @@ public class ColeccionController implements IColeccionController {
         try {
             // Obtener el hecho (público para todos)
             HechoOutputDTO hecho = hechoService.obtenerHechoPorId(idHecho);
+            System.out.println("Hecho por coleccion " + hecho);
             if (hecho == null) {
                 System.err.println("Hecho no encontrado: " + idHecho);
                 return "redirect:/error/404";

@@ -114,7 +114,6 @@ public class GeorefUbicacionIntegrationTest {
         UbicacionInputDTO ubicacionInput = UbicacionInputDTO.builder()
                 .lat(latitud)
                 .lon(longitud)
-                .calleYAltura("Av. 9 de Julio")
                 .build();
 
         System.out.println("📍 Probando coordenadas: (" + latitud + ", " + longitud + ")");
@@ -127,7 +126,6 @@ public class GeorefUbicacionIntegrationTest {
                     System.out.println("\n✅ Ubicación normalizada exitosamente:");
                     System.out.println("  - Latitud: " + ubicacion.getLatitud());
                     System.out.println("  - Longitud: " + ubicacion.getLongitud());
-                    System.out.println("  - Calle: " + ubicacion.getCalleAltura());
                     
                     Assertions.assertNotNull(ubicacion, "La ubicación no debe ser nula");
                     Assertions.assertEquals(latitud, ubicacion.getLatitud());
@@ -165,7 +163,6 @@ public class GeorefUbicacionIntegrationTest {
         UbicacionInputDTO ubicacionInput = UbicacionInputDTO.builder()
                 .lat(latitud)
                 .lon(longitud)
-                .calleYAltura("Santa Fe 581")
                 .build();
 
         System.out.println("📍 Probando coordenadas: (" + latitud + ", " + longitud + ")");
@@ -178,8 +175,7 @@ public class GeorefUbicacionIntegrationTest {
                     System.out.println("\n✅ Ubicación normalizada exitosamente:");
                     System.out.println("  - Latitud: " + ubicacion.getLatitud());
                     System.out.println("  - Longitud: " + ubicacion.getLongitud());
-                    System.out.println("  - Calle: " + ubicacion.getCalleAltura());
-                    
+
                     Assertions.assertNotNull(ubicacion);
                     Assertions.assertEquals(latitud, ubicacion.getLatitud());
                     Assertions.assertEquals(longitud, ubicacion.getLongitud());
@@ -214,7 +210,6 @@ public class GeorefUbicacionIntegrationTest {
         UbicacionInputDTO ubicacionInput = UbicacionInputDTO.builder()
                 .lat(latitud)
                 .lon(longitud)
-                .calleYAltura("Dirección desconocida")
                 .build();
 
         System.out.println("📍 Probando coordenadas inválidas: (" + latitud + ", " + longitud + ")");
@@ -227,7 +222,6 @@ public class GeorefUbicacionIntegrationTest {
                     System.out.println("\n✅ Ubicación creada con valores por defecto:");
                     System.out.println("  - Latitud: " + ubicacion.getLatitud());
                     System.out.println("  - Longitud: " + ubicacion.getLongitud());
-                    System.out.println("  - Calle: " + ubicacion.getCalleAltura());
                     
                     Assertions.assertNotNull(ubicacion, "La ubicación debe ser creada incluso con coordenadas inválidas");
                     Assertions.assertEquals(latitud, ubicacion.getLatitud(), "Las coordenadas originales deben preservarse");

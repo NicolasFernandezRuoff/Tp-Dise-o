@@ -95,6 +95,7 @@ public class ColeccionController implements IColeccionController {
         System.out.println("localidades: " + localidades);
         System.out.println("fechaInicio: " + fechaInicio);
         System.out.println("fechaFin: " + fechaFin);
+
         var log = coleccionService.getCantidadHechosDe(
                 id,
                 categorias,
@@ -106,7 +107,6 @@ public class ColeccionController implements IColeccionController {
                 fechaFin);
         System.out.println("log: " + log);
         return log;
-
     }
 
     @PreAuthorize("permitAll()")

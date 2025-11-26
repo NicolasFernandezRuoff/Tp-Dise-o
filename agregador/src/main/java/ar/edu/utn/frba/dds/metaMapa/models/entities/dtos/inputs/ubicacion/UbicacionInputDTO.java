@@ -10,7 +10,8 @@ import lombok.Getter;
 @Data
 @Getter
 public class UbicacionInputDTO {
-    private String calleYAltura;
+    private String calle;
+    private String altura;
     @JsonProperty("latitud")
     private String lat;
     @JsonProperty("longitud")
@@ -18,24 +19,4 @@ public class UbicacionInputDTO {
     private Long id;
     private LocalidadInputDTO localidad;
 
-    private String calle;
-    private Long altura;
-
-    @JsonProperty("calle")
-    public void setCalle(String calle) {
-        this.calle = calle;
-        actualizarCalleYAltura();
-    }
-
-    @JsonProperty("altura")
-    public void setAltura(Long altura) {
-        this.altura = altura;
-        actualizarCalleYAltura();
-    }
-
-    private void actualizarCalleYAltura() {
-        if (this.calle != null && this.altura != null) {
-            this.calleYAltura = this.calle + " " + this.altura;
-        }
-    }
 }

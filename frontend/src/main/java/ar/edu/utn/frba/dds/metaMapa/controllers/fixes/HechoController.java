@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.PageDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.ProvinciaDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.EstadoModificacion;
@@ -135,37 +136,67 @@ public class HechoController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/mis-hechos")
-    public String misHechos(Model model, Authentication authentication) {
+    public String misHechos(Model model,
+                            Authentication authentication,
+                            @RequestParam(required = false) Integer page,
+                            @RequestParam(required = false) Integer size) {
         if (authentication.getName() == null) {
             return "redirect:/login";
         }
 
         try {
-            // El servicio de hechos ya llama directamente al agregador que busca el contribuyente por email del JWT
-            // No necesitamos buscar el contribuyente aquí, el agregador lo hace automáticamente
             System.out.println("=== [FRONTEND CONTROLLER] Obteniendo mis hechos ===");
-            
-           Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
-            List<HechoOutputDTO> hechos = hechosService.obtenerHechosPorContribuyente(idContribuyente);
-            
-            System.out.println("  - Hechos obtenidos: " + (hechos != null ? hechos.size() : 0));
-            
-            model.addAttribute("hechos", hechos != null ? hechos : java.util.Collections.emptyList());
-            
-            // Si necesitas el contribuyente para mostrar en la vista, puedes obtenerlo del primer hecho
-            if (hechos != null && !hechos.isEmpty() && hechos.get(0).getIdContribuyente() != null) {
-                // El contribuyente ya está asociado a los hechos, no necesitamos buscarlo por separado
-                model.addAttribute("contribuyente", null);
+
+            // 1. Configuración de parámetros por defecto
+            int pageNumber = (page == null) ? 0 : page;
+            int pageSize = (size == null || size > 4) ? 4 : size;
+
+            Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
+
+            // 2. Llamada al servicio (Devuelve el objeto contenedor PageDTO)
+            PageDTO<HechoOutputDTO> paginaResultado = hechosService.obtenerHechosPorContribuyente(idContribuyente, pageNumber, pageSize);
+
+            List<HechoOutputDTO> listaHechos = (paginaResultado != null && paginaResultado.getContent() != null)
+                    ? paginaResultado.getContent()
+                    : java.util.Collections.emptyList();
+
+            int totalPages = (paginaResultado != null) ? paginaResultado.getTotalPages() : 0;
+            long totalElements = (paginaResultado != null) ? paginaResultado.getTotalElements() : 0;
+
+            System.out.println(" - Hechos en esta página: " + listaHechos.size());
+            System.out.println(" - Total páginas: " + totalPages);
+
+            // 4. Carga del Modelo para la Vista
+
+            // Pasamos la LISTA, no el objeto página entero
+            model.addAttribute("hechos", listaHechos);
+
+            // Datos de paginación para los botones
+            model.addAttribute("page", pageNumber);
+            model.addAttribute("size", pageSize);
+            model.addAttribute("totalHechos", totalElements);
+            model.addAttribute("totalPages", totalPages);
+
+            model.addAttribute("hasPrevious", pageNumber > 0);
+            model.addAttribute("hasNext", pageNumber < (totalPages - 1));
+
+            // Lógica del contribuyente (usando la lista extraída)
+            if (!listaHechos.isEmpty() && listaHechos.get(0).getIdContribuyente() != null) {
+                model.addAttribute("contribuyente", null); // O el objeto si lo tuvieras
             } else {
                 model.addAttribute("contribuyente", null);
             }
+
         } catch (Exception error) {
             System.err.println("Error al obtener hechos del contribuyente: " + error.getMessage());
             error.printStackTrace();
             model.addAttribute("hechos", java.util.Collections.emptyList());
-            model.addAttribute("contribuyente", null);
+            model.addAttribute("totalPages", 0);
+            model.addAttribute("page", 0);
+            model.addAttribute("hasPrevious", false);
+            model.addAttribute("hasNext", false);
         }
-        
+
         return "misHechos";
     }
 
