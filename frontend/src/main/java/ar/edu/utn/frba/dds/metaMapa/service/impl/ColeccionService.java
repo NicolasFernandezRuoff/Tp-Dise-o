@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class ColeccionService implements IColeccionService {
@@ -155,6 +156,38 @@ public class ColeccionService implements IColeccionService {
     @Override
     public ColeccionSOLOPARAVIEWDTO obtenerColeccionSOLOPARAVIEWPorId(Long id){
         return this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionSOLOPARAVIEWDTO.class);
+    }
+
+    @Override
+    public ColeccionSOLOPARAVIEWDTO obtenerColeccionBuenaFuente(Long id) {
+        ColeccionSOLOPARAVIEWDTO c = this.obtenerColeccionSOLOPARAVIEWPorId (id);
+        return this.precalcularCamposmejor(List.of(c)).get(0);
+    }
+
+    private List<ColeccionSOLOPARAVIEWDTO> precalcularCamposmejor(List<ColeccionSOLOPARAVIEWDTO> colecciones) {
+        for (ColeccionSOLOPARAVIEWDTO coleccion : colecciones) {
+
+            Long largoColeccion = this.cantidadDeHechosPorColeccion(
+                    coleccion.getId(),
+                    new FiltroColeccionDTO()
+            );
+            coleccion.setCantidadHechos(Math.toIntExact(largoColeccion));
+
+            // Fuentes
+            if (coleccion.getFuentes() == null || coleccion.getFuentes().isEmpty()) {
+                coleccion.setCantidadFuentes(0);
+            } else {
+                coleccion.setCantidadFuentes(coleccion.getFuentes().size());
+            }
+
+            // Criterios
+            if (coleccion.getCriterioDePertenencia() == null || coleccion.getCriterioDePertenencia().isEmpty()) {
+                coleccion.setCantidadCriterios(0);
+            } else {
+                coleccion.setCantidadCriterios(coleccion.getCriterioDePertenencia().size());
+            }
+        }
+        return colecciones;
     }
 
     @Override
@@ -384,10 +417,16 @@ public class ColeccionService implements IColeccionService {
                         : updated.getHechosPorColeccion()
         );
 
+        List<FiltrosDTO> updatedList = updated.getCriterioDePertenencia();
+        List<FiltrosDTO> baseList = base.getCriterioDePertenencia();
+
         res.setCriterioDePertenencia(
                 updated.getCriterioDePertenencia() == null
                         ? base.getCriterioDePertenencia()
-                        : updated.getCriterioDePertenencia()
+                        : Stream.concat(
+                            updatedList == null ? Stream.empty() : updatedList.stream(),
+                            baseList == null ? Stream.empty() : baseList.stream()
+                        ).toList()
         );
 
         res.setFuentesIds(

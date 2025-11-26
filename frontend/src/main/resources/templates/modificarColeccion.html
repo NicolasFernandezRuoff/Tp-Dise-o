@@ -110,21 +110,49 @@
                             <div class="criterios-existentes mb-2">
                                 <div th:each="criterio, iterStat : ${coleccion.criterioDePertenencia}"
                                      class="card mb-2 border-primary">
+
                                     <div class="card-body py-2">
                                         <div class="d-flex justify-content-between align-items-center">
+
                                             <span>
                                                 <i class="bi bi-funnel text-primary"></i>
-                                                <strong>Criterio #<span th:text="${iterStat.count}">1</span></strong>
-                                                <!-- Aquí puedes agregar más detalles del criterio si están disponibles -->
+                                                <strong>Criterio #<span th:text="${iterStat.count}"></span>:</strong>
+
+                                                <!-- Categoria -->
+                                                <span th:if="${criterio.categoria != null}">
+                                                    Categoría: <strong th:text="${criterio.categoria}"></strong>
+                                                </span>
+
+                                                <!-- Titulo -->
+                                                <span th:if="${criterio.titulo != null}">
+                                                    Título contiene: <strong th:text="${criterio.titulo}"></strong>
+                                                </span>
+
+                                                <!-- Fecha -->
+                                                <span th:if="${criterio.fechaInicio != null or criterio.fechaFin != null}">
+                                                    Fecha entre
+                                                    <strong th:text="${criterio.fechaInicio ?: '---'}"></strong> y
+                                                    <strong th:text="${criterio.fechaFin ?: '---'}"></strong>
+                                                </span>
+
+                                                <!-- Coordenadas -->
+                                                <span th:if="${criterio.latitud != null}">
+                                                    Cerca de lat: <strong th:text="${criterio.latitud}"></strong>,
+                                                    lon: <strong th:text="${criterio.longitud}"></strong>
+                                                </span>
                                             </span>
-                                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                                    onclick="eliminarCriterio(this)">
+
+                                            <!-- Botón eliminar -->
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    onclick="eliminarCriterio([[${iterStat.index}]])">
                                                 <i class="bi bi-trash3"></i>
                                             </button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+
                         </div>
                         <button type="button" class="btn btn-outline-primary w-100 mt-2"
                                 data-bs-toggle="modal" data-bs-target="#criterioModal">
@@ -146,10 +174,10 @@
                                 <input class="form-check-input me-2" type="checkbox"
                                        th:id="'fuente-' + ${fuente.idExterno}"
                                        name="fuentesSeleccionadas"
-                                       th:value="${fuente.idExterno}"
+                                       th:value="${fuente.id}"
                                        th:checked="${coleccion.fuentesIds != null and coleccion.fuentesIds.contains(fuente.idExterno)}">
                                 <label th:for="'fuente-' + ${fuente.idExterno}" class="form-check-label w-100">
-                                    <strong th:text="${fuente.tipoFuente}">Tipo</strong>
+                                    <strong th:text="${fuente.tipoFuente}">Tipo</strong> - <strong th:text="${fuente.idExterno}" ></strong>
                                     <small class="text-muted d-block" th:text="${fuente.path}">Path</small>
                                 </label>
                             </div>
@@ -283,6 +311,8 @@
     const coleccionId = /*[[${coleccion.id}]]*/ 0;
     /*]]>*/
 </script>
+
+
 
 <script th:src="@{/js/nuevaColeccion.js}"></script>
 

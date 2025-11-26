@@ -245,7 +245,7 @@ public class ColeccionController implements IColeccionController {
             @PathVariable Long id,
             Model model
     ) {
-        ColeccionDTO coleccion = coleccionService.obtenerColeccionPorId(id);
+        ColeccionSOLOPARAVIEWDTO coleccion = coleccionService.obtenerColeccionBuenaFuente(id);
         List<AlgoritmoConsensoDTO> algoritmos = this.coleccionService.obtenerAlgoritmosConsenso();
         List<FuenteOutputAgregador> fuentes = this.fuenteService.obtenerTodasLasFuentes();
 
@@ -255,11 +255,12 @@ public class ColeccionController implements IColeccionController {
         List<FuenteOutputAgregador> fuentesNoPertenecientes =
                 fuentes.stream()
                         .filter(f -> coleccion.getFuentes().stream()
-                                .noneMatch(fc -> Objects.equals(fc.getIdExterno(), f.getIdExterno()))
+                                .noneMatch(fc ->  Objects.equals(fc.getPath(), f.getPath()) && Objects.equals(fc.getIdExterno(), f.getIdExterno()))
                         )
                         .collect(Collectors.toList());
 
         System.out.println("fuentesNoPertenecientesc" + fuentesNoPertenecientes);
+        System.out.println("Coleccion antes de modificar" + coleccion);
 
         List<CategoriaDTO> categoriaDTOS = this.categoriaService.getAllCategorias();
 

@@ -27,9 +27,9 @@ public class FactoryCriterio {
             return new CriterioUbicacion(ubi);
         }
 
-        if(criterioDTO.getFechaFin() != null && criterioDTO.getFechaInicio() != null){
-            LocalDateTime inicio = LocalDate.parse(criterioDTO.getFechaInicio()).atTime(0,0);  //todo pasarlo a LocalDate
-            LocalDateTime fin = LocalDate.parse(criterioDTO.getFechaFin()).atTime(0,0);
+        if (criterioDTO.getFechaFin() != null && criterioDTO.getFechaInicio() != null) {
+            LocalDateTime inicio = LocalDateTime.parse(criterioDTO.getFechaInicio());
+            LocalDateTime fin = LocalDateTime.parse(criterioDTO.getFechaFin());
             return new CriterioFechaAcontecimiento(inicio, fin);
         }
 

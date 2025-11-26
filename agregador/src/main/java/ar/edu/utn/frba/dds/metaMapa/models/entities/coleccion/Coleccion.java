@@ -30,7 +30,7 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name="colecc_id", referencedColumnName = "id")
     private List<CriterioDePertenencia> criterios = new ArrayList<>();
 
