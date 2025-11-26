@@ -30,9 +30,9 @@ public class MemoryColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<List<Fuente>> getFuentesById(Long id) {
+    public Flux<Fuente> getFuentesById(Long id) {
         Coleccion colec = colecciones.get(id);
-        return Mono.just(colec.getFuentes());
+        return null;
     }
 
     @Override

@@ -92,48 +92,48 @@
                         </div>
                     </div>
 
-<!--                    &lt;!&ndash; Criterios de Pertenencia (Sección Dinámica) &ndash;&gt;-->
-<!--                    <div class="mb-4">-->
-<!--                        <label class="form-label fw-semibold">-->
-<!--                            Criterios de Pertenencia-->
-<!--                            <span class="badge bg-info">Actual: <span th:text="${coleccion.cantidadCriterios != null ? coleccion.cantidadCriterios : 0}">0</span></span>-->
-<!--                        </label>-->
-<!--                        <div id="criterios-container">-->
-<!--                            &lt;!&ndash; Aquí se mostrarán los criterios existentes y se podrán agregar nuevos &ndash;&gt;-->
-<!--                            <div th:if="${coleccion.criterioDePertenencia != null and !#lists.isEmpty(coleccion.criterioDePertenencia)}"-->
-<!--                                 class="alert alert-info">-->
-<!--                                <i class="bi bi-funnel-fill"></i> Esta colección tiene -->
-<!--                                <strong th:text="${#lists.size(coleccion.criterioDePertenencia)}">0</strong> criterios configurados.-->
-<!--                            </div>-->
-<!--                            -->
-<!--                            &lt;!&ndash; Placeholder para criterios dinámicos (se manejan con JS) &ndash;&gt;-->
-<!--                            <div class="criterios-existentes mb-2">-->
-<!--                                <div th:each="criterio, iterStat : ${coleccion.criterioDePertenencia}"-->
-<!--                                     class="card mb-2 border-primary">-->
-<!--                                    <div class="card-body py-2">-->
-<!--                                        <div class="d-flex justify-content-between align-items-center">-->
-<!--                                            <span>-->
-<!--                                                <i class="bi bi-funnel text-primary"></i>-->
-<!--                                                <strong>Criterio #<span th:text="${iterStat.count}">1</span></strong>-->
-<!--                                                &lt;!&ndash; Aquí puedes agregar más detalles del criterio si están disponibles &ndash;&gt;-->
-<!--                                            </span>-->
-<!--                                            <button type="button" class="btn btn-sm btn-outline-danger"-->
-<!--                                                    onclick="eliminarCriterio(this)">-->
-<!--                                                <i class="bi bi-trash3"></i>-->
-<!--                                            </button>-->
-<!--                                        </div>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                        <button type="button" class="btn btn-outline-primary w-100 mt-2" -->
-<!--                                data-bs-toggle="modal" data-bs-target="#criterioModal">-->
-<!--                            <i class="bi bi-plus-circle-dotted"></i> Agregar Nuevo Criterio-->
-<!--                        </button>-->
-<!--                        <div class="form-text">-->
-<!--                            Los criterios determinan qué hechos pertenecen a esta colección-->
-<!--                        </div>-->
-<!--                    </div>-->
+                    <!-- Criterios de Pertenencia (Sección Dinámica) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Criterios de Pertenencia
+                            <span class="badge bg-info">Actual: <span th:text="${coleccion.cantidadCriterios != null ? coleccion.cantidadCriterios : 0}">0</span></span>
+                        </label>
+                        <div id="criterios-container">
+                            <!-- Aquí se mostrarán los criterios existentes y se podrán agregar nuevos -->
+                            <div th:if="${coleccion.criterioDePertenencia != null and !#lists.isEmpty(coleccion.criterioDePertenencia)}"
+                                 class="alert alert-info">
+                                <i class="bi bi-funnel-fill"></i> Esta colección tiene
+                                <strong th:text="${#lists.size(coleccion.criterioDePertenencia)}">0</strong> criterios configurados.
+                            </div>
+
+                            <!-- Placeholder para criterios dinámicos (se manejan con JS) -->
+                            <div class="criterios-existentes mb-2">
+                                <div th:each="criterio, iterStat : ${coleccion.criterioDePertenencia}"
+                                     class="card mb-2 border-primary">
+                                    <div class="card-body py-2">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>
+                                                <i class="bi bi-funnel text-primary"></i>
+                                                <strong>Criterio #<span th:text="${iterStat.count}">1</span></strong>
+                                                <!-- Aquí puedes agregar más detalles del criterio si están disponibles -->
+                                            </span>
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    onclick="eliminarCriterio(this)">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary w-100 mt-2"
+                                data-bs-toggle="modal" data-bs-target="#criterioModal">
+                            <i class="bi bi-plus-circle-dotted"></i> Agregar Nuevo Criterio
+                        </button>
+                        <div class="form-text">
+                            Los criterios determinan qué hechos pertenecen a esta colección
+                        </div>
+                    </div>
 
                     <!-- Fuentes -->
                     <div class="mb-4">

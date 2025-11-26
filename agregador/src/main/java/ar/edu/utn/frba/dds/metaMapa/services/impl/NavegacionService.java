@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.util.List;
 
@@ -26,18 +27,16 @@ public class NavegacionService implements INavegacionService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size) {
+    public Flux<HechoOutputDTO> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size) {
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
         return this.hechosProvider.findHechosConsensuados(idColeccion, specs, page, size)
-                .map(HechoMapper::toDTO)
-                .collectList();
-
+                .map(HechoMapper::toDTO);
     }
 
 
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros, int page, int size) {
+    public Flux<HechoOutputDTO> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros, int page, int size) {
 
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 

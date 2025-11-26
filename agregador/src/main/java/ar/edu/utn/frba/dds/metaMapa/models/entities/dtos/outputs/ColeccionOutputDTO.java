@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.AlgoritmoConsenso;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import lombok.Builder;
 import lombok.Data;
 import lombok.ToString;
@@ -16,7 +17,7 @@ public class ColeccionOutputDTO {
     private String descripcion;
     private AlgoritmoConsenso algoritmoConsenso;
     private List<FuenteOutputDTO> fuentes;
-    private String criterioDePertenencia;
+    private List<CriterioDTO> criterioDePertenencia;
     
     public String getNombreAlgoritmoConsenso() {
         return algoritmoConsenso != null ? algoritmoConsenso.name() : "SIN_CONSENSO";

@@ -33,7 +33,7 @@ public interface ICategoriaController {
 
     /**
      * Trae todas las categorias
-     * @return Mono<List<CategoriaOutputDTO>>
+     * @return Flux<CategoriaOutputDTO>
      */
-    Mono<List<CategoriaOutputDTO>> findAll();
+    Flux<CategoriaOutputDTO> findAll();
 }

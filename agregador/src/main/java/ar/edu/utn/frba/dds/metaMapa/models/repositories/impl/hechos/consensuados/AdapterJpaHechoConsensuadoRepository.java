@@ -34,9 +34,10 @@ public class AdapterJpaHechoConsensuadoRepository implements IHechoConsensuadoRe
     }
 
     @Override
-    public Mono<List<HechoConsensuado>> saveAll(List<HechoConsensuado> hechosConsensuados) {
+    public Flux<HechoConsensuado> saveAll(List<HechoConsensuado> hechosConsensuados) {
         return Mono.fromCallable(() -> this.jpaHechoConsensuadoRepository.saveAll(hechosConsensuados))
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
    @Override

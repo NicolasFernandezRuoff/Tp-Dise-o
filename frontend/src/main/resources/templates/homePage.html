@@ -24,6 +24,26 @@
 <!-- Navbar -->
 <div th:replace="~{layout/navbar :: navbar}"></div>
 
+<div class="container mt-3">
+    <div th:if="${param.success != null and param.success[0] == 'creada'}"
+         class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <strong>¡Solicitud enviada!</strong> Tu solicitud ha sido creada exitosamente.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.error != null and param.error[0] == 'creacion'}"
+         class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Error.</strong> No se pudo crear la solicitud.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error != null}" class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Advertencia:</strong> <span th:text="${error}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
 <!-- Mensaje de éxito al cargar hecho -->
 <div class="container-md mt-3">
     <div th:if="${param.hechoCreado}" class="alert alert-success alert-dismissible fade show" role="alert">

@@ -1,4 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
@@ -30,5 +31,12 @@ public class CriterioCategoria extends CriterioDePertenencia {
     @Override
     public String toTextoLegible(){
         return categoria.toString();
+    }
+
+    @Override
+    public CriterioDTO toDTO() {
+        CriterioDTO dto = new CriterioDTO();
+        dto.setCategoria(categoria.getDescripcion());
+        return dto;
     }
 }

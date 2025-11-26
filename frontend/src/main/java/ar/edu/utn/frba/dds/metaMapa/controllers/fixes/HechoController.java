@@ -322,10 +322,9 @@ public class HechoController {
             @PathVariable Long idHecho,
             @ModelAttribute HechoInputDTO hechoActualizado,
             @RequestParam("imagenes") List<MultipartFile> fotos,
-            Authentication authentication
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
     ) {
-
-        System.out.println("En la funcion de actualizarHecho !!!");
 
         if (authentication.getName() == null) {
             return "redirect:/login";
@@ -363,15 +362,15 @@ public class HechoController {
                     .idContribuyente(idcontribuyenteDTO)
                     .build();
 
-            System.out.println("hechoActualizado" + hechoActualizado);
-            System.out.println("hecho" + hecho);
-            System.out.println("Solicitud de hechos" + solicitudDTO);
+
 
             solicitudesService.crearSolicitudDeModificacion(solicitudDTO);
             return "redirect:/hechos/mis-hechos?success=solicitudCreada";
         } catch (Exception error) {
             System.err.println("Error al procesar solicitud de modificación: " + error.getMessage());
             error.printStackTrace();
+            redirectAttributes.addFlashAttribute("alertaTipo", "danger");
+            redirectAttributes.addFlashAttribute("alertaMensaje", "Error, no se puede solicitar la nodificación de este hecho nás de una vez");
             return "redirect:/hechos/mis-hechos?error=solicitudModificacion";
         }
     }

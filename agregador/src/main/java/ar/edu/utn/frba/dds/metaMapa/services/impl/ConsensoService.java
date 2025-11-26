@@ -85,8 +85,10 @@ public class ConsensoService implements IConsensoService {
                         return Mono.empty();
                     }
                     return hechoConsensuadoRepository.saveAll(hechosConsensuados)
-                            .doOnSuccess(v -> logger.info("[Agregacion.ConsensoService] Guardados {} hechos consensuados en batch para colección: {}",
-                                    hechosConsensuados.size(), coleccion.getId()));
+                            .doOnCancel(() -> logger.info(
+                                    "[Agregacion.ConsensoService] Guardados {} hechos consensuados en batch para colección: {}",
+                                    hechosConsensuados.size(), coleccion.getId()))
+                            .then();
                 }).then();
     }
 

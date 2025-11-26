@@ -22,8 +22,8 @@ public class CategoriaRepository implements ICategoriaRepository {
 
 
     @Override
-    public Mono<List<Categoria>> findAll() {
-        return Mono.just(categorias.values().stream().collect(Collectors.toList()));
+    public Flux<Categoria> findAll() {
+        return null;
     }
 
     @Override
@@ -69,5 +69,5 @@ public class CategoriaRepository implements ICategoriaRepository {
     }
 
     @Override
-    public Mono<List<Categoria>> findAllByDescripcionIn(List<String> descripciones) { return null; }
+    public Flux<Categoria> findAllByDescripcionIn(List<String> descripciones) { return null; }
 }

@@ -57,19 +57,22 @@ public class ColeccionController implements IColeccionController {
                                   FiltroColeccionDTO filtros,
                                   @RequestParam(required = false) Integer page,
                                   @RequestParam(required = false) Integer size,
+                                  @RequestParam(required = false) Boolean modoCurado,
                                   Model model)
     {
         if (page == null) page = 0;
-        if (size == null) size = 3;
-        if (size > 9) {
-            size = 9;
+        if (size == null) size = 15;
+        if (size > 20) {
+            size = 20;
         }
+        if (modoCurado == null) modoCurado = false;
+
 
         sanitizarFiltros(filtros);
         ColeccionSOLOPARAVIEWDTO coleccion = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
 
         // Pasamos page y size al servicio
-        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo(), filtros, page, size);
+        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, modoCurado, filtros, page, size);
 
         Long largoColeccion = this.coleccionService.cantidadDeHechosPorColeccion(id, filtros);
         int totalPages = (int) Math.ceil((double) largoColeccion / size);

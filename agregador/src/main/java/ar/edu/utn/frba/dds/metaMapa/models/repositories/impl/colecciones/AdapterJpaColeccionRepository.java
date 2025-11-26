@@ -49,9 +49,10 @@ public class AdapterJpaColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<List<Fuente>> getFuentesById(Long id) {
+    public Flux<Fuente> getFuentesById(Long id) {
         return Mono.fromCallable(() -> jpaColeccionRepository.findFuentesByColeccionId(id))
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     @Override

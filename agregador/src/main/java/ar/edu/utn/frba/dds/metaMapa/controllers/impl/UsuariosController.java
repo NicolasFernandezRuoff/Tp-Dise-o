@@ -35,11 +35,7 @@ public class UsuariosController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @GetMapping("/{idUsuario}/solicitudes")
-    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPorUsuario(@PathVariable Long idUsuario,
-                                                                          Authentication authentication) {
-        JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
-        String rol = (String) token.getTokenAttributes().get("rol");
-        System.out.println("ROL: " + rol);
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPorUsuario(@PathVariable Long idUsuario) {
         return this.solicitudService.findAllSolicitudesBy(idUsuario);
     }
 

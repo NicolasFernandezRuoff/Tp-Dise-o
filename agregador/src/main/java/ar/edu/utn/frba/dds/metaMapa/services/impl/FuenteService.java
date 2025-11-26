@@ -108,7 +108,7 @@ public class FuenteService implements IFuenteService {
     }
 
     @Override
-    public Mono<List<HechoInputDTO>> findHechosByFuente(Long id) {
+    public Flux<HechoInputDTO> findHechosByFuente(Long id) {
         return null;
         /*
         return this.fuenteRepository.findById(id)

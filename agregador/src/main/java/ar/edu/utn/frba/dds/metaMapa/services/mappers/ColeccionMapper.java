@@ -3,11 +3,13 @@ package ar.edu.utn.frba.dds.metaMapa.services.mappers;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Coleccion;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryCriterio;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.consenso.*;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ICategoriaRepository;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 public class ColeccionMapper {
@@ -16,13 +18,20 @@ public class ColeccionMapper {
 
         //System.out.println("Mapper Coleccion a DTO algoritmo de consenso: " + coleccion.getNombreAlgoritmoConsenso());
 
+
         return ColeccionOutputDTO.builder()
                 .id(coleccion.getId())
                 .titulo(coleccion.getTitulo())
                 .descripcion(coleccion.getDescripcion())
                 .algoritmoConsenso(coleccion.getAlgoritmoConsenso())
                 .fuentes(coleccion.getFuentes().stream().map(FuenteMapper::toDTO).collect(Collectors.toList()))
-                //.criterioDePertenencia(coleccion.getCriterioDePertenencia().toTextoLegible())
+                .criterioDePertenencia(
+                        coleccion.getCriterios() == null ? null :
+                        coleccion.getCriterios()
+                                .stream()
+                                .map(CriterioDePertenencia::toDTO)
+                                .collect(Collectors.toList())
+                )
                 .build();
     }
 

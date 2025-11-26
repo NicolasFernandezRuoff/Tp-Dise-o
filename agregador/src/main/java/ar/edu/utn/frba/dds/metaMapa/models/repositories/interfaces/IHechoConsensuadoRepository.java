@@ -19,6 +19,6 @@ public interface IHechoConsensuadoRepository {
     /**
      * Guarda múltiples hechos consensuados de una vez (operación batch)
      */
-    Mono<List<HechoConsensuado>> saveAll(List<HechoConsensuado> hechosConsensuados);
+    Flux<HechoConsensuado> saveAll(List<HechoConsensuado> hechosConsensuados);
 
 }

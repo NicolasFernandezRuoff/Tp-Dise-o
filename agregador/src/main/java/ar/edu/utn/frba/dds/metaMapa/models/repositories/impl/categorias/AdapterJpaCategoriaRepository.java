@@ -23,8 +23,10 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
     }
 
     @Override
-    public Mono<List<Categoria>> findAll() {
-        return Mono.fromCallable(jpaCategoriaRepository::findAll);
+    public Flux<Categoria> findAll() {
+        return Mono.fromCallable(jpaCategoriaRepository::findAll)
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
 
@@ -66,9 +68,10 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
     }
 
     @Override
-    public Mono<List<Categoria>> findAllByDescripcionIn(List<String> descripciones) {
+    public Flux<Categoria> findAllByDescripcionIn(List<String> descripciones) {
         return Mono.fromCallable(() -> this.jpaCategoriaRepository.findAllByDescripcionIn(descripciones))
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     public Mono<Void> deleteAll() {

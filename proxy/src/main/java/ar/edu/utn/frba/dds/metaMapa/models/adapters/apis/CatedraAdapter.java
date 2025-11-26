@@ -44,6 +44,7 @@ public class CatedraAdapter implements Adapter {
                 });
     }
 
+
     @Override
     public Flux<ColeccionOutputDTO> obtenerColecciones() {
         return null;

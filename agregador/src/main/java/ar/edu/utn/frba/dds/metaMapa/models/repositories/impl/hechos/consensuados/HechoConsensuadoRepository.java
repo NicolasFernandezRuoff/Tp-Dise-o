@@ -34,7 +34,7 @@ public class HechoConsensuadoRepository implements IHechoConsensuadoRepository {
     }
 
     @Override
-    public Mono<List<HechoConsensuado>> saveAll(List<HechoConsensuado> hechosConsensuados) {
+    public Flux<HechoConsensuado> saveAll(List<HechoConsensuado> hechosConsensuados) {
         return null;
     }
 

@@ -215,6 +215,16 @@ public class WebApiCallerService {
         );
     }
 
+    public <T> T postPublic(String url, Object body, Class<T> responseType) {
+        return webClientGateway
+                        .post()
+                        .uri(url)
+                        .bodyValue(body != null ? body : "")
+                        .retrieve()
+                        .bodyToMono(responseType)
+                        .block();
+    }
+
     public <T> T postMultiPartReactive(String url, MultiValueMap<String, Object> parts, Class<T> responseType) {
         String token = getAccessTokenFromSession();
 

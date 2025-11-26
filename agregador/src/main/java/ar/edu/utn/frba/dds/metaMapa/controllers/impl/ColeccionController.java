@@ -89,15 +89,6 @@ public class ColeccionController implements IColeccionController {
             @RequestParam(required = false) String fechaFin
     ) {
 
-        System.out.println("id: " + id);
-        System.out.println("categorias: " + categorias);
-        System.out.println("titulos: " + titulos);
-        System.out.println("provincias: " + provincias);
-        System.out.println("municipios: " + municipios);
-        System.out.println("localidades: " + localidades);
-        System.out.println("fechaInicio: " + fechaInicio);
-        System.out.println("fechaFin: " + fechaFin);
-
         var log = coleccionService.getCantidadHechosDe(
                 id,
                 categorias,

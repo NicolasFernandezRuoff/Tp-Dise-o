@@ -37,7 +37,7 @@ public interface INavegacionController {
      * @param filtrosDTO Objeto FiltrosDTO con los criterios de filtrado.
      * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
      */
-    Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long coleccionId,
+    Flux<HechoOutputDTO> findHechosConsensuados(@PathVariable Long coleccionId,
                                           FiltrosDTO filtrosDTO,
                                                       @RequestParam(defaultValue = "0") int page,
                                                       @RequestParam(defaultValue = "10") int size);

@@ -77,7 +77,8 @@ public class SecurityConfig {
                                 "/colecciones/**",
                                 "/hechos/**",
                                 "/estadisticas/**",
-                                "/estadisticas"
+                                "/estadisticas",
+                                "/solicitudes/eliminacion"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

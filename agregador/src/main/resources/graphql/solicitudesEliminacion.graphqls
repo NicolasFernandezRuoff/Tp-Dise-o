@@ -1,14 +1,14 @@
-scalar DateTime
-
 type SolicitudEliminacion {
     idSolicitud: ID!
-    idContribuyente: ID!
-    idHecho: ID!
-    motivoDeEliminacion: String!
+    idContribuyente: ID
+    idHecho: ID
+    motivoDeEliminacion: String
     estadoReciente: CambioDeEstadoOutput
+    historialCambios: [CambioDeEstadoOutput]
 }
 
 type CambioDeEstadoOutput {
-    fechaCambio: DateTime!
-    estado: String!
+    tiempoDeEstado: String # Usamos String para DateTime si no tienes scalar configurado
+    estado: String
+    idAdmin: ID
 }

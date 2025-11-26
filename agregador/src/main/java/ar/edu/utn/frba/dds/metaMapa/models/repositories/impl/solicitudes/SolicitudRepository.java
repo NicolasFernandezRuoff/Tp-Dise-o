@@ -44,9 +44,8 @@ public class SolicitudRepository implements ISolicitudRepository {
     }
 
     @Override
-    public Mono<List<SolicitudDeEliminacion>> findAll() {
-        List<SolicitudDeEliminacion> solicitudesEncontradas = solicitudes.values().stream().collect(Collectors.toList());
-        return Mono.just(solicitudesEncontradas);
+    public Flux<SolicitudDeEliminacion> findAll() {
+        return null;
     }
 
     @Override

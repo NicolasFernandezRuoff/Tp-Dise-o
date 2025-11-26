@@ -9,7 +9,7 @@ import lombok.*;
 @ToString
 public class UbicacionDTO {
     private String calle;
-    private Long altura;
+    private String altura;
     private String latitud;
     private String longitud;
     private LocalidadDTO localidad = new LocalidadDTO();

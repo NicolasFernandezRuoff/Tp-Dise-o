@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.UserRegisterDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.SolicitudDeEliminacionDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.enums.Rol;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ISolicitudesService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IUsuarioService;
@@ -80,16 +82,40 @@ public class SolicitudEliminacionController {
             RedirectAttributes redirectAttributes
     ) {
         try {
-            Long idContribuyente = usuarioService.obtenerIdUsuario(authentication.getName());
-            solicitudDTO.setIdContribuyente(idContribuyente);
+            // 1. Determinamos si es un usuario ANÓNIMO
+            // Spring Security a veces inyecta "anonymousUser" como principal, por eso el chequeo extra.
+            boolean esAnonimo = authentication == null
+                    || !authentication.isAuthenticated()
+                    || "anonymousUser".equals(authentication.getPrincipal());
+
+            UserRegisterDTO user = null;
+
+            // 2. Si está LOGUEADO, obtenemos sus datos
+            if (!esAnonimo) {
+                user = usuarioService.obtenerUsuarioPorEmail(authentication.getName());
+                solicitudDTO.setIdContribuyente(user.getId());
+            }
+            // Si es anónimo, idContribuyente queda NULL en el DTO (el servicio debe soportarlo)
+
+            // 3. CREACIÓN DE LA SOLICITUD
             SolicitudDeEliminacionDTO solicitudCreada = solicitudesService.crearSolicitudEliminacion(solicitudDTO);
 
+            // 4. VALIDACIÓN DE SPAM (Para todos)
+            // Si el sistema detectó spam automático, volvemos al hecho para mostrar el error
             if (solicitudCreada.getEstadoReciente() != null
                     && "RECHAZADO_SPAM".equals(solicitudCreada.getEstadoReciente().getEstado())) {
                 redirectAttributes.addAttribute("error", "spam_detectado");
                 return "redirect:/hechos/" + solicitudDTO.getIdHecho();
             }
 
+            // 5. REDIRECCIÓN EXITOSA (Depende de quién seas)
+            System.out.println("Sos anonimo? " + esAnonimo);
+            if (esAnonimo) {
+                // CASO ANÓNIMO: Lo mandamos a la HOME ("/") con cartel de éxito
+                return "redirect:/?success=creada";
+            }
+
+            // Si es un usuario logueado pero sin panel (ej: Visualizador Registrado), vuelve al hecho o a home
             return "redirect:/solicitudes/mis-solicitudes?success=creada";
         } catch (Exception error) {
             error.printStackTrace();

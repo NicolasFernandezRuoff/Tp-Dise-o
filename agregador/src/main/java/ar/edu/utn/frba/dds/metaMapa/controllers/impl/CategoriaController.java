@@ -49,10 +49,8 @@ public class CategoriaController implements ICategoriaController {
     }
 
     @GetMapping
-    public Mono<List<CategoriaOutputDTO>> findAll() {
+    public Flux<CategoriaOutputDTO> findAll() {
         return this.categoriaRepository.findAll()
-                .flatMapMany(Flux::fromIterable)
-                .map(CategoriaMapper::toDTO)
-                .collectList();
+                .map(CategoriaMapper::toDTO);
     }
 }

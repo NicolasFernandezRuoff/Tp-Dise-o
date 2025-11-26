@@ -31,10 +31,10 @@ public class NavegacionController implements INavegacionController {
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/consensuados")
     @Override
 
-    public Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
+    public Flux<HechoOutputDTO> findHechosConsensuados(@PathVariable Long idColeccion,
                                                              @ModelAttribute FiltrosDTO filtrosDTO,
                                                              @RequestParam(defaultValue = "0") int page,
-                                                             @RequestParam(defaultValue = "10") int size) {
+                                                             @RequestParam(defaultValue = "500") int size) {
 
         return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO, page, size);
 
@@ -52,7 +52,7 @@ public class NavegacionController implements INavegacionController {
                                                              @RequestParam(required = false) String fechaInicio,
                                                              @RequestParam(required = false) String fechaFin,
                                                              @RequestParam(defaultValue = "0") int page,
-                                                             @RequestParam(defaultValue = "10") int size
+                                                             @RequestParam(defaultValue = "500") int size
     ) {
 
         FiltrosDTO filtrosDTO = FiltrosDTO.builder()

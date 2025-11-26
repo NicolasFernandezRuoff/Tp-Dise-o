@@ -174,6 +174,52 @@ public class HechoService implements IHechoService {
 
     @Override
     public PageDTO<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente, int page, int size) {
+        /*
+        String query = """
+            query($idUsuario: ID!, $page: Int, $size: Int) {
+                hechosDe(idUsuario: $idUsuario, page: $page, size: $size) {
+                    content {
+                        id
+                        titulo
+                        descripcion
+                        fechaAcontecimiento
+                        categoriaDTO { categoria }
+                        ubicacion {
+                            latitud
+                            longitud
+                            calleAltura
+                        }
+                        multimedia
+                        # Fíjate que NO pido 'fuenteDTO' si no la uso, ahorrando datos.
+                    }
+                    totalPages
+                    totalElements
+                }
+            }
+        """;
+
+        // 2. Preparamos las variables
+        Map<String, Object> variables = Map.of(
+                "idUsuario", idContribuyente,
+                "page", page,
+                "size", size
+        );
+
+        try {
+            // 3. Ejecutamos
+            return graphQlClientService.executeQuery(
+                    query,
+                    variables,
+                    "hechosDe", // El nombre de la query en el 'data'
+                    new ParameterizedTypeReference<PageDTO<HechoOutputDTO>>() {}
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new PageDTO<>();
+        }
+
+         */
+
         String url = agregacionBaseUrl + usuario + "/" + idContribuyente + hechoBaseUrl + "?page=" + page +"&size=" + size;
 
         try {

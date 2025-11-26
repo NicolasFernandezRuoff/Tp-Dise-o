@@ -253,17 +253,43 @@
                                             <h6 th:text="${hecho.titulo}">Título del hecho</h6>
 
                                             <div class="mb-3 mt-3">
-                                                <label class="form-label">Motivo de eliminación <span class="text-danger">*</span></label>
+                                                <label for="motivo" class="form-label">
+                                                    Motivo de eliminación <span class="text-danger">*</span>
+                                                </label>
                                                 <textarea class="form-control"
-                                                          th:id="'motivoEliminacion' + ${hecho.id}"
+                                                          id="motivo"
                                                           name="motivoDeEliminacion"
                                                           rows="5"
-                                                          placeholder="Explica por qué solicitas la eliminación..."
-                                                          required></textarea>
-                                                <div class="form-text">
-                                                    Proporciona una razón clara para facilitar la revisión.
+                                                          placeholder="Explica detalladamente el motivo (mínimo 500 caracteres)..."
+                                                          minlength="500"
+                                                          required
+                                                          oninput="actualizarContadorEliminacion(this)"></textarea>
+
+                                                <div class="d-flex justify-content-between mt-1">
+                                                    <small class="text-muted">Mínimo 500 caracteres obligatorios.</small>
+                                                    <small class="text-end fw-bold">
+                                                        <span id="contadorEliminacion" class="text-danger">0</span> / 500
+                                                    </small>
                                                 </div>
                                             </div>
+
+                                            <script>
+                                                function actualizarContadorEliminacion(textarea) {
+                                                    const longitud = textarea.value.length;
+                                                    const contador = document.getElementById('contadorEliminacion');
+                                                    const min = 500;
+
+                                                    contador.textContent = longitud;
+
+                                                    if (longitud < min) {
+                                                        contador.classList.remove('text-success');
+                                                        contador.classList.add('text-danger');
+                                                    } else {
+                                                        contador.classList.remove('text-danger');
+                                                        contador.classList.add('text-success');
+                                                    }
+                                                }
+                                            </script>
                                         </div>
 
                                         <div class="modal-footer">

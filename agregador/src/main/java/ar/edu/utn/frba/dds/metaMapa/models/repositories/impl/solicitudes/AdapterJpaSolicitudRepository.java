@@ -33,9 +33,10 @@ public class AdapterJpaSolicitudRepository implements ISolicitudRepository {
     }
 
     @Override
-    public Mono<List<SolicitudDeEliminacion>> findAll() {
+    public Flux<SolicitudDeEliminacion> findAll() {
         return Mono.fromCallable(this.jpaSolicitudRepository::findAll)
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     @Override

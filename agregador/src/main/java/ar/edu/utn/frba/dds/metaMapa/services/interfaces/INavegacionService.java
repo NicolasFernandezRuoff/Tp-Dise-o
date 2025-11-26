@@ -4,6 +4,7 @@ import java.util.List;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public interface INavegacionService {
@@ -18,7 +19,7 @@ public interface INavegacionService {
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
 
-    Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size);
+    Flux<HechoOutputDTO> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size);
 
 
     /**
@@ -28,7 +29,7 @@ public interface INavegacionService {
      * @param filtros Objeto FiltrosDTO con los criterios de filtrado.
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
-    Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros,int page, int size);
+    Flux<HechoOutputDTO> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros,int page, int size);
 
 
     Mono<HechoOutputDTO> findHechoById(Long idHecho);

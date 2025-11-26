@@ -11,7 +11,7 @@ import java.util.List;
 public interface ISolicitudRepository {
     Mono<SolicitudDeEliminacion> save(SolicitudDeEliminacion solicitud);
     Mono<SolicitudDeEliminacion> findById(Long id);
-    Mono<List<SolicitudDeEliminacion>> findAll();
+    Flux<SolicitudDeEliminacion> findAll();
     Flux<SolicitudDeEliminacion> findAllByIdContribuyente(Long idContribuyente);
     //Mono<SolicitudDeEliminacion> findByHecho_Id(Long id );
     Flux<SolicitudDeEliminacion> findByEstadoActual(EstadoSolicitud estado);

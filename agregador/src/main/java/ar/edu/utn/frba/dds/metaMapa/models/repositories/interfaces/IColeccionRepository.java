@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IColeccionRepository {
     Mono<Coleccion> findById(Long id);
-    Mono<List<Fuente>> getFuentesById(Long id);
+    Flux<Fuente> getFuentesById(Long id);
     Mono<Coleccion> save(Coleccion coleccion);
     Mono<Void> delete(Long id);
     Flux<Coleccion> findAll();

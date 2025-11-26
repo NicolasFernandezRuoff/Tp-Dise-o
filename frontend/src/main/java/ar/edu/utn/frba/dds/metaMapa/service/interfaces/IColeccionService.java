@@ -12,7 +12,7 @@ import java.util.List;
 public interface IColeccionService {
     List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros);
     ColeccionDTO crearColeccion(ColeccionDTO nuevaColeccion);
-    List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo, FiltroColeccionDTO filtros, int page, int size);
+    List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, Boolean modoCurado, FiltroColeccionDTO filtros, int page, int size);
     List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso();
     ColeccionDTO obtenerColeccionPorId(Long id);
     ColeccionSOLOPARAVIEWDTO obtenerColeccionSOLOPARAVIEWPorId(Long id);

@@ -2,9 +2,9 @@ type Coleccion {
     id: ID!
     titulo: String!
     descripcion: String!
-    algoritmoConsenso: String!
+    algoritmoConsenso: String
     fuentes: [Fuente]
-    criteriosDePertenencia: CriterioDePertenencia
+    criteriosDePertenencia: [CriterioDePertenencia]
 }
 
 type Fuente {
@@ -15,7 +15,7 @@ type CriterioDePertenencia {
     categoria: String
     titulo: String
     fechaInicio: String
-    fehaFin: String
+    fechaFin: String
     latitud: String
     longitud: String
 }

@@ -158,11 +158,13 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo, FiltroColeccionDTO filtros, int page, int size){
-        String modoUrl = switch (modo) {
-            case CONSENSUADOS -> "consensuados";
-            default -> "irrestrictos";
-        };
+    public List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, Boolean modo, FiltroColeccionDTO filtros, int page, int size){
+        String modoUrl;
+        if (modo) {
+            modoUrl = "consensuados";
+        } else {
+            modoUrl = "irrestrictos";
+        }
         // Usa la sobrecarga de filtrosFactory
         String queryParams = this.filtrosFactory(filtros);
         String pagination = (queryParams.isBlank() ? "?" : "&") + "page=" + page + "&size=" + size;

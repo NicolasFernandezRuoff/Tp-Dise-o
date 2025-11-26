@@ -64,7 +64,7 @@
 
         <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            <span th:text="${param.error[0] == 'tiempoExpirado' ? 'El tiempo de edición ha expirado.' : 'Ocurrió un error.'}">Error</span>
+            <span th:text="${param.error[0] == 'tiempoExpirado' ? 'El tiempo de edición ha expirado.' : 'No se puede solicitar edición de un hecho dos veces.'}">Error</span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 
@@ -172,21 +172,80 @@
                                    tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
-                    <form th:action="@{/solicitudes/eliminacion}" method="post">
-                        <input type="hidden" name="idHecho" th:value="${hecho.id}" />
-                        <div class="modal-header bg-danger text-white">
-                            <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Eliminar Hecho</h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <form th:action="@{/solicitudes/eliminacion}" method="post">
+                                    <input type="hidden" name="idHecho" th:value="${hecho.id}" />
+
+                                    <div class="modal-header bg-danger text-white">
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-exclamation-triangle-fill"></i> Solicitar Eliminación
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white"
+                                                data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <div class="alert alert-warning">
+                                            <i class="bi bi-info-circle"></i>
+                                            <strong>Nota:</strong> Esta es una solicitud de eliminación que será revisada por un administrador.
+                                        </div>
+
+                                        <h6 th:text="${hecho.titulo}">Título del hecho</h6>
+
+                                        <div class="mb-3 mt-3">
+                                            <label for="motivo" class="form-label">
+                                                Motivo de eliminación <span class="text-danger">*</span>
+                                            </label>
+                                            <textarea class="form-control"
+                                                      id="motivo"
+                                                      name="motivoDeEliminacion"
+                                                      rows="5"
+                                                      placeholder="Explica detalladamente el motivo (mínimo 500 caracteres)..."
+                                                      minlength="500"
+                                                      required
+                                                      oninput="actualizarContadorEliminacion(this)"></textarea>
+
+                                            <div class="d-flex justify-content-between mt-1">
+                                                <small class="text-muted">Mínimo 500 caracteres obligatorios.</small>
+                                                <small class="text-end fw-bold">
+                                                    <span id="contadorEliminacion" class="text-danger">0</span> / 500
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <script>
+                                            function actualizarContadorEliminacion(textarea) {
+                                                const longitud = textarea.value.length;
+                                                const contador = document.getElementById('contadorEliminacion');
+                                                const min = 500;
+
+                                                contador.textContent = longitud;
+
+                                                if (longitud < min) {
+                                                    contador.classList.remove('text-success');
+                                                    contador.classList.add('text-danger');
+                                                } else {
+                                                    contador.classList.remove('text-danger');
+                                                    contador.classList.add('text-success');
+                                                }
+                                            }
+                                        </script>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            <i class="bi bi-x-circle"></i> Cancelar
+                                        </button>
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="bi bi-trash"></i> Enviar Solicitud
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
-                        <div class="modal-body">
-                            <p>¿Por qué deseas eliminar: <strong th:text="${hecho.titulo}"></strong>?</p>
-                            <textarea class="form-control" name="motivoDeEliminacion" rows="3" placeholder="Describe el motivo..." required></textarea>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-danger">Confirmar Solicitud</button>
-                        </div>
-                    </form>
+                    </div>
                 </div>
             </div>
         </div>

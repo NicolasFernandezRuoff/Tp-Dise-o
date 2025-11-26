@@ -1,25 +1,46 @@
-# Por convención los nombres son sustantivos!!! :D
+
+# --- QUERIES ---
 type Query {
-    # Navegación de hechos consensuados
-    hechosConsensuados(idColeccion: ID!, filtro: Filtros): [HechoOutput]
-    # Navegación de hechos no consensuados
-    hechosIrrestrictos(idColeccion: ID!, filtro: Filtros): [HechoOutput]
-    # Navegación de un hecho particular
-    hecho(idHecho: ID!): HechoOutput
-    # Hechos de un usuario
-    hechosDe(idUsuario: ID!): [HechoOutput]
-
-    # Obtener todas las Colecciones
+    # Colecciones
     colecciones: [Coleccion]
-    # Obtener Coleccion en particular
-    coleccion(idColeccion: ID!): Coleccion
+    coleccion(id: ID!): Coleccion
 
-    # Obtener todas las Solicitudes
+    # Hechos (Navegación)
+    hechosConsensuados(idColeccion: ID!, filtro: FiltrosInput, page: Int = 0, size: Int = 500): [HechoOutput]
+    hechosIrrestrictos(idColeccion: ID!, filtro: FiltrosInput, page: Int = 0, size: Int = 500): [HechoOutput]
+    hecho(idHecho: ID!): HechoOutput
+
+    # Hechos (Usuario - Paginado)
+    hechosDe(idUsuario: ID!, page: Int = 0, size: Int = 4): PaginaHechos
+
+    # Solicitudes
     solicitudes: [SolicitudEliminacion]
-    # Obtener una Solicitud
-    solicitud(idSolicitud: ID!): SolicitudEliminacion
-    # Obtener Solicitudes de un Usuario
+    solicitud(id: ID!): SolicitudEliminacion
     solicitudesDe(idUsuario: ID!): [SolicitudEliminacion]
+    solicitudesPendientes: [SolicitudEliminacion]
+    solicitudesGestionadasPor(idAdmin: ID!): [SolicitudEliminacion]
 }
+# --- PAGINACIÓN ---
+
+type PaginaHechos {
+    content: [HechoOutput]
+    totalPages: Int
+    totalElements: Int
+    size: Int
+    number: Int # Numero de pagina actual
+}
+
+# --- INPUTS ---
+
+input FiltrosInput {
+    categorias: [String]
+    titulos: [String]
+    provincias: [String]
+    municipios: [String]
+    localidades: [String]
+    fechaInicio: String
+    fechaFin: String
+}
+
 
 

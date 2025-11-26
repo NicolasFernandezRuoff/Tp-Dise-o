@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import jakarta.persistence.*;
@@ -32,5 +33,10 @@ public class CriterioUbicacion extends CriterioDePertenencia {
     @Override
     public String toTextoLegible() {
         return "Latitud" + ubicacion.getLatitud() + " Longitud" + ubicacion.getLongitud();
+    }
+
+    @Override
+    public CriterioDTO toDTO() {
+        return null;
     }
 }

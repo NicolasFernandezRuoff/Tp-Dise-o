@@ -63,8 +63,8 @@ public class FuenteService implements IFuenteService {
             fuentePrincipal = crearFuenteEstatica(fuenteDTO, archivo);
         } else {
             fuenteDTO.setTipoFuente("PROXY");
-            fuenteDTO.setPath("/api/proxies/fuentes");
             fuentePrincipal = crearFuenteProxy(fuenteDTO);
+            fuentePrincipal.setPath("/api/proxies/fuentes");
         }
 
         return this.crearFuenteAgregador(fuentePrincipal);
@@ -123,6 +123,8 @@ public class FuenteService implements IFuenteService {
     }
 
     private FuenteDTO crearFuenteProxy(FuenteDTO fuenteDTO){
+        System.out.println("Path" + fuenteDTO.getPath());
+
         FuenteProxy input = new FuenteProxy();
         input.setTipoFuente(TipoFuente.METAMAPA);
         input.setUrl(fuenteDTO.getPath());

@@ -56,6 +56,7 @@ public class SolicitudService implements ISolicitudService {
 
     public Flux<SolicitudDeEliminacionOutputDTO> findAll() {
         return solicitudRepository.findAll()
+                .collectList()
                 .map(lista -> lista.stream()
                         .map(solicitud -> {
                             CambioDeEstado estadoReciente = solicitud.estadoReciente();

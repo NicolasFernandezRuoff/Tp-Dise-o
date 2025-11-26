@@ -24,37 +24,42 @@ public class NavegacionControllerGraphQL {
 
     @PreAuthorize("permitAll()")
     @QueryMapping(name="hechosConsensuados")
-    Flux<HechoOutputDTO> findHechosConsensuados(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
-        return this.navegacionService.findHechosConsensuados(idColeccion, filtro, 1, 1)
-                .flatMapMany(Flux::fromIterable);
-
+    public Flux<HechoOutputDTO> findHechosConsensuados(@Argument Long idColeccion,
+                                                       @Argument FiltrosDTO filtro, // Spring mapea FiltrosInput -> FiltrosDTO
+                                                       @Argument Integer page,
+                                                       @Argument Integer size){
+        int p = (page != null) ? page : 0;
+        int s = (size != null) ? size : 9;
+        return this.navegacionService.findHechosConsensuados(idColeccion, filtro, p, s);
     }
 
     @PreAuthorize("permitAll()")
     @QueryMapping(name="hechosIrrestrictos")
-    Flux<HechoOutputDTO> findHechosIrrestrictos(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
-        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtro, 1, 1)
-                .flatMapMany(Flux::fromIterable);
-
+    public Flux<HechoOutputDTO> findHechosIrrestrictos(@Argument Long idColeccion,
+                                                       @Argument FiltrosDTO filtro,
+                                                       @Argument Integer page,
+                                                       @Argument Integer size) {
+        int p = (page != null) ? page : 0;
+        int s = (size != null) ? size : 9;
+        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtro, p, s);
     }
 
     @PreAuthorize("permitAll()")
     @QueryMapping(name="hecho")
-    Mono<HechoOutputDTO> findHechoById(@Argument Long idHecho){
+    public Mono<HechoOutputDTO> findHechoById(@Argument Long idHecho){
         return this.navegacionService.findHechoById(idHecho);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @QueryMapping(name="hechosDe")
-    public Mono<Page<HechoOutputDTO>> findHechosFrom(
-            @Argument Long idUsuario,
-            @Argument Integer page, // Usar Integer para permitir nulos si el schema no tiene default
-            @Argument Integer size
+    public Mono<Page<HechoOutputDTO>> findHechosFrom( // Retorna Page, no Flux
+                                                      @Argument Long idUsuario,
+                                                      @Argument Integer page,
+                                                      @Argument Integer size
     ) {
-        int pageNumber = (page != null) ? page : 0;
-        int pageSize = (size != null) ? size : 4;
-
-        Pageable pageable = PageRequest.of(pageNumber, pageSize);
+        int p = (page != null) ? page : 0;
+        int s = (size != null) ? size : 4;
+        Pageable pageable = PageRequest.of(p, s);
 
         return this.hechoService.findAllByContribuyenteId(idUsuario, pageable);
     }

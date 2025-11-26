@@ -48,7 +48,7 @@ public interface IFuenteService {
      * @param id Fuente a en la que buscar.
      * @return Mono<HechoInputDTO> los hechos de la fuente.
      */
-    Mono<List<HechoInputDTO>> findHechosByFuente(Long id);
+    Flux<HechoInputDTO> findHechosByFuente(Long id);
 
 }
 

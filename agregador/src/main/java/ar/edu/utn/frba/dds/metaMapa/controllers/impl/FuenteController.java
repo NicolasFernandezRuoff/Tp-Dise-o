@@ -45,7 +45,7 @@ public class FuenteController implements IFuenteController {
 
     @GetMapping("/{id}")
     @Override
-    public Mono<List<HechoInputDTO>> findHechosByFuente(@PathVariable Long id) {
+    public Flux<HechoInputDTO> findHechosByFuente(@PathVariable Long id) {
         return this.fuenteService.findHechosByFuente(id);
     }
 

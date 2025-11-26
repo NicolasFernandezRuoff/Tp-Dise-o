@@ -27,29 +27,43 @@ public class MetaMapaAdapter implements Adapter {
     }
 
     public Flux<Hecho> obteneHecho(HechoFiltroDTO filtros) {
+
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/hechos")
-                        .queryParam("categoria", filtros.getCategoria())
-                        .queryParam("fechaReporteDesde", filtros.getFechaReporteDesde())
-                        .queryParam("fechaReporteHasta", filtros.getFechaReporteHasta())
-                        .queryParam("fechaAcontecimientoDesde", filtros.getFechaAcontecimientoDesde())
-                        .queryParam("fechaAcontecimientoHasta", filtros.getFechaAcontecimientoHasta())
-                        .queryParam("ubicacion", filtros.getUbicacion())
-                        .build())
+                .uri(uriBuilder -> {
+                    var builder = uriBuilder.path("/hechos");
+
+                    if (filtros.getCategoria() != null)
+                        builder.queryParam("categoria", filtros.getCategoria());
+
+                    if (filtros.getFechaReporteDesde() != null)
+                        builder.queryParam("fechaReporteDesde", filtros.getFechaReporteDesde());
+
+                    if (filtros.getFechaReporteHasta() != null)
+                        builder.queryParam("fechaReporteHasta", filtros.getFechaReporteHasta());
+
+                    if (filtros.getFechaAcontecimientoDesde() != null)
+                        builder.queryParam("fechaAcontecimientoDesde", filtros.getFechaAcontecimientoDesde());
+
+                    if (filtros.getFechaAcontecimientoHasta() != null)
+                        builder.queryParam("fechaAcontecimientoHasta", filtros.getFechaAcontecimientoHasta());
+
+                    if (filtros.getUbicacion() != null)
+                        builder.queryParam("ubicacion", filtros.getUbicacion());
+
+                    return builder.build();
+                })
                 .exchangeToFlux(response -> {
                     if (response.statusCode().is2xxSuccessful()) {
                         return response.bodyToFlux(Hecho.class);
                     } else {
                         return response.bodyToMono(String.class)
                                 .flatMapMany(errorBody -> {
-                                    Exception ex = new Exception("Error al llamar a la API exterena: " + errorBody);
+                                    Exception ex = new Exception("Error al llamar a la API externa: " + errorBody);
                                     Sentry.captureException(ex);
                                     return Flux.error(ex);
                                 });
                     }
                 });
-
     }
 
     @Override

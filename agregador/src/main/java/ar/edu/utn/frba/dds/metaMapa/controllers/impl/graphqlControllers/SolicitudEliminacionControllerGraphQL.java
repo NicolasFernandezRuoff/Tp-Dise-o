@@ -30,16 +30,29 @@ public class SolicitudEliminacionControllerGraphQL {
         return this.solicitudService.findById(id);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @QueryMapping(name = "solicitudesDe")
     public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPorUsuario(
-            @Argument Long idUsuario,
-            Authentication authentication // Spring Security nos deja con graph tmb
+            @Argument Long idUsuario
     ) {
-        JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
-        String rol = (String) token.getTokenAttributes().get("rol");
-        //if(rol.equalsIgnoreCase(Rol.ADMIN.toString())) return this.solicitudService.findByAdmin(idUsuario);
-        //else return this.solicitudService.findAllByIdContribuyente(idUsuario);
-        return null;
+        return this.solicitudService.findAllSolicitudesBy(idUsuario);
+    }
+
+    /**
+     * Equivalente a: GET /solicitudes-pendientes
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @QueryMapping(name = "solicitudesPendientes")
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesPendientes() {
+        return this.solicitudService.findAllSolicitudesPendientes();
+    }
+
+    /**
+     * Equivalente a: GET /{idAdmin}/solicitudes-gestionadas
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @QueryMapping(name = "solicitudesGestionadasPor")
+    public Flux<SolicitudDeEliminacionOutputDTO> getSolicitudesGestionadasPor(@Argument Long idAdmin) {
+        return this.solicitudService.findAllGestionadasPor(idAdmin);
     }
 }
