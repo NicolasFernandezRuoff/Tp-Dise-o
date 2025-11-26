@@ -88,15 +88,20 @@ public class SolicitudesController {
             if (solicitudesModificacion != null && !solicitudesModificacion.isEmpty()) {
                 solicitudesModificacion.forEach(s -> {
                     try {
-                        UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(s.getIdContribuyente());
-                        ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
-                                .idContribuyente(usuario.getId())
-                                .apellido(usuario.getApellido())
-                                .nombre(usuario.getNombre())
-                                .email(usuario.getEmail())
-                                .build();
+                        if (s.getIdContribuyente() != null) {
+                            UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(s.getIdContribuyente());
+                            ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                                    .idContribuyente(usuario.getId())
+                                    .apellido(usuario.getApellido())
+                                    .nombre(usuario.getNombre())
+                                    .email(usuario.getEmail())
+                                    .build();
+                            s.setContribuyente(contribuyenteDTO);
+                        } else {
+                            s.setContribuyente(null);
+                        }
 
-                        s.setContribuyente(contribuyenteDTO);
+
                     } catch (Exception e) {
                         System.out.println("Error cargando contribuyente en solicitudModificacion id=" + s.getId() + ": " + e.getMessage());
                     }
@@ -109,15 +114,21 @@ public class SolicitudesController {
             if (solicitudesEliminacion != null && !solicitudesEliminacion.isEmpty()) {
                 solicitudesEliminacion.forEach(s -> {
                     try {
-                        UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(s.getIdContribuyente());
-                        ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
-                                .idContribuyente(usuario.getId())
-                                .apellido(usuario.getApellido())
-                                .nombre(usuario.getNombre())
-                                .email(usuario.getEmail())
-                                .build();
+                        if (s.getIdContribuyente() != null) {
+                            UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(s.getIdContribuyente());
+                            ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                                    .idContribuyente(usuario.getId())
+                                    .apellido(usuario.getApellido())
+                                    .nombre(usuario.getNombre())
+                                    .email(usuario.getEmail())
+                                    .build();
 
-                        s.setContribuyente(contribuyenteDTO);
+                            s.setContribuyente(contribuyenteDTO);
+
+                        } else {
+                            s.setContribuyente(null);
+                        }
+
                     } catch (Exception e) {
                         System.out.println("Error cargando contribuyente en solicitudEliminacion id=" + s.getIdSolicitud() + ": " + e.getMessage());
                     }
@@ -141,6 +152,7 @@ public class SolicitudesController {
                 if ("modificacion".equals(tipo)) {
                     SolicitudDeModificacionDTO solicitud = solicitudesService
                             .buscarSolicitudPorIdComoAdmin(idSeleccionado, idAdmin);
+                    if (solicitud.getIdContribuyente() != null) {
                     UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());
                     ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
                             .idContribuyente(usuario.getId())
@@ -148,23 +160,28 @@ public class SolicitudesController {
                             .nombre(usuario.getNombre())
                             .email(usuario.getEmail())
                             .build();
-
                     solicitud.setContribuyente(contribuyenteDTO);
+                }else {
+                    solicitud.setContribuyente(null);
+                }
                     System.out.println("Solicitud Modificacion " + solicitud);
                     model.addAttribute("solicitudSeleccionada", solicitud);
                     model.addAttribute("solicitudSeleccionadaElim", null);
 
                 } else if ("eliminacion".equals(tipo)) {
                     SolicitudDeEliminacionDTO solicitud = solicitudesService.buscarSolicitudPorIdEliminacion(idSeleccionado);
-                    UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());
-                    ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
-                            .idContribuyente(usuario.getId())
-                            .apellido(usuario.getApellido())
-                            .nombre(usuario.getNombre())
-                            .email(usuario.getEmail())
-                            .build();
-
-                    solicitud.setContribuyente(contribuyenteDTO);
+                    if (solicitud.getIdContribuyente() != null) {
+                        UserRegisterDTO usuario = usuarioService.obtenerUsuarioPorId(solicitud.getIdContribuyente());
+                        ContribuyenteDTO contribuyenteDTO = ContribuyenteDTO.builder()
+                                .idContribuyente(usuario.getId())
+                                .apellido(usuario.getApellido())
+                                .nombre(usuario.getNombre())
+                                .email(usuario.getEmail())
+                                .build();
+                        solicitud.setContribuyente(contribuyenteDTO);
+                    }else {
+                        solicitud.setContribuyente(null);
+                    }
                     System.out.println("SolicitudEliminacion: " + solicitud);
                     model.addAttribute("solicitudSeleccionadaElim", solicitud);
                     model.addAttribute("solicitudSeleccionada", null);
