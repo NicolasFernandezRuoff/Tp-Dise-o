@@ -3,18 +3,18 @@ package ar.edu.utn.frba.dds.metaMapa.service.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.FiltroColeccionDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.*;
 import ar.edu.utn.frba.dds.metaMapa.models.enums.ModoNavegacion;
+import ar.edu.utn.frba.dds.metaMapa.service.GraphQlClientService;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IAlgoritmoConsensoService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -26,19 +26,21 @@ public class ColeccionService implements IColeccionService {
     private final String coleccionUrl;
     private final String navegacionUrl;
     private final IHechoService hechoService;
+    private final GraphQlClientService graphQlClientService;
 
     public ColeccionService(IAlgoritmoConsensoService algoritmoDeConsensoService,
                             WebApiCallerService webApiCallerService,
                             IHechoService hechoService,
                             @Value("${agregador.service.url}") String agregadorUrl,
                             @Value("${coleccion.url}") String coleccionUrl,
-                            @Value("${navegacion.url}") String navegacionUrl) {
+                            @Value("${navegacion.url}") String navegacionUrl, GraphQlClientService graphQlClientService) {
         this.hechoService = hechoService;
         this.algoritmoDeConsensoService = algoritmoDeConsensoService;
         this.webApiCallerService = webApiCallerService;
         this.agregadorUrl = agregadorUrl;
         this.coleccionUrl = coleccionUrl;
         this.navegacionUrl = navegacionUrl;
+        this.graphQlClientService = graphQlClientService;
     }
 
     @Override
@@ -92,9 +94,58 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<ColeccionDTO> buscarTodas(FiltrosAgregadorDTO filtros) {
+        String query = """
+        query {
+            colecciones {
+                id
+                titulo
+                descripcion
+                algoritmoConsenso
+                # Pedimos fuentes para que calcularCampos().size() funcione
+                fuentes {
+                    id
+                }
+                # TRUCO: Usamos un ALIAS (nombreJava: nombreGraphQL)
+                # Esto mapea 'criteriosDePertenencia' (Schema) a 'criterioDePertenencia' (Tu DTO Java)
+                criterioDePertenencia: criteriosDePertenencia {
+                    categoria
+                    titulo
+                }
+            }
+        }
+    """;
+
+        // 2. Variables vacías (este endpoint no pide filtros por ahora)
+        Map<String, Object> variables = Map.of();
+
+        try {
+            // 3. Ejecutamos la llamada PÚBLICA
+            List<ColeccionDTO> colecciones = graphQlClientService.executePublicQuery(
+                    query,
+                    variables,
+                    "colecciones", // Nombre del campo root en "data"
+                    new ParameterizedTypeReference<List<ColeccionDTO>>() {}
+            );
+
+            if (colecciones == null) {
+                return List.of();
+            }
+
+            // 4. Tu lógica original para contar hechos, fuentes, etc.
+            return this.calcularCampos(colecciones);
+
+        } catch (Exception e) {
+            System.err.println("[ColeccionService] Error obteniendo colecciones por GraphQL: " + e.getMessage());
+            e.printStackTrace();
+            return List.of();
+        }
+
+        /*
         String finalUrl = agregadorUrl + coleccionUrl;
         List<ColeccionDTO> colecciones = this.webApiCallerService.getListPublic(finalUrl, ColeccionDTO.class);
         return this.calcularCampos(colecciones);
+
+         */
     }
 
     private List<ColeccionDTO> calcularCampos(List<ColeccionDTO> colecciones) {
@@ -192,6 +243,77 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, Boolean modo, FiltroColeccionDTO filtros, int page, int size){
+        String queryField = Boolean.TRUE.equals(modo) ? "hechosConsensuados" : "hechosIrrestrictos";
+
+        // construimos la Query Dinámica
+        // Usamos %s para insertar 'queryField' y reutilizar la estructura
+        String query = String.format("""
+            query($idColeccion: ID!, $filtro: FiltrosInput, $page: Int, $size: Int) {
+                %s(idColeccion: $idColeccion, filtro: $filtro, page: $page, size: $size) {
+                    # Alias para evitar error "Unrecognized field idHecho"
+                    idHecho: id 
+                    
+                    titulo
+                    descripcion
+                    fechaAcontecimiento
+                    fechaAlta
+                    categoria 
+                    
+                    ubicacion {
+                        latitud
+                        longitud
+                        calle 
+                        altura
+                        localidad {
+                            nombre
+                        }
+                    }
+                    
+                    multimedia
+                    idContribuyente
+                    
+                    fuenteDTO {
+                        id
+                    }
+                }
+            }
+        """, queryField);
+
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("idColeccion", idColeccion);
+        variables.put("filtro", filtros); // Se serializa a FiltrosInput automáticamente
+        variables.put("page", page);
+        variables.put("size", size);
+
+        try {
+            List<HechoOutputDTO> hechos = graphQlClientService.executePublicQuery(
+                    query,
+                    variables,
+                    queryField, // Le decimos qué campo buscar en la respuesta "data"
+                    new ParameterizedTypeReference<List<HechoOutputDTO>>() {}
+            );
+
+            if (hechos == null) {
+                return List.of();
+            }
+
+            // 5. Lógica de filtrado local (Original tuya)
+            // Filtramos por fuente si el filtro lo requiere
+            if (filtros != null && filtros.getIdFuentes() != null && !filtros.getIdFuentes().isEmpty()) {
+                return hechos.stream()
+                        .filter(h -> h.getFuenteDTO() != null && filtros.getIdFuentes().contains(h.getFuenteDTO().getId()))
+                        .toList();
+            }
+
+            return hechos;
+
+        } catch (Exception e) {
+            System.err.println("[HechoService] Error GraphQL en " + queryField + ": " + e.getMessage());
+            e.printStackTrace();
+            return List.of();
+        }
+
+        /*
         String modoUrl;
         if (modo) {
             modoUrl = "consensuados";
@@ -205,7 +327,10 @@ public class ColeccionService implements IColeccionService {
         String finalUrl = agregadorUrl + navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/" + modoUrl + queryParams + pagination;
 
         List<HechoOutputDTO> hechos = this.webApiCallerService.getListPublic(finalUrl, HechoOutputDTO.class);
-        return (filtros.getIdFuentes() != null)? hechos.stream().filter(h -> filtros.getIdFuentes().contains(h.getFuenteDTO().getId())).toList() : hechos;    }
+        return (filtros.getIdFuentes() != null)? hechos.stream().filter(h -> filtros.getIdFuentes().contains(h.getFuenteDTO().getId())).toList() : hechos;
+    */
+    }
+
 
     @Override
     public List<AlgoritmoConsensoDTO> obtenerAlgoritmosConsenso() {

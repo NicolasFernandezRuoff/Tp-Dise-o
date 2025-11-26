@@ -111,7 +111,7 @@ public class SolicitudEliminacionController {
             }
 
             if (esAnonimo) {
-                return "redirect:/?success=solicitudEnviada"; // Cartel en Home
+                return "redirect:/?success=creada"; // Cartel en Home
             }
 
             // Si es usuario registrado, vamos a su panel

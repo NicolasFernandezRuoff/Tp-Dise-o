@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.*;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.service.GraphQlClientService;
 import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +24,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Map;
 
 
 @Service
@@ -35,6 +37,7 @@ public class HechoService implements IHechoService {
     private final String agregacionBaseUrl;
     private final String hechoBaseUrl;
     private final String colocacionBaseUrl;
+    private final GraphQlClientService graphQlClientService;
 
     public HechoService(
             @Value("${agregador.service.url}") String agregacionBaseUrl,
@@ -43,7 +46,8 @@ public class HechoService implements IHechoService {
             @Value("${APIDinamica.id-fuente}") Long idFuenteDinamica,
             @Value("${hechos.usuario.url}") String usuario, // /usuarios Despues vuene un {id}
             @Value("${hechos.url}") String hecosUrl,
-            WebApiCallerService webApiCallerService) {
+            WebApiCallerService webApiCallerService,
+            GraphQlClientService graphQlClientService) {
         this.colocacionBaseUrl = coleccionesUrl;
         this.agregacionBaseUrl = agregacionBaseUrl;
         this.webApiCallerService = webApiCallerService;
@@ -52,6 +56,7 @@ public class HechoService implements IHechoService {
         this.navegacionUrl = navegacionUrl;
         this.usuario = usuario;
         this.hechoBaseUrl = hecosUrl;
+        this.graphQlClientService = graphQlClientService;
     }
 
     @Override
@@ -174,23 +179,24 @@ public class HechoService implements IHechoService {
 
     @Override
     public PageDTO<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente, int page, int size) {
-        /*
+
         String query = """
             query($idUsuario: ID!, $page: Int, $size: Int) {
                 hechosDe(idUsuario: $idUsuario, page: $page, size: $size) {
                     content {
-                        id
+                        idHecho: id
                         titulo
                         descripcion
                         fechaAcontecimiento
-                        categoriaDTO { categoria }
+                        categoria
+                        fechaAlta
                         ubicacion {
                             latitud
                             longitud
-                            calleAltura
+                            calle
+                            altura
                         }
                         multimedia
-                        # Fíjate que NO pido 'fuenteDTO' si no la uso, ahorrando datos.
                     }
                     totalPages
                     totalElements
@@ -218,7 +224,7 @@ public class HechoService implements IHechoService {
             return new PageDTO<>();
         }
 
-         */
+         /*
 
         String url = agregacionBaseUrl + usuario + "/" + idContribuyente + hechoBaseUrl + "?page=" + page +"&size=" + size;
 
@@ -235,6 +241,8 @@ public class HechoService implements IHechoService {
             e.printStackTrace();
             return new PageDTO<>();
         }
+
+          */
     }
 
     @Override
