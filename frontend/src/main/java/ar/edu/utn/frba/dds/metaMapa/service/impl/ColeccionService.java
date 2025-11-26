@@ -47,13 +47,45 @@ public class ColeccionService implements IColeccionService {
         return this.asignarFotoAColeccion(colecciones);
     }
 
+    @Override
+    public List<ColeccionDTO> buscarColeccionConHechoyCantidaFuentes(){
+        String finalUrl = agregadorUrl + coleccionUrl;
+        List<ColeccionDTO> colecciones = this.webApiCallerService.getListPublic(finalUrl, ColeccionDTO.class);
+        return this.precalcularCampos(colecciones);
+    }
+
+    private List<ColeccionDTO> precalcularCampos(List<ColeccionDTO> colecciones) {
+        for (ColeccionDTO coleccion : colecciones) {
+
+            Long largoColeccion = this.cantidadDeHechosPorColeccion(
+                    coleccion.getId(),
+                    new FiltroColeccionDTO()
+            );
+            coleccion.setCantidadHechos(Math.toIntExact(largoColeccion));
+
+            // Fuentes
+            if (coleccion.getFuentes() == null || coleccion.getFuentes().isEmpty()) {
+                coleccion.setCantidadFuentes(0);
+            } else {
+                coleccion.setCantidadFuentes(coleccion.getFuentes().size());
+            }
+
+            // Criterios
+            if (coleccion.getCriterioDePertenencia() == null || coleccion.getCriterioDePertenencia().isEmpty()) {
+                coleccion.setCantidadCriterios(0);
+            } else {
+                coleccion.setCantidadCriterios(coleccion.getCriterioDePertenencia().size());
+            }
+        }
+        return colecciones;
+    }
+
     private List<ColeccionDTO> asignarFotoAColeccion(List<ColeccionDTO> colecciones) {
         for (ColeccionDTO coleccion : colecciones) {
-            String finalUrlFoto = agregadorUrl + coleccionUrl + coleccion.getId() + "/foto";
+            String finalUrlFoto = agregadorUrl + coleccionUrl + "/"+ coleccion.getId() + "/foto";
             String foto = this.webApiCallerService.getPublic(finalUrlFoto, String.class);
             coleccion.setImagen(foto);
         }
-
         return colecciones;
     }
 
@@ -117,7 +149,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     public ColeccionDTO obtenerColeccionPorId(Long id) {
         ColeccionDTO coleccionDTO = this.webApiCallerService.getPublic(agregadorUrl + coleccionUrl + "/" + id, ColeccionDTO.class);
-        return this.calcularCampos(List.of(coleccionDTO)).get(0); // Siemopre populo el primero
+        return this.precalcularCampos(List.of(coleccionDTO)).get(0); // Siemopre populo el primero
     }
 
     @Override
@@ -126,14 +158,16 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo, FiltroColeccionDTO filtros) {
+    public List<HechoOutputDTO> obtenerHechosDe(Long idColeccion, ModoNavegacion modo, FiltroColeccionDTO filtros, int page, int size){
         String modoUrl = switch (modo) {
             case CONSENSUADOS -> "consensuados";
             default -> "irrestrictos";
         };
         // Usa la sobrecarga de filtrosFactory
         String queryParams = this.filtrosFactory(filtros);
-        String finalUrl = agregadorUrl + navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/" + modoUrl + queryParams;
+        String pagination = (queryParams.isBlank() ? "?" : "&") + "page=" + page + "&size=" + size;
+
+        String finalUrl = agregadorUrl + navegacionUrl + coleccionUrl + "/" + idColeccion + "/hechos/" + modoUrl + queryParams + pagination;
 
         List<HechoOutputDTO> hechos = this.webApiCallerService.getListPublic(finalUrl, HechoOutputDTO.class);
         return (filtros.getIdFuentes() != null)? hechos.stream().filter(h -> filtros.getIdFuentes().contains(h.getFuenteDTO().getId())).toList() : hechos;    }
@@ -289,13 +323,7 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public ColeccionSOLOPARAVIEWDTO modificarColeccion(ColeccionDTO updated, ColeccionSOLOPARAVIEWDTO base) {
-
-
         ColeccionSOLOPARAVIEWDTO coleccionNormalizada = this.normalizarColeccion(updated, base);
-
-        System.out.println("Id" + coleccionNormalizada.getId());
-        System.out.println("---------------------");
-        System.out.println("ANTES DEL MANDAR A AGREGACION: ColeccionBase:" + coleccionNormalizada);
         return this.webApiCallerService.patch(agregadorUrl + coleccionUrl, coleccionNormalizada, ColeccionSOLOPARAVIEWDTO.class);
     }
 
@@ -460,4 +488,11 @@ public class ColeccionService implements IColeccionService {
         return fuentenueva;
     }
 
+
+    @Override
+    public Long cantidadDeHechosPorColeccion(Long idColeccion, FiltroColeccionDTO filtros){
+        String queryParams = this.filtrosFactory(filtros);
+        System.out.println(queryParams);
+        return this.webApiCallerService.getPublic(agregadorUrl  + coleccionUrl + "/" + idColeccion + "/" + "cantidad-hechos" + queryParams, Long.class);
+    }
 }

@@ -19,6 +19,8 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -181,15 +183,12 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public Flux<HechoOutputDTO> findAllByContribuyenteId(Long idContribuyente) {
-        // Crear specification para filtrar por ID de contribuyente y no eliminados
-        Specification<Hecho> spec =
-            HechoSpecsHelper.hasContribuyenteId(idContribuyente)
+    public Mono<Page<HechoOutputDTO>> findAllByContribuyenteId(Long idContribuyente, Pageable pageable) {
+        Specification<Hecho> spec = HechoSpecsHelper.hasContribuyenteId(idContribuyente)
                 .and(HechoSpecsHelper.isNotEliminado());
 
-        // Buscar hechos con el filtro
-        return this.hechoRepository.findAll(spec)
-                .doOnComplete(() -> System.out.println("  - Búsqueda de hechos por ID finalizada."))
-                .map(HechoMapper::toDTO);
+        return this.hechoRepository.findAllPaged(spec, pageable)
+                .map(pageDeEntidades -> pageDeEntidades.map(HechoMapper::toDTO))
+                .doOnNext(a -> System.out.println("Cantidad de hechos en Mis Hechos: " + a.stream().count()));
     }
 }

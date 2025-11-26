@@ -2,10 +2,12 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertene
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.util.Optional;
 
 @Entity
+@Data
 @DiscriminatorValue("CATEGORÍA")
 public class CriterioCategoria extends CriterioDePertenencia {
 

@@ -59,7 +59,10 @@ public class SecurityConfig {
                                         "/api/agregacion/municipios",
                                         "/api/agregacion/provincias",
                                         "/api/agregacion/usuarios/*/solicitudes",
-                                        "/api/agregacion/usuarios/*/hechos"
+                                        "/api/agregacion/usuarios/*/hechos",
+                                        "/api/agregacion/colecciones/*/foto",
+                                        "/api/agregacion/colecciones/*/cantidad-hechos"
+
                                 ).permitAll()
 
                                 .pathMatchers(

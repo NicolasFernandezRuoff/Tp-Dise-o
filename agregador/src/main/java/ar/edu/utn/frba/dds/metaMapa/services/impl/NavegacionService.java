@@ -11,7 +11,6 @@ import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.util.List;
 
@@ -27,15 +26,19 @@ public class NavegacionService implements INavegacionService {
     }
 
     @Override
-    public Flux<HechoOutputDTO> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros) {
+    public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size) {
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
-        return this.hechosProvider.findHechosConsensuados(idColeccion, specs)
-                .map(HechoMapper::toDTO);
+        return this.hechosProvider.findHechosConsensuados(idColeccion, specs, page, size)
+                .map(HechoMapper::toDTO)
+                .collectList();
+
     }
 
+
     @Override
-    public Flux<HechoOutputDTO> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {
+    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros, int page, int size) {
+
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
         return this.coleccionRepository.findByIdWithCriterios(idColeccion)
@@ -47,11 +50,12 @@ public class NavegacionService implements INavegacionService {
                         System.out.println("[NavegacionService] Colección " + idColeccion + " no tiene fuentes asociadas");
                         return Flux.empty();
                     }
+                    
+                    System.out.println("[NavegacionService] Buscando hechos irrestrictos para colección " + idColeccion + 
+                                     " con " + c.getFuentes().size() + " fuentes");
+                    
+                    return this.hechosProvider.findAllHechos(c, specs, page, size)
 
-                    System.out.println("[Agregación.NavegacionService] Buscando hechos irrestrictos para colección " + idColeccion +
-                            " con " + c.getFuentes().size() + " fuentes");
-
-                    return this.hechosProvider.findAllHechos(c, specs)
                             .filter(c::hechoCumpleCriterio)
                             .map(HechoMapper::toDTO)
                             .doOnError(error -> System.err.println("[NavegacionService] Error al buscar hechos irrestrictos: " +

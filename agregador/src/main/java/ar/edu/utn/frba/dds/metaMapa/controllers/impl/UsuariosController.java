@@ -6,14 +6,15 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeElim
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.ISolicitudService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos.IHechoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/agregacion/usuarios")
@@ -25,8 +26,11 @@ public class UsuariosController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")
     @GetMapping("/{idUsuario}/hechos")
-    public Flux<HechoOutputDTO> getHechosPorUsuario(@PathVariable Long idUsuario){
-        return this.hechoService.findAllByContribuyenteId(idUsuario);
+    public Mono<Page<HechoOutputDTO>> getHechosPorUsuario(@PathVariable Long idUsuario,
+                                                          @RequestParam(defaultValue = "0") int page,
+                                                          @RequestParam(defaultValue = "4") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return this.hechoService.findAllByContribuyenteId(idUsuario, pageable);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'CONTRIBUYENTE')")

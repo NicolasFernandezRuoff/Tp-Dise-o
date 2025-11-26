@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.service.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.models.dto.PageDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.UbicacionDTO.*;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.FiltrosAgregadorDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.HechoInputDTO;
@@ -8,12 +9,14 @@ import ar.edu.utn.frba.dds.metaMapa.service.WebApiCallerService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IHechoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
+
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -170,28 +173,21 @@ public class HechoService implements IHechoService {
     }
 
     @Override
-    public List<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente) {
-        // Usar el endpoint del agregador que filtra automáticamente por el contribuyente del token JWT
-        // El endpoint /api/agregacion/hechos/mis-hechos obtiene el email del JWT y busca los hechos del contribuyente
-        //api/agregacion/usuarios/{idUsuario}/
-        String url = agregacionBaseUrl + usuario + "/" + idContribuyente + hechoBaseUrl;
+    public PageDTO<HechoOutputDTO> obtenerHechosPorContribuyente(Long idContribuyente, int page, int size) {
+        String url = agregacionBaseUrl + usuario + "/" + idContribuyente + hechoBaseUrl + "?page=" + page +"&size=" + size;
 
         try {
-            List<HechoOutputDTO> hechos = webApiCallerService.getList(url, HechoOutputDTO.class);
-
-            if (hechos == null) {
-                System.out.println("  - No se encontraron hechos (lista null)");
-                return List.of();
-            }
-            
-            System.out.println("  - Hechos obtenidos: " + hechos.size());
-            System.out.println("=== [FRONTEND SERVICE] Método completado exitosamente ===");
-            return hechos;
+            PageDTO<HechoOutputDTO> pagina = webApiCallerService.get(
+                    url,
+                    new ParameterizedTypeReference<PageDTO<HechoOutputDTO>>() {}
+            );
+            System.out.println("  - Hechos obtenidos: " + pagina.getContent().size());
+            return pagina;
         } catch (Exception e) {
             System.err.println("  - ERROR al obtener hechos: " + e.getMessage());
             System.err.println("  - Tipo de error: " + e.getClass().getName());
             e.printStackTrace();
-            return List.of();
+            return new PageDTO<>();
         }
     }
 
@@ -315,7 +311,6 @@ public class HechoService implements IHechoService {
         res.setNombre( isNullOrEmpty(updated.getNombre()) ? base.getNombre() : updated.getNombre() );
         return res;
     }
-
 
 
 }

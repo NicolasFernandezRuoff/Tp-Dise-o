@@ -8,7 +8,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 public interface IColeccionController {
-    String verUnaColeccion(Long idColeccion, FiltroColeccionDTO filtros, Model model);
+    String verUnaColeccion(Long idColeccion, FiltroColeccionDTO filtros, Integer pag, Integer b,Model model);
     String crear(ColeccionDTO nuevaColeccion, List<Long> fuentesSeleccionadas, RedirectAttributes redirectAttributes);
     String formCreacion(Model model);
 }

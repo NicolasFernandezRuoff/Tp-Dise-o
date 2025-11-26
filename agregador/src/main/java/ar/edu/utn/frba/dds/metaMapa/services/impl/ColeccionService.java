@@ -27,6 +27,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ColeccionService implements IColeccionService {
@@ -216,8 +217,8 @@ public class ColeccionService implements IColeccionService {
     }
 
     @Override
-    public Mono<Long> getCantidadHechosDe(Long id) {
-        return this.coleccionRepository.contarHechosDe(id);
+    public Mono<Long> getCantidadHechosDe(Long id, List<String> categorias, List<String> titulos, List<String> provincias, List<String> municipios, List<String> localidades, String fechaInicio, String fechaFin) {
+        return coleccionRepository.contarHechosDe(id, categorias, titulos,provincias, municipios, localidades, fechaInicio, fechaFin);
     }
 
     @Override

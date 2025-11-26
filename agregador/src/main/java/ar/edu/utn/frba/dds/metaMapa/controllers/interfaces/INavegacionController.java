@@ -26,7 +26,9 @@ public interface INavegacionController {
                                                       @RequestParam(required = false) List<String> municipios,
                                                       @RequestParam(required = false) List<String> localidades,
                                                       @RequestParam(required = false) String fechaInicio,
-                                                      @RequestParam(required = false) String fechaFin);
+                                                      @RequestParam(required = false) String fechaFin,
+                                                      @RequestParam(defaultValue = "0") int page,
+                                                      @RequestParam(defaultValue = "10") int size);
 
     /**
      * Obtiene los hechos consensuados de una colección según los filtros proporcionados.
@@ -35,8 +37,11 @@ public interface INavegacionController {
      * @param filtrosDTO Objeto FiltrosDTO con los criterios de filtrado.
      * @return Mono<List<HechoDTO>> con la lista de hechos que cumplen los criterios.
      */
-    Flux<HechoOutputDTO> findHechosConsensuados(@PathVariable Long coleccionId,
-                                          FiltrosDTO filtrosDTO);
+    Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long coleccionId,
+                                          FiltrosDTO filtrosDTO,
+                                                      @RequestParam(defaultValue = "0") int page,
+                                                      @RequestParam(defaultValue = "10") int size);
+
 
     Mono<HechoOutputDTO> findHechoById(@PathVariable Long idHecho);
 }

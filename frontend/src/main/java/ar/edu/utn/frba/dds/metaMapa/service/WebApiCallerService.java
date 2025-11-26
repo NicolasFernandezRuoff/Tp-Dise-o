@@ -91,6 +91,19 @@ public class WebApiCallerService {
         );
     }
 
+    public <T> T get(String url, ParameterizedTypeReference<T> responseType) {
+        return executeWithTokenRetry(accessToken ->
+                webClientGateway
+                        .get()
+                        .uri(url)
+                        .header("Authorization", "Bearer " + accessToken)
+                        .retrieve()
+                        // WebClient soporta nativamente ParameterizedTypeReference aquí
+                        .bodyToMono(responseType)
+                        .block()
+        );
+    }
+
     /**
      * Ejecuta una llamada HTTP GET SIN autenticación (para endpoints públicos)
      */

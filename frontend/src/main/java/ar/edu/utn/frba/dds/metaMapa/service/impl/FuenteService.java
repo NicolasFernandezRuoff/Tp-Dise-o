@@ -181,8 +181,6 @@ public class FuenteService implements IFuenteService {
 
     @Override
     public List<FuenteOutputAgregador> obtenerFuentesPorColeccion(ColeccionSOLOPARAVIEWDTO coleccion){
-        System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAA" + coleccion);
-        System.out.println(this.obtenerTodasLasFuentes());
         return this.obtenerTodasLasFuentes().stream().filter(f -> coleccion.getFuentes()
                 .stream().map(FuenteDTO::getId).toList().contains(f.getId())).toList();
     }

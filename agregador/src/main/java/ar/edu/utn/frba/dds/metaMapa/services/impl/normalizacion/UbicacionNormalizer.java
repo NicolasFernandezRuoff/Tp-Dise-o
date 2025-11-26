@@ -104,7 +104,8 @@ public class UbicacionNormalizer {
 
         return obtainingFullChainPersisted(nombreLocalidad, nombreMunicipio, nombreProvincia)
                 .map(localidad -> Ubicacion.builder()
-                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                        .calle(Optional.ofNullable(ubiInputDTO.getCalle()).orElse(DEFAULT))
+                        .altura(Optional.ofNullable(ubiInputDTO.getAltura()).orElse(DEFAULT))
                         .latitud(ubiInputDTO.getLat())
                         .longitud(ubiInputDTO.getLon())
                         .localidad(localidad)
@@ -208,10 +209,11 @@ public class UbicacionNormalizer {
 
         return obtainingFullChainPersisted(localidadFinal, municipioFinal, provinciaFinal)
                 .map(localidad -> Ubicacion.builder()
-                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                        .calle(Optional.ofNullable(ubiInputDTO.getCalle()).orElse(DEFAULT))
                         .latitud(ubiInputDTO.getLat())
                         .longitud(ubiInputDTO.getLon())
                         .localidad(localidad)
+                        .altura(Optional.ofNullable(ubiInputDTO.getAltura()).orElse(DEFAULT))
                         .build()
                 )
                 .onErrorResume(error -> {
@@ -224,7 +226,8 @@ public class UbicacionNormalizer {
     private Mono<Ubicacion> crearUbicacionConValoresPorDefecto(UbicacionInputDTO ubiInputDTO) {
         return obtainingFullChainPersisted(DEFAULT, DEFAULT, DEFAULT)
                 .map(localidad -> Ubicacion.builder()
-                        .calleAltura(Optional.ofNullable(ubiInputDTO.getCalleYAltura()).orElse(DEFAULT))
+                        .calle(Optional.ofNullable(ubiInputDTO.getCalle()).orElse(DEFAULT))
+                        .altura(Optional.ofNullable(ubiInputDTO.getAltura()).orElse(DEFAULT))
                         .latitud(ubiInputDTO.getLat())
                         .longitud(ubiInputDTO.getLon())
                         .localidad(localidad)

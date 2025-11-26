@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.adapters;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuenteNotFoundException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.FuentesNotFound;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.ConsensoService;
 import io.sentry.Sentry;
@@ -29,7 +31,6 @@ public abstract class FuenteHechosAdapter {
     public Flux<HechoInputDTO> getHechosReactive(String baseUrl, String resourcePath, LocalDateTime lastUpdate) {
         String fullUrl = baseUrl + resourcePath + "/hechos";
 
-        // 1. Construimos la URI usando UriComponentsBuilder que sí entiende URLs completas
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(fullUrl);
 
         if (lastUpdate != null) {
@@ -38,20 +39,16 @@ public abstract class FuenteHechosAdapter {
 
         URI uri = builder.build().toUri();
 
-        // 2. Pasamos la URI ya fabricada al WebClient
         return webClient.get()
                 .uri(uri)
                 .retrieve()
-                .onStatus(
-                        status -> status.is4xxClientError() || status.is5xxServerError(),
-                        this::manejarErrorHttp
-                )
                 .bodyToFlux(HechoInputDTO.class)
                 .timeout(FUENTE_TIMEOUT)
                 .doOnError(e -> {
-                    logger.error("[Adapter] Error obteniendo hechos: {}", e.getMessage());
+                    logger.error("[Agregación.FuenteHechosAdapter] Error obteniendo hechos: {}", e.getMessage());
                     Sentry.captureException(e);
-                });
+                })
+                .onErrorMap(e -> new FuentesNotFound());
     }
 
     private Mono<? extends Throwable> manejarErrorHttp(ClientResponse response) {

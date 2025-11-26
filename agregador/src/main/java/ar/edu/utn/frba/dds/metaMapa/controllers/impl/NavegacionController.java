@@ -30,9 +30,14 @@ public class NavegacionController implements INavegacionController {
     @PreAuthorize("permitAll()")
     @GetMapping(PATH_COLECCIONES + "/{idColeccion}/hechos/consensuados")
     @Override
-    public Flux<HechoOutputDTO> findHechosConsensuados(@PathVariable Long idColeccion,
-                                                       @ModelAttribute FiltrosDTO filtrosDTO) {
-        return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO);
+
+    public Mono<List<HechoOutputDTO>> findHechosConsensuados(@PathVariable Long idColeccion,
+                                                             @ModelAttribute FiltrosDTO filtrosDTO,
+                                                             @RequestParam(defaultValue = "0") int page,
+                                                             @RequestParam(defaultValue = "10") int size) {
+
+        return this.navegacionService.findHechosConsensuados(idColeccion, filtrosDTO, page, size);
+
     }
 
     @PreAuthorize("permitAll()")
@@ -45,7 +50,9 @@ public class NavegacionController implements INavegacionController {
                                                              @RequestParam(required = false) List<String> municipios,
                                                              @RequestParam(required = false) List<String> localidades,
                                                              @RequestParam(required = false) String fechaInicio,
-                                                             @RequestParam(required = false) String fechaFin
+                                                             @RequestParam(required = false) String fechaFin,
+                                                             @RequestParam(defaultValue = "0") int page,
+                                                             @RequestParam(defaultValue = "10") int size
     ) {
 
         FiltrosDTO filtrosDTO = FiltrosDTO.builder()
@@ -57,7 +64,7 @@ public class NavegacionController implements INavegacionController {
                 .fechaInicio(Optional.ofNullable(fechaInicio))
                 .fechaFin(Optional.ofNullable(fechaFin))
                 .build();
-        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO);
+        return this.navegacionService.findHechosIrrestrictos(idColeccion, filtrosDTO, page, size);
     }
 
     @PreAuthorize("permitAll()")

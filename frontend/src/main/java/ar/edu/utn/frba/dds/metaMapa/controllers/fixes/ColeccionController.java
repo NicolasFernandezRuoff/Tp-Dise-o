@@ -55,23 +55,60 @@ public class ColeccionController implements IColeccionController {
     @GetMapping("colecciones/{id}")
     public String verUnaColeccion(@PathVariable Long id,
                                   FiltroColeccionDTO filtros,
-                                  Model model) {
-        System.out.println("Filstros de colecciones " + filtros);
+                                  @RequestParam(required = false) Integer page,
+                                  @RequestParam(required = false) Integer size,
+                                  Model model)
+    {
+        if (page == null) page = 0;
+        if (size == null) size = 3;
+        if (size > 9) {
+            size = 9;
+        }
 
+        sanitizarFiltros(filtros);
         ColeccionSOLOPARAVIEWDTO coleccion = this.coleccionService.obtenerColeccionSOLOPARAVIEWPorId(id);
-        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo(), filtros);
+
+        // Pasamos page y size al servicio
+        List<HechoOutputDTO> hechos = this.coleccionService.obtenerHechosDe(id, filtros.getModo(), filtros, page, size);
+
+        Long largoColeccion = this.coleccionService.cantidadDeHechosPorColeccion(id, filtros);
+        int totalPages = (int) Math.ceil((double) largoColeccion / size);
+
+        model.addAttribute("page", page);
+        model.addAttribute("size", size);
+        model.addAttribute("totalHechos", largoColeccion);
+        model.addAttribute("totalPages", totalPages);
+
+        model.addAttribute("hasPrevious", page > 0);
+        model.addAttribute("hasNext", page < (totalPages - 1));
+
         basicModelColeccionProvider.poblarModelConFiltros(model);
         model.addAttribute("fuentes", fuenteService.obtenerFuentesPorColeccion(coleccion));
         model.addAttribute("categorias", categoriaService.getAllCategorias());
         model.addAttribute("provincias", ubicacionService.getProvincias());
+
+        // Inicialización de listas vacías para evitar nulls
         model.addAttribute("municipios", new ArrayList<MunicipioDTO>());
         model.addAttribute("localidades", new ArrayList<LocalidadDTO>());
 
         model.addAttribute("coleccion", coleccion);
         model.addAttribute("hechos", hechos);
-        model.addAttribute("param", filtros);
+        model.addAttribute("filtros", filtros);
 
         return "coleccion";
+    }
+
+    private void sanitizarFiltros(FiltroColeccionDTO filtros) {
+        if (filtros.getFechaInicio() != null && filtros.getFechaInicio().isEmpty()) {
+            filtros.setFechaInicio(null);
+        }
+        if (filtros.getFechaFin() != null && filtros.getFechaFin().isEmpty()) {
+            filtros.setFechaFin(null);
+        }
+        // Limpiar listas que puedan contener strings vacíos (pasa a veces con listas de inputs)
+        if (filtros.getTitulos() != null) {
+            filtros.getTitulos().removeIf(String::isEmpty);
+        }
     }
 
     @PostMapping("colecciones/crear")
@@ -118,9 +155,10 @@ public class ColeccionController implements IColeccionController {
             List<FuenteOutputAgregador> fuentes = fuenteService.obtenerTodasLasFuentes();
             List<CategoriaDTO> categorias = categoriaService.getAllCategorias();
 
+            // CORRECCIÓN: solo 1 try, limpio
             List<ColeccionDTO> colecciones;
             try {
-                colecciones = this.coleccionService.buscarTodas(null);
+                colecciones = coleccionService.buscarColeccionConHechoyCantidaFuentes();
                 if (colecciones == null) {
                     colecciones = new ArrayList<>();
                 }
@@ -131,6 +169,7 @@ public class ColeccionController implements IColeccionController {
             }
 
             basicModelColeccionProvider.poblarModelConFiltros(model);
+
             model.addAttribute("coleccion", coleccion);
             model.addAttribute("algoritmosConsenso", algoritmos != null ? algoritmos : new ArrayList<>());
             model.addAttribute("categorias", categorias != null ? categorias : new ArrayList<>());
@@ -138,16 +177,18 @@ public class ColeccionController implements IColeccionController {
             model.addAttribute("colecciones", colecciones);
 
             return "nuevaColeccion";
+
         } catch (Exception e) {
             System.err.println("Error en formCreacion: " + e.getMessage());
             e.printStackTrace();
-            // Retornar página con valores por defecto en caso de error
+
             model.addAttribute("coleccion", new ColeccionDTO());
             model.addAttribute("algoritmosConsenso", new ArrayList<>());
             model.addAttribute("categorias", new ArrayList<>());
             model.addAttribute("fuentes", new ArrayList<>());
             model.addAttribute("colecciones", new ArrayList<>());
             model.addAttribute("error", "Error al cargar el formulario. Por favor, intenta nuevamente.");
+
             return "nuevaColeccion";
         }
     }
@@ -157,13 +198,14 @@ public class ColeccionController implements IColeccionController {
             @PathVariable Long idHecho,
             Model model,
             Authentication authentication
-    ) {
+    ){
         System.out.println("=== [COLECCION CONTROLLER] Ver Hecho en Colección ===");
         System.out.println("ID Hecho: " + idHecho);
 
         try {
             // Obtener el hecho (público para todos)
             HechoOutputDTO hecho = hechoService.obtenerHechoPorId(idHecho);
+            System.out.println("Hecho por coleccion " + hecho);
             if (hecho == null) {
                 System.err.println("Hecho no encontrado: " + idHecho);
                 return "redirect:/error/404";

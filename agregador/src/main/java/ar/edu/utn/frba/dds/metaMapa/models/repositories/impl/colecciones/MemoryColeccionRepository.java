@@ -61,7 +61,7 @@ public class MemoryColeccionRepository implements IColeccionRepository {
     }
 
     @Override
-    public Mono<Long> contarHechosDe(Long id) { return null;}
+    public Mono<Long> contarHechosDe(Long id, List<String> categorias, List<String> titulos, List<String> provincias, List<String> municipios, List<String> localidades, String fechaInicio, String fechaFin) { return null;}
 
     @Override
     public Mono<String> buscarPrimeraFotoAsociadaAunHecho(Long id, Pageable pag) {

@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.metaMapa.services.interfaces.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -37,7 +39,7 @@ public interface IHechoService {
      * @param idContribuyente ID del contribuyente
      * @return Flux<HechoOutputDTO> con los hechos del contribuyente
      */
-    Flux<HechoOutputDTO> findAllByContribuyenteId(Long idContribuyente);
+    Mono<Page<HechoOutputDTO>> findAllByContribuyenteId(Long idContribuyente, Pageable pageable);
 
     Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs);
 }
