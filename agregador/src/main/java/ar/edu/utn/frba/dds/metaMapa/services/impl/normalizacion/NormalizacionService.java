@@ -43,7 +43,7 @@ public class NormalizacionService implements INormalizacionService {
                 .idContribuyente(hechoInput.getIdContribuyente())
                 .idPorFuente(hechoInput.getIdHechoExterno())
                 .build();
-        System.out.println("Hecho externo con ID: " + hechoInput.getIdHechoExterno());
+
         // Normalizamos fecha
         if(hechoInput.getFechaAcontecimiento() == null)
             return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));

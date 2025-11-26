@@ -26,22 +26,29 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
+import reactor.util.function.Tuple2;
 import reactor.util.function.Tuples;
 import smile.data.Tuple;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 
 @Service
 @RequiredArgsConstructor
 public class HechoService implements IHechoService {
-    private static final int CONCURRENCY = 1;
+
+    // OPTIMIZACIÓN: Separamos las estrategias de concurrencia
+    private static final int CONCURRENCY_NORMALIZACION = 12;
+    private static final int CONCURRENCY_DB_WRITE = 4;
+
     private final IHechoRepository hechoRepository;
     private final IFuenteRepository fuenteRepository;
     private final INormalizacionService normalizacionService;
+
     private final Cache<String, Categoria> categoriaCache = Caffeine.newBuilder()
             .maximumSize(10_000)
             .expireAfterWrite(Duration.ofMinutes(60))
@@ -73,53 +80,92 @@ public class HechoService implements IHechoService {
 
     @Override
     public Flux<HechoOutputDTO> saveAll(List<HechoInputDTO> hechoDTOs) {
-        int cantHechos = hechoDTOs.size();
-        logger.info("[Agregacion.HechoService] Procesando {} hechos...", cantHechos);
+        // BUENA PRÁCTICA: Fail-fast si no hay nada que hacer
+        if (hechoDTOs == null || hechoDTOs.isEmpty()) {
+            return Flux.empty();
+        }
 
-        return Flux.fromIterable(hechoDTOs)
-                .flatMap(hechoDTO -> {
-                    OrigenHecho origen = hechoDTO.getOrigen();
-                    Long idExterno = hechoDTO.getIdFuente();
+        logger.info("[Agregacion.HechoService] Procesando batch de {} hechos...", hechoDTOs.size());
 
-                    // Normalizamos Categoria y Fuente
-                    return Mono.zip(
-                            this.normalizacionService.normalizarCategoria(hechoDTO.getCategoria())
-                                    .switchIfEmpty(Mono.error(new CategoriaNotFound(hechoDTO.getCategoria()))),
-                            this.fuenteRepository.findByTipoOrigenAndIdFuenteExterna(origen, idExterno)
-                                    .switchIfEmpty(Mono.error(new FuenteNotFoundException(idExterno, origen)))
-                    ).flatMap(tuple -> {
-                        Categoria categoria = tuple.getT1();
-                        Fuente fuente = tuple.getT2();
+        // 1. PRE-FETCH CATEGORÍAS (OPTIMIZADO CON CACHÉ)
+        Set<String> categoriasUnicas = hechoDTOs.stream()
+                .map(HechoInputDTO::getCategoria)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
 
-                        // Normalizamos Ubicación y Fecha
-                        return this.normalizacionService.normalizarUbiYFecha(hechoDTO, fuente, categoria)
-                                .flatMap(hechoNormalizadoTemp -> {
-                                    // Buscamos si ya existe este hecho en la BD por su Fuente + ID original
-                                    return hechoRepository.findByFuenteAndIdPorFuente(fuente, hechoDTO.getIdHechoExterno())
-                                            .map(hechoExistente -> {
-                                                // CASO ACTUALIZACION
-                                                // Copiamos los datos nuevos sobre el objeto existente
-                                                // PERO MANTENEMOS EL ID DE BASE DE DATOS (hechoExistente.getId())
-                                                actualizarEntidad(hechoExistente, hechoNormalizadoTemp);
-                                                return hechoExistente;
-                                            })
-                                            .defaultIfEmpty(hechoNormalizadoTemp); // CASO NUEVO: Usamos el objeto nuevo
-                                });
-                    });
+        Mono<Map<String, Categoria>> categoriasMapMono = Flux.fromIterable(categoriasUnicas)
+                .flatMap(categoriaNombre -> {
+                    // OPTIMIZACIÓN: Primero miramos en memoria (Caffeine)
+                    Categoria cached = categoriaCache.getIfPresent(categoriaNombre);
+                    if (cached != null) {
+                        return Mono.just(Tuples.of(categoriaNombre, cached));
+                    }
+                    // Si no está, vamos al servicio (DB/Elastic) y guardamos en caché
+                    return normalizacionService.normalizarCategoria(categoriaNombre)
+                            .doOnNext(c -> categoriaCache.put(categoriaNombre, c))
+                            .map(c -> Tuples.of(categoriaNombre, c));
+                }, CONCURRENCY_NORMALIZACION) // Paralelismo en búsqueda de categorías
+                .collectMap(Tuple2::getT1, Tuple2::getT2)
+                .cache();
+
+        // 2. PRE-FETCH FUENTES (Idem tu código)
+        Set<Tuple2<OrigenHecho, Long>> fuentesUnicas = hechoDTOs.stream()
+                .map(dto -> Tuples.of(dto.getOrigen(), dto.getIdFuente()))
+                .collect(Collectors.toSet());
+
+        Mono<Map<Tuple2<OrigenHecho, Long>, Fuente>> fuentesMapMono = Flux.fromIterable(fuentesUnicas)
+                .flatMap(tuple ->
+                                fuenteRepository.findByTipoOrigenAndIdFuenteExterna(tuple.getT1(), tuple.getT2())
+                                        .map(fuente -> Tuples.of(tuple, fuente)),
+                        CONCURRENCY_DB_WRITE // Usamos concurrencia baja para no saturar lecturas de fuentes
+                )
+                .collectMap(Tuple2::getT1, Tuple2::getT2)
+                .cache();
+
+        // 3. PROCESAMIENTO PRINCIPAL
+        return Mono.zip(categoriasMapMono, fuentesMapMono)
+                .flatMapMany(tuple -> {
+                    Map<String, Categoria> categoriasMap = tuple.getT1();
+                    Map<Tuple2<OrigenHecho, Long>, Fuente> fuentesMap = tuple.getT2();
+
+                    return Flux.fromIterable(hechoDTOs)
+                            .flatMap(hechoDTO -> {
+                                // Lookups en memoria (Rapidísimos)
+                                Categoria categoria = categoriasMap.get(hechoDTO.getCategoria());
+                                Fuente fuente = fuentesMap.get(Tuples.of(hechoDTO.getOrigen(), hechoDTO.getIdFuente()));
+
+                                // Validación de integridad
+                                if (categoria == null || fuente == null) {
+                                    logger.warn("[Agregación.HechoService] Datos inconsistentes para hecho externo ID: {}", hechoDTO.getIdHechoExterno());
+                                    return Mono.empty();
+                                }
+
+                                // AQUI OCURRE LA MAGIA: Normalización (GeoRef) + Lógica de Negocio
+                                return normalizacionService.normalizarUbiYFecha(hechoDTO, fuente, categoria)
+                                        .flatMap(hechoNormalizado ->
+                                                // Buscamos si ya existe (Lectura DB)
+                                                // Usamos findFirstBy... (que arreglaste antes)
+                                                hechoRepository.findByFuenteAndIdPorFuente(fuente, hechoDTO.getIdHechoExterno())
+                                                        .map(existente -> {
+                                                            actualizarEntidad(existente, hechoNormalizado);
+                                                            return existente;
+                                                        })
+                                                        .defaultIfEmpty(hechoNormalizado)
+                                        );
+                            }, CONCURRENCY_NORMALIZACION); // 16 hilos para absorver latencia de GeoRef
                 })
-                .collectList()
-                .flatMapMany(listaParaGuardar ->
-                        // saveAll actualiza si tienen ID, o crea si ID es null
-                        this.hechoRepository.saveAll(listaParaGuardar)
-                                .collectList()
-                                .doOnNext(lista -> logger.info("Guardados/Actualizados: {}", lista.size()))
-                                .flatMapMany(Flux::fromIterable)
+                // 4. ESCRITURA EFICIENTE
+                .buffer(500) // Juntamos hasta 500 para escribir de golpe
+                .flatMap(batch ->
+                                hechoRepository.saveAll(batch)
+                                        .collectList() // Esperamos que termine la escritura
+                                        .doOnNext(l -> logger.debug("Persistidos {} hechos.", l.size()))
+                                        .flatMapMany(Flux::fromIterable),
+                        CONCURRENCY_DB_WRITE // 4 hilos escribiendo en paralelo máximo
                 )
                 .map(HechoMapper::toDTO);
     }
 
-
-    // Métdo auxiliar para copiar propiedades sin perder el ID
     private void actualizarEntidad(Hecho target, Hecho source) {
         target.setTitulo(source.getTitulo());
         target.setDescripcion(source.getDescripcion());

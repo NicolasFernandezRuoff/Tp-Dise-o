@@ -86,7 +86,7 @@ public class EstadisticaController implements IEstadisticaController {
 
     @PreAuthorize("permitAll()")
     @PostMapping("/prov-categoria")
-    public Flux<IEstadisticaDTO> getEstadisticas(@RequestBody List<CategoriaInputDTO> categorias) {
+    public Flux<IEstadisticaDTO> getEstadisticas(@RequestBody CategoriaInputDTO categorias) {
         List<IEstadisticaDTO> lista =this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
         return Flux.fromIterable(lista);
     }

@@ -27,6 +27,7 @@ public class NavegacionControllerGraphQL {
     Flux<HechoOutputDTO> findHechosConsensuados(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
         return this.navegacionService.findHechosConsensuados(idColeccion, filtro, 1, 1)
                 .flatMapMany(Flux::fromIterable);
+
     }
 
     @PreAuthorize("permitAll()")
@@ -34,6 +35,7 @@ public class NavegacionControllerGraphQL {
     Flux<HechoOutputDTO> findHechosIrrestrictos(@Argument Long idColeccion, @Argument FiltrosDTO filtro){
         return this.navegacionService.findHechosIrrestrictos(idColeccion, filtro, 1, 1)
                 .flatMapMany(Flux::fromIterable);
+
     }
 
     @PreAuthorize("permitAll()")

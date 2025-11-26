@@ -34,9 +34,10 @@ public class EstadisticasHechosCategorias implements IEstadistica {
 
     @Override
     public List<Object> getValues() {
+        // Orden debe coincidir con getHeaders(): cantidadHechos, categoria, fechaElaboracion (sin id)
         return List.of(
                 cantidadHechos,
-                categoria.getNombre(),
+                categoria != null ? categoria.getNombre() : "",
                 fechaElaboracion
         );
     }

@@ -22,12 +22,26 @@ public class EstadisticasHechoPorProvinciaYColeccionService {
         this.estadisticaHechosPorProvinciaYColeccionRepository = estadisticaHechosPorProvinciaYColeccionRepository;
     }
 
-    @Cacheable
+    @Cacheable("EstadisticasPorProvColec")
     public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(ColeccionInputDTO coleccion) {
         try {
+            if (coleccion == null || coleccion.getId() == null) {
+                return this.estadisticaHechosPorProvinciaYColeccionRepository.findAll()
+                        .stream()
+                        .map(EstadisticaMapper::toDTO)
+                        .collect(Collectors.toList());
+            }
             System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Obteniendo estadísticas para colección: " + coleccion.getId());
             var estadisticas = this.estadisticaHechosPorProvinciaYColeccionRepository.findAll();
-            System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Estadísticas encontradas: " + estadisticas.size());
+            System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Total estadísticas en BD: " + estadisticas.size());
+            
+            // Filtrar por colección si se especifica un ID
+            if (coleccion.getId() != null) {
+                estadisticas = estadisticas.stream()
+                        .filter(est -> est.getColeccion() != null && est.getColeccion().getId().equals(coleccion.getId()))
+                        .collect(Collectors.toList());
+                System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Estadísticas filtradas por colección " + coleccion.getId() + ": " + estadisticas.size());
+            }
             
             return estadisticas.stream()
                     .map(estadistica -> {

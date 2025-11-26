@@ -32,34 +32,34 @@ public class NavegacionService implements INavegacionService {
         return this.hechosProvider.findHechosConsensuados(idColeccion, specs, page, size)
                 .map(HechoMapper::toDTO)
                 .collectList();
+
     }
 
 
     @Override
     public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros, int page, int size) {
+
         Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
         return this.coleccionRepository.findByIdWithCriterios(idColeccion)
                 .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
-                .flatMap(c -> {
+                .flatMapMany(c -> {
+
                     // Validar que la colección tenga fuentes
                     if (c.getFuentes() == null || c.getFuentes().isEmpty()) {
                         System.out.println("[NavegacionService] Colección " + idColeccion + " no tiene fuentes asociadas");
-                        // Si no hay fuentes, retornar lista vacía en lugar de error
-                        return Mono.just(List.<HechoOutputDTO>of());
+                        return Flux.empty();
                     }
                     
                     System.out.println("[NavegacionService] Buscando hechos irrestrictos para colección " + idColeccion + 
                                      " con " + c.getFuentes().size() + " fuentes");
                     
                     return this.hechosProvider.findAllHechos(c, specs, page, size)
+
                             .filter(c::hechoCumpleCriterio)
                             .map(HechoMapper::toDTO)
-                            .collectList()
-                            .doOnSuccess(hechos -> System.out.println("[NavegacionService] Encontrados " + hechos.size() + 
-                                                                      " hechos irrestrictos para colección " + idColeccion))
-                            .doOnError(error -> System.err.println("[NavegacionService] Error al buscar hechos irrestrictos: " + 
-                                                                  error.getMessage()));
+                            .doOnError(error -> System.err.println("[NavegacionService] Error al buscar hechos irrestrictos: " +
+                                    error.getMessage()));
                 });
     }
 

@@ -28,6 +28,14 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
+                    // -- Rutas de Swagger/OpenAPI -- Permitir acceso sin autenticación
+                    auth.requestMatchers(
+                            "/swagger-ui/**",
+                            "/swagger-ui.html",
+                            "/v3/api-docs/**",
+                            "/webjars/**"
+                    ).permitAll();
+                    
                     auth.requestMatchers(
                             "/api/auth/login",
                             "/api/auth/sso/login", "/api/auth/register",

@@ -17,11 +17,18 @@ public class RefrescoScheduler {
         this.refrescoService = refrescoService;
     }
 
-    @Scheduled(fixedRate = MILISEGUNDOS_ACTUALIZACION * SEGUNDOS_ACTUALIZACION) // Cada 1h
+    @Scheduled(fixedDelay = MILISEGUNDOS_ACTUALIZACION * SEGUNDOS_ACTUALIZACION)
     public void actualizarHechos() {
-        refrescoService.refreshAllHechos()
-                .doOnSuccess( v -> logger.info("[Agregación.RefrescoScheduler]¡Refresco de colección terminado!"))
-                .doOnError(e -> logger.error("[Agregación.RefrescoScheduler]Error en la actualizacion de hechos: {}", e.getMessage()))
-                .subscribe();
+        logger.info("[Agregación.RefrescoScheduler] Iniciando refresco de hechos...");
+
+        try {
+            refrescoService.refreshAllHechos()
+                    .doOnSuccess(v -> logger.info("[Agregación.RefrescoScheduler] ¡Refresco terminado con éxito!"))
+                    .doOnError(e -> logger.error("[Agregación.RefrescoScheduler] Error: {}", e.getMessage()))
+                    .block();
+
+        } catch (Exception e) {
+            logger.error("[Agregación.RefrescoScheduler] Excepción capturada en el scheduler", e);
+        }
     }
 }

@@ -194,7 +194,14 @@ public class EstadisticaService implements IEstadisticaService {
 
     @Override
     public List<EstadisticaHechosProvinciaColeccionDTO> getEstadisticasProvinciaColeccionesToFront(Long coleccionId) {
-        return this.getPorProvinciaYColeccion(coleccionId);
+        // Si no hay filtro de colección, enviar null para obtener todas las estadísticas
+        Long idParaEnviar = coleccionId;
+        if (coleccionId == null) {
+            System.out.println("[EstadisticaService] Sin filtro de colección, obteniendo todas las estadísticas");
+        } else {
+            System.out.println("[EstadisticaService] Filtrando por colección ID: " + coleccionId);
+        }
+        return this.getPorProvinciaYColeccion(idParaEnviar);
     }
 }
 

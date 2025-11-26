@@ -17,7 +17,9 @@ public interface INavegacionService {
      * @param size
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
+
     Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size);
+
 
     /**
      * Obtiene los hechos irrestrictos de una colección según filtros.
@@ -27,6 +29,7 @@ public interface INavegacionService {
      * @return Flux<HechoDTO> con los hechos que cumplen los criterios.
      */
     Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros,int page, int size);
+
 
     Mono<HechoOutputDTO> findHechoById(Long idHecho);
 
