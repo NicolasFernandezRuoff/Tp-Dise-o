@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterHechos;
+import io.sentry.Sentry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -19,6 +20,10 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos {
         this.baseUrl = baseUrl;
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
+                .codecs(configurer -> configurer
+                        .defaultCodecs()
+                        // AUMENTAR LÍMITE: De 256KB a 16MB (o lo que necesites)
+                        .maxInMemorySize(16 * 1024 * 1024))
                 .build();
         System.out.println(" [HttpAgregadorHechosAdapter] Inicializado con baseUrl: " + baseUrl);
     }
@@ -82,6 +87,7 @@ public class HttpAgregadorHechosAdapter implements IAdapterHechos {
         } catch (Exception e) {
             System.err.println(" [HttpAgregadorHechosAdapter] Error al obtener hechos: " + e.getMessage());
             System.err.println(" [HttpAgregadorHechosAdapter] Tipo de error: " + e.getClass().getName());
+            Sentry.captureException(e);
             if (e.getCause() != null) {
                 System.err.println(" [HttpAgregadorHechosAdapter] Causa: " + e.getCause().getMessage());
                 System.err.println(" [HttpAgregadorHechosAdapter] Tipo de causa: " + e.getCause().getClass().getName());

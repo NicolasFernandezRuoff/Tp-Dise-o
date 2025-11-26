@@ -31,9 +31,14 @@ public class EstadisticasHechoProvinciaCategoriaService {
     }
 
     @Cacheable("hechoPorProvinciaYCategoria") // La vista dura hasta que se muere el programa o que actualice el Scheduler
-    public List<IEstadisticaDTO> getEstadisticasProvinciaYCategoria(List<CategoriaInputDTO> categorias) {
-        List<String> nombresCategorias = this.nombresCategorias(categorias);
-        FiltroProvinciaYCategoria spec = new FiltroProvinciaYCategoria(nombresCategorias);
+    public List<IEstadisticaDTO> getEstadisticasProvinciaYCategoria(CategoriaInputDTO categoria) {
+        if (categoria == null || categoria.getId() == null) {
+            return this.estadisticasHechoProvinciaCategoriaRepository.findAll()
+                    .stream()
+                    .map(EstadisticaMapper::toDTO)
+                    .collect(Collectors.toList());
+        }
+        FiltroProvinciaYCategoria spec = new FiltroProvinciaYCategoria(categoria.getNombre());
         return this.estadisticasHechoProvinciaCategoriaRepository.findAll(spec.toSpecification())
                 .stream()
                 .map(EstadisticaMapper::toDTO)

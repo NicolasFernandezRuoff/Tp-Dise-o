@@ -45,7 +45,7 @@ public class NavegacionService implements INavegacionService {
                     // Validar que la colección tenga fuentes
                     if (c.getFuentes() == null || c.getFuentes().isEmpty()) {
                         System.out.println("[NavegacionService] Colección " + idColeccion + " no tiene fuentes asociadas");
-                        return Flux.empty(); // 🔥 CORRECTO
+                        return Flux.empty();
                     }
 
                     System.out.println("[Agregación.NavegacionService] Buscando hechos irrestrictos para colección " + idColeccion +
@@ -54,7 +54,6 @@ public class NavegacionService implements INavegacionService {
                     return this.hechosProvider.findAllHechos(c, specs)
                             .filter(c::hechoCumpleCriterio)
                             .map(HechoMapper::toDTO)
-                            .doOnNext(dto -> System.out.println("[NavegacionService] DTO encontrado: " + dto))
                             .doOnError(error -> System.err.println("[NavegacionService] Error al buscar hechos irrestrictos: " +
                                     error.getMessage()));
                 });

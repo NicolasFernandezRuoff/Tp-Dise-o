@@ -22,9 +22,15 @@ public class EstadisticasHechoPorProvinciaYColeccionService {
         this.estadisticaHechosPorProvinciaYColeccionRepository = estadisticaHechosPorProvinciaYColeccionRepository;
     }
 
-    @Cacheable
+    @Cacheable("EstadisticasPorProvColec")
     public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(ColeccionInputDTO coleccion) {
         try {
+            if (coleccion == null || coleccion.getId() == null) {
+                return this.estadisticaHechosPorProvinciaYColeccionRepository.findAll()
+                        .stream()
+                        .map(EstadisticaMapper::toDTO)
+                        .collect(Collectors.toList());
+            }
             System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Obteniendo estadísticas para colección: " + coleccion.getId());
             var estadisticas = this.estadisticaHechosPorProvinciaYColeccionRepository.findAll();
             System.out.println("[EstadisticasHechoPorProvinciaYColeccionService] Total estadísticas en BD: " + estadisticas.size());

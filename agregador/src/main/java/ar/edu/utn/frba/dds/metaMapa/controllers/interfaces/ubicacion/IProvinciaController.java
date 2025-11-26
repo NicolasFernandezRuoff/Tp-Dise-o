@@ -4,5 +4,5 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.Provi
 import reactor.core.publisher.Flux;
 
 public interface IProvinciaController {
-    Flux<ProvinciaOutputDTO> findAllProvincias();
+    Flux<ProvinciaOutputDTO> findAllProvincias(String p);
 }

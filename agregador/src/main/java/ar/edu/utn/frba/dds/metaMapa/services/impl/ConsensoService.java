@@ -98,15 +98,11 @@ public class ConsensoService implements IConsensoService {
                 .filter(hecho -> {
                     boolean consensuado = algoritmo.estaConsensuado(hecho, hechosSimilares, coleccion);
                     if (!consensuado) {
-                        logger.warn("[Agregacion.ConsensoService] Hecho '{}' NO alcanzó consenso en colección: {}", titulo, coleccion.getId());
                         return false;
                     }
                     return true;
                 })
-                .map(hecho -> {
-                    logger.debug("[Agregacion.ConsensoService] Hecho '{}' fue CONSENSUADO en colección: {}", titulo, coleccion.getId());
-                    return crearHechoConsensuado(hecho, coleccion);
-                })
+                .map(hecho -> crearHechoConsensuado(hecho, coleccion))
                 .distinct(HechoConsensuado::getHecho);
     }
 

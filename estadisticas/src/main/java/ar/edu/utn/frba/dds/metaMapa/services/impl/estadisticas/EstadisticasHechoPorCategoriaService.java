@@ -27,8 +27,14 @@ public class EstadisticasHechoPorCategoriaService implements IEstadisticasHechoP
     }
 
     @Override
-    @Cacheable
+    @Cacheable("EstadisticasPorCategoria")
     public List<IEstadisticaDTO> getEstadisticasPorCategoria(CategoriaInputDTO categoria) {
+        if (categoria == null || categoria.getId() == null) {
+            return this.estadisticaHechosPorCategoriaRepository.findAll()
+                    .stream()
+                    .map(EstadisticaMapper::toDTO)
+                    .collect(Collectors.toList());
+        }
         System.out.println("[EstadisticasHechoPorCategoriaService] DEBUG - Buscando estadísticas para categoría: " + categoria.getNombre() + " (ID: " + categoria.getId() + ")");
 
         String nombreCategoria = this.categoriaRepository.findById(categoria.getId()).get().getNombre();

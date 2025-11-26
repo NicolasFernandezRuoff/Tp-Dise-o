@@ -134,7 +134,7 @@ public class HechoService implements IHechoService {
 
                                 // Validación de integridad
                                 if (categoria == null || fuente == null) {
-                                    logger.warn("Datos inconsistentes para hecho externo ID: {}", hechoDTO.getIdHechoExterno());
+                                    logger.warn("[Agregación.HechoService] Datos inconsistentes para hecho externo ID: {}", hechoDTO.getIdHechoExterno());
                                     return Mono.empty();
                                 }
 

@@ -8,17 +8,17 @@ import java.util.List;
 public class FiltroProvinciaYCategoria implements IFiltroEstadistica {
 
     //private final List<String> nombresProvincias;
-    private final List<String> nombresCategorias;
+    private final String nombresCategoria;
 
-    public FiltroProvinciaYCategoria(List<String> nombresCategorias) {
+    public FiltroProvinciaYCategoria(String nombreCategoria) {
         // this.nombresProvincias = nombresProvincias;
-        this.nombresCategorias = nombresCategorias;
+        this.nombresCategoria = nombreCategoria;
     }
 
     @Override
     public Specification<EstadisticasHechosProvinciaCategorias> toSpecification() {
         return Specification.<EstadisticasHechosProvinciaCategorias>
-                        where((nombresCategorias == null || nombresCategorias.isEmpty()) ? null
-                        : (root, q, cb) -> root.get("categoria").get("nombre").in(nombresCategorias));
+                        where((nombresCategoria == null || nombresCategoria.isEmpty()) ? null
+                        : (root, q, cb) -> root.get("categoria").get("nombre").in(nombresCategoria));
     }
 }
