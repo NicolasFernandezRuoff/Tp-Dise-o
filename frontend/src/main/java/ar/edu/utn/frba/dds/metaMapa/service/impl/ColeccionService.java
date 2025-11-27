@@ -50,6 +50,37 @@ public class ColeccionService implements IColeccionService {
         return this.asignarFotoAColeccion(colecciones);
     }
 
+    public List<ColeccionSOLOPARAVIEWDTO> buscarTodosLosIdsTitulosColecciones() {
+        String query = """
+        query {
+            colecciones {
+                id
+                titulo
+            }
+        }
+    """;
+
+        // 2. Variables vacías (no hay filtros)
+        Map<String, Object> variables = Map.of();
+
+        try {
+            // 3. Ejecutamos la llamada PÚBLICA
+            List<ColeccionSOLOPARAVIEWDTO> colecciones = graphQlClientService.executePublicQuery(
+                    query,
+                    variables,
+                    "colecciones", // Nombre del campo root en "data"
+                    new ParameterizedTypeReference<List<ColeccionSOLOPARAVIEWDTO>>() {}
+            );
+
+            return colecciones != null ? colecciones : List.of();
+
+        } catch (Exception e) {
+            System.err.println("[ColeccionService] Error obteniendo colecciones para filtros por GraphQL: " + e.getMessage());
+            e.printStackTrace();
+            return List.of();
+        }
+    }
+
     @Override
     public List<ColeccionDTO> buscarColeccionConHechoyCantidaFuentes(){
         String finalUrl = agregadorUrl + coleccionUrl;

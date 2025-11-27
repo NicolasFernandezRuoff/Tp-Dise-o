@@ -7,5 +7,5 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.Estadist
 import java.util.List;
 
 public interface IEstadisticasHechoPorHoraYCategoriaService {
-    List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(CategoriaInputDTO categoria);
+    List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(Long idCategoria);
 }

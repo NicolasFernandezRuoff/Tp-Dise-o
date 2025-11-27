@@ -12,7 +12,6 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,19 +28,15 @@ public class EstadisticasHechoPorHoraYCategoriaService implements IEstadisticasH
 
     @Override
     @Cacheable("EstadisticasPorHoraYCategoria")
-    public List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(CategoriaInputDTO categoria) {
-        if (categoria == null || categoria.getId() == null) {
-            return this.estadisticaHechosPorHoraYCategoriaRepository.findAll()
+    public List<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(Long idCategoria) {
+        if (idCategoria == null) {
+            return this.estadisticaHechosPorHoraYCategoriaRepository.findAllLast()
                     .stream()
                     .map(EstadisticaMapper::toDTO)
                     .collect(Collectors.toList());
         }
 
-        String nombreCategoria = this.categoriaRepository.findById(categoria.getId()).get().getNombre();
-
-        FiltroPorCategoriaHora spec = new FiltroPorCategoriaHora(nombreCategoria);
-
-        return this.estadisticaHechosPorHoraYCategoriaRepository.findAll(spec.toSpecification())
+        return this.estadisticaHechosPorHoraYCategoriaRepository.findLastByCategoriaId(idCategoria)
                 .stream()
                 .map(EstadisticaMapper::toDTO)
                 .collect(Collectors.toList());

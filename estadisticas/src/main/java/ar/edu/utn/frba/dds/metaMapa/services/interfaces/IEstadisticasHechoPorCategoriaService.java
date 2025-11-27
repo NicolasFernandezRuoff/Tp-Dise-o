@@ -7,5 +7,5 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.hechos.Estadist
 import java.util.List;
 
 public interface IEstadisticasHechoPorCategoriaService {
-    List<IEstadisticaDTO> getEstadisticasPorCategoria(CategoriaInputDTO categoria);
+    List<IEstadisticaDTO> getEstadisticasPorCategoria(Long categoria);
 }

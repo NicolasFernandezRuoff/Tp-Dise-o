@@ -24,7 +24,7 @@ public class IpFilterGatewayFilterFactory extends AbstractGatewayFilterFactory<I
             String clientIp = getClientIp(exchange);
             System.out.println("IP Filter Check: " + clientIp); // Log para debug
 
-            // 1. Lógica de Blacklist (Prioridad Alta: Bloquear explícitamente)
+            // Lógica de Blacklist (Prioridad Alta: Bloquear explícitamente) NOS LO TOMO LUQUITAS EN EL EXAMEN
             if (config.bannedList != null && !config.bannedList.isEmpty()) {
                 if (matches(clientIp, config.bannedList)) {
                     exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
@@ -32,7 +32,7 @@ public class IpFilterGatewayFilterFactory extends AbstractGatewayFilterFactory<I
                 }
             }
 
-            // 2. Lógica de Whitelist (Si está definida, SOLO permitir estos)
+            // Lógica de Whitelist (Si está definida, SOLO permitir estos)
             if (config.allowedList != null && !config.allowedList.isEmpty()) {
                 if (!matches(clientIp, config.allowedList)) {
                     exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);

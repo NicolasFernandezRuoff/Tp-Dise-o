@@ -22,35 +22,26 @@ public class EstadisticasHechoPorProvinciaYColeccionService {
                                                           ColeccionRepository coleccionRepository){
         this.estadisticaHechosPorProvinciaYColeccionRepository = estadisticaHechosPorProvinciaYColeccionRepository;
     }
-    @Cacheable("EstadisticasPorProvColec")
-    public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(ColeccionInputDTO coleccion) {
-        try {
-            if (coleccion == null || coleccion.getId() == null) {
-                return this.estadisticaHechosPorProvinciaYColeccionRepository.findAll()
-                        .stream()
-                        .map(EstadisticaMapper::toDTO)
-                        .collect(Collectors.toList());
-            }
-            var estadisticas = this.estadisticaHechosPorProvinciaYColeccionRepository.findAll();
 
-            if (coleccion.getId() != null) {
-                estadisticas = estadisticas.stream()
-                        .filter(est -> est.getColeccion() != null && est.getColeccion().getId().equals(coleccion.getId()))
-                        .collect(Collectors.toList());
+    @Cacheable("EstadisticasPorProvColec")
+    public List<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(Long coleccion) {
+        try {
+            List<EstadisticasHechosProvinciasColecciones> estadisticas;
+
+            if (coleccion == null) {
+                estadisticas = this.estadisticaHechosPorProvinciaYColeccionRepository.findLastByColeccionId(1L);
             }
-            
+
+            // Caso 2: Con filtro de Colección
+            else {
+                estadisticas = this.estadisticaHechosPorProvinciaYColeccionRepository.findLastByColeccionId(coleccion);
+            }
+
+            // El mapeo se realiza solo sobre los resultados ya filtrados por la BD
             return estadisticas.stream()
-                    .map(estadistica -> {
-                        try {
-                            return EstadisticaMapper.toDTO(estadistica);
-                        } catch (Exception e) {
-                            System.err.println("[EstadisticasHechoPorProvinciaYColeccionService] Error mapeando estadística: " + e.getMessage());
-                            e.printStackTrace();
-                            return null;
-                        }
-                    })
-                    .filter(dto -> dto != null)
+                    .map(EstadisticaMapper::toDTO)
                     .collect(Collectors.toList());
+
         } catch (Exception e) {
             Sentry.captureException(e);
             System.err.println("[EstadisticasHechoPorProvinciaYColeccionService] Error general: " + e.getMessage());

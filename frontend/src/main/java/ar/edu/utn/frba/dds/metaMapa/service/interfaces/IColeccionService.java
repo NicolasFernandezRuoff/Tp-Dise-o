@@ -23,4 +23,5 @@ public interface IColeccionService {
     Long cantidadDeHechosPorColeccion(Long idCOleccion, FiltroColeccionDTO filtros);
     List<ColeccionDTO>  buscarColeccionConHechoyCantidaFuentes();
     ColeccionSOLOPARAVIEWDTO obtenerColeccionBuenaFuente(Long id);
+    List<ColeccionSOLOPARAVIEWDTO> buscarTodosLosIdsTitulosColecciones();
 }

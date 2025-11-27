@@ -12,6 +12,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorProv
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.ProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.EstadisticaMapper;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -31,19 +33,26 @@ public class EstadisticasHechoProvinciaCategoriaService {
         this.categoriaRepository = categoriaRepository;
     }
 
-    @Cacheable("hechoPorProvinciaYCategoria") // La vista dura hasta que se muere el programa o que actualice el Scheduler
-    public List<IEstadisticaDTO> getEstadisticasProvinciaYCategoria(CategoriaInputDTO categoria) {
-        if (categoria == null || categoria.getId() == null) {
-            return this.estadisticasHechoProvinciaCategoriaRepository.findAll()
-                    .stream()
+    @Cacheable("hechoPorProvinciaYCategoria")
+    public List<IEstadisticaDTO> getEstadisticasProvinciaYCategoria(Long categoria) {
+        List<EstadisticasHechosProvinciaCategorias> resultados;
+
+        // Caso 1: Sin filtro (Devolver TOP 10 más reciente)
+        if (categoria == null) {
+            Pageable top10 = PageRequest.of(0, 10);
+            var loteReciente = this.estadisticasHechoProvinciaCategoriaRepository.findTop10Last(top10);
+
+            return loteReciente.stream()
                     .map(EstadisticaMapper::toDTO)
                     .collect(Collectors.toList());
         }
-        FiltroProvinciaYCategoria spec = new FiltroProvinciaYCategoria(categoria.getNombre());
-        return this.estadisticasHechoProvinciaCategoriaRepository.findAll(spec.toSpecification())
-                .stream()
+
+        // Caso 2: Con filtro (Devolver la estadística más reciente para la categoría)
+        resultados = this.estadisticasHechoProvinciaCategoriaRepository.findLastByCategoriaId(categoria);
+
+        return resultados.stream()
                 .map(EstadisticaMapper::toDTO)
-                .collect(Collectors.toList()); // Supuestamente cacheable guarda la data sino llama al repo
+                .collect(Collectors.toList());
     }
 
     private List<String> nombresCategorias(List<CategoriaInputDTO> categorias) {

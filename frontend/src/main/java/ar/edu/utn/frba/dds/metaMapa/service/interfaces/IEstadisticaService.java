@@ -12,8 +12,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.dto.genericDtos.estadisticas.Estadist
 import java.util.List;
 
 public interface IEstadisticaService {
-    List<CategoriaDTO> obtenerCategorias();
-    List<ColeccionSOLOPARAVIEWDTO> obtenerColecciones();
     List<EstadisticaHechosCategoriaDTO> getEstadisticasHechosCategoriasToFront(Long categoriaId);
     List<EstadisticaHechosHoraCategoriaDTO> getEstadisticasHoraCategoriasToFront(Long categoriaId);
     List<EstadisticaHechosProvinciaCategoriaDTO> getEstadisticasProvinciaCategoriasToFront(Long categoriaId);

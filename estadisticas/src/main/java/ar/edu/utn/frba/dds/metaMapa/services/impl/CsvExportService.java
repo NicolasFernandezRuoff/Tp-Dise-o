@@ -10,8 +10,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorCate
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorHoraYCategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorProvinciaYCategoriaRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaHechosPorProvinciaYColeccionRepository;
-import ar.edu.utn.frba.dds.metaMapa.services.impl.estadisticas.EstadisticaService;
-import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IEstadisticasHechoPorCategoriaService;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.IExportCsvService;
 import io.sentry.Sentry;
 import org.apache.commons.csv.CSVFormat;
@@ -26,7 +24,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Service

@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.estadisticas.IEstadisti
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.solicitudes.EstadisticasSolicitudesSpam;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.EstadisticaSolicitudesSpamRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

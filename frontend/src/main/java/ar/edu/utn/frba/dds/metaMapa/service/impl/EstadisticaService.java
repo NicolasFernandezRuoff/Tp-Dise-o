@@ -13,7 +13,6 @@ import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,10 +34,9 @@ public class EstadisticaService implements IEstadisticaService {
         this.webApiCallerService = webApiCallerService;
     }
 
-    private CategoriaInputDTO convertirACategoriaInputDTO(CategoriaDTO categoriaDTO) {
+    private CategoriaInputDTO crearCategoriaInputDTO(Long categoriaId) {
         return CategoriaInputDTO.builder()
-                .nombre(categoriaDTO.getCategoria())
-                .id(categoriaDTO.getId())
+                .id(categoriaId)
                 .build();
     }
 
@@ -50,39 +48,81 @@ public class EstadisticaService implements IEstadisticaService {
                 .build();
     }
 
-    private List<EstadisticaHechosCategoriaDTO> getPorCategoria(CategoriaDTO categoria) {
-        System.out.println("[EstadisticaService] Llamando endpoint /categoria para categoría: " + categoria.getCategoria());
-        CategoriaInputDTO categoriaInput = convertirACategoriaInputDTO(categoria);
-
+    @Override
+    public List<EstadisticaHechosCategoriaDTO> getEstadisticasHechosCategoriasToFront(Long categoriaId) {
         try {
-            return webApiCallerService.postListPublic(baseUrl + "/categoria", categoriaInput, EstadisticaHechosCategoriaDTO.class);
+            System.out.println("[EstadisticaService] Llamando endpoint /categoria (Optimizado)");
+
+            CategoriaInputDTO payload = crearCategoriaInputDTO(categoriaId);
+
+            var resultados = webApiCallerService.postListPublic(
+                    baseUrl + "/categoria",
+                    payload,
+                    EstadisticaHechosCategoriaDTO.class
+            );
+
+            return resultados.stream().collect(Collectors.toList());
+
         } catch (Exception e) {
             System.err.println("[EstadisticaService] Error en endpoint /categoria: " + e.getMessage());
-            return new ArrayList<>();
+            return List.of();
         }
     }
 
-    private List<EstadisticaHechosHoraCategoriaDTO> getPorHoraYCategoria(CategoriaDTO categoria) {
-        System.out.println("[EstadisticaService] Llamando endpoint /hora-categoria para categoría: " + categoria.getCategoria());
-        CategoriaInputDTO categoriaInput = convertirACategoriaInputDTO(categoria);
-
+    @Override
+    public List<EstadisticaHechosHoraCategoriaDTO> getEstadisticasHoraCategoriasToFront(Long categoriaId) {
         try {
-            return webApiCallerService.postListPublic(baseUrl + "/hora-categoria", categoriaInput, EstadisticaHechosHoraCategoriaDTO.class);
+            System.out.println("[EstadisticaService] Llamando endpoint /hora-categoria (Optimizado)");
+
+            // El backend maneja si el ID es null (Top 10) o tiene valor (Filtro).
+            CategoriaInputDTO payload = crearCategoriaInputDTO(categoriaId);
+
+            var resultados = webApiCallerService.postListPublic(
+                    baseUrl + "/hora-categoria",
+                    payload,
+                    EstadisticaHechosHoraCategoriaDTO.class
+            );
+
+            return resultados.stream().collect(Collectors.toList());
+
         } catch (Exception e) {
             System.err.println("[EstadisticaService] Error en endpoint /hora-categoria: " + e.getMessage());
-            return new ArrayList<>();
+            return List.of();
         }
     }
 
-    private List<EstadisticaHechosProvinciaCategoriaDTO> getPorProvinciaYCategoria(List<CategoriaDTO> categorias) {
-        List<CategoriaInputDTO> categoriasInput = categorias.stream()
-                .map(this::convertirACategoriaInputDTO)
-                .collect(Collectors.toList());
-        
-        return webApiCallerService.postListPublic(baseUrl + "/prov-categoria", categoriasInput, EstadisticaHechosProvinciaCategoriaDTO.class);
+    @Override
+    public List<EstadisticaHechosProvinciaCategoriaDTO> getEstadisticasProvinciaCategoriasToFront(Long categoriaId) {
+
+        List<CategoriaInputDTO> categoriasInput;
+        if (categoriaId != null) {
+            // Enviar solo la categoría específica
+            CategoriaInputDTO filtro = crearCategoriaInputDTO(categoriaId);
+            categoriasInput = List.of(filtro);
+        } else {
+            // Enviar lista vacía para indicar "Traer Top 10"
+            categoriasInput = List.of();
+        }
+
+        try {
+            var resultado = webApiCallerService.postListPublic(
+                    baseUrl + "/prov-categoria",
+                    categoriasInput,
+                    EstadisticaHechosProvinciaCategoriaDTO.class
+            );
+
+            return resultado.stream()
+                    .filter(estadistica -> estadistica.getCantidadHechos() > 0)
+                    .collect(Collectors.toList());
+
+        } catch (Exception e) {
+            System.err.println("[EstadisticaService] Error en endpoint /prov-categoria: " + e.getMessage());
+            return List.of();
+        }
     }
 
-    private List<EstadisticaHechosProvinciaColeccionDTO> getPorProvinciaYColeccion(Long coleccionId) {
+    @Override
+    public List<EstadisticaHechosProvinciaColeccionDTO> getEstadisticasProvinciaColeccionesToFront(Long coleccionId) {
         ColeccionInputDTO coleccionInput = crearColeccionInputDTO(coleccionId);
         return webApiCallerService.postListPublic(baseUrl + "/prov-colec", coleccionInput, EstadisticaHechosProvinciaColeccionDTO.class);
     }
@@ -96,109 +136,6 @@ public class EstadisticaService implements IEstadisticaService {
             System.err.println("[EstadisticaService] Error en endpoint /spam: " + e.getMessage());
             return List.of();
         }
-    }
-
-    @Override
-    public List<CategoriaDTO> obtenerCategorias() {
-        return categoriaService.getAllCategorias();
-    }
-
-    @Override
-    public List<ColeccionSOLOPARAVIEWDTO> obtenerColecciones() {
-        return coleccionService.buscarTodas(null);
-    }
-
-    @Override
-    public List<EstadisticaHechosCategoriaDTO> getEstadisticasHechosCategoriasToFront(Long categoriaId) {
-        System.out.println("[EstadisticaService] Obteniendo categorías...");
-        var categorias = this.obtenerCategorias();
-
-        if (categoriaId != null) {
-            System.out.println("[EstadisticaService] Filtrando por categoría ID: " + categoriaId);
-            categorias = categorias.stream()
-                    .filter(categoria -> categoria.getId().equals(categoriaId))
-                    .toList();
-        }
-
-        var resultados = categorias.stream()
-                .flatMap(categoria -> {
-                    try {
-                        var resultado = this.getPorCategoria(categoria);
-                        return resultado.stream().filter(estadistica -> estadistica.getCantidadHechos() > 0);
-                    } catch (Exception e) {
-                        System.err.println("[EstadisticaService] Error procesando categoría " + categoria.getCategoria() + ": " + e.getMessage());
-                        return java.util.stream.Stream.empty();
-                    }
-                }).collect(Collectors.toList());
-
-        if (categoriaId == null) {
-            return resultados.stream()
-                    .sorted((a, b) -> Long.compare(b.getCantidadHechos(), a.getCantidadHechos()))
-                    .limit(10)
-                    .collect(Collectors.toList());
-        }
-
-        return resultados;
-    }
-
-    @Override
-    public List<EstadisticaHechosHoraCategoriaDTO> getEstadisticasHoraCategoriasToFront(Long categoriaId) {
-        System.out.println("[EstadisticaService] Obteniendo estadísticas por hora y categoría...");
-        var categorias = this.obtenerCategorias();
-
-        if (categoriaId != null) {
-            categorias = categorias.stream()
-                    .filter(categoria -> categoria.getId().equals(categoriaId))
-                    .toList();
-        }
-
-        return categorias.stream()
-                .flatMap(categoria -> {
-                    try {
-                        var resultado = this.getPorHoraYCategoria(categoria);
-                        return resultado.stream().filter(estadistica -> estadistica.getCantidadHechos() > 0);
-                    } catch (Exception e) {
-                        System.err.println("[EstadisticaService] Error procesando hora para categoría " + categoria.getCategoria() + ": " + e.getMessage());
-                        return java.util.stream.Stream.empty();
-                    }
-                }).collect(Collectors.toList());
-    }
-
-    @Override
-    public List<EstadisticaHechosProvinciaCategoriaDTO> getEstadisticasProvinciaCategoriasToFront(Long categoriaId) {
-        var categorias = this.obtenerCategorias();
-
-        if (categoriaId != null) {
-            categorias = categorias.stream()
-                    .filter(categoria -> categoria.getId().equals(categoriaId))
-                    .collect(Collectors.toList());
-        }
-
-        var resultado = this.getPorProvinciaYCategoria(categorias);
-        var resultadosFiltrados = resultado.stream()
-                .filter(estadistica -> estadistica.getCantidadHechos() > 0)
-                .collect(Collectors.toList());
-
-        if (categoriaId == null) {
-            return resultadosFiltrados.stream()
-                    .sorted((a, b) -> Long.compare(b.getCantidadHechos(), a.getCantidadHechos()))
-                    .limit(10)
-                    .collect(Collectors.toList());
-        }
-
-        return resultadosFiltrados;
-    }
-
-    @Override
-    public List<EstadisticaHechosProvinciaColeccionDTO> getEstadisticasProvinciaColeccionesToFront(Long coleccionId) {
-        // Si no hay filtro de colección, enviar null para obtener todas las estadísticas
-        Long idParaEnviar = coleccionId;
-        if (coleccionId == null) {
-            System.out.println("[EstadisticaService] Sin filtro de colección, obteniendo todas las estadísticas");
-        } else {
-            System.out.println("[EstadisticaService] Filtrando por colección ID: " + coleccionId);
-        }
-        return this.getPorProvinciaYColeccion(idParaEnviar);
     }
 }
 

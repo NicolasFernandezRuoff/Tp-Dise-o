@@ -61,28 +61,32 @@ public class EstadisticaController implements IEstadisticaController {
     @PreAuthorize("permitAll()")
     @PostMapping("/hora-categoria")
     public Flux<IEstadisticaDTO> getEstadisticasPorHoraYCategoria(@RequestBody CategoriaInputDTO categoria) {
-        List<IEstadisticaDTO> lista = estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(categoria);
+        Long idCategoria = categoria.getId();
+        List<IEstadisticaDTO> lista = estadisticasHechoPorHoraYCategoriaService.getEstadisticasPorHoraYCategoria(idCategoria);
         return Flux.fromIterable(lista);
     }
 
     @PreAuthorize("permitAll()")
     @PostMapping("/categoria")
     public Flux<IEstadisticaDTO> getEstadisticasPorCategoria(@RequestBody CategoriaInputDTO categoria) {
-        List<IEstadisticaDTO> lista = this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(categoria);
+        Long idCategoria = categoria.getId();
+        List<IEstadisticaDTO> lista = this.estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(idCategoria);
         return Flux.fromIterable(lista);
     }
 
     @PreAuthorize("permitAll()")
     @PostMapping("/prov-categoria")
-    public Flux<IEstadisticaDTO> getEstadisticas(@RequestBody CategoriaInputDTO categorias) {
-        List<IEstadisticaDTO> lista = this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(categorias);
+    public Flux<IEstadisticaDTO> getEstadisticas(@RequestBody CategoriaInputDTO categoria) {
+        Long idCategoria = categoria.getId();
+        List<IEstadisticaDTO> lista = this.estadisticasHechoProvinciaCategoriaService.getEstadisticasProvinciaYCategoria(idCategoria);
         return Flux.fromIterable(lista);
     }
 
     @PreAuthorize("permitAll()")
     @PostMapping("/prov-colec")
     public Flux<IEstadisticaDTO> getEstadisticasPorProvinciaPorColeccion(@RequestBody ColeccionInputDTO coleccion) {
-        List<IEstadisticaDTO> lista = this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(coleccion);
+        Long idColeccion = coleccion.getId();
+        List<IEstadisticaDTO> lista = this.estadisticasHechoPorProvinciaYColeccionService.getEstadisticasPorProvinciaPorColeccion(idColeccion);
         return Flux.fromIterable(lista);
     }
 
@@ -139,8 +143,8 @@ public class EstadisticaController implements IEstadisticaController {
             
             // Test categorías
             try {
-                var categorias = estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(new CategoriaInputDTO("Test", 1L));
-                info.append(" Categorías: ").append(categorias != null ? categorias.size() : 0).append(" estadísticas encontradas\n");
+                //var categorias = estadisticasHechoPorCategoriaService.getEstadisticasPorCategoria(new CategoriaInputDTO("Test", 1L));
+                //info.append(" Categorías: ").append(categorias != null ? categorias.size() : 0).append(" estadísticas encontradas\n");
             } catch (Exception e) {
                 info.append(" Categorías: Error - ").append(e.getMessage()).append("\n");
             }

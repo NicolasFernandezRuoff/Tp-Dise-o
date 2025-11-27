@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.fixes;
 
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.ICategoriaService;
+import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IColeccionService;
 import ar.edu.utn.frba.dds.metaMapa.service.interfaces.IEstadisticaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +14,8 @@ import org.springframework.stereotype.Controller;
 public class EstadisticaController {
 
     private final IEstadisticaService estadisticaService;
+    private final ICategoriaService categoriaService;
+    private final IColeccionService coleccionService;
 
     @GetMapping
     public String estadisticas(
@@ -50,12 +54,12 @@ public class EstadisticaController {
             
             // Cargar categorías para los filtros
             System.out.println("[EstadisticaController] Cargando categorías...");
-            model.addAttribute("categorias", estadisticaService.obtenerCategorias());
+            model.addAttribute("categorias", categoriaService.getAllCategorias());
             System.out.println("[EstadisticaController] Categorías cargadas");
             
             // Cargar colecciones para los filtros
             System.out.println("[EstadisticaController] Cargando colecciones...");
-            model.addAttribute("colecciones", estadisticaService.obtenerColecciones());
+            model.addAttribute("colecciones", coleccionService.buscarTodosLosIdsTitulosColecciones());
             System.out.println("[EstadisticaController] Colecciones cargadas");
             
             // Cargar estadísticas de spam

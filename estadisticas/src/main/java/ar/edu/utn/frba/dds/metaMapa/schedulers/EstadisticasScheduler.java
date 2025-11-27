@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.metaMapa.services.impl.SchedulerService;
 import io.sentry.Sentry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
