@@ -16,6 +16,10 @@ public class HttpAgregadorCategoriasAdapter implements IAdapterCategorias {
         String baseUrl = this.loadBaseUrl(PROPERTY);
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
+                .codecs(configurer -> configurer
+                        .defaultCodecs()
+                        // AUMENTAR LÍMITE: De 256KB a 16MB (o lo que necesites)
+                        .maxInMemorySize(16 * 1024 * 1024))
                 .build();
     }
 

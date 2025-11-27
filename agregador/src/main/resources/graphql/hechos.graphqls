@@ -1,0 +1,42 @@
+type HechoOutput {
+    id: ID!
+    titulo: String!
+    descripcion: String!
+    categoria: String!
+    ubicacion: UbicacionOutput!
+    fechaAcontecimiento: String!
+    fechaAlta: String!
+    fuenteDTO: Fuente!
+    etiquetas: [Etiqueta]
+    multimedia: [String]
+    idContribuyente: ID
+}
+
+input Filtros {
+    categorias: [String]
+    titulos: [String]
+    provincias: [String]
+    municipios: [String]
+    localidades: [String]
+    fechaInicio: String
+    fechaFin: String
+}
+
+type UbicacionOutput{
+    id: ID!
+    calle: String
+    altura: String
+    latitud: String
+    longitud: String
+    localidad: LocalidadOutput
+}
+
+type Etiqueta{
+    nombre: String!
+}
+
+type LocalidadOutput{
+    id: ID!
+    nombre: String!
+    municipio_id: ID
+}

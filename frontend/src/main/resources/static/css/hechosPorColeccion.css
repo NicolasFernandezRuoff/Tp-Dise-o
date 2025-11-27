@@ -1,0 +1,115 @@
+/* Variables de color de referencia (asumiendo que vienen de variables.css, 
+   aquí se usan para las clases directas y para dar contexto) */
+/* :root {
+    --primary500: #004c99; 
+    --natural200: #e0e7ff; 
+    --borderColor: #ccc; 
+    --borderAzul: #a0baff;
+}
+*/
+
+/* --- General & Layout --- */
+.bg-light-meta {
+    background-color: #f8f9fa; /* Un gris muy claro para el fondo del body */
+}
+
+.estructura h1.titulo-hecho {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary500) !important;
+    border-left: 5px solid var(--primary500);
+    padding-left: 15px;
+}
+
+.text-primary-meta {
+    color: var(--primary500) !important;
+}
+
+.text-secondary-meta {
+    color: #495057 !important; /* Gris oscuro para texto de contenido */
+}
+
+/* Recuadro principal de contenido (Descripción y Ubicación) */
+.recuadro-contenido {
+    /* Mantiene el gradiente original, pero con mejor sombra */
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+    box-shadow: 0 4px 15px rgba(0, 31, 63, 0.1) !important;
+    border: none !important; /* Se quita el borde explícito si ya hay shadow */
+}
+
+/* --- Estilos de Cards Laterales y de Acción --- */
+
+.card-info-lateral, .card-acciones {
+    border: 1px solid var(--borderColor);
+    border-left: 4px solid var(--primary500); /* Destaca la sección de información */
+}
+
+/* --- Botones --- */
+
+/* Botón de Modificación/Enviar Solicitud */
+.btn-modidificaion {
+    background-color: var(--primary500);
+    color: white;
+    transition: all 0.2s ease-in-out;
+    border: none;
+}
+
+.btn-modidificaion:hover {
+    background-color: #003366; /* Un tono más oscuro de primary500 */
+    color: white;
+}
+
+/* Botón de Eliminación */
+.btn-eliminacion {
+    background-color: #dc3545; /* Bootstrap danger */
+    color: white;
+    text-align: center;
+    transition: background-color 0.2s;
+    border: none;
+}
+
+.btn-eliminacion:hover {
+    background-color: #bb2d3b; /* Tono oscuro de danger */
+    color: white;
+}
+
+/* Botón de Compartir */
+.btn-compartir {
+    background-color: #fff;
+    color: var(--primary500);
+    border: 1px solid var(--primary500);
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-compartir:hover {
+    background-color: var(--natural200);
+    color: var(--primary500);
+    border: 1px solid var(--primary500);
+}
+
+/* --- Campos de Edición --- */
+.textarea-edicion, .form-control {
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-color: var(--borderColor);
+}
+
+/* --- Galería --- */
+
+.objeto-imagen-galeria {
+    border: 3px solid #eee;
+    height: 200px; /* Altura fija para uniformidad en la grilla */
+    border-radius: 8px !important;
+    transition: transform 0.3s ease;
+}
+
+.objeto-imagen-galeria:hover {
+    transform: scale(1.03);
+    border-color: var(--primary500);
+    box-shadow: 0 5px 15px rgba(0, 76, 153, 0.2);
+}
+
+/* Estilos no utilizados en la nueva vista pero mantenidos por seguridad si se usan en otros lados */
+.sidebar, .topbar, .Organizacion, .etiquetas-item, .separado-paginas {
+    /* Mantener estilos originales para evitar errores en otras vistas que puedan usar este CSS */
+}

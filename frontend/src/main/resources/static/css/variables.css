@@ -1,0 +1,84 @@
+:root {
+    --primary500: #001F3FFF;
+    --primary500-rgb: 0, 31, 63;
+    --borderColor: #DEE1E6FF;
+    --neutral600: rgb(67, 87, 87);
+    --natural200: rgb(221, 228, 240);
+    --natural450: rgb(134, 153, 179);
+    --borderAzul: rgb(190, 211, 231);
+    --azulMarino: #001f3f;
+    --beige: #f5f5dc;
+    --beigeOscuro: #E3D9B3FF;
+    --mostaza: #d4a017;
+    --mostaza-rgb: 212, 160, 23;
+    --verdeAgua: #20c997;
+    --bordoSuave: #b23a48;
+    --bordoSuave-rgb: 178, 58, 72;
+    --borderColor: #e0e0e0;
+    --grisClaro: #f1f1f1;
+    --magenta: #d63384;
+    --magenta-claro: #f8d7f2;
+}
+
+.text-primary-force {
+    color: var(--primary500) !important;
+}
+
+.back-primary-force{
+    background: var(--primary500) !important;
+}
+
+.btn-bordo-force:hover  {
+    background: var(--bordoSuave) !important;
+    color: white;
+}
+
+.btn-bordo-force {
+    background-color: rgba(var(--bordoSuave-rgb), 0.85) !important;
+    color: white !important;
+}
+
+
+.btn-mostaza-force {
+    background-color: var(--mostaza) !important;
+    border: 1px solid var(--mostaza) !important;
+    color: white !important;;
+}
+
+.btn-mostaza-force:hover {
+    background-color: rgba(var(--mostaza-rgb), 0.85) !important;
+    color: white !important;
+}
+
+
+.btn-primary-force {
+    background-color: var(--primary500) !important;
+    border: 1px solid var(--primary500) !important;
+    color: white !important;;
+}
+
+.btn-primary-force:hover {
+    background-color: rgba(var(--primary500-rgb), 0.85) !important;
+    color: white !important;
+}
+
+.primary-hover-color {
+    color: var(--bordoSuave);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}

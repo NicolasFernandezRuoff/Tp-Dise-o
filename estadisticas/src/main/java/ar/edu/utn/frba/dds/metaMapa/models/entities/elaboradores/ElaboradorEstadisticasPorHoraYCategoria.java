@@ -15,27 +15,39 @@ import java.util.stream.IntStream;
 public class ElaboradorEstadisticasPorHoraYCategoria {
 
 
-    public List<EstadisticasHechosHoraCategorias> elaborarEstadicias(List<Coleccion> colecciones, List<Hecho> hechos, List<Categoria> categorias){
+    public List<EstadisticasHechosHoraCategorias> elaborarEstadisticas(List<Coleccion> _c,
+                                                                     List<Hecho> hechos,
+                                                                     List<Categoria> categorias){
         LocalDateTime fechaEstadistica = LocalDateTime.now();
 
-        Map<Categoria, Map<Integer, Long>> cantHechosPorCatYHora = hechos.stream()
-                .collect(Collectors.groupingBy(Hecho::getCategoria,
+        System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Iniciando elaboración de estadísticas...");
+        System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Total hechos recibidos: " + hechos.size());
+        System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Total categorías recibidas: " + categorias.size());
+
+        // Agrupar por nombre de categoría (más confiable que por ID)
+        Map<String, Map<Integer, Long>> cantHechosPorCatYHora = hechos.stream()
+                .filter(h -> h.getCategoria() != null && h.getCategoria().getNombre() != null)
+                .collect(Collectors.groupingBy(h -> h.getCategoria().getNombre(),
                         Collectors.groupingBy(Hecho::getHora, Collectors.counting())));
 
-        return categorias.stream()
-                .flatMap(c -> IntStream.range(0, 24)
-                        .mapToObj(h -> {
-                            long cantidad = cantHechosPorCatYHora
-                                    .getOrDefault(c, Collections.emptyMap())
-                                    .getOrDefault(h, 0L);
-
-                            return EstadisticasHechosHoraCategorias.builder()
-                                    .hora(h)
-                                    .categoria(c)
-                                    .fechaElaboracion(fechaEstadistica)
-                                    .cantidadHechos(cantidad)
-                                    .build();
-                        }))
-                .toList();
+        List<EstadisticasHechosHoraCategorias> resultado = categorias.stream()
+                .filter(c -> c.getNombre() != null && cantHechosPorCatYHora.containsKey(c.getNombre()))
+                .flatMap(c -> {
+                    Map<Integer, Long> horasMap = cantHechosPorCatYHora.get(c.getNombre());
+                    return horasMap.entrySet().stream()
+                            .map(e -> {
+                                //System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Creando estadística: Categoría=" + c.getNombre() + " (ID: " + c.getId() + "), Hora=" + e.getKey() + ", Cantidad=" + e.getValue());
+                                return EstadisticasHechosHoraCategorias.builder()
+                                        .hora(e.getKey())
+                                        .categoria(c)
+                                        .fechaElaboracion(fechaEstadistica)
+                                        .cantidadHechos(e.getValue())
+                                        .build();
+                            });
+                })
+                .collect(Collectors.toList());
+        
+        System.out.println(" [ElaboradorEstadisticasPorHoraYCategoria] Estadísticas generadas: " + resultado.size());
+        return resultado;
     }
 }

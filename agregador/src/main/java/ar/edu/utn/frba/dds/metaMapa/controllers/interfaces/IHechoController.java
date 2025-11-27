@@ -4,9 +4,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.List;
 
 public interface IHechoController {
 
@@ -23,5 +22,5 @@ public interface IHechoController {
      *
      * @return Mono<List<HechoDTO>> con la lista de todos los hechos.
      */
-    Mono<List<HechoOutputDTO>> findAll();
+    Flux<HechoOutputDTO> findAll();
 }

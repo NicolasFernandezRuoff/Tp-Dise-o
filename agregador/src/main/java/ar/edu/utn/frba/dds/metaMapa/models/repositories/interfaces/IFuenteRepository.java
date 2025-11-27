@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface IFuenteRepository {
     Mono<Fuente> save(Fuente fuente);
-    Mono<List<Fuente>> findAll();
+    Flux<Fuente> findAll();
     Mono<Fuente> findById(Long id);
     Mono<Fuente> findByTipoOrigenAndIdFuenteExterna(OrigenHecho tipo, Long id);
     Flux<Fuente> findAllByIdFuenteExternaIn(Collection<Long> ids, OrigenHecho tipoOrigen);

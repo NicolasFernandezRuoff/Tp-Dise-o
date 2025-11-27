@@ -1,0 +1,39 @@
+package ar.edu.utn.frba.dds.metaMapa.models.dto;
+
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserRegisterDTO {
+    @NotNull(message = "El nombre no puede ser nulo")
+    @NotBlank(message = "El nombre no puede estar vacío")
+    String nombre;
+
+    @NotNull(message = "El apellido no puede ser nulo")
+    @NotBlank(message = "El apellido no puede estar vacío")
+    String apellido;
+
+    // --- Validación de Email ---
+    @NotNull(message = "El email no puede ser nulo")
+    @NotBlank(message = "El email no puede estar vacío")
+    // @Email es una validación simple y estándar
+    @Email(message = "El formato del email no es válido")
+    String email;
+
+    @NotNull(message = "La contraseña no puede ser nula")
+    @Size(min = 8, max = 100,
+            message = "La clave debe contener al menos 8 caracteres")
+    @Pattern(
+            regexp = "^(?=.*[0-9])+(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!]).{8,}$",
+            message = "Debe contener al menos 1 número, 1 minúscula, 1 mayúscula y 1 símbolo."
+    )
+    String password;
+    Long id;
+    String rol; // Rol del usuario desde auth-sso
+}

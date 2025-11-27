@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Estadísticas</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Nuestros CSS -->
+    <link th:href="@{/css/variables.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+    <link th:href="@{/css/footer.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/estadisticas.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body class="dashboard">
+    <!-- Navbar -->
+    <div th:replace="~{layout/navbar :: navbar}"></div>
+
+    <!-- Filtros -->
+    <div class="filters-container">
+        <div class="filters-grid">
+            <div class="filter-column">
+                <h3 class="filter-title">Filtrar por Categoría</h3>
+                <select id="categoriaSelect" class="filter-select">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="categoria : ${categorias}" 
+                            th:value="${categoria.id}" 
+                            th:text="${categoria.categoria}"
+                            th:selected="${categoriaId != null and categoriaId == categoria.id}"></option>
+                </select>
+                <button class="btn-filter" onclick="aplicarFiltroCategorias()">Aplicar Filtro</button>
+            </div>
+            <div class="filter-column">
+                <h3 class="filter-title">Filtrar por Colección</h3>
+                <select id="coleccionSelect" class="filter-select">
+                    <option value="">Todas las colecciones</option>
+                    <option th:each="coleccion : ${colecciones}" 
+                            th:value="${coleccion.id}" 
+                            th:text="${coleccion.titulo}"
+                            th:selected="${coleccionId != null and coleccionId == coleccion.id}"></option>
+                </select>
+                <button class="btn-filter" onclick="aplicarFiltroColecciones()">Aplicar Filtro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de gráficos -->
+    <section class="chart-container">
+        <!-- Gráfico de categorías -->
+        <div class="chart-card">
+            <h3>Hechos por Categoría</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartCategorias"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfico de hora y categoría -->
+        <div class="chart-card">
+            <h3>Hechos por Hora y Categoría</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartHoraCategoria"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfico de provincia y categoría -->
+        <div class="chart-card">
+            <h3>Hechos por Provincia y Categoría</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartProvinciaCategoria"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfico de provincia y colección -->
+        <div class="chart-card">
+            <h3>Hechos por Provincia y Colección</h3>
+            <div class="chart-wrapper" th:if="${estadisticasProvinciaColeccion != null and not #lists.isEmpty(estadisticasProvinciaColeccion)}">
+                <canvas id="chartProvinciaColeccion"></canvas>
+            </div>
+            <div class="no-data-message" th:if="${estadisticasProvinciaColeccion == null or #lists.isEmpty(estadisticasProvinciaColeccion)}">
+                <i class="bi bi-filter-circle"></i>
+                <p>Aplique un filtro de colección para visualizar este gráfico</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estadísticas de Spam -->
+    <section class="spam-stats" th:if="${estadisticasSpam != null and not #lists.isEmpty(estadisticasSpam)}">
+        <div class="chart-container">
+            <div class="chart-card spam-card">
+                <h3>Estadísticas de Solicitudes Spam</h3>
+                <div class="spam-content">
+                    <!-- Gráfico de torta -->
+                    <div class="spam-chart-wrapper">
+                        <canvas id="chartSpam"></canvas>
+                    </div>
+                    
+                    <!-- Estadísticas numéricas -->
+                    <div class="spam-stats-grid">
+                        <div class="stat-box stat-total">
+                            <div class="stat-icon">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Total de Solicitudes</span>
+                                <span class="stat-value" th:text="${estadisticasSpam[0].cantidadSolicitudes}">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-box stat-spam">
+                            <div class="stat-icon">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Marcadas como Spam</span>
+                                <span class="stat-value" th:text="${estadisticasSpam[0].cantidadSpam}">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-box stat-clean">
+                            <div class="stat-icon">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Solicitudes Limpias</span>
+                                <span class="stat-value" th:text="${estadisticasSpam[0].cantidadSolicitudes - estadisticasSpam[0].cantidadSpam}">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-box stat-percentage">
+                            <div class="stat-icon">
+                                <i class="bi bi-percent"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Porcentaje de Spam</span>
+                                <span class="stat-value" 
+                                      th:text="${estadisticasSpam[0].cantidadSolicitudes > 0 ? #numbers.formatDecimal(estadisticasSpam[0].cantidadSpam * 100.0 / estadisticasSpam[0].cantidadSolicitudes, 1, 1) + '%' : '0%'}">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Botones de exportación -->
+    <div class="export-container">
+        <a href="http://localhost:8086/api/estadisticas/csv-export/categorias" class="btn-export">Exportar Categorías (CSV)</a>
+        <a href="http://localhost:8086/api/estadisticas/csv-export/hora-categorias" class="btn-export">Exportar Hora-Categorías (CSV)</a>
+        <a href="http://localhost:8086/api/estadisticas/csv-export/provincia-categorias" class="btn-export">Exportar Provincia-Categorías (CSV)</a>
+        <a href="http://localhost:8086/api/estadisticas/csv-export/provincia-colecciones" class="btn-export">Exportar Provincia-Colecciones (CSV)</a>
+    </div>
+
+    <!-- Mensaje de error si existe -->
+    <div th:if="${error}" class="error-message" th:text="${error}"></div>
+
+    <!-- Scripts -->
+    <script th:inline="javascript">
+        // Datos del servidor
+        const estadisticasPorCategoria = /*[[${estadisticasPorCategoria}]]*/ [];
+        const estadisticasHoraCategoria = /*[[${estadisticasHoraCategoria}]]*/ [];
+        const estadisticasProvinciaCategoria = /*[[${estadisticasProvinciaCategoria}]]*/ [];
+        const estadisticasProvinciaColeccion = /*[[${estadisticasProvinciaColeccion}]]*/ [];
+        const estadisticasSpam = /*[[${estadisticasSpam}]]*/ [];
+        const error = /*[[${error}]]*/ null;
+        
+        // Hacer disponibles los datos de spam globalmente
+        window.estadisticasSpam = estadisticasSpam;
+        
+        // Mostrar error en consola si existe
+        if (error) {
+            console.error('Error del servidor:', error);
+        }
+    </script>
+    <!-- Footer -->
+    <div th:replace="~{layout/footer :: footer}"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/estadistica/chartCategorias.js}"></script>
+    <script th:src="@{/js/estadistica/chartHoraCategoria.js}"></script>
+    <script th:src="@{/js/estadistica/chartProvinciaCategoria.js}"></script>
+    <script th:src="@{/js/estadistica/chartProvinciaColeccion.js}"></script>
+    <script th:src="@{/js/estadistica/chartSpam.js}"></script>
+    <script th:src="@{/js/estadistica/dashboard.js}"></script>
+</body>
+</html>

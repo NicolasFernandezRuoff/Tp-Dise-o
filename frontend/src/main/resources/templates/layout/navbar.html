@@ -1,0 +1,71 @@
+<nav class="navbar navbar-expand-lg bg-white shadow-sm px-3" th:fragment="navbar"
+     xmlns:sec="http://www.w3.org/1999/xhtml">
+    <div class="container-fluid">
+        <a class="navbar-brand custom-navbar" th:href="@{/}">
+            <i class="bi bi-compass"></i> MetaMapa
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMetaMapa">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMetaMapa">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 custom-navbar-center">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Inicio</a></li>
+
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" th:href="@{/hechos/cargaDeHechos}">Cargar Hecho</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/mapa}">Mapa</a></li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" th:href="@{/hechos/mis-hechos}">Mis Hechos</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" th:href="@{/solicitudes/mis-solicitudes}">Mis Solicitudes</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/contactenos}">Contacto / Soporte</a></li>
+
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/administrador}">Administrador</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/estadisticas}">Dashboard</a></li>
+            </ul>
+
+            <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-login">
+                <i class="bi bi-person"></i> Login / Perfil
+            </a>
+
+            <!-- Si está logueado -->
+            <div sec:authorize="isAuthenticated()" class="dropdown">
+                <button class="btn btn-login d-flex align-items-center gap-2"
+                        type="button"
+                        id="userMenuButton"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                    <div class="user-avatar d-flex align-items-center justify-content-center">
+                        <i class="bi bi-person fs-5"></i>
+                    </div>
+                    <span class="fw-semibold"sec:authentication="name"></span>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end user-dropdown shadow-lg border-0 rounded-3 mt-2"
+                    aria-labelledby="userMenuButton">
+
+                    <li class="px-3 py-2 text-muted small">
+                        <i class="bi bi-person-circle me-2"></i>Cuenta de usuario
+                    </li>
+
+                    <li><hr class="dropdown-divider my-1"></li>
+
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger fw-semibold">
+                                <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>

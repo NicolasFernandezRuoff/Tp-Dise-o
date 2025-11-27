@@ -18,6 +18,6 @@ public class DatosInicialesDinamica implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        this.webClientAgregacion.registrarFuente(idDinamica).subscribe();
+        //this.webClientAgregacion.registrarFuente(idDinamica).subscribe();
     }
 }

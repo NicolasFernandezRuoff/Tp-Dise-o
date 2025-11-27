@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.contribuyentes.Contribuyente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicaciones.Ubicacion;
 import jakarta.persistence.*;
 import lombok.*;
@@ -29,9 +28,8 @@ public class Hecho {
     @Column
     private String descripcion;
 
-    @ManyToOne(cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "id_categoria")
-    private Categoria categoria;
+    @Column(name="categoria")
+    private String categoria;
 
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "id_ubicacion")
@@ -48,9 +46,8 @@ public class Hecho {
     private OrigenHecho origen;
 
 
-    @ManyToOne
-    @JoinColumn(name = "id_contribuyente")
-    private Contribuyente contribuyente;
+    @Column(name = "id_contribuyente")
+    private Long idContribuyente; // ID del usuario de auth-sso (no es FK, solo referencia)
 
     @Column
     private boolean eliminado;
@@ -77,7 +74,7 @@ public class Hecho {
         this.origen = builder.origen;
         this.fechaAlta = builder.fechaAlta; // Fecha en la que se creó el hecho
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        this.contribuyente = builder.contribuyente != null ? builder.contribuyente : null;
+        this.idContribuyente = builder.idContribuyente; // ID del usuario de auth-sso
         this.eliminado = builder.eliminado;
         this.updateAt = builder.updateAt; // Ultima modificación del hecho
     }
@@ -91,14 +88,14 @@ public class Hecho {
         private Long idFuente;
         private String titulo;
         private String descripcion;
-        private Categoria categoria;
+        private String categoria;
         private Ubicacion ubicacion;
         private LocalDateTime fechaAcontecimiento;
         private OrigenHecho origen;
         private List<String> multimedia;
         private LocalDateTime fechaAlta;
         private LocalDateTime updateAt;
-        private Contribuyente contribuyente;
+        private Long idContribuyente; // ID del usuario de auth-sso
         private boolean eliminado;
 
         public Builder id(Long id) {
@@ -117,7 +114,7 @@ public class Hecho {
             this.descripcion = descripcion;
             return this;
         }
-        public Builder categoria(Categoria categoria) {
+        public Builder categoria(String categoria) {
             this.categoria = categoria;
             return this;
         }
@@ -141,8 +138,8 @@ public class Hecho {
             this.updateAt = updateAt;
             return this;
         }
-        public Builder contribuyente(Contribuyente contribuyente) {
-            this.contribuyente = contribuyente;
+        public Builder idContribuyente(Long idContribuyente) {
+            this.idContribuyente = idContribuyente;
             return this;
         }
 
@@ -165,7 +162,7 @@ public class Hecho {
         System.out.println(
                 "Título: " + this.getTitulo() + ",\n" +
                         "Descripción: " + this.getDescripcion() + ",\n" +
-                        "Categoria: " + this.getCategoria().getDescripcion() + ",\n" +
+                        "Categoria: " + this.getCategoria() + ",\n" +
                         "Fecha: " + this.getFechaAcontecimiento() + ",\n" +
                         "Latitud: " + this.getUbicacion().getLatitud() + ",\n" +
                         "Longitud: " + this.getUbicacion().getLongitud());

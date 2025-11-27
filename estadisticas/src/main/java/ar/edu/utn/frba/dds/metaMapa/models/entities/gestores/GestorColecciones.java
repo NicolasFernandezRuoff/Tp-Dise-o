@@ -5,13 +5,14 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl.HttpA
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterColecciones;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 
+@Component
 @Setter
 @Getter
-public class GestorColecciones implements IGestor {
+public class GestorColecciones implements IGestor<Coleccion> {
     private IAdapterColecciones adapterColecciones;
 
     public GestorColecciones() {

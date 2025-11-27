@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Etiqueta;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.OrigenHecho;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -27,7 +28,6 @@ public class HechoInputDTO {
     @NotNull(message = "¡La fecha de alta es obligatoria para la creación de un hecho!")
     private LocalDateTime fechaAlta;
 
-    // ToDo
     @NotNull(message = "¡La fuente del servicio externo es obligatoria!")
     private Long idFuente;
     private OrigenHecho origen;
@@ -39,5 +39,6 @@ public class HechoInputDTO {
     private List<Etiqueta> etiquetas;
     private List<String> multimedia;
     private Long idContribuyente;
+    private String emailContribuyente;
     private LocalDateTime updateAt;
 }

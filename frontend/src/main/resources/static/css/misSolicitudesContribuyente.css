@@ -1,0 +1,208 @@
+/* Variables CSS */
+:root {
+    --primary-color: #007bff;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+    --light-gray: #f8f9fa;
+    --border-color: #dee2e6;
+}
+
+/* Sidebar */
+.sidebar {
+    min-height: 100vh;
+    background-color: var(--light-gray);
+    border-right: 1px solid var(--border-color);
+}
+
+.sidebar h5 {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* Lista de solicitudes */
+.list-group-item {
+    border-left: 4px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.list-group-item:hover {
+    background-color: #e9ecef;
+    border-left-color: var(--primary-color);
+}
+
+.list-group-item.active {
+    background-color: var(--primary-color) !important;
+    border-left-color: var(--primary-color);
+    color: white !important;
+}
+
+.list-group-item.active .text-muted {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.list-group-item.active .badge {
+    background-color: white !important;
+    color: var(--primary-color) !important;
+}
+
+/* Items de solicitud */
+.solicitud-item {
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.solicitud-item .bi {
+    font-size: 1.2rem;
+}
+
+/* Badges */
+.badge {
+    padding: 0.4em 0.8em;
+    font-size: 0.85rem;
+    border-radius: 12px;
+}
+
+/* Placeholder */
+.placeholder-detalle {
+    background-color: var(--light-gray);
+    border-radius: 12px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.placeholder-detalle .bi-inbox {
+    opacity: 0.3;
+}
+
+/* Tarjetas de detalle */
+.card {
+    border-radius: 12px;
+    border: none;
+}
+
+.card-header {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+.card-body .card {
+    border: 1px solid var(--border-color);
+}
+
+/* Alerts personalizadas */
+.alert-warning {
+    background-color: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+    border-radius: 8px;
+}
+
+/* Botones */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Scrollbar personalizado para sidebar */
+.sidebar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Filtros */
+.form-select-sm {
+    border-radius: 6px;
+    border-color: var(--border-color);
+    font-size: 0.9rem;
+}
+
+.form-select-sm:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Iconos de estado */
+.bi-clock-history {
+    color: var(--secondary-color);
+}
+
+.bi-check-circle-fill {
+    color: var(--success-color);
+}
+
+.bi-x-circle-fill {
+    color: var(--danger-color);
+}
+
+.bi-lightbulb-fill {
+    color: var(--info-color);
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .sidebar {
+        min-height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .solicitud-item {
+        font-size: 0.9rem;
+    }
+    
+    .card-body {
+        font-size: 0.95rem !important;
+    }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Definiciones (dl, dt, dd) */
+dl.row dt {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+dl.row dd {
+    color: #495057;
+}
+

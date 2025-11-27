@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
+import io.sentry.Sentry;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
@@ -26,28 +27,43 @@ public class MetaMapaAdapter implements Adapter {
     }
 
     public Flux<Hecho> obteneHecho(HechoFiltroDTO filtros) {
+
         return webClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/hechos")
-                        .queryParam("categoria", filtros.getCategoria())
-                        .queryParam("fechaReporteDesde", filtros.getFechaReporteDesde())
-                        .queryParam("fechaReporteHasta", filtros.getFechaReporteHasta())
-                        .queryParam("fechaAcontecimientoDesde", filtros.getFechaAcontecimientoDesde())
-                        .queryParam("fechaAcontecimientoHasta", filtros.getFechaAcontecimientoHasta())
-                        .queryParam("ubicacion", filtros.getUbicacion())
-                        .build())
+                .uri(uriBuilder -> {
+                    var builder = uriBuilder.path("/hechos");
+
+                    if (filtros.getCategoria() != null)
+                        builder.queryParam("categoria", filtros.getCategoria());
+
+                    if (filtros.getFechaReporteDesde() != null)
+                        builder.queryParam("fechaReporteDesde", filtros.getFechaReporteDesde());
+
+                    if (filtros.getFechaReporteHasta() != null)
+                        builder.queryParam("fechaReporteHasta", filtros.getFechaReporteHasta());
+
+                    if (filtros.getFechaAcontecimientoDesde() != null)
+                        builder.queryParam("fechaAcontecimientoDesde", filtros.getFechaAcontecimientoDesde());
+
+                    if (filtros.getFechaAcontecimientoHasta() != null)
+                        builder.queryParam("fechaAcontecimientoHasta", filtros.getFechaAcontecimientoHasta());
+
+                    if (filtros.getUbicacion() != null)
+                        builder.queryParam("ubicacion", filtros.getUbicacion());
+
+                    return builder.build();
+                })
                 .exchangeToFlux(response -> {
                     if (response.statusCode().is2xxSuccessful()) {
                         return response.bodyToFlux(Hecho.class);
                     } else {
                         return response.bodyToMono(String.class)
                                 .flatMapMany(errorBody -> {
-                                    System.out.println("Error Body: " + errorBody);
-                                    return Flux.error(new Exception(errorBody));
+                                    Exception ex = new Exception("Error al llamar a la API externa: " + errorBody);
+                                    Sentry.captureException(ex);
+                                    return Flux.error(ex);
                                 });
                     }
                 });
-
     }
 
     @Override
@@ -57,7 +73,11 @@ public class MetaMapaAdapter implements Adapter {
                 .retrieve()
                 .bodyToFlux(ColeccionOutputDTO.class)
                 .doOnNext(coleccion -> System.out.println("Colección recibida: " + coleccion))
-                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al obtener colecciones de otro MetaMapa", error)));
+                .onErrorResume(error -> {
+                    Sentry.captureException(error);
+                    return Mono.error(new ApiClientException("Respuesta no esperada al obtener colecciones de otro MetaMapa", error)
+                    );
+                });
     }
 
     @Override
@@ -70,9 +90,10 @@ public class MetaMapaAdapter implements Adapter {
                 .bodyToMono(new ParameterizedTypeReference<List<HechoDTO>>() {})
                 .flatMapMany(Flux::fromIterable)
                 .doOnNext(h -> System.out.println("Hecho recibido: " + h))
-                .onErrorResume(error -> Mono.error(
-                        new ApiClientException("Respuesta no esperada al obtener hechos por ID de otro MetaMapa", error)
-                ));
+                .onErrorResume(error -> {
+                    Sentry.captureException(error);
+                    return  Mono.error(new ApiClientException("Respuesta no esperada al obtener hechos por ID de otro MetaMapa", error));
+                });
     }
 
     @Override
@@ -82,7 +103,10 @@ public class MetaMapaAdapter implements Adapter {
                 .bodyValue(solicitudEliminacionDTO)
                 .retrieve()
                 .bodyToMono(Void.class) // No esperamos respuesta
-                .onErrorResume(error -> Mono.error(new ApiClientException("Respuesta no esperada al generar solicitudes al otro MetaMapa", error)));
+                .onErrorResume(error -> {
+                    Sentry.captureException(error);
+                    return Mono.error(new ApiClientException("Respuesta no esperada al generar solicitudes al otro MetaMapa", error));
+                });
 
     }
 

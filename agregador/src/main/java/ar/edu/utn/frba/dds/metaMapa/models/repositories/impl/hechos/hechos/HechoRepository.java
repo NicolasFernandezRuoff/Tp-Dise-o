@@ -1,8 +1,12 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -18,6 +22,8 @@ import java.util.stream.Collectors;
 public class HechoRepository implements IHechoRepository {
     private final AtomicLong idGenerator = new AtomicLong(1);
     private final Map<Long, Hecho> hechosPorClave = new HashMap<>();
+
+    public Mono<Hecho> findByFuenteAndIdPorFuente(Fuente fuente, Long idPorFuente) {return null;}
 
     @Override
     public Mono<Hecho> saveHecho(Hecho hecho) {
@@ -50,33 +56,14 @@ public class HechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findAll() {
+    public Flux<Hecho> findAll(Specification<Hecho> specs, int page, int size) {
         List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
-        return Mono.justOrEmpty(hechosBuscados);
+        return null;
     }
 
     @Override
-    public Mono<Hecho> findByTitle(String titulo) {
-        List<Hecho> hechosBuscados = hechosPorClave.values().stream().collect(Collectors.toList());
-        Hecho hechoBuscado = hechosBuscados.stream()
-                .filter(h -> h.getTitulo().equals(titulo))
-                .findFirst()
-                .orElse(null);
-        if(hechoBuscado == null) {
-            return Mono.empty();
-        }
-        return Mono.justOrEmpty(hechoBuscado);
-    }
-
-    @Override
-    public Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna) {
-        List<Hecho> hechos = hechosPorClave.values()
-                .stream()
-                .filter(h ->
-                        h.getFuente().getId().equals(idFuenteInterna)
-                        )
-                .collect(Collectors.toList());
-        return Mono.just(hechos);
+    public Flux<Hecho> findAll(Specification<Hecho> specs) {
+        return null;
     }
 
     @Override
@@ -84,6 +71,11 @@ public class HechoRepository implements IHechoRepository {
         return null;
     }
 
+    @Override
+    public Flux<Hecho> findAll() { return null; }
+
+    @Override
+    public Mono<Page<Hecho>> findAllPaged(Specification<Hecho> specs, Pageable page) { return null; }
 }
 
 

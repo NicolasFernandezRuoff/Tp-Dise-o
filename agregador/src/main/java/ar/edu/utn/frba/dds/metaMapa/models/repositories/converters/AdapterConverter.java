@@ -12,19 +12,25 @@ public class AdapterConverter implements AttributeConverter<FuenteHechosAdapter,
 
     @Override
     public String convertToDatabaseColumn(FuenteHechosAdapter adapter) {
+        if (adapter == null) return null; // Protección contra nulos al guardar
+
         if (adapter instanceof EstaticaAdapter) return "ADAPTER_ESTATICA";
         if (adapter instanceof DinamicaAdapter) return "ADAPTER_DINAMICA";
         if (adapter instanceof ProxyAdapter) return "ADAPTER_PROXY";
+
         return null;
     }
 
     @Override
     public FuenteHechosAdapter convertToEntityAttribute(String dbData) {
+        // MEJORA: Protección contra nulos al leer de la BD
+        if (dbData == null) return null;
+
         return switch (dbData) {
             case "ADAPTER_ESTATICA" -> EstaticaAdapter.getInstance();
             case "ADAPTER_DINAMICA" -> DinamicaAdapter.getInstance();
             case "ADAPTER_PROXY" -> ProxyAdapter.getInstance();
-            default -> null;
+            default -> null; // O podrías lanzar una excepción si es un dato desconocido
         };
     }
 }

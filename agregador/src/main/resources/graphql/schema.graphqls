@@ -1,0 +1,46 @@
+
+# --- QUERIES ---
+type Query {
+    # Colecciones
+    colecciones: [Coleccion]
+    coleccion(id: ID!): Coleccion
+
+    # Hechos (Navegación)
+    hechosConsensuados(idColeccion: ID!, filtro: FiltrosInput, page: Int = 0, size: Int = 500): [HechoOutput]
+    hechosIrrestrictos(idColeccion: ID!, filtro: FiltrosInput, page: Int = 0, size: Int = 500): [HechoOutput]
+    hecho(idHecho: ID!): HechoOutput
+
+    # Hechos (Usuario - Paginado)
+    hechosDe(idUsuario: ID!, page: Int = 0, size: Int = 4): PaginaHechos
+
+    # Solicitudes
+    solicitudes: [SolicitudEliminacion]
+    solicitud(id: ID!): SolicitudEliminacion
+    solicitudesDe(idUsuario: ID!): [SolicitudEliminacion]
+    solicitudesPendientes: [SolicitudEliminacion]
+    solicitudesGestionadasPor(idAdmin: ID!): [SolicitudEliminacion]
+}
+# --- PAGINACIÓN ---
+
+type PaginaHechos {
+    content: [HechoOutput]
+    totalPages: Int
+    totalElements: Int
+    size: Int
+    number: Int # Numero de pagina actual
+}
+
+# --- INPUTS ---
+
+input FiltrosInput {
+    categorias: [String]
+    titulos: [String]
+    provincias: [String]
+    municipios: [String]
+    localidades: [String]
+    fechaInicio: String
+    fechaFin: String
+}
+
+
+

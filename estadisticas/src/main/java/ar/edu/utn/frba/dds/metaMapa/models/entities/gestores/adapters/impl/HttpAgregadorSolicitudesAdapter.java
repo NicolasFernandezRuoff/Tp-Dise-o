@@ -14,6 +14,10 @@ public class HttpAgregadorSolicitudesAdapter implements IAdapterSolicitudes {
         String baseUrl = this.loadBaseUrl(PROPERTY);
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
+                .codecs(configurer -> configurer
+                        .defaultCodecs()
+                        // AUMENTAR LÍMITE: De 256KB a 16MB (o lo que necesites)
+                        .maxInMemorySize(16 * 1024 * 1024))
                 .build();
     }
 
@@ -27,11 +31,24 @@ public class HttpAgregadorSolicitudesAdapter implements IAdapterSolicitudes {
     @Override
     public List<Solicitud> getSolicitudes() {
         String PATH_SOLICITUDES = "/solicitudes";
+        System.out.println("=== [HttpAgregadorSolicitudesAdapter] Obteniendo solicitudes desde agregador ===");
+        System.out.println("[HttpAgregadorSolicitudesAdapter] PATH: " + PATH_SOLICITUDES);
         return webClient.get()
                 .uri(PATH_SOLICITUDES)
                 .retrieve()
                 .bodyToFlux(SolicitudInputDTO.class)
-                .map(SolicitudInputDTO::fromEntity)
+                .doOnNext(dto -> {
+                    System.out.println("[HttpAgregadorSolicitudesAdapter] DTO recibido: ID=" + dto.getId() + 
+                                     ", ID Hecho=" + dto.getIdHecho() + 
+                                     ", estadoReciente=" + (dto.getEstadoReciente() != null ? 
+                                         "presente (estado=" + dto.getEstadoReciente().getEstado() + ")" : "null"));
+                })
+                .map(dto -> {
+                    Solicitud solicitud = dto.fromEntity();
+                    System.out.println("[HttpAgregadorSolicitudesAdapter] Solicitud mapeada: ID=" + solicitud.getId() + 
+                                     ", Estado=" + solicitud.getEstadoSolicitud());
+                    return solicitud;
+                })
                 .collectList()
                 .block();
     }

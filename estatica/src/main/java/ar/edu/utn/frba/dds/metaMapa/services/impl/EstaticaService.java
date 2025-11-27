@@ -88,7 +88,7 @@ public class EstaticaService implements IEstaticaService {
     }
 
     @Override
-    public Mono<String> agregarPath(FilePart file, TipoLector tipoLector) {
+    public Mono<Long> agregarPath(FilePart file, TipoLector tipoLector) {
         return guardarFile(file)
                 .flatMap(pathRelativo ->
                         Mono.fromCallable(() -> {
@@ -98,7 +98,6 @@ public class EstaticaService implements IEstaticaService {
                                 })
                                 .subscribeOn(Schedulers.boundedElastic())
                 )
-                .map(id -> "IdFuente: " + id + "\n")
                 .onErrorMap(ArchivoInvalidoException.class,
                         e -> new ErrorDeAcceso("El archivo tiene un formato no registrado: " + file.filename(), e)
                 );

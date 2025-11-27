@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa - MetaMapa</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+
+    <link th:href="@{/css/variables.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet">
+    <link th:href="@{/css/footer.css}" rel="stylesheet">
+    <link th:href="@{/css/mapa.css}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{layout/navbar :: navbar}"></div>
+
+<main class="flex-grow-1">
+    <div class="container-fluid h-100">
+        <div class="row h-100">
+
+            <div class="col-12 col-lg-9">
+                <div class="p-3 h-100">
+                    <div id="mapa-principal"
+                         class="mapa-coleccion rounded shadow-sm"
+                         th:data-ubicaciones="${todasLasUbicacionesJson}"
+                         style="height: 100vh;">
+                    </div>
+                </div>
+            </div>
+
+            <aside class="col-12 col-lg-3 bg-light border-start p-3 sidebar">
+                <h5 class="mb-3">Filtros</h5>
+
+                <form th:action="@{/mapa/filtrado}" method="get" class="buscador-personalizado">
+
+                    <div class="mb-3">
+                        <label for="idColeccion" class="form-label fw-semibold">Colección</label>
+                        <select id="idColeccion" name="idColeccion" class="form-select select2" data-placeholder="Seleccionar colección..." >
+                            <option value="" th:selected="${param.idColeccion == null}"></option>
+                            <option th:each="col : ${colecciones}"
+                                    th:value="${col.id}"
+                                    th:text="${col.titulo}"
+                                    th:selected="${param.idColeccion != null and param.idColeccion == col.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Categorías</label>
+                        <select class="form-select select2" name="categorias" multiple data-placeholder="Buscar categoría...">
+                            <option th:each="cat : ${categorias}"
+                                    th:value="${cat.categoria}"
+                                    th:text="${cat.categoria}"
+                                    th:selected="${param.categorias != null and param.categorias.contains(cat.categoria)}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Títulos</label>
+                        <input type="text" class="form-control" name="titulos"
+                               placeholder="Buscar por título"
+                               th:value="${#lists.isEmpty(param.titulos) ? '' : param.titulos[0]}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Provincia</label>
+                        <select id="filtroProvincia" class="form-select select2" name="provincias" multiple data-placeholder="Buscar provincia...">
+                            <option th:each="prov : ${provincias}"
+                                    th:value="${prov.nombre}"
+                                    th:text="${prov.nombre}"
+                                    th:selected="${param.provincias != null and param.provincias.contains(prov.nombre)}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Municipio</label>
+                        <select id="filtroMunicipio" class="form-select select2" name="municipios" multiple data-placeholder="Primero selecciona provincia..." disabled>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Localidad</label>
+                        <select id="filtroLocalidad" class="form-select select2" name="localidades" multiple data-placeholder="Primero selecciona municipio..." disabled>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fechaInicio" class="form-label fw-bold">Desde</label>
+                        <input type="date" class="form-control" id="fechaInicio" name="fechaInicio"
+                               th:value="${param.fechaInicio}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fechaFin" class="form-label fw-bold">Hasta</label>
+                        <input type="date" class="form-control" id="fechaFin" name="fechaFin"
+                               th:value="${param.fechaFin}">
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button class="btn btn-primary" type="submit" id="btnAplicarFiltros" disabled>
+                            <i class="bi bi-funnel"></i> Aplicar filtros
+                        </button>
+                        <a th:href="@{/mapa}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise"></i> Limpiar
+                        </a>
+                    </div>
+                </form>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script th:src="@{/js/MapaGenerico.js}" defer></script>
+<script th:src="@{/js/mapa.js}" defer></script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Recuperamos las selecciones previas del usuario si recargó la página filtrada
+    const preSelectedMunicipios = /*[[${filtroMunicipiosSeleccionados}]]*/ [];
+    const preSelectedLocalidades = /*[[${filtroLocalidadesSeleccionadas}]]*/ [];
+    /*]]>*/
+</script>
+
+</body>
+</html>

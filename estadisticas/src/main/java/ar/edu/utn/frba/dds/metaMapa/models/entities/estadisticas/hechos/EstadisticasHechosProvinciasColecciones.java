@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name="estadistica_hechos_provincias_colecciones")
+@Table(name="estadistica_hechos_provincia_coleccion")
 public class EstadisticasHechosProvinciasColecciones implements IEstadistica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,4 +33,15 @@ public class EstadisticasHechosProvinciasColecciones implements IEstadistica {
 
     @Column(name="fecha_estadistica")
     private LocalDateTime fechaElaboracion;
+
+    @Override
+    public List<Object> getValues() {
+        // Orden debe coincidir con getHeaders(): coleccion, nombreProvincia, cantidadHechos, fechaElaboracion (sin id)
+        return List.of(
+                coleccion != null ? coleccion.getTitulo() : "",
+                nombreProvincia,
+                cantidadHechos,
+                fechaElaboracion
+        );
+    }
 }

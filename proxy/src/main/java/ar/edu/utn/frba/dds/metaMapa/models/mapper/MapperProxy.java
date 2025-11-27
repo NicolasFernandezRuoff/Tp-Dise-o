@@ -9,15 +9,18 @@ import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.DataHechoAPI;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.FuenteDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 
 public class MapperProxy {
+    private static final AtomicInteger count = new AtomicInteger(0);
 
     public static Hecho hechoAPItoHecho(DataHechoAPI apiResponse, Long idFuente){
         Categoria categoria = new Categoria(apiResponse.getCategoria());
         Ubicacion ubicacion = new Ubicacion(apiResponse.getLatitud(), apiResponse.getLongitud());
         return Hecho.builder()
                 .idFuente(idFuente)
-                .id(apiResponse.getId())
+                .id((long) count.incrementAndGet())
                 .titulo(apiResponse.getTitulo())
                 .descripcion(apiResponse.getDescripcion())
                 .categoria(categoria)
@@ -33,7 +36,7 @@ public class MapperProxy {
                 .build();
     }
 
-    public static HechoDTO hechoToHechoDTO(Hecho hecho) {
+    public static HechoDTO hechoToHechoDTO(Hecho hecho, Long id) {
         return HechoDTO.builder()
                 .titulo(hecho.getTitulo())
                 .descripcion(hecho.getDescripcion())
@@ -41,9 +44,9 @@ public class MapperProxy {
                 .ubicacion(hecho.getUbicacion())
                 .fechaAcontecimiento(hecho.getFechaAcontecimiento())
                 .fechaAlta(hecho.getFechaAlta())
-                .origen(hecho.getOrigen())
-                .idFuente(hecho.getIdFuente())
-                .idHecho(hecho.getId())
+                .origen(OrigenHecho.PROXY)
+                .idFuente(id)
+                .idHecho((long) count.incrementAndGet())
                 .etiquetas(hecho.getEtiquetas())
                 .eliminado(hecho.isEliminado())
                 .multimedia(hecho.getMultimedia())

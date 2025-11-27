@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.metaMapa.models.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.apis.Adapter;
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.apis.CatedraAdapter;
 import ar.edu.utn.frba.dds.metaMapa.models.adapters.apis.MetaMapaAdapter;
+import io.sentry.Sentry;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -45,7 +46,7 @@ public class Fuente {
         //this.pushBaseAdapter = pushBaseAdapter;
     }
 
-    private Adapter generarAdapter() {
+    private Adapter generarAdapter(){
         switch (this.tipoFuente) {
             case CATEDRA -> {
                 return new CatedraAdapter(this.url, this.apiKey);
@@ -53,7 +54,12 @@ public class Fuente {
             case METAMAPA -> {
                 return new MetaMapaAdapter(this.url, this.apiKey);
             }
-            default -> throw new IllegalArgumentException("TipoFuente no soportado: " + this.tipoFuente);
+            default -> {
+                IllegalArgumentException ex = new IllegalArgumentException("TipoFuente no soportado: " + this.tipoFuente);
+                Sentry.captureException(ex);
+                throw ex;
+
+            }
         }
     }
 

@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.APIResponse;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.HechoDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.mapper.dto.SolicitudDeEliminacionDTO;
+import io.sentry.Sentry;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -37,8 +38,12 @@ public class CatedraAdapter implements Adapter {
                                 .map(data -> MapperProxy.hechoAPItoHecho(data, filtros.getId()))
                                 .toList()
                 ))
-                .onErrorResume(error -> Mono.error( new ApiClientException("Respuesta no esperada de la API", error) ));
+                .onErrorResume(error -> {
+                    Sentry.captureException(error);
+                    return Mono.error(new ApiClientException("Respuesta no esperada de la API", error));
+                });
     }
+
 
     @Override
     public Flux<ColeccionOutputDTO> obtenerColecciones() {

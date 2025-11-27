@@ -1,20 +1,17 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.EstadoSolicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Solicitud;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.elaboradores.ElaboradorEstadisticasSolicitudesSpam;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.solicitudes.EstadisticasSolicitudesSpam;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.GestorSolicitudes;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.IGestor;
+import lombok.Getter;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
+@Getter
 public class ProcesadorEstadisticasSolicitudes {
     private GestorSolicitudes gestorSolicitudes;
-    private EstadisticasSolicitudesSpam estadisticasSpam;
+    private EstadisticasSolicitudesSpam estadisticaSpam;
     private ElaboradorEstadisticasSolicitudesSpam elaboradorEstadisticasSolicitudesSpam;
 
     public ProcesadorEstadisticasSolicitudes() {
@@ -23,7 +20,11 @@ public class ProcesadorEstadisticasSolicitudes {
     }
 
     public void obtenerEstadisticas() {
-        this.estadisticasSpam = elaboradorEstadisticasSolicitudesSpam.elaborarEstadicias(gestorSolicitudes.solicitar());
+        List<Solicitud> solicitudes = gestorSolicitudes.solicitar();
+        this.generarEstadisticas(solicitudes);
     }
 
+    private void generarEstadisticas(List<Solicitud> solicitudes) {
+        this.estadisticaSpam = elaboradorEstadisticasSolicitudesSpam.elaborarEstadisticas(solicitudes);
+    }
 }

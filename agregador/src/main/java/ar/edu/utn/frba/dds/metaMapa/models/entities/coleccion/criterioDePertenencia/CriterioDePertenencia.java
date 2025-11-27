@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.criterioDePertenencia;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.CriterioDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import jakarta.persistence.*;
 
@@ -17,4 +18,7 @@ public abstract class CriterioDePertenencia {
 
     public abstract boolean cumpleCriterio(Hecho unHecho);
     public abstract String toTextoLegible();
+
+    public abstract CriterioDTO toDTO();
+
 }

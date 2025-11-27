@@ -1,0 +1,123 @@
+
+.sidebar {
+    height: calc(100vh - 56px - 48px); /* Altura total menos navbar y footer */
+    overflow-y: auto;
+  }
+.mapa-personalizado{
+    margin-top: 40px;
+    background-color: var(--grisClaro);
+}
+
+.categoria-lista {
+    max-height: 250px;
+    overflow-y: auto;
+    background-color: #fff;
+    transition: all 0.3s ease;
+}
+
+/* Estilo del scrollbar */
+.categoria-lista::-webkit-scrollbar {
+    width: 6px;
+}
+.categoria-lista::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+/* Animación sutil al hover */
+.categoria-lista:hover {
+    box-shadow: 0 0 6px rgba(0,0,0,0.1);
+}
+
+/* Input buscador más limpio */
+#buscarCategoria {
+    border: 1px solid #dee2e6;
+}
+#buscarCategoria:focus {
+    border-color: var(--primary500);
+    box-shadow: 0 0 0 0.15rem rgba(13,110,253,.25);
+}
+
+.popup-mapa {
+    width: 220px;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+    color: var(--neutral600);
+    background-color: white;
+}
+
+.popup-titulo {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--azulMarino);
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.popup-imagen {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    margin-bottom: 8px;
+}
+
+.popup-imagen img {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.popup-imagen img:hover {
+    transform: scale(1.02);
+}
+
+.popup-descripcion {
+    font-size: 12px;
+    color: black;
+    margin: 4px 0 10px 0;
+    line-height: 1.3em;
+    max-height: 2.6em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.popup-boton {
+    display: inline-block;
+    background-color: var(--primary500);
+    color: white;
+    text-decoration: none;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.popup-boton:hover {
+    background-color: white;
+    border: 2px solid var(--borderAzul);
+    color: var(--azulMarino) !important;
+}
+
+.leter-btn-mapa{
+    color: white !important;
+}
+/* Arreglo para inputs de fecha muy claros */
+input[type="date"] {
+    color: #212529 !important; /* Negro casi puro (estándar Bootstrap) */
+    opacity: 1 !important;     /* Asegurar que no sea transparente */
+}
+
+/* Específico para Chrome/Edge/Opera para forzar el color de la máscara */
+input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+    color: #212529 !important;
+}
+
+/* Opcional: Si el icono del calendario tampoco se ve bien */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.3); /* Lo oscurece un poco */
+}

@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.impl;
 
-import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.agregacion.Coleccion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.gestores.adapters.interfaces.IAdapterColecciones;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -16,6 +15,10 @@ public class HttpAgregadorColeccionesAdapter implements IAdapterColecciones {
         String baseUrl = this.loadBaseUrl(PROPERTY);
         this.webClient = WebClient.builder()
                 .baseUrl(baseUrl)
+                .codecs(configurer -> configurer
+                        .defaultCodecs()
+                        // AUMENTAR LÍMITE: De 256KB a 16MB (o lo que necesites)
+                        .maxInMemorySize(16 * 1024 * 1024))
                 .build();
     }
 
@@ -32,8 +35,8 @@ public class HttpAgregadorColeccionesAdapter implements IAdapterColecciones {
         return webClient.get()
                 .uri(PATH_COLECCIONES)
                 .retrieve()
-                .bodyToFlux(ColeccionInputDTO.class)
-                .map(ColeccionInputDTO::fromEntity)
+                .bodyToFlux(ColeccionOutputDTO.class)
+                .map(ColeccionOutputDTO::toEntity)
                 .collectList()
                 .block();
     }

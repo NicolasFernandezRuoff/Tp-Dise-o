@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.metaMapa.controllers.interfaces;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.SolicitudDeEliminacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.SolicitudDeEliminacionOutputDTO;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -19,17 +20,21 @@ public interface ISolicitudController {
      * Acepta una solicitud de eliminación por su ID.
      *
      * @param id ID de la solicitud a aceptar.
+     * @param idAdmin ID del administrador (opcional, se puede obtener del authentication si no se proporciona).
+     * @param authentication Objeto de autenticación para obtener el ID del administrador.
      * @return Mono<SolicitudDeEliminacionOutputDTO> con la solicitud actualizada.
      */
-    Mono<SolicitudDeEliminacionOutputDTO> accept(Long id);
+    Mono<SolicitudDeEliminacionOutputDTO> accept(Long id, Long idAdmin, org.springframework.security.core.Authentication authentication);
 
     /**
      * Rechaza una solicitud de eliminación por su ID.
      *
      * @param id ID de la solicitud a rechazar.
+     * @param idAdmin ID del administrador (opcional, se puede obtener del authentication si no se proporciona).
+     * @param authentication Objeto de autenticación para obtener el ID del administrador.
      * @return Mono<SolicitudDeEliminacionOutputDTO> con la solicitud actualizada.
      */
-    Mono<SolicitudDeEliminacionOutputDTO> decline(Long id);
+    Mono<SolicitudDeEliminacionOutputDTO> decline(Long id, Long idAdmin, org.springframework.security.core.Authentication authentication);
 
     /**
      * Obtiene una solicitud de eliminación por su ID.
@@ -44,5 +49,13 @@ public interface ISolicitudController {
      *
      * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con la lista de todas las solicitudes.
      */
-    Mono<List<SolicitudDeEliminacionOutputDTO>> findAll();
+    Flux<SolicitudDeEliminacionOutputDTO> findAll();
+
+    /**
+     * Obtiene todas las solicitudes gestionadas por un administrador específico.
+     *
+     * @param idAdmin ID del administrador.
+     * @return Mono<List<SolicitudDeEliminacionOutputDTO>> con las solicitudes gestionadas por el administrador.
+     */
+    Flux<SolicitudDeEliminacionOutputDTO> findByAdmin(Long idAdmin);
 }

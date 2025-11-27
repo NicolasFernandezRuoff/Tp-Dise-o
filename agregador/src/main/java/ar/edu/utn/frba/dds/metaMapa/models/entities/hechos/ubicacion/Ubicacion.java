@@ -15,8 +15,11 @@ public class Ubicacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="calleAltura", columnDefinition = "TEXT")
-    private String calleAltura;
+    @Column(name="calle", columnDefinition = "TEXT")
+    private String calle;
+
+    @Column(name="altura", columnDefinition = "TEXT")
+    private String altura;
 
     @Column
     private String latitud;
@@ -25,7 +28,7 @@ public class Ubicacion {
     private String longitud;
 
     @ManyToOne
-    @JoinColumn(name="localidad", referencedColumnName = "id")
+    @JoinColumn(name="localidad_id", referencedColumnName = "id")
     private Localidad localidad;
 
     public Ubicacion(String latitud, String longitud) {
@@ -33,10 +36,11 @@ public class Ubicacion {
         this.longitud = longitud;
     }
 
-    public Ubicacion(String latitud, String longitud, String calleAltura, Localidad localidad) {
+    public Ubicacion(String latitud, String longitud, String calle, Localidad localidad, String altura) {
         this.latitud = latitud;
         this.longitud = longitud;
-        this.calleAltura = calleAltura;
+        this.calle = calle;
+        this.altura = altura;
         this.localidad = localidad;
     }
 

@@ -1,8 +1,14 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repositories.impl.hechos.hechos;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IHechoRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -45,9 +51,26 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<List<Hecho>> findAll() {
+    public Flux<Hecho> findAll(Specification<Hecho> specs, int page, int size) {
+        return Mono.fromCallable(() ->
+                        jpaHechoRepository.findAll(specs, PageRequest.of(page, size)).getContent()
+                ).subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+
+    @Override
+    public Flux<Hecho> findAll(Specification<Hecho> specs) {
+        return Mono.fromCallable(() ->
+                        jpaHechoRepository.findAll(specs)
+                )
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
+    }
+
+    public Flux<Hecho> findAll() {
         return Mono.fromCallable(jpaHechoRepository::findAll)
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     @Override
@@ -59,16 +82,14 @@ public class AdapterJpaHechoRepository implements IHechoRepository {
     }
 
     @Override
-    public Mono<Hecho> findByTitle(String titulo) {
-        return Mono.fromCallable(() -> jpaHechoRepository.findByTitulo(titulo).orElse(null))
+    public Mono<Hecho> findByFuenteAndIdPorFuente(Fuente fuente, Long idPorFuente) {
+        return Mono.fromCallable(() -> jpaHechoRepository.findByFuenteAndIdPorFuente(fuente, idPorFuente).orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
     @Override
-    public Mono<List<Hecho>> findByFuente_Id(Long idFuenteInterna) {
-        return Mono.fromCallable(() -> jpaHechoRepository.findByFuente_Id(idFuenteInterna))
+    public Mono<Page<Hecho>> findAllPaged(Specification<Hecho> specs, Pageable page) {
+        return Mono.fromCallable(() -> this.jpaHechoRepository.findAll(specs, page))
                 .subscribeOn(Schedulers.boundedElastic());
     }
-
-
 }

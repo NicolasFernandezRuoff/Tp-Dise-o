@@ -23,11 +23,11 @@ public class ConsensoScheduler {
      */
     @Scheduled(fixedRate = 50000)
     public void ejecutarConsensoDiario() {
-        logger.info("Iniciando ejecución programada de consenso para todas las colecciones (2:00 AM)");
+        logger.info("[Agregación.Consenso] Iniciando ejecución programada de consenso para todas las colecciones (2:00 AM)");
 
         consensoService.ejecutarConsensoParaTodasLasColecciones()
-                .doOnSuccess(v -> logger.info("Consenso diario ejecutado exitosamente para todas las colecciones"))
-                .doOnError(error -> logger.error("Error al ejecutar consenso diario: {}", error.getMessage()))
+                .doOnSuccess(v -> logger.info("[Agregación.Consenso] Consenso diario ejecutado exitosamente para todas las colecciones"))
+                .doOnError(error -> logger.error("[Agregación.Consenso] Error al ejecutar consenso diario: {}", error.getMessage()))
                 .subscribe();
     }
 }

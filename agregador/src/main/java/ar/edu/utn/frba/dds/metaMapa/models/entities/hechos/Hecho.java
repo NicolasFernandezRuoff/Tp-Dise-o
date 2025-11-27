@@ -2,13 +2,13 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.hechos;
 
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 @Getter
@@ -43,7 +43,7 @@ public class Hecho {
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name="ubicacion_id", referencedColumnName = "id")
-    private Ubicacion ubicacion; // manyToOne
+    private Ubicacion ubicacion;
 
     @Column(name="fechaAcontecimiento")
     private LocalDateTime fechaAcontecimiento; // Column
@@ -60,9 +60,8 @@ public class Hecho {
     @Column(name="fechaAlta")
     private LocalDateTime fechaAlta; // Column
 
-    @ManyToOne
-    @JoinColumn(name = "contr_id")
-    private Contribuyente contribuyente; // Column
+    @Column(name="contribuyente_id")
+    private Long idContribuyente; // Column
 
     @Column(name="eliminado")
     private boolean eliminado; // Column
@@ -88,7 +87,7 @@ public class Hecho {
         this.fechaAlta = builder.fechaAlta; // Fecha en la que se creó el hecho
         this.etiquetas = builder.etiquetas != null ? builder.etiquetas : new ArrayList<>();
         this.multimedia = builder.multimedia != null ? builder.multimedia : new ArrayList<>();
-        this.contribuyente = builder.contribuyente != null ? builder.contribuyente : null;
+        this.idContribuyente = builder.idContribuyente != null ? builder.idContribuyente : null;
         this.eliminado = builder.eliminado;
         this.updateAt = builder.updateAt; // Ultima modificación del hecho
     }
@@ -96,9 +95,6 @@ public class Hecho {
     public static Builder builder() {
         return new Builder();
     }
-
-
-
 
     public static class Builder {
         private Long id;
@@ -113,7 +109,7 @@ public class Hecho {
         private List<String> multimedia;
         private LocalDateTime fechaAlta;
         private LocalDateTime updateAt;
-        private Contribuyente contribuyente;
+        private Long idContribuyente;
         private boolean eliminado;
 
         public Builder id(Long id) {
@@ -160,8 +156,8 @@ public class Hecho {
             this.updateAt = updateAt;
             return this;
         }
-        public Builder Contribuyente(Contribuyente contribuyente) {
-            this.contribuyente = contribuyente;
+        public Builder idContribuyente(Long idContribuyente) {
+            this.idContribuyente = idContribuyente;
             return this;
         }
 
@@ -199,4 +195,22 @@ public class Hecho {
         etiquetas.add(etiqueta);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Hecho hecho = (Hecho) o;
+        return Objects.equals(titulo, hecho.titulo) &&
+                Objects.equals(categoria, hecho.categoria) &&
+                Objects.equals(ubicacion.getLatitud(), hecho.ubicacion.getLatitud()) &&
+                Objects.equals(ubicacion.getLongitud(), hecho.ubicacion.getLongitud()) &&
+                Objects.equals(fechaAcontecimiento, hecho.fechaAcontecimiento);
+    }
+
+    @Override
+    public int hashCode() {
+        // 4. Generar un hash a partir de los MISMOS atributos usados en equals()
+        return Objects.hash(titulo, categoria, ubicacion.getLatitud(), ubicacion.getLongitud(), fechaAcontecimiento);
+    }
 }

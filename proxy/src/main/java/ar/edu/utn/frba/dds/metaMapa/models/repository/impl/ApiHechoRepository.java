@@ -1,8 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.models.repository.impl;
 
 
+import ar.edu.utn.frba.dds.metaMapa.models.errorHandler.ErrorHandler;
 import ar.edu.utn.frba.dds.metaMapa.models.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repository.IApiHechoRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -17,6 +20,7 @@ import java.util.stream.Collectors;
 @Repository
 public class ApiHechoRepository implements IApiHechoRepository {
     private final Map<Long, List<Hecho>> diccionarioDeFuentes = new HashMap<>();
+    private static final Logger log = LoggerFactory.getLogger(ApiHechoRepository.class.getName());
     //           diccionario<ClaveFuente(Solo APIs), List<HechoOutputDTO>>
 
 
@@ -28,6 +32,7 @@ public class ApiHechoRepository implements IApiHechoRepository {
 
     @Override
     public Mono<Void> guardarHechos(Long idFuente, List<Hecho> nuevosHechos) {
+        log.info("[Proxy.ApiHechoRepository] Guardando {} Hechos de la Fuente con ID: {}", nuevosHechos.size(), idFuente);
         diccionarioDeFuentes.merge(idFuente, nuevosHechos, (hechosViejos, hechosNuevos) -> {
             List<Hecho> combinados = new ArrayList<>(hechosViejos);
             combinados.addAll(hechosNuevos);
@@ -77,6 +82,7 @@ public class ApiHechoRepository implements IApiHechoRepository {
 
     @Override
     public Mono<Hecho> eliminarPor(Long idFuente, Long idHecho) {
+        log.info("[Proxy.ApiHechoRepository] Eliminando hecho con la Fuente {} y el ID {}", idFuente, idHecho);
         return this.obtenerHechoPor(idFuente, idHecho); // Busco el hecho por una id;
     }
 

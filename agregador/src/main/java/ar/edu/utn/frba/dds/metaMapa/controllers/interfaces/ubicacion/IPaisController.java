@@ -5,6 +5,5 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ubicacion.PaisO
 import reactor.core.publisher.Mono;
 
 public interface IPaisController {
-    Mono<PaisOutputDTO> uploadPais();
     Mono<PaisOutputDTO> findPais(Long id);
 }

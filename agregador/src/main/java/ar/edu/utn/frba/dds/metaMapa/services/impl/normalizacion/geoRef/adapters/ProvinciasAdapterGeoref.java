@@ -12,11 +12,14 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
+
 @Component
 public class ProvinciasAdapterGeoref {
 
     private final WebClient webClient;
     private final GeorefProperty properties;
+    private static final Duration GEOREF_TIMEOUT = Duration.ofSeconds(5);
 
     public ProvinciasAdapterGeoref(GeorefProperty properties) {
         this.properties = properties;
@@ -30,6 +33,7 @@ public class ProvinciasAdapterGeoref {
                 .uri(properties.getUrlProvincias())
                 .retrieve()
                 .bodyToFlux(GeorefProvinciasResponse.class)
+                .timeout(GEOREF_TIMEOUT)
                 .flatMap(GP -> Flux.fromIterable(GP.provincias()));
     }
 
@@ -43,6 +47,7 @@ public class ProvinciasAdapterGeoref {
                                 .build())
                 .retrieve()
                 .bodyToMono(GeorefProvinciasResponse.class)
+                .timeout(GEOREF_TIMEOUT)
                 .onErrorResume(e -> Mono.empty())
                 .flatMap(response -> {
                     if (response.provincias() == null || response.provincias().isEmpty()) {

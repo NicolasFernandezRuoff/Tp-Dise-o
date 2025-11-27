@@ -1,0 +1,124 @@
+    .btn-naranja {
+      background-color: #ff9800;
+      color: #fff;
+      border: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-naranja:hover {
+      background-color: #e68900;
+      color: #fff;
+    }
+
+    .text-naranja {
+      color: #ff9800;
+    }
+
+    .text-magenta {
+      color: #d63384; /* Magenta Bootstrap */
+    }
+
+    .btn-magenta {
+      background-color: #d63384; /* Magenta principal */
+      color: #fff;
+      border: none;
+    }
+
+    .btn-magenta:hover {
+      background-color: #b52b70; /* Magenta más oscuro */
+      color: #fff;
+    }
+
+  .card-panel {
+    border-radius: 1rem;
+    border: 1px solid var(--borderColor);
+    transition: all 0.3s ease;
+    padding: 1rem;
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .card-panel:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary500);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  }
+  
+  .icon-circle {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .alert-success {
+    background-color: var(--verdeAgua);
+    color: white;
+    border: none;
+  }
+
+  .alert-danger {
+    background-color: var(--bordoSuave);
+    color: white;
+    border: none;
+  }
+
+  .alert button.btn-close {
+    filter: invert(1); /* hace visible la X sobre fondo oscuro */
+  }
+
+  .caja-principal{
+    margin-top: 50px;
+  }
+.text-mostaza { color: var(--mostaza); }
+.text-verdeAgua { color: var(--verdeAgua); }
+.text-bordo { color: var(--bordoSuave); }
+
+.bg-mostaza { background-color: var(--mostaza) !important; }
+.bg-verdeAgua { background-color: var(--verdeAgua) !important; }
+.bg-bordo { background-color: var(--bordoSuave) !important; }
+
+.btn-mostaza { background-color: var(--mostaza); color: #fff; }
+.btn-verdeAgua { background-color: var(--verdeAgua); color: #fff; }
+.btn-bordo { background-color: var(--bordoSuave); color: #fff; }
+.btn-azul-personalizado { background-color: var(--azulMarino) !important;color: #fff !important;}
+.btn-azul-personalizado:hover {background-color: #fff !important;color: black}
+
+    /* Fuerza color blanco SIEMPRE en botones personalizados */
+    .btn-mostaza,
+    .btn-verdeAgua,
+    .btn-bordo,
+    .btn-azul-personalizado,
+    .btn-magenta {
+        color: #fff !important;
+        border: none !important;
+    }
+
+    /* Hover oscuro sin perder texto blanco */
+    .btn-mostaza:hover,
+    .btn-verdeAgua:hover,
+    .btn-bordo:hover,
+    .btn-azul-personalizado:hover,
+    .btn-magenta:hover {
+        filter: brightness(85%) !important;
+        background-color: inherit !important;
+        color: #fff !important;
+    }
+
+    /* EVITA QUE ESTOS BOTONES HEREDEN HOVERS DE <a> GLOBALES */
+    a.btn-mostaza:hover,
+    a.btn-verdeAgua:hover,
+    a.btn-bordo:hover,
+    a.btn-azul-personalizado:hover,
+    a.btn-magenta:hover {
+        color: #fff !important;
+        opacity: 1 !important;     /* evita que se vuelvan transparentes */
+        text-decoration: none !important;
+    }
+
+    a:hover {
+        color: #fff !important;
+    }

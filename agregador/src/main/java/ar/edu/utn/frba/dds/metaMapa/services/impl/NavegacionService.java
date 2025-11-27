@@ -1,13 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl;
 
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.ColeccionNotFoundException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.FactoryFiltros;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.coleccion.Filtro.Filtro;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.FiltrosDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.HechoOutputDTO;
+import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.IColeccionRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.hechos.HechosProvider;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INavegacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -25,29 +27,44 @@ public class NavegacionService implements INavegacionService {
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros) {
-        Filtro filtroConjunto = FactoryFiltros.crear(filtros);
+    public Flux<HechoOutputDTO> findHechosConsensuados(Long idColeccion, FiltrosDTO filtros, int page, int size) {
+        Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
 
-        return this.hechosProvider.findHechosConsensuados(idColeccion)
-                .filter(filtroConjunto::cumpleFiltro)
-                .map(HechoMapper::toDTO)
-                .collectList();
+        return this.hechosProvider.findHechosConsensuados(idColeccion, specs, page, size)
+                .map(HechoMapper::toDTO);
+    }
+
+
+    @Override
+    public Flux<HechoOutputDTO> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros, int page, int size) {
+
+        Specification<Hecho> specs = FactoryFiltros.crearFiltro(filtros);
+
+        return this.coleccionRepository.findByIdWithCriterios(idColeccion)
+                .switchIfEmpty(Mono.error(new ColeccionNotFoundException(idColeccion)))
+                .flatMapMany(c -> {
+
+                    // Validar que la colección tenga fuentes
+                    if (c.getFuentes() == null || c.getFuentes().isEmpty()) {
+                        System.out.println("[NavegacionService] Colección " + idColeccion + " no tiene fuentes asociadas");
+                        return Flux.empty();
+                    }
+                    
+                    System.out.println("[NavegacionService] Buscando hechos irrestrictos para colección " + idColeccion + 
+                                     " con " + c.getFuentes().size() + " fuentes");
+                    
+                    return this.hechosProvider.findAllHechos(c, specs, page, size)
+
+                            .filter(c::hechoCumpleCriterio)
+                            .map(HechoMapper::toDTO)
+                            .doOnError(error -> System.err.println("[NavegacionService] Error al buscar hechos irrestrictos: " +
+                                    error.getMessage()));
+                });
     }
 
     @Override
-    public Mono<List<HechoOutputDTO>> findHechosIrrestrictos(Long idColeccion, FiltrosDTO filtros) {
-        Filtro filtroCojunto = FactoryFiltros.crear(filtros);
-
-        return this.coleccionRepository.findByIdWithCriterios(idColeccion)
-                .flatMap(c -> {
-                    //c.setCriterioDePertenencia(criterioConjunto);
-                    return this.hechosProvider.findAllHechos(c)
-                            .flatMapMany(Flux::fromIterable)
-                            .filter(c::hechoCumpleCriterio)
-                            .filter(filtroCojunto::cumpleFiltro)
-                            .map(HechoMapper::toDTO)
-                            .collectList();
-                });
+    public Mono<HechoOutputDTO> findHechoById(Long idHecho) {
+        return hechosProvider.findHechoById(idHecho);
     }
 }
 

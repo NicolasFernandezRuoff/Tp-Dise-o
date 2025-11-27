@@ -9,60 +9,42 @@ import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.ILo
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IMunicipioRepository;
 import ar.edu.utn.frba.dds.metaMapa.models.repositories.interfaces.ubicacion.IProvinciaRepository;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.adapters.LocalidadAdapterGeoref;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
 @RestController
 @RequestMapping("api/agregacion/localidades")
 public class LocalidadController implements ILocalidadController {
-
     private final ILocalidadRepository localidadRepository;
-    private final LocalidadAdapterGeoref localidadesAdapterGeoref;
-    private final IMunicipioRepository municipioRepository;
-    private final IProvinciaRepository provinciaRepository;
 
-    public LocalidadController(ILocalidadRepository localidadRepository,
-                               LocalidadAdapterGeoref localidadesAdapterGeoref,
-                               IMunicipioRepository municipioRepository,
-                               IProvinciaRepository provinciaRepository) {
+    public LocalidadController(ILocalidadRepository localidadRepository) {
         this.localidadRepository = localidadRepository;
-        this.localidadesAdapterGeoref = localidadesAdapterGeoref;
-        this.municipioRepository = municipioRepository;
-        this.provinciaRepository = provinciaRepository;
     }
 
-    @Override
-    @PostMapping
-    public Flux<LocalidadOutputDTO> uploadLocalidades() {
-        return this.localidadesAdapterGeoref.buscarLocalidades()
-                .flatMap(l -> this.provinciaRepository.findByNombre(l.provincia().nombre())
-                        .flatMap(prov ->
-                                this.municipioRepository.findAllByNombreAndProvincia(l.municipio().nombre(), prov)
-                                        .next()
-                                        .switchIfEmpty(this.municipioRepository.save(Municipio.builder()
-                                                .nombre("DESCONOCIDO")
-                                                .provincia(prov)
-                                                .build()))
-                                        .map(m -> {
-                                            Localidad loc = new Localidad();
-                                            loc.setNombre(l.nombre());
-                                            loc.setMunicipio(m);
-                                            return loc;
-                                        }))
-                )
-                .collectList()
-                .flatMapMany(localidades ->
-                        this.localidadRepository.saveAll(localidades)
-                                .map(loc -> new LocalidadOutputDTO(loc.getNombre(), loc.getId(), loc.getMunicipio().getId()))
+    @PreAuthorize("permitAll()")
+    @GetMapping
+    public Flux<LocalidadOutputDTO> findAllLocalidades(
+            @RequestParam(required = false) String municipio // Nombre del municipio padre
+    ) {
+        Specification<Localidad> spec = (root, query, cb) -> {
+            // Siempre excluir DESCONOCIDO
+            var predicado = cb.notEqual(root.get("nombre"), "DESCONOCIDO");
+
+            // Si viene el parametro 'municipio', filtramos por él
+            if (municipio != null && !municipio.isEmpty()) {
+                // Asumiendo que Localidad tiene relación con Municipio y este tiene un campo 'nombre'
+                predicado = cb.and(predicado,
+                        cb.equal(root.get("municipio").get("nombre"), municipio)
                 );
-    }
+            }
+            return predicado;
+        };
 
-    @Override
-    public Flux<LocalidadOutputDTO> findAllLocalidades() {
-        return this.localidadRepository.findAll()
+        return this.localidadRepository.findAll(spec)
                 .map(l -> new LocalidadOutputDTO(l.getNombre(), l.getId(), l.getMunicipio().getId()));
     }
-
 }
+

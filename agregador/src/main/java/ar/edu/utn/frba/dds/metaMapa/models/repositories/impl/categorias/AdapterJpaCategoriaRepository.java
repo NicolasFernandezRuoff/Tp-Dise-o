@@ -8,7 +8,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 
 @Repository
 @Profile("dev")
@@ -20,9 +23,12 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
     }
 
     @Override
-    public Mono<List<Categoria>> findAll() {
-        return Mono.fromCallable(jpaCategoriaRepository::findAll);
+    public Flux<Categoria> findAll() {
+        return Mono.fromCallable(jpaCategoriaRepository::findAll)
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
+
 
     @Override
     public Mono<Categoria> findById(Long id) {
@@ -32,8 +38,13 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
 
     @Override
     public Mono<Categoria> findByDescripcion(String descripcion) {
-        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findByDescripcion(descripcion).orElse(null))
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findFirstByDescripcion(descripcion).orElse(null))
                 .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    @Override
+    public Optional<Categoria> findByDescripcionOptional(String descripcion){
+        return this.jpaCategoriaRepository.findFirstByDescripcion(descripcion);
     }
 
     @Override
@@ -57,14 +68,21 @@ public class AdapterJpaCategoriaRepository implements ICategoriaRepository {
     }
 
     @Override
-    public Mono<List<Categoria>> findAllByDescripcionIn(List<String> descripciones) {
+    public Flux<Categoria> findAllByDescripcionIn(List<String> descripciones) {
         return Mono.fromCallable(() -> this.jpaCategoriaRepository.findAllByDescripcionIn(descripciones))
-                .subscribeOn(Schedulers.boundedElastic());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 
     public Mono<Void> deleteAll() {
         return Mono.fromRunnable(jpaCategoriaRepository::deleteAll)
                 .subscribeOn(Schedulers.boundedElastic())
                 .then();
+    }
+
+    public Flux<Categoria> findByCreatedAtAfter(LocalDateTime createdAt) {
+        return Mono.fromCallable(() -> this.jpaCategoriaRepository.findAllByCreatedAtAfter(createdAt))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(Flux::fromIterable);
     }
 }

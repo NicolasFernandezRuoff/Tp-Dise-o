@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.solicitudes;
 
+import ar.edu.utn.frba.dds.metaMapa.models.entities.estadisticas.IEstadistica;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Builder
 @Getter
@@ -12,7 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name="estadistica_solicitudes_spam")
-public class EstadisticasSolicitudesSpam {
+public class EstadisticasSolicitudesSpam implements IEstadistica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -25,4 +27,9 @@ public class EstadisticasSolicitudesSpam {
 
     @Column(name="fecha_estadistica")
     private LocalDateTime fechaElaboracion;
+
+    @Override
+    public List<Object> getValues() {
+        return List.of(cantidadSpam, cantidadSolicitudes, fechaElaboracion);
+    }
 }

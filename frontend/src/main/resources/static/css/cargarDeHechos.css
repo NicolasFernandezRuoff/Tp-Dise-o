@@ -1,0 +1,85 @@
+/* Estructura general */
+.container-xxl {
+    margin-top: 40px;
+    margin-bottom: 40px;
+}
+
+/* Tarjetas */
+.card {
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.1);
+    margin-bottom: 0; /* Importante para que el grid g-3 maneje los espacios */
+    height: 100%;     /* Clave para alturas iguales */
+}
+
+.card-principal{
+    margin-top: 20px !important;
+}
+
+.card-header {
+    background-color: white;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    font-weight: 600;
+    color: var(--azulMarino);
+    padding: 1rem 1.5rem;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Inputs y Labels */
+.form-label {
+    color: var(--neutral600);
+    font-weight: 500;
+}
+
+.small {
+    font-size: 0.875rem;
+}
+
+.primary-hover-color, .text-danger {
+    color: #dc3545 !important;
+}
+
+/* Drag & Drop Personalizado */
+.fileUpload-personalizado {
+    border: 2px dashed var(--borderAzul);
+    border-radius: 8px;
+    min-height: 200px; /* Altura mínima fija */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.fileUpload-personalizado:hover {
+    background-color: #f8f9fa;
+}
+
+/* Botones */
+.btn-previsualizar, .btn-confirmar {
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+.btn-previsualizar {
+    background-color: #d3a42e;
+    color: white;
+    border: none;
+    margin-right: 10px;
+}
+
+.btn-confirmar {
+    background-color: #001f3f;
+    color: white;
+    border: none;
+}
+
+/* Mapa */
+#map-container {
+    z-index: 1; /* Asegura que no tape otros elementos */
+}

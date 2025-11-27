@@ -7,6 +7,8 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.outputs.ColeccionOutput
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 public interface IColeccionService {
 
     /**
@@ -35,11 +37,10 @@ public interface IColeccionService {
     /**
      * Actualiza una colección existente.
      *
-     * @param id ID de la colección a actualizar.
      * @param coleccionInput Nuevos datos de la colección.
      * @return Mono<ColeccionOutputDTO> con la colección actualizada.
      */
-    Mono<ColeccionOutputDTO> updateColeccion(Long id, ColeccionInputDTO coleccionInput);
+    Mono<ColeccionOutputDTO> updateColeccion(ColeccionInputDTO coleccionInput);
 
     /**
      * Elimina una colección.
@@ -76,4 +77,16 @@ public interface IColeccionService {
      */
     Mono<ColeccionOutputDTO> modificarAlgoritmoConsenso(Long id, AlgoritmoConsensoInputDTO algoritmoInput);
 
+
+
+    Mono<String> obtenerFoto(Long id);
+
+    Mono<Long> getCantidadHechosDe(        Long id,
+                                           List<String> categorias,
+                                           List<String> titulos,
+                                           List<String> provincias,
+                                           List<String> municipios,
+                                           List<String> localidades,
+                                           String fechaInicio,
+                                           String fechaFin);
 }

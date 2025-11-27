@@ -8,9 +8,8 @@ import java.util.Properties;
 public interface BasicAdapterInterface {
 
     String PROPERTIES_FILE = "application.properties"; // el archivo real
-    String PROPERTY = "agregacion.api-url";
+    String PROPERTY = "APIAgregacion.api.base-url";
     default String loadBaseUrl(String PROPERTY) {
-        System.out.println("Property: " + PROPERTY);
         Properties props = new Properties();
         try (InputStream input = Thread.currentThread()
                 .getContextClassLoader()

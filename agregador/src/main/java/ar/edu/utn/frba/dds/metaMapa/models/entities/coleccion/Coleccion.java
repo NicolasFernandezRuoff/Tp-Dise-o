@@ -20,7 +20,6 @@ import java.util.List;
 @Entity
 @Table(name="Coleccion")
 public class Coleccion {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,17 +30,15 @@ public class Coleccion {
     @Column(name="descripcion")
     private String descripcion;  // column, ver que tan largo puede ser
 
-
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name="colecc_id", referencedColumnName = "id")
     private List<CriterioDePertenencia> criterios = new ArrayList<>();
-
 
     @Transient
     private CriterioDePertenencia criterioBase = new CriterioEliminado(); // Siempre igual
 
-    @Column(name="id_admin")
-    private Long idAdmin; // Ya populado? Tabla Admin
+    @Column(name="admin_id")
+    private Long idAdmin; // Etiqueta a la bdd de auth
     
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -54,7 +51,7 @@ public class Coleccion {
     @Enumerated(EnumType.STRING)
     @Column(name="algoritmo_consenso", nullable = false)
     private AlgoritmoConsenso algoritmoConsenso;
-    {}
+
     @Transient
     private IAlgoritmoConsenso algoritmoConsensoType; // Converter
 
@@ -63,11 +60,16 @@ public class Coleccion {
     }
 
     public boolean hechoCumpleCriterio(Hecho hecho) {
+        // Si no hay criterios, todos los hechos cumplen (vacuous truth)
+        if (criterios == null || criterios.isEmpty()) {
+            return true;
+        }
         return criterios.stream().allMatch(criterio -> criterio.cumpleCriterio(hecho));
     }
 
     public void deleteFuente(Fuente fuente) {
         fuentes.removeIf(f -> f.getId().equals(fuente.getId()) && f.getTipoFuente().equals(fuente.getTipoFuente()));
     }
+
 
 }

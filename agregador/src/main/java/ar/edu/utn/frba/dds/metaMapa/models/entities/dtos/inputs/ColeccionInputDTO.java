@@ -14,7 +14,8 @@ import java.util.List;
 @Data
 @ToString
 public class ColeccionInputDTO {
-    
+    private Long id;
+
     @NotBlank(message = "El título es obligatorio")
     private String titulo;
     
@@ -24,7 +25,6 @@ public class ColeccionInputDTO {
     
     private AlgoritmoConsenso algoritmoConsenso;
     
-    @NotNull(message = "La lista de fuentes no puede ser nula")
     private List<FuenteInputDTO> fuentes;
 
 }

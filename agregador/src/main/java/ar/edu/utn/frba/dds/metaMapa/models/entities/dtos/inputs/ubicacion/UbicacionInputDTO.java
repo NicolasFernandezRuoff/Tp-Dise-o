@@ -4,11 +4,14 @@ import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 
 @Builder
 @Data
+@Getter
 public class UbicacionInputDTO {
-    private String calleYAltura;
+    private String calle;
+    private String altura;
     @JsonProperty("latitud")
     private String lat;
     @JsonProperty("longitud")
@@ -16,23 +19,4 @@ public class UbicacionInputDTO {
     private Long id;
     private LocalidadInputDTO localidad;
 
-    public String getCalleYAltura() {
-        return calleYAltura;
-    }
-
-    public String getLat() {
-        return lat;
-    }
-
-    public String getLon() {
-        return lon;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public LocalidadInputDTO getLocalidad() {
-        return localidad;
-    }
 }

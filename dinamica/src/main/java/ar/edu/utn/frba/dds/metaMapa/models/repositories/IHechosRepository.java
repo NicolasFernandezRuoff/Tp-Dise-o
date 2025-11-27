@@ -12,6 +12,7 @@ import java.util.List;
 public interface IHechosRepository {
 
     Flux<Hecho> BuscarHechos(LocalDateTime lastUpdate);
+    Flux<Hecho> BuscarHechosPorContribuyente(Long idContribuyente, LocalDateTime lastUpdate);
     Mono<Hecho> buscarHechoPorId(Long idHecho);
     Mono<Hecho> guardar(Hecho hecho);
     void actualizarHecho(Hecho hechoActualizado);

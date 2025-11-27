@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.metaMapa.models.entities.solicitud;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.CampoObligatorioException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.personas.Contribuyente;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,7 +27,7 @@ public class SolicitudDeEliminacion {
     @JoinColumn(name="id_hecho", referencedColumnName = "id")
     private Hecho hecho;
 
-    @Column(name="motivo_eliminacion", length=500)
+    @Column(name="motivo_eliminacion", length=2000)
     private String motivoDeEliminacion;
 
     public static int caracteresMinimos = 500; // Static para test
@@ -36,19 +35,13 @@ public class SolicitudDeEliminacion {
     @OneToMany(mappedBy = "solicitud", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CambioDeEstado> cambiosDeEstado = new ArrayList<>();
 
-    @OneToOne
-    @JoinColumn(name = "contr_id")
-    private Contribuyente contribuyente; // Si es nulo es anonimo
+    @Column(name = "id_contribuyente")
+    private Long idContribuyente; // Guardamos el ID aunque el contribuyente no exista en BD del agregador
 
-    @Transient
-    private Long idContribuyente;
-
-    public SolicitudDeEliminacion(Hecho hecho, // ← Cambiado de Long a Hecho
+    public SolicitudDeEliminacion(Hecho hecho,
                                   String motivoDeEliminacion,
                                   Long idContribuyente) throws CampoObligatorioException {
-        if(motivoDeEliminacion.length() < caracteresMinimos)
-            throw new CampoObligatorioException(motivoDeEliminacion);
-
+        // Sin validación de caracteres mínimos en producción
         this.hecho = hecho;
         this.motivoDeEliminacion = motivoDeEliminacion;
         this.idContribuyente = idContribuyente;

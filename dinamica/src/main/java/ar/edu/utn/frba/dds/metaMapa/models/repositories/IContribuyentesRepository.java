@@ -14,8 +14,11 @@ public interface IContribuyentesRepository extends JpaRepository<Contribuyente, 
 
     Optional<Contribuyente> findById(Long idContribuyente);
 
-    @Query("SELECT c.esAdmin FROM Contribuyente c WHERE c.idContribuyente = :idContribuyente")
+    @Query("SELECT CASE WHEN c.rol = 'ADMIN' THEN true ELSE false END FROM Contribuyente c WHERE c.idContribuyente = :idContribuyente")
     Optional<Boolean> esAdministrador(@Param("idContribuyente") Long idContribuyente);
 
     Contribuyente save(Contribuyente c);
+
+    Optional<Contribuyente> findByemail(String email);
+
 }

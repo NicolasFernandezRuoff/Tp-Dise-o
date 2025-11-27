@@ -20,15 +20,29 @@ public class SolicitudMapper {
     }
 
     public static SolicitudDeEliminacionOutputDTO toDTO(SolicitudDeEliminacion solicitud, CambioDeEstado cambioDeEstado) {
+        // Obtener idContribuyente: primero del campo persistido, luego del objeto Contribuyente
+        Long idContribuyente = solicitud.getIdContribuyente();
+        // Si el campo persistido es null, intentar obtenerlo del objeto Contribuyente
+        
+        // Validar que cambioDeEstado no sea null antes de mapear
+        CambioDeEstadoOutputDTO estadoRecienteDTO = null;
+        if (cambioDeEstado != null) {
+            estadoRecienteDTO = toDTO(cambioDeEstado);
+        }
+        
         return SolicitudDeEliminacionOutputDTO.builder()
                 .idSolicitud(solicitud.getId())
                 .idHecho(solicitud.getHecho().getId())
-                .estadoReciente(toDTO(cambioDeEstado))
+                .idContribuyente(idContribuyente)
+                .estadoReciente(estadoRecienteDTO)
                 .motivoDeEliminacion(solicitud.getMotivoDeEliminacion())
                 .build();
     }
 
     public static CambioDeEstadoOutputDTO toDTO(CambioDeEstado cambioDeEstado) {
+        if (cambioDeEstado == null) {
+            return null;
+        }
         return CambioDeEstadoOutputDTO.builder()
                 .fechaCambio(cambioDeEstado.getFechaCambio())
                 .estado(cambioDeEstado.getEstado())

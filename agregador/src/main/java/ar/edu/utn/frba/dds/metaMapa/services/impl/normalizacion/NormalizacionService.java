@@ -1,18 +1,15 @@
 package ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion;
 
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.DateCannotBeNullException;
+import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.InvalidDateException;
 import ar.edu.utn.frba.dds.metaMapa.exception.exceptions.UbicacionCannotBeNullException;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.HechoInputDTO;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.dtos.inputs.ubicacion.UbicacionInputDTO;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Categoria;
 import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.Hecho;
-import ar.edu.utn.frba.dds.metaMapa.models.entities.hechos.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.elasticSearch.CategorySearchService;
-import ar.edu.utn.frba.dds.metaMapa.services.impl.normalizacion.geoRef.GeorefAdapter;
 import ar.edu.utn.frba.dds.metaMapa.services.interfaces.INormalizacionService;
 import ar.edu.utn.frba.dds.metaMapa.services.mappers.CategoriaMapper;
-import ar.edu.utn.frba.dds.metaMapa.services.mappers.HechoMapper;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -43,21 +40,31 @@ public class NormalizacionService implements INormalizacionService {
                 .fechaAlta(LocalDateTime.now())
                 .categoria(categoria)
                 .fuente(fuente)
+                .updateAt(hechoInput.getUpdateAt())
+                .idContribuyente(hechoInput.getIdContribuyente())
+                .idPorFuente(hechoInput.getIdHechoExterno())
                 .build();
 
-        // Normalizamos fecha
-        if(hechoInput.getFechaAcontecimiento() == null)
-            return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
-        hechoInicial.setFechaAcontecimiento(dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
+        try {
+            if(hechoInput.getFechaAcontecimiento() == null)
+                return Mono.error(new DateCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
+            hechoInicial.setFechaAcontecimiento(dateNormalizer.normalizeFactDate(hechoInput.getFechaAcontecimiento()));
+        } catch (InvalidDateException e) {
+            return Mono.empty();
+        }
 
-        // Normalizamos ubicación
-        if(hechoInput.getUbicacion() == null)
-            return Mono.error(new UbicacionCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
-        return this.ubicacionNormalizer.normalizarUbicacion(hechoInput)
-                .map(u -> {
-                    hechoInicial.setUbicacion(u);
-                    return hechoInicial;
-                });
+        try {
+            if(hechoInput.getUbicacion() == null)
+                return Mono.error(new UbicacionCannotBeNullException(hechoInput.getIdHechoExterno(), hechoInicial.getFuente().getTipoFuente()));
+            return this.ubicacionNormalizer.normalizarUbicacion(hechoInput)
+                    .map(u -> {
+                        hechoInicial.setUbicacion(u);
+                        return hechoInicial;
+                    });
+        } catch(Exception e) {
+            return Mono.empty();
+        }
+
     }
 
     @Override
