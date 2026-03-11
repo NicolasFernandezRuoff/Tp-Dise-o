@@ -98,3 +98,6 @@ Todo el ecosistema está preparado para entornos efímeros mediante contenedores
 2. **Runtime Stage:** Utiliza una imagen mínima `eclipse-temurin:17-jre-alpine` para ejecutar la aplicación reduciendo la superficie de ataque y el tamaño de la imagen.
 
 El orquestador local **`docker-compose.yml`** levanta la infraestructura completa (múltiples MySQL, Redis), los servicios base (Gateway, Eureka) y los de dominio en una red puente genérica (`mi-red`).
+
+
+
